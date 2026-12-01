@@ -490,8 +490,8 @@ let appConfig = {
       "type": "personali",
       "keywords": [
         "barzelletta",
+        "barzellette",
         "fammi ridere",
-        "un'altra",
         "battuta"
       ],
       "responses": [
@@ -611,6 +611,23 @@ const ambiguousConcepts = [
 
 let waitingForFormSelection = false;
 let clarificationState = null; // { candidates: [], originalQuery: "", isConceptSelection: false }
+let lastMatchedFaq = null;
+let lastResponseIndex = -1;
+
+function getFaqResponse(faq) {
+    if (!lastMatchedFaq || lastMatchedFaq.id !== faq.id) {
+        lastResponseIndex = -1;
+    }
+    lastMatchedFaq = faq;
+    if (!faq.responses || faq.responses.length === 0) return "";
+    if (faq.responses.length === 1) {
+        lastResponseIndex = 0;
+        return faq.responses[0];
+    }
+    let nextIndex = (lastResponseIndex + 1) % faq.responses.length;
+    lastResponseIndex = nextIndex;
+    return faq.responses[nextIndex];
+}
 
 document.addEventListener("DOMContentLoaded", () => {
     initApp();
@@ -831,7 +848,7 @@ function checkAmbiguousConcept(cleanQuery) {
         if (matchedOption) {
             const targetFaq = appConfig.faqs.find(f => f.id === matchedOption.faqId);
             if (targetFaq) {
-                return { resolvedText: targetFaq.responses[0] };
+                return { resolvedText: getFaqResponse(targetFaq) };
             } else {
                 return {
                     resolvedText: `🤖 Al momento non ho ancora inserito nel mio database le informazioni relative a: <strong>${matchedOption.label}</strong>. Pertanto non posso darti una risposta precisa su questo argomento.`
@@ -917,6 +934,20 @@ function processUserQuery(query) {
     }
 
     // =====================================================================
+    // MEMORIA CONTESTUALE ("ancora", "un'altra", "un altro", "di nuovo")
+    // =====================================================================
+    const comandiAncora = ["ancora", "un'altra", "un altra", "un altro", "altra", "altro", "di nuovo", "raccontane un'altra", "dimmene un'altra", "dimmene un altro"];
+    if (comandiAncora.includes(cleanQuery)) {
+        if (lastMatchedFaq && lastMatchedFaq.responses && lastMatchedFaq.responses.length > 1) {
+            rispondiBot(getFaqResponse(lastMatchedFaq));
+            return;
+        } else if (lastMatchedFaq) {
+            rispondiBot("🤖 Per questo argomento ho già condiviso tutte le informazioni che conosco! Chiedimi pure qualcos'altro.");
+            return;
+        }
+    }
+
+    // =====================================================================
     // 0. GESTIONE CHIARIMENTO IN CORSO (RESTRINGIMENTO DEL CAMPO)
     // =====================================================================
     if (clarificationState) {
@@ -954,13 +985,13 @@ function processUserQuery(query) {
             if (selectedItem.faqId) {
                 const foundFaq = appConfig.faqs.find(f => f.id === selectedItem.faqId);
                 if (foundFaq) {
-                    rispondiBot(foundFaq.responses[0]);
+                    rispondiBot(getFaqResponse(foundFaq));
                 } else {
                     rispondiBot(`🤖 Al momento non ho ancora inserito nel mio database le informazioni relative a: <strong>${selectedItem.label}</strong>. Pertanto non sono in grado di rispondere a questa richiesta.`);
                 }
                 return;
             } else if (selectedItem.responses) {
-                rispondiBot(selectedItem.responses[0]);
+                rispondiBot(getFaqResponse(selectedItem));
                 return;
             }
         }
@@ -1104,7 +1135,7 @@ function processUserQuery(query) {
     const { exactMatches, partialMatches } = findNonFormFaqMatches(cleanQuery);
 
     if (exactMatches.length === 1) {
-        rispondiBot(exactMatches[0].responses[0]);
+        rispondiBot(getFaqResponse(exactMatches[0]));
         return;
     }
 
@@ -1172,7 +1203,7 @@ function quickAction(id) {
         return;
     }
     let found = appConfig.faqs.find(f => f.id === id);
-    if (found) { rispondiBot(found.responses[0]); }
+    if (found) { rispondiBot(getFaqResponse(found)); }
 }
 
 function appendMessage(text, sender) {
@@ -1203,6 +1234,8 @@ function resetChat() {
     if (!chatBox) return;
     waitingForFormSelection = false;
     clarificationState = null;
+    lastMatchedFaq = null;
+    lastResponseIndex = -1;
     chatBox.innerHTML = `<div class="message bot-message"><div class="message-avatar"><i class="fa-solid fa-robot"></i></div><div class="message-content">👋 Ciao! Sono <strong>Arturo</strong>, il tuo assistente virtuale ufficiale dell'IIS \"Arturo Checchi\".<br><br>Conversazione riavviata! Come posso aiutarti oggi?</div></div>`;
 }
 
