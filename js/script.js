@@ -194,6 +194,26 @@ let appConfig = {
       ]
     },
     {
+      "id": "FORM_PRENOTAZIONE_COLLABORATORI",
+      "type": "form",
+      "keywords": [
+        "prenotazione collaboratori",
+        "appuntamento collaboratori",
+        "appuntamento con i collaboratori",
+        "appuntamento con il vicepreside",
+        "appuntamento con la vicepreside",
+        "prenota appuntamento collaboratori",
+        "prenota appuntamento vicepreside",
+        "richiedi appuntamento collaboratori",
+        "form appuntamento collaboratori",
+        "form prenotazione collaboratori",
+        "form appuntamento vicepreside"
+      ],
+      "responses": [
+        "📅 <strong>Richiedi un Appuntamento con i Collaboratori del Dirigente Scolastico:</strong><br><br>Puoi prenotare un appuntamento con il <strong>Prof. Francesco Donato</strong> o la <strong>Prof.ssa Nella Frediani</strong> compilando il modulo online alla pagina ufficiale dell'istituto:<br>https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
+      ]
+    },
+    {
       "id": "AIUTO",
       "type": "scuola",
       "keywords": [
@@ -623,6 +643,22 @@ let appConfig = {
  */
 const ambiguousConcepts = [
   {
+    triggers: ["prenota", "prenotare", "prenotazione", "prenotazioni", "appuntamento", "appuntamenti", "colloquio", "colloqui", "ricevimento"],
+    question: "📅 Per evitare di darti un link fuori luogo, aiutami a restringere la ricerca: desideri prenotare un appuntamento con",
+    options: [
+      {
+        label: "I Collaboratori della Dirigente Scolastica (Prof. Francesco Donato / Prof.ssa Nella Frediani)",
+        faqId: "FORM_PRENOTAZIONE_COLLABORATORI",
+        matchWords: ["collaboratori", "collaboratore", "collaboratrice", "vicepreside", "vicepresidi", "vice", "preside", "dirigente", "donato", "francesco", "frediani", "nella", "vicario", "vicaria", "1"]
+      },
+      {
+        label: "Altro ufficio o docente (non presente tra le prenotazioni online)",
+        faqId: "PRENOTAZIONE_ALTRO",
+        matchWords: ["altro", "segreteria", "docente", "docenti", "professore", "professoressa", "preside", "dirigente", "2"]
+      }
+    ]
+  },
+  {
     triggers: ["vicepreside"],
     question: "🤔 Nell'istituto ci sono due collaboratori della Dirigente Scolastica (vicepresidi). Aiutami a restringere la ricerca: intendi",
     options: [
@@ -728,7 +764,6 @@ async function cercaDefinizioneWikizionario(termine) {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 3500);
 
-        // Prova prima il lemma esatto, poi eventualmente la forma con iniziale maiuscola
         const varianti = [lemma];
         const capitalizzata = lemma.charAt(0).toUpperCase() + lemma.slice(1);
         if (capitalizzata !== lemma) varianti.push(capitalizzata);
@@ -766,7 +801,6 @@ async function cercaDefinizioneWikizionario(termine) {
         clearTimeout(timeoutId);
         return null;
     } catch (err) {
-        // In caso di offline, blocco rete o timeout non solleva errori e lascia il fallback pulito
         return null;
     }
 }
@@ -788,7 +822,6 @@ function renderQuickButtons() {
     appConfig.quickButtons.forEach(btn => {
         const buttonEl = document.createElement("button");
         buttonEl.className = "quick-btn";
-        // Mostra l'etichetta completa senza tagliare la prima parola
         buttonEl.innerHTML = `<i class="${btn.icon}"></i> ${btn.label}`;
         buttonEl.onclick = () => quickAction(btn.id);
         container.appendChild(buttonEl);
@@ -920,6 +953,8 @@ function findFormTitleWithoutPrefix(cleanQuery) {
     const allForms = getAllFormFaqs();
 
     for (let faq of allForms) {
+        if (faq.id === "FORM_PRENOTAZIONE_COLLABORATORI") continue;
+
         const rawTitle = extractFormTitle(faq);
         const titleNorm = normalizeFormText(rawTitle);
         if (!titleNorm) continue;
@@ -970,6 +1005,7 @@ function getFaqShortLabel(faq) {
     if (faq.id === "VICEPRESIDE_M") return "Il collaboratore della Dirigente / vicepreside (Prof. Francesco Donato)";
     if (faq.id === "VICEPRESIDE_F") return "La collaboratrice della Dirigente / vicepreside (Prof.ssa Nella Frediani)";
     if (faq.id === "COLLABORATORI_DIRIGENTE") return "Entrambi i collaboratori della Dirigente Scolastica";
+    if (faq.id === "FORM_PRENOTAZIONE_COLLABORATORI") return "Prenotazione appuntamento con i Collaboratori della Dirigente";
     if (faq.id === "SEDI_ISTITUTO") return "Sedi e plessi dell'istituto";
     if (faq.id === "SEGRETERIE") return "Orari degli uffici di segreteria";
     if (faq.id === "CONTATTI") return "Contatti, telefono e indirizzo";
@@ -977,15 +1013,25 @@ function getFaqShortLabel(faq) {
     return cleanText.length > 85 ? cleanText.substring(0, 82) + "..." : cleanText;
 }
 
+function isBookingIntent(cleanQuery) {
+    const words = normalizeFormText(cleanQuery).split(" ");
+    const bookingWords = ["prenota", "prenotare", "prenotazione", "prenotazioni", "appuntamento", "appuntamenti", "colloquio", "colloqui", "ricevimento"];
+    return bookingWords.some(bw => words.includes(bw));
+}
+
+function isCollaboratoriTarget(cleanQuery) {
+    const q = normalizeFormText(cleanQuery);
+    const targetWords = ["collaboratori", "collaboratore", "collaboratrice", "vicepreside", "vicepresidi", "vice preside", "vice presidi", "donato", "francesco", "frediani", "nella", "vicario", "vicaria"];
+    return targetWords.some(tw => q.includes(tw));
+}
+
 function resolveFromContextCandidates(cleanQuery, candidates) {
-    // 1. Scelta numerica ("1", "2", "3", ecc.)
     const numMatch = cleanQuery.match(/^(\d+)$/);
     if (numMatch) {
         const chosenIdx = parseInt(numMatch[1], 10) - 1;
         return { item: candidates[chosenIdx] || null, outOfRangeNumber: !candidates[chosenIdx] };
     }
 
-    // 2. Scelta tramite parole chiave/follow-up (es. "entrambi", "donato", "frediani", "e l'altra", "lui", "lei")
     const queryNorm = normalizeFormText(cleanQuery);
     const tokens = queryNorm.split(" ").filter(w => w.length >= 2);
     if (tokens.length === 0) return { item: null, outOfRangeNumber: false };
@@ -1108,6 +1154,26 @@ async function processUserQuery(query) {
         waitingForFormSelection = false;
         activeTopicContext = null;
         rispondiBot("👋 Spero di esserti stato utile. Quando vuoi sono sempre pronto a fornirti nuove informazioni sui servizi dell'IIS \"Arturo Checchi\"!");
+        return;
+    }
+
+    // =====================================================================
+    // CONTINUITÀ DEL FILO LOGICO PER PRENOTAZIONE COLLABORATORI / VICEPRESIDI
+    // =====================================================================
+    const bookingFaq = appConfig.faqs.find(f => f.id === "FORM_PRENOTAZIONE_COLLABORATORI");
+    const lastWasCollaboratori = lastMatchedFaq && ["COLLABORATORI_DIRIGENTE", "VICEPRESIDE_M", "VICEPRESIDE_F"].includes(lastMatchedFaq.id);
+
+    // 1) Se l'utente chiede esplicitamente di prenotare con i collaboratori / vicepreside / Donato / Frediani
+    if (bookingFaq && isBookingIntent(cleanQuery) && isCollaboratoriTarget(cleanQuery)) {
+        activeTopicContext = null;
+        rispondiBot(getFaqResponse(bookingFaq));
+        return;
+    }
+
+    // 2) Se l'utente aveva appena chiesto chi sono i vicepresidi/collaboratori e subito dopo scrive "prenota" / "appuntamento"
+    if (bookingFaq && isBookingIntent(cleanQuery) && lastWasCollaboratori) {
+        activeTopicContext = null;
+        rispondiBot(getFaqResponse(bookingFaq));
         return;
     }
 
