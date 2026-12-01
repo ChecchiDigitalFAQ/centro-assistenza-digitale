@@ -583,6 +583,127 @@ function formatLinksInText(text) {
     });
 }
 
+// =========================================================================
+// HELPER AUTOMATICI PER LA GESTIONE IBRIDA DEI FORM (VALIDI ANCHE PER FUTURI FORM)
+// =========================================================================
+
+function getAllFormFaqs() {
+    return appConfig.faqs.filter(f => f.id.startsWith("FORM_") || f.type === "form");
+}
+
+function normalizeFormText(str) {
+    return (str || "")
+        .toLowerCase()
+        .replace(/’/g, "'")
+        .replace(/[èé]/g, "e")
+        .replace(/[àá]/g, "a")
+        .replace(/[ìí]/g, "i")
+        .replace(/[òó]/g, "o")
+        .replace(/[ùú]/g, "u")
+        .replace(/<[^>]*>?/gm, " ")
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function extractFormTitle(faq) {
+    return (faq.responses[0] || "")
+        .split(":")[0]
+        .replace(/<[^>]*>?/gm, "")
+        .replace(/\*\*/g, "")
+        .trim();
+}
+
+function extractFormUrl(faq) {
+    const match = (faq.responses[0] || "").match(/(https?:\/\/[^\s]+)/);
+    return match ? match[1] : "#";
+}
+
+function renderAllClickableForms() {
+    const allForms = getAllFormFaqs();
+    let html = `📋 Ecco tutti i <strong>moduli digitali (Form)</strong> attualmente disponibili. Clicca su quello che ti serve oppure scrivimi il suo nome:<br><br>`;
+    allForms.forEach((f) => {
+        const titolo = extractFormTitle(f);
+        const url = extractFormUrl(f);
+        html += `👉 <a href='${url}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin: 5px 0; text-decoration: none; font-weight: bold;'>${titolo}</a><br>`;
+    });
+    return html;
+}
+
+function searchMatchingForms(searchTermClean) {
+    const termNorm = normalizeFormText(searchTermClean);
+    if (!termNorm) return [];
+
+    const searchWords = termNorm.split(" ").filter(w => w.length > 2);
+    const allForms = getAllFormFaqs();
+    let exactMatches = [];
+    let partialMatches = [];
+
+    for (let faq of allForms) {
+        const titleNorm = normalizeFormText(extractFormTitle(faq));
+        // Pulisce anche eventuali prefissi "form " dalle keywords salvate
+        const keywordsNorm = (faq.keywords || [])
+            .map(kw => normalizeFormText(kw).replace(/^(form|modulo|moduli)\s+/, "").trim())
+            .filter(Boolean);
+
+        // 1. Controllo corrispondenza diretta o iniziale sul titolo o sulle keywords
+        const isExactOrPrefix =
+            titleNorm === termNorm ||
+            titleNorm.startsWith(termNorm) ||
+            titleNorm.includes(termNorm) ||
+            keywordsNorm.some(kw => kw === termNorm || kw.startsWith(termNorm) || kw.includes(termNorm));
+
+        if (isExactOrPrefix) {
+            exactMatches.push(faq);
+            continue;
+        }
+
+        // 2. Controllo sulle prime parole / parole significative presenti nel titolo o keywords
+        if (searchWords.length > 0) {
+            const targetPool = `${titleNorm} ${keywordsNorm.join(" ")}`;
+            const allWordsMatch = searchWords.every(w => targetPool.includes(w));
+            if (allWordsMatch) {
+                partialMatches.push(faq);
+            }
+        }
+    }
+
+    return exactMatches.length > 0 ? exactMatches : partialMatches;
+}
+
+function findFormTitleWithoutPrefix(cleanQuery) {
+    const queryNorm = normalizeFormText(cleanQuery);
+    if (queryNorm.length < 5) return null;
+
+    const queryWords = queryNorm.split(" ").filter(w => w.length > 2);
+    const allForms = getAllFormFaqs();
+
+    for (let faq of allForms) {
+        const rawTitle = extractFormTitle(faq);
+        const titleNorm = normalizeFormText(rawTitle);
+        if (!titleNorm) continue;
+
+        // Rimuove eventuali parentesi esplicative lunghe per avere l'esempio pulito e corto
+        const shortExampleTitle = normalizeFormText(rawTitle.split("(")[0]);
+
+        const titleWords = titleNorm.split(" ").filter(w => w.length > 2);
+        const commonWords = queryWords.filter(w => titleWords.includes(w));
+
+        if (
+            queryNorm === titleNorm ||
+            queryNorm === shortExampleTitle ||
+            (queryNorm.length >= 7 && titleNorm.includes(queryNorm)) ||
+            commonWords.length >= 2
+        ) {
+            return shortExampleTitle || titleNorm;
+        }
+    }
+
+    return null;
+}
+
+// =========================================================================
+
 function processUserQuery(query) {
     let cleanQuery = query.toLowerCase()
         .replace(/’/g, "'")
@@ -597,25 +718,26 @@ function processUserQuery(query) {
 
     if (cleanQuery === "") return;
 
+    // 1. Gestione risposta se Arturo aveva appena mostrato l'elenco completo dei form
     if (waitingForFormSelection) {
         waitingForFormSelection = false;
-        let formTrovato = null;
-        for (let faq of appConfig.faqs) {
-            if (faq.id.startsWith("FORM_") || faq.type === "form") {
-                let titoloForm = faq.responses[0].split(":")[0].replace(/<[^>]*>?/gm, '').toLowerCase();
-                let matchKeyword = faq.keywords.some(kw => cleanQuery.includes(kw));
-                if (cleanQuery.includes(faq.id.toLowerCase()) || cleanQuery.includes(titoloForm) || matchKeyword) {
-                    formTrovato = faq;
-                    break;
-                }
-            }
+        const termWithoutPrefix = cleanQuery.replace(/^(form|modulo|moduli)\s+/, "").trim();
+        const matches = searchMatchingForms(termWithoutPrefix);
+
+        if (matches.length === 1) {
+            rispondiBot(matches[0].responses[0]);
+            return;
+        } else if (matches.length > 1) {
+            let sceltaMultiplaHtml = `🔍 Ho trovato <strong>più form</strong> che corrispondono a ciò che hai scritto. Scegli quello giusto:<br><br>`;
+            matches.forEach((f) => {
+                const titoloRisposta = extractFormTitle(f);
+                const urlForm = extractFormUrl(f);
+                sceltaMultiplaHtml += `👉 <a href='${urlForm}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin: 6px 0; text-decoration: none; font-weight: bold;'>${titoloRisposta}</a><br>`;
+            });
+            rispondiBot(sceltaMultiplaHtml);
+            return;
         }
-        if (formTrovato) {
-            rispondiBot(formTrovato.responses[0]);
-        } else {
-            rispondiBot("🤖 Al momento non ho un form con questo nome. Ti consiglio di scrivere meglio il form oppure di passare a un'altra domanda.");
-        }
-        return;
+        // Se non ha scritto il nome di un form, prosegue normalmente con il resto delle regole
     }
 
     const paroleChiusura = ["niente", "nulla", "grazie", "no grazie", "no va bene cosi", "va bene cosi", "ok", "addio"];
@@ -624,16 +746,42 @@ function processUserQuery(query) {
         return;
     }
 
-    if (cleanQuery === "form" || cleanQuery === "modulo" || cleanQuery === "moduli") {
+    // 2. SISTEMA IBRIDO FORM:
+    // Caso A: L'utente chiede l'elenco completo ("form", "lista form", "elenco form", "tutti i form", "moduli", ecc.)
+    const comandiListaForm = [
+        "form", "i form", "tutti i form", "lista form", "elenco form",
+        "lista dei form", "elenco dei form", "quali form ci sono", "mostra form",
+        "modulo", "moduli", "lista moduli", "elenco moduli", "tutti i moduli"
+    ];
+    if (comandiListaForm.includes(cleanQuery)) {
         waitingForFormSelection = true;
-        let elencoNomiForm = "📋 A quale form desideri accedere? Ecco l'elenco dei moduli disponibili:<br><br>";
-        appConfig.faqs.filter(f => f.id.startsWith("FORM_") || f.type === "form").forEach((f) => {
-            let titoloForm = f.responses[0].split(":")[0].replace(/<[^>]*>?/gm, '').trim();
-            elencoNomiForm += `🔹 **${titoloForm}**<br>`;
-        });
-        elencoNomiForm += `<br>Scrivimi il nome o l'argomento del form che stai cercando!`;
-        rispondiBot(elencoNomiForm);
+        rispondiBot(renderAllClickableForms());
         return;
+    }
+
+    // Caso B: L'utente antepone "form ..." o "modulo ..." seguito dal titolo o dalle prime parole
+    if (/^(form|modulo|moduli)\s+/.test(cleanQuery)) {
+        const argomentoForm = cleanQuery.replace(/^(form|modulo|moduli)\s+/, "").trim();
+        const matches = searchMatchingForms(argomentoForm);
+
+        if (matches.length === 1) {
+            // Dicitura riconosciuta univocamente: linka direttamente solo quel form
+            rispondiBot(matches[0].responses[0]);
+            return;
+        } else if (matches.length > 1) {
+            // Più form compatibili (dubbio): mostra solo i form individuati per far scegliere l'utente
+            let sceltaMultiplaHtml = `🔍 Ho trovato <strong>più form compatibili</strong> con la tua richiesta. Scegli quale aprire:<br><br>`;
+            matches.forEach((f) => {
+                const titoloRisposta = extractFormTitle(f);
+                const urlForm = extractFormUrl(f);
+                sceltaMultiplaHtml += `👉 <a href='${urlForm}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin: 6px 0; text-decoration: none; font-weight: bold;'>${titoloRisposta}</a><br>`;
+            });
+            rispondiBot(sceltaMultiplaHtml);
+            return;
+        } else {
+            rispondiBot(`🤖 Al momento non ho trovato nessun form corrispondente a <strong>"${argomentoForm}"</strong>.<br><br>Scrivi semplicemente <strong>form</strong> per visualizzare tutti i moduli cliccabili disponibili.`);
+            return;
+        }
     }
 
     if (cleanQuery.includes("che ora e") || cleanQuery === "ora" || cleanQuery.includes("orario attuale")) {
@@ -665,7 +813,7 @@ function processUserQuery(query) {
             if (faqSaluto) { rispondiBot(faqSaluto.responses[0]); return; }
         }
         if (appConfig.dictionary[cleanQuery]) { rispondiBot(appConfig.dictionary[cleanQuery]); return; }
-        rispondiBot(`🤔 Hai digitato la parola singola <strong>"${query}"</strong>.<br>Necessiti del form per la richiesta o desideri conoscere informazioni generali su questo argomento? Per favore, prova a formulare una richiesta più mirata (es. 'modulo fotocopie' o 'orario segreteria').`);
+        rispondiBot(`🤔 Hai digitato la parola singola <strong>"${query}"</strong>.<br>Necessiti del form per la richiesta o desideri conoscere informazioni generali su questo argomento? Per favore, prova a formulare una richiesta più mirata (es. 'form fotocopie' o 'orario segreteria').`);
         return;
     }
 
@@ -694,21 +842,20 @@ function processUserQuery(query) {
     }
     // ======================================================================
 
-    if (cleanQuery.includes("piano di lavoro") || cleanQuery.includes("piano lavoro") || cleanQuery.includes("piani di lavoro")) {
-        let risultatiForm = appConfig.faqs.filter(f => f.id === "FORM_PIANO_LAVORO_LICEO" || f.id === "FORM_PIANO_LAVORO_IPIA");
-        let sceltaMultiplaHtml = `🔍 Ho trovato <strong>più moduli</strong> per il piano di lavoro. Scegli quale aprire:<br><br>`;
-        risultatiForm.forEach((f) => {
-            let titoloRisposta = f.responses[0].split(":")[0].replace(/<[^>]*>?/gm, '').trim();
-            let linkMatch = f.responses[0].match(/(https?:\/\/[^\s]+)/);
-            let urlForm = linkMatch ? linkMatch[1] : '#';
-            sceltaMultiplaHtml += `👉 <a href='${urlForm}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin: 6px 0; text-decoration: none; font-weight: bold;'>${titoloRisposta}</a><br>`;
-        });
-        rispondiBot(sceltaMultiplaHtml);
+    // 3. Controllo se l'utente ha scritto il nome di un form SENZA anteporre la parola "form"
+    // (Controllato prima delle FAQ generiche così i titoli dei form non attivano risposte sbagliate)
+    const matchedFormWithoutPrefix = findFormTitleWithoutPrefix(cleanQuery);
+    if (matchedFormWithoutPrefix) {
+        rispondiBot(
+            `📋 Se stai cercando un form, devi anteporre sempre la parola <strong>form</strong> prima del titolo!<br><br>👉 <strong>Esempio:</strong> <em>form ${matchedFormWithoutPrefix}</em><br>Oppure digita semplicemente <strong>form</strong> per vederli tutti cliccabili.`
+        );
         return;
     }
 
+    // 4. Ricerca sulle FAQ NON-form (scuola, personali, ecc.) così i form si aprono solo se richiesti con "form"
     let risultatiTrovati = [];
     for (let faq of appConfig.faqs) {
+        if (faq.id.startsWith("FORM_") || faq.type === "form") continue;
         for (let kw of faq.keywords) {
             let kwClean = kw.toLowerCase().trim();
             if (cleanQuery === kwClean || cleanQuery.includes(kwClean)) {
@@ -743,6 +890,11 @@ function rispondiBot(testo) {
 }
 
 function quickAction(id) {
+    if (id === "MICROSOFT365") {
+        waitingForFormSelection = true;
+        rispondiBot(renderAllClickableForms());
+        return;
+    }
     let found = appConfig.faqs.find(f => f.id === id);
     if (found) { rispondiBot(found.responses[0]); }
 }
