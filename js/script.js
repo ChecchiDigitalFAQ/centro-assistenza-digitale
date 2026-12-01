@@ -215,7 +215,8 @@ let appConfig = {
         "dirigenza",
         "preside",
         "dirigente",
-        "dirigente scolastico"
+        "dirigente scolastico",
+        "dirigente scolastica"
       ],
       "responses": [
         "👔 Attualmente in carica la Dirigente Scolastica dell'IIS \"Arturo Checchi\" si chiama **Jenny Pellitteri**."
@@ -227,8 +228,15 @@ let appConfig = {
       "keywords": [
         "collaboratori",
         "collaboratore",
+        "collaboratrice",
+        "collaboratori del dirigente",
+        "collaboratori della dirigente",
+        "collaboratori della preside",
+        "collaboratori del preside",
         "vicepreside",
-        "vice preside"
+        "vice preside",
+        "vicario",
+        "vicaria"
       ],
       "responses": [
         "👥 I collaboratori della Dirigente Scolastica sono due: il **Prof. Francesco Donato** e la **Prof.ssa Nella Frediani**."
@@ -526,6 +534,7 @@ let appConfig = {
 };
 
 let waitingForFormSelection = false;
+let clarificationState = null; // { candidates: [], originalQuery: "" }
 
 document.addEventListener("DOMContentLoaded", () => {
     initApp();
@@ -641,12 +650,10 @@ function searchMatchingForms(searchTermClean) {
 
     for (let faq of allForms) {
         const titleNorm = normalizeFormText(extractFormTitle(faq));
-        // Pulisce anche eventuali prefissi "form " dalle keywords salvate
         const keywordsNorm = (faq.keywords || [])
             .map(kw => normalizeFormText(kw).replace(/^(form|modulo|moduli)\s+/, "").trim())
             .filter(Boolean);
 
-        // 1. Controllo corrispondenza diretta o iniziale sul titolo o sulle keywords
         const isExactOrPrefix =
             titleNorm === termNorm ||
             titleNorm.startsWith(termNorm) ||
@@ -658,7 +665,6 @@ function searchMatchingForms(searchTermClean) {
             continue;
         }
 
-        // 2. Controllo sulle prime parole / parole significative presenti nel titolo o keywords
         if (searchWords.length > 0) {
             const targetPool = `${titleNorm} ${keywordsNorm.join(" ")}`;
             const allWordsMatch = searchWords.every(w => targetPool.includes(w));
@@ -683,9 +689,7 @@ function findFormTitleWithoutPrefix(cleanQuery) {
         const titleNorm = normalizeFormText(rawTitle);
         if (!titleNorm) continue;
 
-        // Rimuove eventuali parentesi esplicative lunghe per avere l'esempio pulito e corto
         const shortExampleTitle = normalizeFormText(rawTitle.split("(")[0]);
-
         const titleWords = titleNorm.split(" ").filter(w => w.length > 2);
         const commonWords = queryWords.filter(w => titleWords.includes(w));
 
@@ -703,22 +707,165 @@ function findFormTitleWithoutPrefix(cleanQuery) {
 }
 
 // =========================================================================
+// HELPER UNIVERSALI PER DISAMBIGUAZIONE E RICERCA FAQ NON-FORM
+// =========================================================================
 
-function processUserQuery(query) {
-    let cleanQuery = query.toLowerCase()
+function normalizeBasic(str) {
+    return (str || "")
+        .toLowerCase()
         .replace(/’/g, "'")
         .replace(/[èé]/g, "e")
         .replace(/[àá]/g, "a")
         .replace(/[ìí]/g, "i")
         .replace(/[òó]/g, "o")
         .replace(/[ùú]/g, "u")
-        .replace(/^[?.,!]/g, "")
+        .replace(/^[?.,!]+|[?.,!]+$/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function getFaqShortLabel(faq) {
+    const cleanText = (faq.responses[0] || "")
+        .replace(/<[^>]*>?/gm, " ")
+        .replace(/\*\*/g, "")
         .replace(/\s+/g, " ")
         .trim();
 
+    if (faq.id === "DIRIGENZA") return "Dirigente Scolastica (Jenny Pellitteri)";
+    if (faq.id === "COLLABORATORI_DIRIGENTE") return "Collaboratori della Dirigente / Vicepresidenza (Prof. Francesco Donato e Prof.ssa Nella Frediani)";
+    if (faq.id === "SEDI_ISTITUTO") return "Sedi e plessi dell'istituto";
+    if (faq.id === "SEGRETERIE") return "Orari degli uffici di segreteria";
+    if (faq.id === "CONTATTI") return "Contatti, telefono e indirizzo";
+
+    return cleanText.length > 85 ? cleanText.substring(0, 82) + "..." : cleanText;
+}
+
+function findNonFormFaqMatches(cleanQuery) {
+    const nonFormFaqs = appConfig.faqs.filter(f => !f.id.startsWith("FORM_") && f.type !== "form" && f.id !== "MICROSOFT365");
+    let exactMatches = [];
+    let partialMatches = [];
+
+    const stopWords = new Set(["chi", "che", "cosa", "come", "dove", "quando", "quale", "quali", "quanti", "quante", "sono", "sei", "del", "della", "dello", "dei", "degli", "delle", "per", "con", "tra", "fra", "uno", "una", "gli", "loro", "mio", "mia", "tuo", "tua", "suo", "sua", "chiama", "chiamano", "chiami", "cerca", "cerco", "sapere", "vorrei", "puoi", "dirmi", "dimmi", "informazioni", "info", "sulla", "sullo", "sul", "sui", "sugli", "sulle", "al", "allo", "alla", "ai", "agli", "alle", "nel", "nella", "nello", "nei", "negli", "nelle", "istituto", "scuola", "checchi"]);
+
+    const queryTokens = normalizeFormText(cleanQuery)
+        .split(" ")
+        .filter(w => w.length > 2 && !stopWords.has(w));
+
+    for (let faq of nonFormFaqs) {
+        let matchedExact = false;
+
+        for (let kw of faq.keywords) {
+            const kwClean = normalizeBasic(kw);
+            if (!kwClean) continue;
+
+            const escapedKw = kwClean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const wordBoundaryRegex = new RegExp(`(^|\\s|')${escapedKw}($|\\s|[.,!?'])`);
+
+            if (cleanQuery === kwClean || wordBoundaryRegex.test(cleanQuery)) {
+                matchedExact = true;
+                break;
+            }
+        }
+
+        if (matchedExact) {
+            exactMatches.push(faq);
+            continue;
+        }
+
+        // Controllo corrispondenza parziale su parole significative della FAQ (keywords + risposta)
+        if (queryTokens.length > 0) {
+            const faqPool = normalizeFormText(`${faq.keywords.join(" ")} ${faq.responses[0]}`);
+            const matchingTokens = queryTokens.filter(t => {
+                const tokenRegex = new RegExp(`(^|\\s)${t}($|\\s)`);
+                return tokenRegex.test(faqPool);
+            });
+
+            if (matchingTokens.length >= 2 || (queryTokens.length === 1 && matchingTokens.length === 1 && queryTokens[0].length >= 5)) {
+                partialMatches.push(faq);
+            }
+        }
+    }
+
+    return { exactMatches, partialMatches };
+}
+
+function buildClarificationPrompt(candidates) {
+    let msg = `🤔 Per evitare di darti una risposta sbagliata, aiutami a capire meglio cosa stai cercando. Ti riferisci a una di queste informazioni?<br><br>`;
+    candidates.forEach((f, idx) => {
+        msg += `<strong>${idx + 1}.</strong> ${getFaqShortLabel(f)}<br>`;
+    });
+    msg += `<br>Scrivimi pure il numero o qualche dettaglio in più (oppure dimmi se cercavi tutt'altro!).`;
+    return msg;
+}
+
+// =========================================================================
+
+function processUserQuery(query) {
+    let cleanQuery = normalizeBasic(query);
     if (cleanQuery === "") return;
 
-    // 1. Gestione risposta se Arturo aveva appena mostrato l'elenco completo dei form
+    const paroleChiusura = ["niente", "nulla", "grazie", "no grazie", "no va bene cosi", "va bene cosi", "ok", "addio"];
+    if (paroleChiusura.includes(cleanQuery)) {
+        waitingForFormSelection = false;
+        clarificationState = null;
+        rispondiBot("👋 Spero di esserti stato utile. Quando vuoi sono sempre pronto a fornirti nuove informazioni sui servizi dell'IIS \"Arturo Checchi\"!");
+        return;
+    }
+
+    // =====================================================================
+    // 0. GESTIONE CHIARIMENTO IN CORSO (DISAMBIGUAZIONE GUIDATA UNIVERSALE)
+    // =====================================================================
+    if (clarificationState) {
+        const currentState = clarificationState;
+        clarificationState = null;
+
+        // L'utente risponde con il numero dell'opzione (es. "1", "2", "la prima")
+        const numMatch = cleanQuery.match(/^(\d+)$/);
+        if (numMatch) {
+            const chosenIdx = parseInt(numMatch[1], 10) - 1;
+            if (currentState.candidates[chosenIdx]) {
+                rispondiBot(currentState.candidates[chosenIdx].responses[0]);
+                return;
+            }
+        }
+
+        // L'utente nega ("no", "altro", "nessuno", "non e questo")
+        const negazioni = ["no", "nessuno", "nessuna", "altro", "tutt altro", "non e questo", "non e quello", "nessuna di queste"];
+        if (negazioni.some(neg => cleanQuery === neg || cleanQuery.startsWith(neg + " "))) {
+            rispondiBot("🤖 Ho capito, allora non era tra queste opzioni. Al momento non sono in grado di offrire una risposta a quella specifica domanda, ma se vuoi puoi riformularla o chiedermi altro sull'istituto!");
+            return;
+        }
+
+        // Prova a restringere il quadro cercando prima tra i candidati proposti, poi su tutto il database
+        const narrowedInCandidates = currentState.candidates.filter(f => {
+            const pool = normalizeFormText(`${f.keywords.join(" ")} ${f.responses[0]}`);
+            const tokens = normalizeFormText(cleanQuery).split(" ").filter(w => w.length > 2);
+            return tokens.length > 0 && tokens.some(t => pool.includes(t));
+        });
+
+        if (narrowedInCandidates.length === 1) {
+            rispondiBot(narrowedInCandidates[0].responses[0]);
+            return;
+        }
+
+        // Se l'utente ha cambiato argomento (es. chiede un form, l'ora, un calcolo o un'altra voce netta), prosegue sotto
+        const newSearch = findNonFormFaqMatches(cleanQuery);
+        if (newSearch.exactMatches.length === 1) {
+            rispondiBot(newSearch.exactMatches[0].responses[0]);
+            return;
+        }
+
+        // Se anche restringendo il campo non c'è una corrispondenza chiara, lo ammette con onestà
+        const isFormRequest = /^(form|modulo|moduli)\b/.test(cleanQuery) || ["form", "lista form", "elenco form", "moduli"].includes(cleanQuery);
+        if (!isFormRequest) {
+            rispondiBot("🤖 Ho provato a restringere il campo in base a quello che mi hai indicato, ma al momento non sono in grado di offrire una risposta precisa a questa specifica domanda.<br><br>Prova a chiedermi informazioni su un altro argomento dell'istituto o digita <strong>form</strong> per i moduli digitali!");
+            return;
+        }
+    }
+
+    // =====================================================================
+    // 1. GESTIONE RISPOSTA DOPO ELENCO COMPLETO DEI FORM
+    // =====================================================================
     if (waitingForFormSelection) {
         waitingForFormSelection = false;
         const termWithoutPrefix = cleanQuery.replace(/^(form|modulo|moduli)\s+/, "").trim();
@@ -737,17 +884,11 @@ function processUserQuery(query) {
             rispondiBot(sceltaMultiplaHtml);
             return;
         }
-        // Se non ha scritto il nome di un form, prosegue normalmente con il resto delle regole
     }
 
-    const paroleChiusura = ["niente", "nulla", "grazie", "no grazie", "no va bene cosi", "va bene cosi", "ok", "addio"];
-    if (paroleChiusura.includes(cleanQuery)) {
-        rispondiBot("👋 Spero di esserti stato utile. Quando vuoi sono sempre pronto a fornirti nuove informazioni sui servizi dell'IIS \"Arturo Checchi\"!");
-        return;
-    }
-
-    // 2. SISTEMA IBRIDO FORM:
-    // Caso A: L'utente chiede l'elenco completo ("form", "lista form", "elenco form", "tutti i form", "moduli", ecc.)
+    // =====================================================================
+    // 2. SISTEMA IBRIDO FORM
+    // =====================================================================
     const comandiListaForm = [
         "form", "i form", "tutti i form", "lista form", "elenco form",
         "lista dei form", "elenco dei form", "quali form ci sono", "mostra form",
@@ -759,17 +900,14 @@ function processUserQuery(query) {
         return;
     }
 
-    // Caso B: L'utente antepone "form ..." o "modulo ..." seguito dal titolo o dalle prime parole
     if (/^(form|modulo|moduli)\s+/.test(cleanQuery)) {
         const argomentoForm = cleanQuery.replace(/^(form|modulo|moduli)\s+/, "").trim();
         const matches = searchMatchingForms(argomentoForm);
 
         if (matches.length === 1) {
-            // Dicitura riconosciuta univocamente: linka direttamente solo quel form
             rispondiBot(matches[0].responses[0]);
             return;
         } else if (matches.length > 1) {
-            // Più form compatibili (dubbio): mostra solo i form individuati per far scegliere l'utente
             let sceltaMultiplaHtml = `🔍 Ho trovato <strong>più form compatibili</strong> con la tua richiesta. Scegli quale aprire:<br><br>`;
             matches.forEach((f) => {
                 const titoloRisposta = extractFormTitle(f);
@@ -784,6 +922,9 @@ function processUserQuery(query) {
         }
     }
 
+    // =====================================================================
+    // 3. OROLOGIO, DIZIONARIO, PAROLA SINGOLA E CALCOLI MATEMATICI
+    // =====================================================================
     if (cleanQuery.includes("che ora e") || cleanQuery === "ora" || cleanQuery.includes("orario attuale")) {
         const now = new Date();
         rispondiBot(`⏰ Al momento sono le ore **${now.toLocaleTimeString('it-IT')}** del giorno ${now.toLocaleDateString('it-IT', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}.`);
@@ -827,7 +968,6 @@ function processUserQuery(query) {
         }
     }
 
-    // Controllo calcoli matematici generali di base (es. 5+5, 10*2, ecc.)
     let mathRegex = /^[\d\s\+\-\*\/\(\)\.]+$/;
     if (mathRegex.test(cleanQuery) && /\d/.test(cleanQuery)) {
         try {
@@ -842,8 +982,9 @@ function processUserQuery(query) {
     }
     // ======================================================================
 
-    // 3. Controllo se l'utente ha scritto il nome di un form SENZA anteporre la parola "form"
-    // (Controllato prima delle FAQ generiche così i titoli dei form non attivano risposte sbagliate)
+    // =====================================================================
+    // 4. TITOLO FORM SCRITTO SENZA ANTEPORRE LA PAROLA "FORM"
+    // =====================================================================
     const matchedFormWithoutPrefix = findFormTitleWithoutPrefix(cleanQuery);
     if (matchedFormWithoutPrefix) {
         rispondiBot(
@@ -852,36 +993,50 @@ function processUserQuery(query) {
         return;
     }
 
-    // 4. Ricerca sulle FAQ NON-form (scuola, personali, ecc.) così i form si aprono solo se richiesti con "form"
-    let risultatiTrovati = [];
-    for (let faq of appConfig.faqs) {
-        if (faq.id.startsWith("FORM_") || faq.type === "form") continue;
-        for (let kw of faq.keywords) {
-            let kwClean = kw.toLowerCase().trim();
-            if (cleanQuery === kwClean || cleanQuery.includes(kwClean)) {
-                if (!risultatiTrovati.some(f => f.id === faq.id)) { risultatiTrovati.push(faq); }
-            }
+    // =====================================================================
+    // 5. RICERCA FAQ NON-FORM CON DISAMBIGUAZIONE GUIDATA UNIVERSALE
+    // =====================================================================
+    const { exactMatches, partialMatches } = findNonFormFaqMatches(cleanQuery);
+
+    // Caso 1: Una sola corrispondenza esatta
+    if (exactMatches.length === 1) {
+        const matchedFaq = exactMatches[0];
+
+        // Se l'utente fa una domanda al singolare su un ruolo con più persone (es. "chi è il vicepreside" / "la vicepreside"),
+        // risponde dando i due nomi e chiede se cerca altro per non lasciare dubbi
+        if (matchedFaq.id === "COLLABORATORI_DIRIGENTE" && /\b(il|la)\s+(vice\s*preside|collaboratore|collaboratrice|vicario|vicaria)\b/.test(cleanQuery)) {
+            rispondiBot(
+                `${matchedFaq.responses[0]}<br><br>ℹ️ <em>L'istituto ha due collaboratori della Dirigente Scolastica (un docente e una docente). Cercavi uno di loro due oppure un altro incarico dell'istituto?</em>`
+            );
+            return;
         }
-    }
 
-    if (risultatiTrovati.length > 1) {
-        let sceltaMultiplaHtml = `🔍 Ho trovato <strong>più elementi</strong> corrispondenti. Scegli quale aprire:<br><br>`;
-        risultatiTrovati.forEach((f) => {
-            let titoloRisposta = f.responses[0].split(":")[0].replace(/<[^>]*>?/gm, '').trim();
-            let linkMatch = f.responses[0].match(/(https?:\/\/[^\s]+)/);
-            let urlForm = linkMatch ? linkMatch[1] : '#';
-            sceltaMultiplaHtml += `👉 <a href='${urlForm}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin: 6px 0; text-decoration: none; font-weight: bold;'>${titoloRisposta}</a><br>`;
-        });
-        rispondiBot(sceltaMultiplaHtml);
+        rispondiBot(matchedFaq.responses[0]);
         return;
     }
 
-    if (risultatiTrovati.length === 1) {
-        rispondiBot(risultatiTrovati[0].responses[0]);
+    // Caso 2: Più corrispondenze esatte -> chiede di restringere il campo prima di dare una risposta sbagliata
+    if (exactMatches.length > 1) {
+        clarificationState = {
+            candidates: exactMatches,
+            originalQuery: cleanQuery
+        };
+        rispondiBot(buildClarificationPrompt(exactMatches));
         return;
     }
 
-    rispondiBot("🤖 Hmm, non ho capito bene la domanda. Ti ricordo che <strong>Arturo non è un'intelligenza artificiale</strong>, ma un assistente virtuale programmato per darti informazioni precise sul nostro istituto.<br><br>A questo punto ti consiglio di usare altri tipi di informazioni, ma <strong>ti prometto che a breve sarò in condizioni di darti anche questo tipo di risposta</strong>!");
+    // Caso 3: Nessuna corrispondenza esatta, ma ci sono corrispondenze parziali -> fa domande per restringere il quadro
+    if (partialMatches.length >= 1) {
+        clarificationState = {
+            candidates: partialMatches.slice(0, 4),
+            originalQuery: cleanQuery
+        };
+        rispondiBot(buildClarificationPrompt(partialMatches.slice(0, 4)));
+        return;
+    }
+
+    // Caso 4: Nessuna informazione trovata nel database
+    rispondiBot("🤖 Al momento non sono in grado di offrire una risposta a questa specifica domanda. Ti ricordo che <strong>Arturo non è un'intelligenza artificiale</strong>, ma un assistente virtuale programmato per darti informazioni precise sul nostro istituto.<br><br>Prova a riformulare la richiesta oppure chiedimi informazioni sui servizi dell'IIS \"Arturo Checchi\" (ad esempio digitando <strong>form</strong> per i moduli digitali)!");
 }
 
 function rispondiBot(testo) {
@@ -890,6 +1045,8 @@ function rispondiBot(testo) {
 }
 
 function quickAction(id) {
+    waitingForFormSelection = false;
+    clarificationState = null;
     if (id === "MICROSOFT365") {
         waitingForFormSelection = true;
         rispondiBot(renderAllClickableForms());
@@ -926,6 +1083,7 @@ function resetChat() {
     const chatBox = document.getElementById("chat-messages");
     if (!chatBox) return;
     waitingForFormSelection = false;
+    clarificationState = null;
     chatBox.innerHTML = `<div class="message bot-message"><div class="message-avatar"><i class="fa-solid fa-robot"></i></div><div class="message-content">👋 Ciao! Sono <strong>Arturo</strong>, il tuo assistente virtuale ufficiale dell'IIS \"Arturo Checchi\".<br><br>Conversazione riavviata! Come posso aiutarti oggi?</div></div>`;
 }
 
