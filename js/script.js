@@ -124,6 +124,19 @@ let appConfig = {
       ]
     },
     {
+      "id": "FORM_ATTIVAZIONE_M365",
+      "type": "form",
+      "keywords": [
+        "form attivazione credenziali",
+        "form attivazione microsoft 365",
+        "form attivazione m365",
+        "attivazione account istitutochecchi"
+      ],
+      "responses": [
+        "🆕 <strong>Richiesta Attivazione Credenziali Microsoft 365 (Riservato esclusivamente al personale docente e ATA di nuova assunzione senza account @istitutochecchi.edu.it):</strong><br><br>Puoi compilare il modulo di attivazione alla pagina ufficiale dell'istituto:<br>https://www.istitutochecchi.edu.it/servizio/richiesta-attivazione-credenziali-microsoft365/"
+      ]
+    },
+    {
       "id": "FORM_NOTEBOOK_BES",
       "type": "form",
       "keywords": [
@@ -636,10 +649,7 @@ let appConfig = {
 };
 
 /**
- * Mappa concetti/termini ambigui nel contesto scolastico (estendibile in futuro
- * con "responsabile", "referente", "laboratorio", "plesso", ecc.).
- * Se una parola chiave compare senza un contesto specifico già abbinato a una FAQ,
- * Arturo restringe il campo facendo scegliere l'utente prima di rispondere.
+ * Mappa concetti/termini ambigui nel contesto scolastico.
  */
 const ambiguousConcepts = [
   {
@@ -700,6 +710,8 @@ const ambiguousConcepts = [
 let waitingForFormSelection = false;
 // Memoria persistente dell'argomento attivo ("filo logico") finché l'utente non cambia discorso
 let activeTopicContext = null; // { candidates: [], awaitingChoice: true/false, topicLabel: "" }
+// Flusso guidato dedicato all'attivazione/ripristino credenziali Microsoft 365
+let m365ActivationFlowState = null; // null | "awaiting_new_hire" | "awaiting_reset_confirm"
 let lastMatchedFaq = null;
 let lastResponseIndex = -1;
 let usedRandomIndices = {}; // Tiene traccia delle barzellette già raccontate nella sessione
@@ -715,7 +727,6 @@ function getFaqResponse(faq) {
         return faq.responses[0];
     }
 
-    // Modalità random senza ripetizioni finché non sono state usate tutte (es. barzellette)
     if (faq.random) {
         if (!usedRandomIndices[faq.id] || usedRandomIndices[faq.id].length >= faq.responses.length) {
             usedRandomIndices[faq.id] = lastResponseIndex >= 0 ? [lastResponseIndex] : [];
@@ -734,7 +745,6 @@ function getFaqResponse(faq) {
         return faq.responses[randomPick];
     }
 
-    // Rotazione sequenziale per le altre FAQ multi-risposta
     let nextIndex = (lastResponseIndex + 1) % faq.responses.length;
     lastResponseIndex = nextIndex;
     return faq.responses[nextIndex];
@@ -839,7 +849,6 @@ function descriviCodiceMeteo(code) {
 }
 
 async function gestisciRichiestaMeteo(cleanQuery) {
-    // Estrae qualsiasi città richiesta (con o senza preposizione), altrimenti usa Fucecchio come default
     let citta = "Fucecchio";
     const ripulita = cleanQuery
         .replace(/\b(che tempo fa|che tempo fara|previsioni del tempo|previsioni|temperatura|meteo|oggi|domani|adesso|ora|stamattina|stasera|a|ad|di|in|su|per|sul|sulla|suo|nel|nella)\b/gi, " ")
@@ -1128,7 +1137,7 @@ function findFormTitleWithoutPrefix(cleanQuery) {
     const allForms = getAllFormFaqs();
 
     for (let faq of allForms) {
-        if (faq.id === "FORM_PRENOTAZIONE_COLLABORATORI") continue;
+        if (faq.id === "FORM_PRENOTAZIONE_COLLABORATORI" || faq.id === "FORM_ATTIVAZIONE_M365") continue;
 
         const rawTitle = extractFormTitle(faq);
         const titleNorm = normalizeFormText(rawTitle);
@@ -1181,6 +1190,7 @@ function getFaqShortLabel(faq) {
     if (faq.id === "VICEPRESIDE_F") return "La collaboratrice della Dirigente / vicepreside (Prof.ssa Nella Frediani)";
     if (faq.id === "COLLABORATORI_DIRIGENTE") return "Entrambi i collaboratori della Dirigente Scolastica";
     if (faq.id === "FORM_PRENOTAZIONE_COLLABORATORI") return "Prenotazione appuntamento con i Collaboratori della Dirigente";
+    if (faq.id === "FORM_ATTIVAZIONE_M365") return "Richiesta attivazione credenziali Microsoft 365 (personale neo-assunto)";
     if (faq.id === "SEDI_ISTITUTO") return "Sedi e plessi dell'istituto";
     if (faq.id === "SEGRETERIE") return "Orari degli uffici di segreteria";
     if (faq.id === "CONTATTI") return "Contatti, telefono e indirizzo";
@@ -1198,6 +1208,35 @@ function isCollaboratoriTarget(cleanQuery) {
     const q = normalizeFormText(cleanQuery);
     const targetWords = ["collaboratori", "collaboratore", "collaboratrice", "vicepreside", "vicepresidi", "vice preside", "vice presidi", "donato", "francesco", "frediani", "nella", "vicario", "vicaria"];
     return targetWords.some(tw => q.includes(tw));
+}
+
+function isM365ActivationIntent(cleanQuery) {
+    const q = normalizeFormText(cleanQuery);
+    const hasActivationVerb = /\b(attivazione|attivazioni|attivare|attiva|attivo|creare|creazione|nuovo|nuove|nuovi|primo accesso|non ho ancora|non possiedo)\b/.test(q);
+    const hasAccountTarget = /\b(credenziali|account|microsoft|microsoft 365|microsoft365|m365|office|office 365|office365|teams|istitutochecchi)\b/.test(q);
+    return hasActivationVerb && hasAccountTarget;
+}
+
+function isAffirmativeReply(cleanQuery) {
+    const q = normalizeFormText(cleanQuery);
+    const yesPatterns = [
+        "si", "s", "certo", "esatto", "affermativo", "confermo", "proprio cosi",
+        "sono nuovo", "sono nuova", "sono neo", "neoimmesso", "neo immesso",
+        "neoassunto", "neo assunto", "nuova assunzione", "nuovo docente", "nuovo ata",
+        "non ho ancora", "non ho ancora l account", "non possiedo",
+        "dimenticato", "dimenticata", "ho dimenticato la password", "smarrito", "smarrita",
+        "ripristinare", "ripristino", "recuperare", "recupero", "bloccato", "bloccata", "1"
+    ];
+    return yesPatterns.some(p => q === p || q.startsWith(p + " ") || q.includes(p));
+}
+
+function isNegativeReply(cleanQuery) {
+    const q = normalizeFormText(cleanQuery);
+    const noPatterns = [
+        "no", "n", "negativo", "non sono", "ho gia", "ho gia l account",
+        "ho gia le credenziali", "gia in possesso", "ce l ho gia", "non e questo", "altro", "2"
+    ];
+    return noPatterns.some(p => q === p || q.startsWith(p + " ") || q.includes(p));
 }
 
 function resolveFromContextCandidates(cleanQuery, candidates) {
@@ -1328,7 +1367,66 @@ async function processUserQuery(query) {
     if (paroleChiusura.includes(cleanQuery)) {
         waitingForFormSelection = false;
         activeTopicContext = null;
+        m365ActivationFlowState = null;
         rispondiBot("👋 Spero di esserti stato utile. Quando vuoi sono sempre pronto a fornirti nuove informazioni sui servizi dell'IIS \"Arturo Checchi\"!");
+        return;
+    }
+
+    // =====================================================================
+    // FLUSSO GUIDATO ATTIVAZIONE / RIPRISTINO CREDENZIALI MICROSOFT 365
+    // =====================================================================
+    if (m365ActivationFlowState === "awaiting_new_hire") {
+        if (isAffirmativeReply(cleanQuery)) {
+            m365ActivationFlowState = null;
+            const activationFaq = appConfig.faqs.find(f => f.id === "FORM_ATTIVAZIONE_M365");
+            if (activationFaq) {
+                rispondiBot(getFaqResponse(activationFaq));
+            }
+            return;
+        }
+        if (isNegativeReply(cleanQuery)) {
+            m365ActivationFlowState = "awaiting_reset_confirm";
+            rispondiBot(
+                "🔐 Ho capito! Il modulo di attivazione è riservato solo al personale neo-assunto che non possiede ancora un account <strong>@istitutochecchi.edu.it</strong>.<br><br>" +
+                "Visto che possiedi già le credenziali, forse cerchi un modo per <strong>ripristinarle</strong> (ad esempio hai dimenticato la password, cambiato numero di telefono o hai l'account bloccato)?<br><br>" +
+                "👉 <strong>Come rispondermi:</strong><br>" +
+                "• Scrivi <strong>1</strong> oppure <strong>Sì</strong> (es. <em>\"ho dimenticato la password\"</em>, <em>\"ripristino\"</em>)<br>" +
+                "• Scrivi <strong>2</strong> oppure <strong>No</strong> (se cerchi altro)"
+            );
+            return;
+        }
+        m365ActivationFlowState = null;
+    } else if (m365ActivationFlowState === "awaiting_reset_confirm") {
+        if (isAffirmativeReply(cleanQuery)) {
+            m365ActivationFlowState = null;
+            const resetFaq = appConfig.faqs.find(f => f.id === "FORM_CREDENZIALI_M365");
+            if (resetFaq) {
+                rispondiBot(getFaqResponse(resetFaq));
+            }
+            return;
+        }
+        if (isNegativeReply(cleanQuery)) {
+            m365ActivationFlowState = null;
+            rispondiBot(
+                "🤖 Ho capito! Al momento per le credenziali Microsoft 365 gestisco solo l'attivazione per il personale neo-assunto oppure il ripristino password (riservato ai plessi Moda, Calzaturiero e Liceo), quindi non ho un altro modulo da proporti.<br><br>" +
+                "Se hai bisogno di altro, chiedimi pure!"
+            );
+            return;
+        }
+        m365ActivationFlowState = null;
+    }
+
+    if (isM365ActivationIntent(cleanQuery)) {
+        activeTopicContext = null;
+        waitingForFormSelection = false;
+        m365ActivationFlowState = "awaiting_new_hire";
+        rispondiBot(
+            "🆕 Per indicarti il servizio corretto, aiutami prima a verificare una cosa:<br><br>" +
+            "Sei personale <strong>docente o ATA di nuova assunzione</strong> (neo-immesso in ruolo, in assegnazione provvisoria o con contratto a tempo determinato) e <strong>non possiedi ancora</strong> un account con dominio <strong>@istitutochecchi.edu.it</strong>?<br><br>" +
+            "👉 <strong>Come rispondermi:</strong><br>" +
+            "• Scrivi <strong>1</strong> oppure <strong>Sì</strong> (es. <em>\"sono nuovo\"</em>, <em>\"sono neoassunto\"</em>, <em>\"non ho ancora l'account\"</em>)<br>" +
+            "• Scrivi <strong>2</strong> oppure <strong>No</strong> (es. <em>\"ho già le credenziali\"</em>)"
+        );
         return;
     }
 
@@ -1660,6 +1758,7 @@ function rispondiBot(testo) {
 function quickAction(id) {
     waitingForFormSelection = false;
     activeTopicContext = null;
+    m365ActivationFlowState = null;
     if (id === "MICROSOFT365") {
         waitingForFormSelection = true;
         rispondiBot(renderAllClickableForms());
@@ -1697,6 +1796,7 @@ function resetChat() {
     if (!chatBox) return;
     waitingForFormSelection = false;
     activeTopicContext = null;
+    m365ActivationFlowState = null;
     lastMatchedFaq = null;
     lastResponseIndex = -1;
     usedRandomIndices = {};
