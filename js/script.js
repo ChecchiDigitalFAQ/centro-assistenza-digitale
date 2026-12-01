@@ -488,6 +488,7 @@ let appConfig = {
     {
       "id": "BARZELLETTE",
       "type": "personali",
+      "random": true,
       "keywords": [
         "barzelletta",
         "barzellette",
@@ -497,7 +498,58 @@ let appConfig = {
       "responses": [
         "😄 Perché i computer non hanno mai caldo d'estate? Perché hanno sempre aperte tutte le finestre (Windows)! 🪟",
         "😄 Qual è il colmo per un informatico? Perdere la testa... e doverla riavviare!",
-        "😄 Il professore di matematica interroga: 'Dimmi la formula dell'area del cerchio.' E l'alunno: 'Prof, pi greco per raggio al quadrato!' Il professore: 'Ottimo! E la festa?' E l'alunno: 'Tutti al quadrato!'"
+        "😄 Il professore di matematica interroga: 'Dimmi la formula dell'area del cerchio.' E l'alunno: 'Prof, pi greco per raggio al quadrato!' Il professore: 'Ottimo! E la festa?' E l'alunno: 'Tutti al quadrato!'",
+        "😄 Un'anatra incontra un cane al parco: «Oggi fa davvero un freddo cane» gli dice.\n«Non dirmelo», le risponde, «Io ho la pelle d'oca!».",
+        "😄 Qual è il colmo per una giraffa? Essere nei guai fino al collo!",
+        "😄 Cosa fanno otto cani in mare? Un canotto!",
+        "😄 Una tartaruga sbatte la testa ed esclama: \"Speriamo non mi si formi il bernoccolo altrimenti dovrò passare la notte fuori casa!\"",
+        "😄 Una mucca dice ad un'altra mucca: \"Cos'hai?\"\nE l'altra: \"Sono preoccupata per il morbo della mucca pazza... e tu? Non sei preoccupata?\"\n\"Io? No, tanto sono un cavallo!\"",
+        "😄 Un signore disperato si confida con un amico: \"Non riesco più a trovare il mio cane!\"\n\"Hai provato a scrivere un annuncio?\"\n\"No, ma sarebbe inutile: il mio cane non sa leggere!\"",
+        "😄 Come si chiama un cane husky non particolarmente bello? Un husky-fezza!",
+        "😄 Napoli. Un rapinatore sale sull'autobus e grida: «Fermi, questa è una rapina!». Un signore si alza e dice: «Maronn' mia, che spavento: pensavo fosse 'o controllore!» *(Madonna mia, che spavento: pensavo fosse il controllore)*.",
+        "😄 In ospedale a Napoli. Il paziente al dottore: \"Dottò, ma l'operazione di appendicite è pericolosa?\". \"Macché… Solo a uno su mille succede qualcosa\". \"Dottò, a che nummero stamm?\" *(Dottore, a che numero siamo?)*.",
+        "😄 Un vigile napoletano si accosta a un automobilista fermo al semaforo rosso: \"Bravo, lei è un esempio di civiltà. Il Comune le regala 1.000 euro, cosa ne farà?\". \"Mah. Penz ca m'accatt'a patente!\" *(Penso che prenderò la patente!)*.",
+        "😄 Napoli, cantieri della metropolitana aperti da 30 anni. Un vecchietto si avvicina agli operai e chiede: \"Scusate, voi state scavando da trent'anni. Ma questa metropolitana, la state facendo o la state cercando?\".",
+        "😄 La maestra dice a un alunno: «Il tuo tema intitolato 'Il mio cane' è uguale a quello di tuo fratello, l'hai copiato?» E lui: «No maestra, è che abbiamo lo stesso cane!»",
+        "😄 Un alunno chiede alla maestra: «Maestra, posso essere punito per qualcosa che non ho fatto?». E la maestra: «Certo che no! Perché me lo chiedi?». Allora l'alunno risponde: «Perché non ho fatto i compiti!».",
+        "😄 Un millepiedi a un altro millepiedi: «Come va tuo figlio a scuola?». E l'altro: «Mah, mi sembra che la prenda un po' sottogamba, sottogamba, sottogamba...».",
+        "😄 La maestra all'alunno: «Perché hai scritto il tuo tema con una calligrafia così minuscola?», e lui: «Speravo che gli errori si vedessero di meno!».",
+        "😄 La maestra all'alunno: «Dimmi il nome di un rettile».\nE lui: «Un coccodrillo».\nLa maestra: «Bravo, ed ora dimmi il nome di un altro rettile».\nE l'alunno: «Un altro coccodrillo!»",
+        "😄 Come si chiama il postino più bravo di tutti? Franco Bollo!",
+        "😄 Quando piange un pero? Quando è dis... perato!",
+        "😄 Qual è il colmo per un condannato? Avere un freddo boia...",
+        "😄 Cosa ci fa una coppia di api sulla luna? La luna di miele!",
+        "😄 Qual è il colmo per un comico? Prendere il lavoro troppo sul serio.",
+        "😄 «Dottore, purtroppo tutte le volte che bevo il latte sento un dolore fortissimo all'occhio destro!».\n«Ha provato a togliere il cucchiaino dalla tazza?».",
+        "😄 Che cosa hanno in comune un televisore e una formica? Le antenne!",
+        "😄 Qual è la città preferita dai ragni? Mosca!",
+        "😄 Qual è la pianta più puzzolente? Quella dei piedi!",
+        "😄 Che cos'è una zebra? Un cavallo evaso dal carcere!",
+        "😄 Sapete perché il pomodoro non riesce a dormire? Perché l'insalata… russa!",
+        "😄 Qual è la nazione preferita dalle galline? Il PortoGALLO!",
+        "😄 Che cosa fa un chicco di caffè sotto la doccia? Si... Lavazza!",
+        "😄 Qual è l'auto preferita dai pinguini? La Polo!",
+        "😄 Qual è il colmo per una disoccupata? Chiamarsi Assunta.",
+        "😄 Qual è il colmo per un eschimese? Prendere delle decisioni a caldo.",
+        "😄 Qual è il colmo per un gorilla? Entrare nel Guinness dei Primati.",
+        "😄 Qual è il colmo per un'aquila reale? Essere… finta.",
+        "😄 Qual è il colmo per un cosmonauta? Avere gli occhi fuori dalle orbite.",
+        "😄 Qual è il colmo per un fotografo? Mettere a fuoco un ghiacciaio.",
+        "😄 Qual è il colmo per due divorziati americani? Essere… stati uniti.",
+        "😄 Qual è il colmo per un diavolo? Avere una vita d'inferno.",
+        "😄 Qual è il colmo per un cane? Avere una bella gatta da pelare.",
+        "😄 Qual è il colmo per una gallina? Avere la pelle d'oca!",
+        "😄 Un uomo arriva in Paradiso e inizia a fare amicizia con le altre anime. Ad un certo punto vede un signore tutto infreddolito e gli chiede:\n«Tu di che cosa sei morto?»\nE quello: «Io sono morto congelato, e tu di che cosa sei morto?»\n«Sono morto di gioia!»\n«Come sei morto di gioia? Raccontami!»\n«Sono tornato a casa dal lavoro convinto che mia moglie mi tradisse, allora ho cominciato a cercare l'amante, ho cercato sotto il letto, in bagno, in cucina, negli armadi e non ho trovato niente, allora sono morto di gioia!»\nE l'altro: «Cretino, se aprivi il congelatore a quest'ora eravamo vivi tutti e due!»",
+        "😄 Un gatto vuole mangiarsi un topo e lo bracca per diversi giorni. Dopo tanti tentativi decide di nascondersi dietro una porta e abbaia: «Bau, bau, bau».\nIl topolino, sentendo abbaiare, crede che dietro la porta ci sia un cane, così esce senza preoccuparsi e viene mangiato.\n«Ma come hai fatto?» chiede a questo punto un altro gatto.\n«Eh caro mio, oggi, se non parli almeno due lingue…»",
+        "😄 Una mattina due amici si incontrano. Il primo, che sa che l'altro è un appassionato pescatore, chiede:\n«Come mai non sei andato a pesca quest'oggi?».\n«Perché tanto non avrei preso niente».\n«Come fai a esserne certo?»\n«Ho letto l'oroscopo di oggi che diceva: 'Giornata fortunata per i pesci'!»",
+        "😄 Il piccolo Luca sta facendo i compiti e ad un certo punto chiede alla mamma: «Mamma, mamma, ma dov'è la Macedonia?». E la mamma: «Ma nel frigo, come sempre!».",
+        "😄 Due amiche s'incontrano in palestra.\n\"Ciao Sandra, come stai? Come procede la dieta?\"\n\"Guarda Anna, proprio stamattina ho perso 2500 calorie!\"\n\"Caspita, e come hai fatto?\"\n\"Ho dimenticato la torta nel forno!\"",
+        "😄 \"Roberto, 'io dormo' che tempo è?\" \"Notte fonda maestra!\"",
+        "😄 \"Pierino, fammi un esempio di frase semplice\". \"Il cane abbaia vicino al parco\". \"Pierino, dovrebbe essere un po' più corta\". \"Bau, bau\".",
+        "😄 Il maestro interroga: \"Giovanni, dimmi l'indicativo del verbo camminare\". \"Io cammino... tu cammini... egli cammina...\". \"Un po' più veloce Giovanni!\" \"Io corro, tu corri, egli corre!\".",
+        "😄 La maestra interroga la classe: \"Bambini, è più lontana la Cina o la Luna?\". Dall'ultimo banco risponde una voce: \"La Cina maestra! Infatti la Luna si vede, la Cina no!\"",
+        "😄 Due amiche si lamentano tra loro. \"I miei genitori stanno diventando sempre più insopportabili\". \"Non parlarmene. Mio padre dice che quest'anno non vuole più fare i compiti per me...\"",
+        "😄 Un bambino si lamenta con la mamma: \"Mamma, aiuto! La scuola è troppo massacrante, non ci voglio andare più!\". \"Non esagerare! Di scuola non è mai morto nessuno!\". \"Può essere... però non voglio essere io il primo!\""
       ]
     },
     {
@@ -577,17 +629,17 @@ const ambiguousConcepts = [
       {
         label: "Il vicepreside (Prof. Francesco Donato)",
         faqId: "VICEPRESIDE_M",
-        matchWords: ["donato", "francesco", "uomo", "maschio", "lui", "il"]
+        matchWords: ["donato", "francesco", "uomo", "maschio", "lui", "il", "primo", "1"]
       },
       {
         label: "La vicepreside (Prof.ssa Nella Frediani)",
         faqId: "VICEPRESIDE_F",
-        matchWords: ["frediani", "nella", "donna", "femmina", "lei", "la"]
+        matchWords: ["frediani", "nella", "donna", "femmina", "lei", "la", "altra", "seconda", "2"]
       },
       {
         label: "Entrambi i collaboratori della Dirigente",
         faqId: "COLLABORATORI_DIRIGENTE",
-        matchWords: ["entrambi", "tutti", "due", "tutti e due"]
+        matchWords: ["entrambi", "tutti", "due", "tutti e due", "3"]
       }
     ]
   },
@@ -598,21 +650,23 @@ const ambiguousConcepts = [
       {
         label: "I collaboratori della Dirigente Scolastica (vicepresidenza)",
         faqId: "COLLABORATORI_DIRIGENTE",
-        matchWords: ["dirigente", "preside", "vicepreside", "vice preside", "vicario", "docenti", "ufficio"]
+        matchWords: ["dirigente", "preside", "vicepreside", "vice preside", "vicario", "docenti", "ufficio", "1"]
       },
       {
         label: "I collaboratori scolastici (personale ATA)",
         faqId: "COLLABORATORI_SCOLASTICI",
-        matchWords: ["scolastici", "scolastico", "ata", "bidelli", "bidello", "ausiliari", "portineria"]
+        matchWords: ["scolastici", "scolastico", "ata", "bidelli", "bidello", "ausiliari", "portineria", "2"]
       }
     ]
   }
 ];
 
 let waitingForFormSelection = false;
-let clarificationState = null; // { candidates: [], originalQuery: "", isConceptSelection: false }
+// Memoria persistente dell'argomento attivo ("filo logico") finché l'utente non cambia discorso
+let activeTopicContext = null; // { candidates: [], awaitingChoice: true/false, topicLabel: "" }
 let lastMatchedFaq = null;
 let lastResponseIndex = -1;
+let usedRandomIndices = {}; // Tiene traccia delle barzellette già raccontate nella sessione
 
 function getFaqResponse(faq) {
     if (!lastMatchedFaq || lastMatchedFaq.id !== faq.id) {
@@ -624,6 +678,27 @@ function getFaqResponse(faq) {
         lastResponseIndex = 0;
         return faq.responses[0];
     }
+
+    // Modalità random senza ripetizioni finché non sono state usate tutte (es. barzellette)
+    if (faq.random) {
+        if (!usedRandomIndices[faq.id] || usedRandomIndices[faq.id].length >= faq.responses.length) {
+            usedRandomIndices[faq.id] = lastResponseIndex >= 0 ? [lastResponseIndex] : [];
+        }
+        const availableIndices = faq.responses
+            .map((_, idx) => idx)
+            .filter(idx => !usedRandomIndices[faq.id].includes(idx));
+
+        const pool = availableIndices.length > 0
+            ? availableIndices
+            : faq.responses.map((_, idx) => idx);
+
+        const randomPick = pool[Math.floor(Math.random() * pool.length)];
+        usedRandomIndices[faq.id].push(randomPick);
+        lastResponseIndex = randomPick;
+        return faq.responses[randomPick];
+    }
+
+    // Rotazione sequenziale per le altre FAQ multi-risposta
     let nextIndex = (lastResponseIndex + 1) % faq.responses.length;
     lastResponseIndex = nextIndex;
     return faq.responses[nextIndex];
@@ -800,7 +875,7 @@ function findFormTitleWithoutPrefix(cleanQuery) {
 }
 
 // =========================================================================
-// HELPER UNIVERSALI PER DISAMBIGUAZIONE E RICERCA FAQ NON-FORM
+// HELPER UNIVERSALI PER DISAMBIGUAZIONE, FILO LOGICO E RICERCA FAQ NON-FORM
 // =========================================================================
 
 function normalizeBasic(str) {
@@ -835,6 +910,39 @@ function getFaqShortLabel(faq) {
     return cleanText.length > 85 ? cleanText.substring(0, 82) + "..." : cleanText;
 }
 
+function resolveFromContextCandidates(cleanQuery, candidates) {
+    // 1. Scelta numerica ("1", "2", "3", ecc.)
+    const numMatch = cleanQuery.match(/^(\d+)$/);
+    if (numMatch) {
+        const chosenIdx = parseInt(numMatch[1], 10) - 1;
+        return { item: candidates[chosenIdx] || null, outOfRangeNumber: !candidates[chosenIdx] };
+    }
+
+    // 2. Scelta tramite parole chiave/follow-up (es. "entrambi", "donato", "frediani", "e l'altra", "lui", "lei")
+    const queryNorm = normalizeFormText(cleanQuery);
+    const tokens = queryNorm.split(" ").filter(w => w.length >= 2);
+    if (tokens.length === 0) return { item: null, outOfRangeNumber: false };
+
+    const narrowed = candidates.filter(item => {
+        if (item.label) {
+            const pool = normalizeFormText(`${item.label} ${(item.matchWords || []).join(" ")}`);
+            return tokens.some(t => {
+                const rx = new RegExp(`(^|\\s)${t}($|\\s)`);
+                return rx.test(pool);
+            });
+        } else {
+            const pool = normalizeFormText(`${item.keywords.join(" ")} ${item.responses[0]}`);
+            return tokens.some(t => pool.includes(t));
+        }
+    });
+
+    if (narrowed.length === 1) {
+        return { item: narrowed[0], outOfRangeNumber: false };
+    }
+
+    return { item: null, outOfRangeNumber: false };
+}
+
 function checkAmbiguousConcept(cleanQuery) {
     const normalizedWords = normalizeFormText(cleanQuery).split(" ");
     for (let concept of ambiguousConcepts) {
@@ -842,7 +950,10 @@ function checkAmbiguousConcept(cleanQuery) {
         if (!hasTrigger) continue;
 
         const matchedOption = concept.options.find(opt =>
-            opt.matchWords.some(mw => normalizeFormText(cleanQuery).includes(mw))
+            opt.matchWords.some(mw => {
+                const rx = new RegExp(`(^|\\s)${mw}($|\\s)`);
+                return rx.test(normalizeFormText(cleanQuery));
+            })
         );
 
         if (matchedOption) {
@@ -928,7 +1039,7 @@ function processUserQuery(query) {
     const paroleChiusura = ["niente", "nulla", "grazie", "no grazie", "no va bene cosi", "va bene cosi", "ok", "addio"];
     if (paroleChiusura.includes(cleanQuery)) {
         waitingForFormSelection = false;
-        clarificationState = null;
+        activeTopicContext = null;
         rispondiBot("👋 Spero di esserti stato utile. Quando vuoi sono sempre pronto a fornirti nuove informazioni sui servizi dell'IIS \"Arturo Checchi\"!");
         return;
     }
@@ -938,6 +1049,23 @@ function processUserQuery(query) {
     // =====================================================================
     const comandiAncora = ["ancora", "un'altra", "un altra", "un altro", "altra", "altro", "di nuovo", "raccontane un'altra", "dimmene un'altra", "dimmene un altro"];
     if (comandiAncora.includes(cleanQuery)) {
+        // Se c'è un contesto attivo con più opzioni (es. vicepresidi) e l'utente dice "l'altra" / "altro"
+        if (activeTopicContext && activeTopicContext.candidates && activeTopicContext.candidates.length > 1) {
+            const { item } = resolveFromContextCandidates(cleanQuery, activeTopicContext.candidates);
+            if (item) {
+                if (item.faqId) {
+                    const foundFaq = appConfig.faqs.find(f => f.id === item.faqId);
+                    if (foundFaq) {
+                        rispondiBot(getFaqResponse(foundFaq));
+                        return;
+                    }
+                } else if (item.responses) {
+                    rispondiBot(getFaqResponse(item));
+                    return;
+                }
+            }
+        }
+        // Se invece l'utente stava leggendo barzellette o indovinelli
         if (lastMatchedFaq && lastMatchedFaq.responses && lastMatchedFaq.responses.length > 1) {
             rispondiBot(getFaqResponse(lastMatchedFaq));
             return;
@@ -948,40 +1076,28 @@ function processUserQuery(query) {
     }
 
     // =====================================================================
-    // 0. GESTIONE CHIARIMENTO IN CORSO (RESTRINGIMENTO DEL CAMPO)
+    // 0. GESTIONE FILO LOGICO / CONTESTO ATTIVO (ANCHE DOPO UNA PRIMA SCELTA)
     // =====================================================================
-    if (clarificationState) {
-        const currentState = clarificationState;
-        clarificationState = null;
-
-        const negazioni = ["no", "nessuno", "nessuna", "altro", "tutt altro", "non e questo", "non e quello", "nessuna di queste"];
+    if (activeTopicContext && activeTopicContext.candidates && activeTopicContext.candidates.length > 0) {
+        const negazioni = ["no", "nessuno", "nessuna", "tutt altro", "non e questo", "non e quello", "nessuna di queste"];
         if (negazioni.some(neg => cleanQuery === neg || cleanQuery.startsWith(neg + " "))) {
+            activeTopicContext = null;
             rispondiBot("🤖 Ho capito! Allora al momento non sono in grado di offrire una risposta a quella specifica domanda. Se vuoi, chiedimi pure altro sull'istituto o digita <strong>form</strong> per i moduli digitali.");
             return;
         }
 
-        const numMatch = cleanQuery.match(/^(\d+)$/);
-        let selectedItem = null;
-        if (numMatch) {
-            const chosenIdx = parseInt(numMatch[1], 10) - 1;
-            selectedItem = currentState.candidates[chosenIdx] || null;
-        } else {
-            const tokens = normalizeFormText(cleanQuery).split(" ").filter(w => w.length > 2);
-            const narrowed = currentState.candidates.filter(item => {
-                if (item.label) {
-                    const pool = normalizeFormText(`${item.label} ${(item.matchWords || []).join(" ")}`);
-                    return tokens.length > 0 && tokens.some(t => pool.includes(t));
-                } else {
-                    const pool = normalizeFormText(`${item.keywords.join(" ")} ${item.responses[0]}`);
-                    return tokens.length > 0 && tokens.some(t => pool.includes(t));
-                }
-            });
-            if (narrowed.length === 1) {
-                selectedItem = narrowed[0];
-            }
+        const { item: selectedItem, outOfRangeNumber } = resolveFromContextCandidates(cleanQuery, activeTopicContext.candidates);
+
+        if (outOfRangeNumber) {
+            rispondiBot(`🔢 Hai inserito un numero non valido per l'elenco precedente: scegli un numero compreso tra <strong>1</strong> e <strong>${activeTopicContext.candidates.length}</strong>, oppure dimmi se cercavi altro.`);
+            return;
         }
 
         if (selectedItem) {
+            // Mantiene attivo il filo logico dell'argomento (awaitingChoice = false) così se l'utente
+            // subito dopo scrive "3" o "e l'altra?" o "entrambi" Arturo ricorda ancora di cosa si parlava
+            activeTopicContext.awaitingChoice = false;
+
             if (selectedItem.faqId) {
                 const foundFaq = appConfig.faqs.find(f => f.id === selectedItem.faqId);
                 if (foundFaq) {
@@ -996,12 +1112,19 @@ function processUserQuery(query) {
             }
         }
 
-        const isFormRequest = /^(form|modulo|moduli)\b/.test(cleanQuery) || ["form", "lista form", "elenco form", "moduli"].includes(cleanQuery);
-        const directNewCheck = findNonFormFaqMatches(cleanQuery);
-        if (!isFormRequest && directNewCheck.exactMatches.length === 0) {
-            rispondiBot("🤖 Non avendo ricevuto un riferimento preciso tra le opzioni, preferisco non darti una risposta sbagliata: al momento non sono in grado di rispondere a questa specifica domanda.");
-            return;
+        // Se stavamo aspettando obbligatoriamente una risposta al chiarimento e l'utente non ha avviato un nuovo argomento netto
+        if (activeTopicContext.awaitingChoice) {
+            const isFormRequest = /^(form|modulo|moduli)\b/.test(cleanQuery) || ["form", "lista form", "elenco form", "moduli"].includes(cleanQuery);
+            const directNewCheck = findNonFormFaqMatches(cleanQuery);
+            if (!isFormRequest && directNewCheck.exactMatches.length === 0) {
+                activeTopicContext = null;
+                rispondiBot("🤖 Non avendo ricevuto un riferimento preciso tra le opzioni, preferisco non darti una risposta sbagliata: al momento non sono in grado di rispondere a questa specifica domanda.");
+                return;
+            }
         }
+
+        // L'utente sta cambiando argomento: chiudiamo il vecchio filo logico e proseguiamo
+        activeTopicContext = null;
     }
 
     // =====================================================================
@@ -1064,7 +1187,7 @@ function processUserQuery(query) {
     }
 
     // =====================================================================
-    // 3. OROLOGIO, DIZIONARIO E CALCOLI MATEMATICI
+    // 3. OROLOGIO, DIZIONARIO E CALCOLI MATEMATICI (SOLO CON OPERATORI REALI)
     // =====================================================================
     if (cleanQuery.includes("che ora e") || cleanQuery === "ora" || cleanQuery.includes("orario attuale")) {
         const now = new Date();
@@ -1088,7 +1211,7 @@ function processUserQuery(query) {
         return;
     }
 
-    // ==================== REINTEGRO CALCOLI MATEMATICI ====================
+    // ==================== CALCOLI MATEMATICI ====================
     if (cleanQuery.includes("radice quadrata") || cleanQuery.includes("radice")) {
         let num = parseFloat(cleanQuery.replace(/[^0-9.]/g, ""));
         if (!isNaN(num)) {
@@ -1098,8 +1221,10 @@ function processUserQuery(query) {
         }
     }
 
+    // Scatta SOLO se è presente almeno un operatore matematico (+, -, *, /, parentesi), mai su un numero isolato
     let mathRegex = /^[\d\s\+\-\*\/\(\)\.]+$/;
-    if (mathRegex.test(cleanQuery) && /\d/.test(cleanQuery)) {
+    const hasMathOperator = /[\+\-\*\/\(\)]/.test(cleanQuery);
+    if (hasMathOperator && mathRegex.test(cleanQuery) && /\d/.test(cleanQuery)) {
         try {
             let calcoloRisultato = Function('"use strict";return (' + cleanQuery + ')')();
             if (!isNaN(calcoloRisultato) && isFinite(calcoloRisultato)) {
@@ -1140,10 +1265,10 @@ function processUserQuery(query) {
     }
 
     if (exactMatches.length > 1) {
-        clarificationState = {
+        activeTopicContext = {
             candidates: exactMatches,
-            originalQuery: cleanQuery,
-            isConceptSelection: false
+            awaitingChoice: true,
+            topicLabel: cleanQuery
         };
         rispondiBot(buildClarificationPrompt(exactMatches));
         return;
@@ -1156,10 +1281,10 @@ function processUserQuery(query) {
             return;
         }
         if (conceptCheck.concept) {
-            clarificationState = {
+            activeTopicContext = {
                 candidates: conceptCheck.concept.options,
-                originalQuery: cleanQuery,
-                isConceptSelection: true
+                awaitingChoice: true,
+                topicLabel: cleanQuery
             };
             let promptHtml = `${conceptCheck.concept.question}:<br><br>`;
             conceptCheck.concept.options.forEach((opt, idx) => {
@@ -1172,12 +1297,17 @@ function processUserQuery(query) {
     }
 
     if (partialMatches.length >= 1) {
-        clarificationState = {
+        activeTopicContext = {
             candidates: partialMatches.slice(0, 4),
-            originalQuery: cleanQuery,
-            isConceptSelection: false
+            awaitingChoice: true,
+            topicLabel: cleanQuery
         };
         rispondiBot(buildClarificationPrompt(partialMatches.slice(0, 4)));
+        return;
+    }
+
+    if (/^\d+$/.test(cleanQuery)) {
+        rispondiBot(`🔢 Hai digitato il numero <strong>${query}</strong>, ma al momento non ci sono elenchi numerati aperti tra cui scegliere.<br>Scrivimi pure la tua domanda oppure digita <strong>form</strong> per i moduli digitali!`);
         return;
     }
 
@@ -1196,7 +1326,7 @@ function rispondiBot(testo) {
 
 function quickAction(id) {
     waitingForFormSelection = false;
-    clarificationState = null;
+    activeTopicContext = null;
     if (id === "MICROSOFT365") {
         waitingForFormSelection = true;
         rispondiBot(renderAllClickableForms());
@@ -1233,9 +1363,10 @@ function resetChat() {
     const chatBox = document.getElementById("chat-messages");
     if (!chatBox) return;
     waitingForFormSelection = false;
-    clarificationState = null;
+    activeTopicContext = null;
     lastMatchedFaq = null;
     lastResponseIndex = -1;
+    usedRandomIndices = {};
     chatBox.innerHTML = `<div class="message bot-message"><div class="message-avatar"><i class="fa-solid fa-robot"></i></div><div class="message-content">👋 Ciao! Sono <strong>Arturo</strong>, il tuo assistente virtuale ufficiale dell'IIS \"Arturo Checchi\".<br><br>Conversazione riavviata! Come posso aiutarti oggi?</div></div>`;
 }
 
