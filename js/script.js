@@ -741,7 +741,7 @@ function getFaqResponse(faq) {
 }
 
 // =========================================================================
-// VOCABOLARIO ESTESO VIA WIKIZIONARIO ITALIANO (FALLBACK SICURO)
+// VOCABOLARIO ESTESO VIA WIKIZIONARIO & WIKIPEDIA ITALIANO (API MEDIAWIKI CORS-SAFE)
 // =========================================================================
 
 function estraiTermineDaDomanda(cleanQuery) {
@@ -749,6 +749,7 @@ function estraiTermineDaDomanda(cleanQuery) {
         .replace(/^(cosa|che cosa|che|qual e|quale|dimmi|dirmi|spiegami|vorrei sapere)\s+(significa|significhi|vuol dire|e|sono|la definizione di|il significato di)\s+/i, "")
         .replace(/^(definizione di|significato di|vocabolario|termine|parola)\s+/i, "")
         .replace(/\b(il|lo|la|l'|i|gli|le|un|uno|una|un')\b/gi, " ")
+        .replace(/[?.,!;:"'()]/g, " ")
         .replace(/\s+/g, " ")
         .trim();
 
@@ -757,52 +758,53 @@ function estraiTermineDaDomanda(cleanQuery) {
 }
 
 async function cercaDefinizioneWikizionario(termine) {
-    const lemma = (termine || "").toLowerCase().trim();
+    const lemma = (termine || "")
+        .toLowerCase()
+        .replace(/[?.,!;:"'()]/g, "")
+        .trim();
     if (!lemma || lemma.length < 2) return null;
 
-    try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 3500);
+    const fonti = [
+        { nome: "Wikizionario", baseUrl: "https://it.wiktionary.org/w/api.php" },
+        { nome: "Wikipedia", baseUrl: "https://it.wikipedia.org/w/api.php" }
+    ];
 
-        const varianti = [lemma];
-        const capitalizzata = lemma.charAt(0).toUpperCase() + lemma.slice(1);
-        if (capitalizzata !== lemma) varianti.push(capitalizzata);
-
-        for (const titolo of varianti) {
-            const url = `https://it.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(titolo)}`;
-            const res = await fetch(url, { signal: controller.signal });
+    for (const fonte of fonti) {
+        try {
+            const url = `${fonte.baseUrl}?action=query&format=json&origin=*&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=${encodeURIComponent(lemma)}`;
+            const res = await fetch(url);
             if (!res.ok) continue;
 
             const data = await res.json();
-            const sezioniIt = data && Array.isArray(data.it) ? data.it : [];
+            const pages = data && data.query && data.query.pages ? data.query.pages : null;
+            if (!pages) continue;
 
-            for (const sezione of sezioniIt) {
-                if (!Array.isArray(sezione.definitions)) continue;
-                for (const defObj of sezione.definitions) {
-                    const testoPulito = (defObj.definition || "")
-                        .replace(/<[^>]*>?/gm, " ")
-                        .replace(/&quot;/g, '"')
-                        .replace(/&#39;/g, "'")
-                        .replace(/&amp;/g, "&")
-                        .replace(/&lt;/g, "<")
-                        .replace(/&gt;/g, ">")
-                        .replace(/\s+/g, " ")
-                        .trim();
+            const pageId = Object.keys(pages)[0];
+            if (!pageId || pageId === "-1") continue;
 
-                    if (testoPulito.length >= 6) {
-                        clearTimeout(timeoutId);
-                        const posLabel = sezione.partOfSpeech ? ` <em>(${sezione.partOfSpeech})</em>` : "";
-                        return `📖 **${capitalizzata}**${posLabel}: ${testoPulito}<br><br><small>Fonte: Wikizionario (voce consultata automaticamente)</small>`;
-                    }
-                }
+            const page = pages[pageId];
+            const estratto = (page.extract || "")
+                .replace(/\n+/g, " ")
+                .replace(/\s+/g, " ")
+                .trim();
+
+            if (estratto.length >= 15) {
+                const titolo = page.title
+                    ? page.title.charAt(0).toUpperCase() + page.title.slice(1)
+                    : lemma.charAt(0).toUpperCase() + lemma.slice(1);
+
+                const testoBreve = estratto.length > 380
+                    ? estratto.substring(0, 377).replace(/\s+\S*$/, "") + "..."
+                    : estratto;
+
+                return `📖 **${titolo}:** ${testoBreve}<br><br><small>Fonte: ${fonte.nome} (voce consultata automaticamente)</small>`;
             }
+        } catch (err) {
+            // Prosegue sulla fonte successiva senza bloccare la chat
         }
-
-        clearTimeout(timeoutId);
-        return null;
-    } catch (err) {
-        return null;
     }
+
+    return null;
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -1314,7 +1316,7 @@ async function processUserQuery(query) {
     }
 
     // =====================================================================
-    // 3. OROLOGIO, DIZIONARIO (+ WIKIZIONARIO) E CALCOLI MATEMATICI
+    // 3. OROLOGIO, DIZIONARIO (+ WIKIZIONARIO/WIKIPEDIA) E CALCOLI MATEMATICI
     // =====================================================================
     if (cleanQuery.includes("che ora e") || cleanQuery === "ora" || cleanQuery.includes("orario attuale")) {
         const now = new Date();
