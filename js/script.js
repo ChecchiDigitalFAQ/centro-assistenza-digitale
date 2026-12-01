@@ -72,7 +72,7 @@ let appConfig = {
     "borghesia": "📖 **Borghesia:** Classe sociale nata nel Medioevo nei borghi, composta originariamente da mercanti, artigiani e professionisti.",
     "capitalismo": "📖 **Capitalismo:** Sistema economico basato sulla proprietà privata dei mezzi di produzione e sulla libera concorrenza.",
     "civilta": "📖 **Civiltà:** Complesso delle manifestazioni materiali, spirituali, artistiche e sociali di un popolo in una data epoca.",
-    "colonialismo": "📖 **Colonialismo:** Politica di conquista e sfruttamento economico di territori esterni da parte una potenza.",
+    "colonialismo": "📖 **Colonialismo:** Politica di conquista e sfruttamento economico di territori esterni da parte di una potenza.",
     "comunismo": "📖 **Comunismo:** Teoria e movimento politico-sociale che auspica l'abolizione della proprietà privata e la gestione collettiva.",
     "crociata": "📖 **Crociata:** Spedizione militare e religiosa promossa dalla Chiesa medievale per liberare la Terra Santa.",
     "dittatura": "📖 **Dittatura:** Regime politico in cui il potere è concentrato nelle mani di un solo individuo o gruppo senza limiti.",
@@ -571,6 +571,27 @@ let appConfig = {
  */
 const ambiguousConcepts = [
   {
+    triggers: ["vicepreside"],
+    question: "🤔 Nell'istituto ci sono due collaboratori della Dirigente Scolastica (vicepresidi). Aiutami a restringere la ricerca: intendi",
+    options: [
+      {
+        label: "Il vicepreside (Prof. Francesco Donato)",
+        faqId: "VICEPRESIDE_M",
+        matchWords: ["donato", "francesco", "uomo", "maschio", "lui", "il"]
+      },
+      {
+        label: "La vicepreside (Prof.ssa Nella Frediani)",
+        faqId: "VICEPRESIDE_F",
+        matchWords: ["frediani", "nella", "donna", "femmina", "lei", "la"]
+      },
+      {
+        label: "Entrambi i collaboratori della Dirigente",
+        faqId: "COLLABORATORI_DIRIGENTE",
+        matchWords: ["entrambi", "tutti", "due", "tutti e due"]
+      }
+    ]
+  },
+  {
     triggers: ["collaboratore", "collaboratori", "collaboratrice", "collaboratrici"],
     question: "🤔 Con il termine <strong>collaboratori</strong> in ambito scolastico puoi riferirti a figure diverse. Aiutami a restringere la ricerca: intendi",
     options: [
@@ -581,7 +602,7 @@ const ambiguousConcepts = [
       },
       {
         label: "I collaboratori scolastici (personale ATA)",
-        faqId: "COLLABORATORI_SCOLASTICI", // Se non presente nelle FAQ, Arturo rinuncerà con trasparenza
+        faqId: "COLLABORATORI_SCOLASTICI",
         matchWords: ["scolastici", "scolastico", "ata", "bidelli", "bidello", "ausiliari", "portineria"]
       }
     ]
@@ -803,7 +824,6 @@ function checkAmbiguousConcept(cleanQuery) {
         const hasTrigger = concept.triggers.some(t => normalizedWords.includes(t));
         if (!hasTrigger) continue;
 
-        // Se l'utente ha già inserito parole che identificano chiaramente una delle opzioni, la risolve subito
         const matchedOption = concept.options.find(opt =>
             opt.matchWords.some(mw => normalizeFormText(cleanQuery).includes(mw))
         );
@@ -819,7 +839,6 @@ function checkAmbiguousConcept(cleanQuery) {
             }
         }
 
-        // Altrimenti restituisce il concetto da chiarire
         return { concept };
     }
     return null;
@@ -857,7 +876,6 @@ function findNonFormFaqMatches(cleanQuery) {
             continue;
         }
 
-        // Controllo corrispondenza parziale solo se ci sono almeno 2 parole significative in comune (o 1 parola specifica >= 6 lettere)
         if (queryTokens.length > 0) {
             const faqPool = normalizeFormText(`${faq.keywords.join(" ")} ${faq.responses[0]}`);
             const matchingTokens = queryTokens.filter(t => {
@@ -911,14 +929,12 @@ function processUserQuery(query) {
             return;
         }
 
-        // Selezione tramite numero ("1", "2", ecc.)
         const numMatch = cleanQuery.match(/^(\d+)$/);
         let selectedItem = null;
         if (numMatch) {
             const chosenIdx = parseInt(numMatch[1], 10) - 1;
             selectedItem = currentState.candidates[chosenIdx] || null;
         } else {
-            // Selezione tramite parole chiave nella risposta di chiarimento
             const tokens = normalizeFormText(cleanQuery).split(" ").filter(w => w.length > 2);
             const narrowed = currentState.candidates.filter(item => {
                 if (item.label) {
@@ -949,8 +965,6 @@ function processUserQuery(query) {
             }
         }
 
-        // Se l'utente ha cambiato completamente argomento (es. chiede un form o una FAQ esatta), prosegue sotto;
-        // altrimenti rinuncia con trasparenza senza indovinare
         const isFormRequest = /^(form|modulo|moduli)\b/.test(cleanQuery) || ["form", "lista form", "elenco form", "moduli"].includes(cleanQuery);
         const directNewCheck = findNonFormFaqMatches(cleanQuery);
         if (!isFormRequest && directNewCheck.exactMatches.length === 0) {
@@ -1019,7 +1033,7 @@ function processUserQuery(query) {
     }
 
     // =====================================================================
-    // 3. OROLOGIO, DIZIONARIO, PAROLA SINGOLA E CALCOLI MATEMATICI
+    // 3. OROLOGIO, DIZIONARIO E CALCOLI MATEMATICI
     // =====================================================================
     if (cleanQuery.includes("che ora e") || cleanQuery === "ora" || cleanQuery.includes("orario attuale")) {
         const now = new Date();
@@ -1040,17 +1054,6 @@ function processUserQuery(query) {
         if (!trovatoDizionario) {
             rispondiBot("🤖 Al momento questo termine mi è ancora sconosciuto, ma ho registrato la tua richiesta: a breve lo avrò inserito nel mio dizionario!");
         }
-        return;
-    }
-
-    const parole = cleanQuery.split(" ");
-    if (parole.length === 1) {
-        if (["ciao", "salve", "buongiorno", "buonasera"].includes(cleanQuery)) {
-            let faqSaluto = appConfig.faqs.find(f => f.id === "SALUTO");
-            if (faqSaluto) { rispondiBot(faqSaluto.responses[0]); return; }
-        }
-        if (appConfig.dictionary[cleanQuery]) { rispondiBot(appConfig.dictionary[cleanQuery]); return; }
-        rispondiBot(`🤔 Hai digitato la parola singola <strong>"${query}"</strong>.<br>Necessiti del form per la richiesta o desideri conoscere informazioni generali su questo argomento? Per favore, prova a formulare una richiesta più mirata (es. 'form fotocopie' o 'orario segreteria').`);
         return;
     }
 
@@ -1078,6 +1081,12 @@ function processUserQuery(query) {
     }
     // ======================================================================
 
+    const parole = cleanQuery.split(" ");
+    if (parole.length === 1 && appConfig.dictionary[cleanQuery]) {
+        rispondiBot(appConfig.dictionary[cleanQuery]);
+        return;
+    }
+
     // =====================================================================
     // 4. TITOLO FORM SCRITTO SENZA ANTEPORRE LA PAROLA "FORM"
     // =====================================================================
@@ -1094,13 +1103,11 @@ function processUserQuery(query) {
     // =====================================================================
     const { exactMatches, partialMatches } = findNonFormFaqMatches(cleanQuery);
 
-    // A. Se la domanda è già chiara e corrisponde univocamente a una FAQ (es. "chi è il vicepreside?", "chi è la vicepreside?", "chi sono i collaboratori della dirigente?"), risponde subito e si ferma lì
     if (exactMatches.length === 1) {
         rispondiBot(exactMatches[0].responses[0]);
         return;
     }
 
-    // B. Se la domanda tocca più FAQ esatte -> restringe il campo chiedendo chiarimento
     if (exactMatches.length > 1) {
         clarificationState = {
             candidates: exactMatches,
@@ -1111,7 +1118,6 @@ function processUserQuery(query) {
         return;
     }
 
-    // C. Controllo concetti scolastici ambigui (es. "collaboratore" / "collaboratori" senza specificare se della Dirigente o ATA)
     const conceptCheck = checkAmbiguousConcept(cleanQuery);
     if (conceptCheck) {
         if (conceptCheck.resolvedText) {
@@ -1134,7 +1140,6 @@ function processUserQuery(query) {
         }
     }
 
-    // D. Se ci sono solo corrispondenze parziali -> prova a restringere il campo prima di rinunciare
     if (partialMatches.length >= 1) {
         clarificationState = {
             candidates: partialMatches.slice(0, 4),
@@ -1145,7 +1150,11 @@ function processUserQuery(query) {
         return;
     }
 
-    // E. Nessun indizio concreto -> Arturo rinuncia in modo trasparente senza sparare risposte a caso
+    if (parole.length === 1) {
+        rispondiBot(`🤔 Hai digitato la parola singola <strong>"${query}"</strong>, ma al momento non ho informazioni dirette su questo termine.<br>Prova a formulare una domanda più specifica (es. <em>'chi è il vicepreside'</em>, <em>'orario segreteria'</em> o <em>'form fotocopie'</em>).`);
+        return;
+    }
+
     rispondiBot("🤖 Al momento non sono in grado di offrire una risposta a questa specifica domanda. Ti ricordo che <strong>Arturo non è un'intelligenza artificiale</strong>, ma un assistente virtuale programmato per darti informazioni precise sul nostro istituto.<br><br>Prova a riformulare la richiesta oppure chiedimi informazioni sui servizi dell'IIS \"Arturo Checchi\" (ad esempio digitando <strong>form</strong> per i moduli digitali)!");
 }
 
