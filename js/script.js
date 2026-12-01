@@ -704,6 +704,73 @@ function getFaqResponse(faq) {
     return faq.responses[nextIndex];
 }
 
+// =========================================================================
+// VOCABOLARIO ESTESO VIA WIKIZIONARIO ITALIANO (FALLBACK SICURO)
+// =========================================================================
+
+function estraiTermineDaDomanda(cleanQuery) {
+    const ripulita = cleanQuery
+        .replace(/^(cosa|che cosa|che|qual e|quale|dimmi|dirmi|spiegami|vorrei sapere)\s+(significa|significhi|vuol dire|e|sono|la definizione di|il significato di)\s+/i, "")
+        .replace(/^(definizione di|significato di|vocabolario|termine|parola)\s+/i, "")
+        .replace(/\b(il|lo|la|l'|i|gli|le|un|uno|una|un')\b/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    const parti = ripulita.split(" ").filter(Boolean);
+    return parti.length > 0 ? parti[parti.length - 1] : cleanQuery;
+}
+
+async function cercaDefinizioneWikizionario(termine) {
+    const lemma = (termine || "").toLowerCase().trim();
+    if (!lemma || lemma.length < 2) return null;
+
+    try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 3500);
+
+        // Prova prima il lemma esatto, poi eventualmente la forma con iniziale maiuscola
+        const varianti = [lemma];
+        const capitalizzata = lemma.charAt(0).toUpperCase() + lemma.slice(1);
+        if (capitalizzata !== lemma) varianti.push(capitalizzata);
+
+        for (const titolo of varianti) {
+            const url = `https://it.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(titolo)}`;
+            const res = await fetch(url, { signal: controller.signal });
+            if (!res.ok) continue;
+
+            const data = await res.json();
+            const sezioniIt = data && Array.isArray(data.it) ? data.it : [];
+
+            for (const sezione of sezioniIt) {
+                if (!Array.isArray(sezione.definitions)) continue;
+                for (const defObj of sezione.definitions) {
+                    const testoPulito = (defObj.definition || "")
+                        .replace(/<[^>]*>?/gm, " ")
+                        .replace(/&quot;/g, '"')
+                        .replace(/&#39;/g, "'")
+                        .replace(/&amp;/g, "&")
+                        .replace(/&lt;/g, "<")
+                        .replace(/&gt;/g, ">")
+                        .replace(/\s+/g, " ")
+                        .trim();
+
+                    if (testoPulito.length >= 6) {
+                        clearTimeout(timeoutId);
+                        const posLabel = sezione.partOfSpeech ? ` <em>(${sezione.partOfSpeech})</em>` : "";
+                        return `📖 **${capitalizzata}**${posLabel}: ${testoPulito}<br><br><small>Fonte: Wikizionario (voce consultata automaticamente)</small>`;
+                    }
+                }
+            }
+        }
+
+        clearTimeout(timeoutId);
+        return null;
+    } catch (err) {
+        // In caso di offline, blocco rete o timeout non solleva errori e lascia il fallback pulito
+        return null;
+    }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     initApp();
     startClock();
@@ -1032,7 +1099,7 @@ function buildClarificationPrompt(candidates) {
 
 // =========================================================================
 
-function processUserQuery(query) {
+async function processUserQuery(query) {
     let cleanQuery = normalizeBasic(query);
     if (cleanQuery === "") return;
 
@@ -1049,7 +1116,6 @@ function processUserQuery(query) {
     // =====================================================================
     const comandiAncora = ["ancora", "un'altra", "un altra", "un altro", "altra", "altro", "di nuovo", "raccontane un'altra", "dimmene un'altra", "dimmene un altro"];
     if (comandiAncora.includes(cleanQuery)) {
-        // Se c'è un contesto attivo con più opzioni (es. vicepresidi) e l'utente dice "l'altra" / "altro"
         if (activeTopicContext && activeTopicContext.candidates && activeTopicContext.candidates.length > 1) {
             const { item } = resolveFromContextCandidates(cleanQuery, activeTopicContext.candidates);
             if (item) {
@@ -1065,7 +1131,6 @@ function processUserQuery(query) {
                 }
             }
         }
-        // Se invece l'utente stava leggendo barzellette o indovinelli
         if (lastMatchedFaq && lastMatchedFaq.responses && lastMatchedFaq.responses.length > 1) {
             rispondiBot(getFaqResponse(lastMatchedFaq));
             return;
@@ -1094,8 +1159,6 @@ function processUserQuery(query) {
         }
 
         if (selectedItem) {
-            // Mantiene attivo il filo logico dell'argomento (awaitingChoice = false) così se l'utente
-            // subito dopo scrive "3" o "e l'altra?" o "entrambi" Arturo ricorda ancora di cosa si parlava
             activeTopicContext.awaitingChoice = false;
 
             if (selectedItem.faqId) {
@@ -1112,7 +1175,6 @@ function processUserQuery(query) {
             }
         }
 
-        // Se stavamo aspettando obbligatoriamente una risposta al chiarimento e l'utente non ha avviato un nuovo argomento netto
         if (activeTopicContext.awaitingChoice) {
             const isFormRequest = /^(form|modulo|moduli)\b/.test(cleanQuery) || ["form", "lista form", "elenco form", "moduli"].includes(cleanQuery);
             const directNewCheck = findNonFormFaqMatches(cleanQuery);
@@ -1123,7 +1185,6 @@ function processUserQuery(query) {
             }
         }
 
-        // L'utente sta cambiando argomento: chiudiamo il vecchio filo logico e proseguiamo
         activeTopicContext = null;
     }
 
@@ -1187,7 +1248,7 @@ function processUserQuery(query) {
     }
 
     // =====================================================================
-    // 3. OROLOGIO, DIZIONARIO E CALCOLI MATEMATICI (SOLO CON OPERATORI REALI)
+    // 3. OROLOGIO, DIZIONARIO (+ WIKIZIONARIO) E CALCOLI MATEMATICI
     // =====================================================================
     if (cleanQuery.includes("che ora e") || cleanQuery === "ora" || cleanQuery.includes("orario attuale")) {
         const now = new Date();
@@ -1206,7 +1267,13 @@ function processUserQuery(query) {
             }
         }
         if (!trovatoDizionario) {
-            rispondiBot("🤖 Al momento questo termine mi è ancora sconosciuto, ma ho registrato la tua richiesta: a breve lo avrò inserito nel mio dizionario!");
+            const lemmaRichiesto = estraiTermineDaDomanda(cleanQuery);
+            const defEsterna = await cercaDefinizioneWikizionario(lemmaRichiesto);
+            if (defEsterna) {
+                rispondiBot(defEsterna);
+            } else {
+                rispondiBot("🤖 Al momento questo termine mi è ancora sconosciuto, ma ho registrato la tua richiesta: a breve lo avrò inserito nel mio dizionario!");
+            }
         }
         return;
     }
@@ -1221,7 +1288,6 @@ function processUserQuery(query) {
         }
     }
 
-    // Scatta SOLO se è presente almeno un operatore matematico (+, -, *, /, parentesi), mai su un numero isolato
     let mathRegex = /^[\d\s\+\-\*\/\(\)\.]+$/;
     const hasMathOperator = /[\+\-\*\/\(\)]/.test(cleanQuery);
     if (hasMathOperator && mathRegex.test(cleanQuery) && /\d/.test(cleanQuery)) {
@@ -1312,6 +1378,11 @@ function processUserQuery(query) {
     }
 
     if (parole.length === 1) {
+        const defSingolaEsterna = await cercaDefinizioneWikizionario(cleanQuery);
+        if (defSingolaEsterna) {
+            rispondiBot(defSingolaEsterna);
+            return;
+        }
         rispondiBot(`🤔 Hai digitato la parola singola <strong>"${query}"</strong>, ma al momento non ho informazioni dirette su questo termine.<br>Prova a formulare una domanda più specifica (es. <em>'chi è il vicepreside'</em>, <em>'orario segreteria'</em> o <em>'form fotocopie'</em>).`);
         return;
     }
