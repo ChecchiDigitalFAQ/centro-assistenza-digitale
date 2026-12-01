@@ -839,16 +839,15 @@ function descriviCodiceMeteo(code) {
 }
 
 async function gestisciRichiestaMeteo(cleanQuery) {
-    // Estrae l'eventuale località richiesta, altrimenti usa Fucecchio come sede dell'istituto
+    // Estrae qualsiasi città richiesta (con o senza preposizione), altrimenti usa Fucecchio come default
     let citta = "Fucecchio";
-    const matchCitta = cleanQuery.match(/\b(?:a|ad|di|in|su|per)\s+([a-zàèéìòù\s']{2,30})$/i);
-    if (matchCitta && matchCitta[1]) {
-        const candidata = matchCitta[1]
-            .replace(/\b(oggi|domani|adesso|ora|stamattina|stasera|previsioni|meteo)\b/gi, "")
-            .trim();
-        if (candidata.length >= 2) {
-            citta = candidata;
-        }
+    const ripulita = cleanQuery
+        .replace(/\b(che tempo fa|che tempo fara|previsioni del tempo|previsioni|temperatura|meteo|oggi|domani|adesso|ora|stamattina|stasera|a|ad|di|in|su|per|sul|sulla|suo|nel|nella)\b/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    if (ripulita.length >= 2) {
+        citta = ripulita;
     }
 
     try {
@@ -858,7 +857,7 @@ async function gestisciRichiestaMeteo(cleanQuery) {
 
         const geoData = await geoRes.json();
         if (!geoData.results || geoData.results.length === 0) {
-            return `🌦️ Non sono riuscito a trovare la località <strong>"${citta}"</strong>. Prova con il nome di un comune o di una città (es. <em>"meteo Fucecchio"</em> o <em>"che tempo fa a Firenze"</em>).`;
+            return `🌦️ Non sono riuscito a trovare la località <strong>"${citta}"</strong>. Prova con il nome di un comune o di una città (es. <em>"meteo Fucecchio"</em> o <em>"meteo Palermo"</em>).`;
         }
 
         const luogo = geoData.results[0];
@@ -1496,7 +1495,7 @@ async function processUserQuery(query) {
         return;
     }
 
-    // Meteo in tempo reale (Open-Meteo)
+    // Meteo in tempo reale per qualsiasi città (Open-Meteo)
     if (/\b(meteo|che tempo fa|previsioni|temperatura)\b/.test(cleanQuery)) {
         const rispostaMeteo = await gestisciRichiestaMeteo(cleanQuery);
         if (rispostaMeteo) {
