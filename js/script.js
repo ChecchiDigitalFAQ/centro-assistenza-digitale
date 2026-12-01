@@ -225,7 +225,7 @@ let appConfig = {
         "chi e arturo"
       ],
       "responses": [
-        "🤖 **Arturo** è l'assistente virtuale ufficiale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Posso aiutarti con i form, le informazioni sulla scuola, calcoli, radici quadrate e definizioni del dizionario!"
+        "🤖 **Arturo** è l'assistente virtuale ufficiale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Posso aiutarti con i form, le informazioni sulla scuola, calcoli, conversioni di unità/valute, meteo e definizioni del dizionario!"
       ]
     },
     {
@@ -807,6 +807,180 @@ async function cercaDefinizioneWikizionario(termine) {
     return null;
 }
 
+// =========================================================================
+// API ESTERNE & UTILITÀ DIDATTICHE: METEO (OPEN-METEO), CAMBIO VALUTE (FRANKFURTER) E UNITÀ
+// =========================================================================
+
+function descriviCodiceMeteo(code) {
+    const map = {
+        0: "☀️ Cielo sereno",
+        1: "🌤️ Prevalentemente sereno",
+        2: "⛅ Parzialmente nuvoloso",
+        3: "☁️ Coperto",
+        45: "🌫️ Nebbia",
+        48: "🌫️ Nebbia con brina",
+        51: "🌦️ Pioviggine leggera",
+        53: "🌦️ Pioviggine moderata",
+        55: "🌧️ Pioviggine intensa",
+        61: "🌧️ Pioggia debole",
+        63: "🌧️ Pioggia moderata",
+        65: "🌧️ Pioggia forte",
+        71: "🌨️ Neve debole",
+        73: "🌨️ Neve moderata",
+        75: "❄️ Neve intensa",
+        80: "🌦️ Rovesci di pioggia deboli",
+        81: "🌧️ Rovesci di pioggia moderati",
+        82: "⛈️ Rovesci violenti",
+        95: "⛈️ Temporale",
+        96: "⛈️ Temporale con grandine",
+        99: "⛈️ Temporale forte con grandine"
+    };
+    return map[code] || "🌡️ Condizioni variabili";
+}
+
+async function gestisciRichiestaMeteo(cleanQuery) {
+    // Estrae l'eventuale località richiesta, altrimenti usa Fucecchio come sede dell'istituto
+    let citta = "Fucecchio";
+    const matchCitta = cleanQuery.match(/\b(?:a|ad|di|in|su|per)\s+([a-zàèéìòù\s']{2,30})$/i);
+    if (matchCitta && matchCitta[1]) {
+        const candidata = matchCitta[1]
+            .replace(/\b(oggi|domani|adesso|ora|stamattina|stasera|previsioni|meteo)\b/gi, "")
+            .trim();
+        if (candidata.length >= 2) {
+            citta = candidata;
+        }
+    }
+
+    try {
+        const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(citta)}&count=1&language=it&format=json`;
+        const geoRes = await fetch(geoUrl);
+        if (!geoRes.ok) return null;
+
+        const geoData = await geoRes.json();
+        if (!geoData.results || geoData.results.length === 0) {
+            return `🌦️ Non sono riuscito a trovare la località <strong>"${citta}"</strong>. Prova con il nome di un comune o di una città (es. <em>"meteo Fucecchio"</em> o <em>"che tempo fa a Firenze"</em>).`;
+        }
+
+        const luogo = geoData.results[0];
+        const meteoUrl = `https://api.open-meteo.com/v1/forecast?latitude=${luogo.latitude}&longitude=${luogo.longitude}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FRome&forecast_days=1`;
+        const meteoRes = await fetch(meteoUrl);
+        if (!meteoRes.ok) return null;
+
+        const meteoData = await meteoRes.json();
+        const curr = meteoData.current;
+        const daily = meteoData.daily;
+
+        const stato = descriviCodiceMeteo(curr.weather_code);
+        const minMax = (daily && daily.temperature_2m_min && daily.temperature_2m_max)
+            ? `<br>📉 Min: <strong>${daily.temperature_2m_min[0]}°C</strong> — 📈 Max: <strong>${daily.temperature_2m_max[0]}°C</strong>`
+            : "";
+        const regione = luogo.admin1 ? ` (${luogo.admin1})` : "";
+
+        return `🌦️ **Meteo attuale a ${luogo.name}${regione}:**<br><br>${stato}<br>🌡️ Temperatura: <strong>${curr.temperature_2m}°C</strong>${minMax}<br>💧 Umidità: <strong>${curr.relative_humidity_2m}%</strong> | 💨 Vento: <strong>${curr.wind_speed_10m} km/h</strong><br><br><small>Fonte: Open-Meteo (dati aggiornati in tempo reale)</small>`;
+    } catch (err) {
+        return null;
+    }
+}
+
+async function gestisciConversioneValuta(cleanQuery) {
+    const valuteMap = {
+        "euro": "EUR", "eur": "EUR", "€": "EUR",
+        "dollaro": "USD", "dollari": "USD", "usd": "USD", "$": "USD",
+        "sterlina": "GBP", "sterline": "GBP", "gbp": "GBP", "£": "GBP",
+        "franco": "CHF", "franchi": "CHF", "chf": "CHF",
+        "yen": "JPY", "jpy": "JPY",
+        "yuan": "CNY", "cny": "CNY",
+        "corona": "SEK", "corone": "SEK", "sek": "SEK",
+        "real": "BRL", "brl": "BRL",
+        "rupia": "INR", "rupie": "INR", "inr": "INR"
+    };
+
+    const pattern = /(?:converti|cambio|quanto\s+vale|quanto\s+valgono|quanto\s+fanno|quanti\s+sono)?\s*(\d+(?:[.,]\d+)?)\s*([a-z€$£]+)\s+(?:in|a|verso)\s+([a-z€$£]+)/i;
+    const match = cleanQuery.match(pattern);
+    if (!match) return null;
+
+    const importo = parseFloat(match[1].replace(",", "."));
+    const fromCode = valuteMap[match[2].toLowerCase()];
+    const toCode = valuteMap[match[3].toLowerCase()];
+
+    if (isNaN(importo) || importo <= 0 || !fromCode || !toCode) return null;
+    if (fromCode === toCode) {
+        return `💱 **${importo} ${fromCode}** equivalgono ovviamente a **${importo.toFixed(2)} ${toCode}**!`;
+    }
+
+    try {
+        const url = `https://api.frankfurter.dev/v1/latest?amount=${importo}&from=${fromCode}&to=${toCode}`;
+        const res = await fetch(url);
+        if (!res.ok) return null;
+
+        const data = await res.json();
+        const convertito = data && data.rates ? data.rates[toCode] : null;
+        if (typeof convertito !== "number") return null;
+
+        return `💱 **Cambio Valuta (Tasso ufficiale BCE):**<br><br>💰 **${importo} ${fromCode}** = **${convertito.toFixed(2)} ${toCode}**<br><small>Aggiornamento riferimento: ${data.date} (Fonte: Frankfurter / Banca Centrale Europea)</small>`;
+    } catch (err) {
+        return null;
+    }
+}
+
+function gestisciConversioneUnita(cleanQuery) {
+    const match = cleanQuery.match(/(?:converti|quanti|quanto\s+sono|trasforma)?\s*(-?\d+(?:[.,]\d+)?)\s*([a-z°]+)\s+(?:in|a)\s+([a-z°]+)/i);
+    if (!match) return null;
+
+    const val = parseFloat(match[1].replace(",", "."));
+    const da = match[2].toLowerCase();
+    const a = match[3].toLowerCase();
+    if (isNaN(val)) return null;
+
+    // Temperature
+    if ((da === "c" || da === "celsius" || da === "°c") && (a === "f" || a === "fahrenheit" || a === "°f")) {
+        return `📏 **Conversione Temperatura:** **${val} °C** = **${((val * 9 / 5) + 32).toFixed(2)} °F**`;
+    }
+    if ((da === "f" || da === "fahrenheit" || da === "°f") && (a === "c" || a === "celsius" || a === "°c")) {
+        return `📏 **Conversione Temperatura:** **${val} °F** = **${(((val - 32) * 5) / 9).toFixed(2)} °C**`;
+    }
+    if ((da === "c" || da === "celsius" || da === "°c") && (a === "k" || a === "kelvin")) {
+        return `📏 **Conversione Temperatura:** **${val} °C** = **${(val + 273.15).toFixed(2)} K**`;
+    }
+
+    // Lunghezze (fattori rispetto al metro)
+    const lenMap = {
+        "mm": 0.001, "millimetri": 0.001, "millimetro": 0.001,
+        "cm": 0.01, "centimetri": 0.01, "centimetro": 0.01,
+        "m": 1, "metri": 1, "metro": 1,
+        "km": 1000, "chilometri": 1000, "chilometro": 1000,
+        "miglia": 1609.344, "miglio": 1609.344, "mi": 1609.344,
+        "pollici": 0.0254, "pollice": 0.0254, "in": 0.0254,
+        "piedi": 0.3048, "piede": 0.3048, "ft": 0.3048
+    };
+    if (lenMap[da] && lenMap[a]) {
+        const res = (val * lenMap[da]) / lenMap[a];
+        return `📏 **Conversione Lunghezza:** **${val} ${da}** = **${Number(res.toFixed(4))} ${a}**`;
+    }
+
+    // Pesi (fattori rispetto al grammo)
+    const massMap = {
+        "g": 1, "grammi": 1, "grammo": 1,
+        "kg": 1000, "chilogrammi": 1000, "chilogrammo": 1000, "chili": 1000,
+        "libbre": 453.59237, "libbra": 453.59237, "lb": 453.59237,
+        "once": 28.3495, "oncia": 28.3495, "oz": 28.3495
+    };
+    if (massMap[da] && massMap[a]) {
+        const res = (val * massMap[da]) / massMap[a];
+        return `📏 **Conversione Massa:** **${val} ${da}** = **${Number(res.toFixed(4))} ${a}**`;
+    }
+
+    // Velocità
+    if ((da === "kmh" || da === "km/h") && (a === "ms" || a === "m/s")) {
+        return `📏 **Conversione Velocità:** **${val} km/h** = **${(val / 3.6).toFixed(2)} m/s**`;
+    }
+    if ((da === "ms" || da === "m/s") && (a === "kmh" || a === "km/h")) {
+        return `📏 **Conversione Velocità:** **${val} m/s** = **${(val * 3.6).toFixed(2)} km/h**`;
+    }
+
+    return null;
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     initApp();
     startClock();
@@ -1165,14 +1339,12 @@ async function processUserQuery(query) {
     const bookingFaq = appConfig.faqs.find(f => f.id === "FORM_PRENOTAZIONE_COLLABORATORI");
     const lastWasCollaboratori = lastMatchedFaq && ["COLLABORATORI_DIRIGENTE", "VICEPRESIDE_M", "VICEPRESIDE_F"].includes(lastMatchedFaq.id);
 
-    // 1) Se l'utente chiede esplicitamente di prenotare con i collaboratori / vicepreside / Donato / Frediani
     if (bookingFaq && isBookingIntent(cleanQuery) && isCollaboratoriTarget(cleanQuery)) {
         activeTopicContext = null;
         rispondiBot(getFaqResponse(bookingFaq));
         return;
     }
 
-    // 2) Se l'utente aveva appena chiesto chi sono i vicepresidi/collaboratori e subito dopo scrive "prenota" / "appuntamento"
     if (bookingFaq && isBookingIntent(cleanQuery) && lastWasCollaboratori) {
         activeTopicContext = null;
         rispondiBot(getFaqResponse(bookingFaq));
@@ -1316,11 +1488,34 @@ async function processUserQuery(query) {
     }
 
     // =====================================================================
-    // 3. OROLOGIO, DIZIONARIO (+ WIKIZIONARIO/WIKIPEDIA) E CALCOLI MATEMATICI
+    // 3. OROLOGIO, METEO, CONVERSIONI (VALUTE & UNITÀ), DIZIONARIO E CALCOLI
     // =====================================================================
     if (cleanQuery.includes("che ora e") || cleanQuery === "ora" || cleanQuery.includes("orario attuale")) {
         const now = new Date();
         rispondiBot(`⏰ Al momento sono le ore **${now.toLocaleTimeString('it-IT')}** del giorno ${now.toLocaleDateString('it-IT', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}.`);
+        return;
+    }
+
+    // Meteo in tempo reale (Open-Meteo)
+    if (/\b(meteo|che tempo fa|previsioni|temperatura)\b/.test(cleanQuery)) {
+        const rispostaMeteo = await gestisciRichiestaMeteo(cleanQuery);
+        if (rispostaMeteo) {
+            rispondiBot(rispostaMeteo);
+            return;
+        }
+    }
+
+    // Conversione unità di misura (locale, istantanea)
+    const rispostaUnita = gestisciConversioneUnita(cleanQuery);
+    if (rispostaUnita) {
+        rispondiBot(rispostaUnita);
+        return;
+    }
+
+    // Conversione valute (API Frankfurter BCE)
+    const rispostaValuta = await gestisciConversioneValuta(cleanQuery);
+    if (rispostaValuta) {
+        rispondiBot(rispostaValuta);
         return;
     }
 
