@@ -290,7 +290,7 @@ let appConfig = {
         "chi e arturo"
       ],
       "responses": [
-        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Posso aiutarti a trovare moduli e documenti, darti informazioni sulla scuola, consultare le guide Argo (docenti, famiglie e alunni), fare calcoli, conversioni, controllare il meteo, guardare l'orario di tutto il mondo e cercare parole nel dizionario!"
+        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Posso aiutarti a trovare moduli e documenti, darti informazioni sulla scuola, consultare le guide Argo (docenti, famiglie e alunni), cercare ricette di cucina, fare calcoli, conversioni, controllare il meteo, guardare l'orario di tutto il mondo e cercare parole nel dizionario!"
       ]
     },
     {
@@ -1176,7 +1176,7 @@ function shouldResetContextForQuery(cleanQuery) {
     }
 
     const asksNamedContact = /\b(telefono|telefonico|cellulare|cell|recapito|recapiti|numero|contatto|contatti|email|e mail|mail|posta|pec|chiamare|scrivere|contattare)\s+(di|del|della|dello|dei|degli|delle|a|al|alla)\s+[a-z]{2,}/.test(cleanQuery);
-    const startsNewQuestion = /^(chi|cosa|che cosa|che|qual e|quale|dove|quando|come|quanto|quanti|meteo|che tempo fa|previsioni|converti|cambio|form|modulo|moduli|ciao|salve|buongiorno|buonasera)\b/.test(cleanQuery);
+    const startsNewQuestion = /^(chi|cosa|che cosa|che|qual e|quale|dove|quando|come|quanto|quanti|meteo|che tempo fa|previsioni|converti|cambio|form|modulo|moduli|ricetta|ricette|ciao|salve|buongiorno|buonasera)\b/.test(cleanQuery);
 
     return asksNamedContact || startsNewQuestion || cleanQuery.split(" ").length >= 4;
 }
@@ -1393,6 +1393,158 @@ function gestisciFiloLogicoCoerente(cleanQuery) {
     }
 
     return null;
+}
+
+// =========================================================================
+// API RICETTE DI CUCINA (WIKIBOOKS LIBRO DI CUCINA & WIKIPEDIA ITALIANO)
+// =========================================================================
+
+function estraiPiattoDaRicetta(cleanQuery) {
+    const ripulita = cleanQuery
+        .replace(/^(conosci|sai|dimmi|dirmi|trovami|trova|cercami|cerca|dammi|vorrei|mi\s+dai|mi\s+dici|puoi\s+dirmi)\s+(la\s+|una\s+|le\s+|delle\s+)?(ricetta|ricette)\s+(per\s+fare|per\s+preparare|per\s+cucinare|per|di|del|della|dello|dei|degli|delle|al|alla|allo|ai|agli|alle)?\s*/i, "")
+        .replace(/^(ricetta|ricette)\s+(per\s+fare|per\s+preparare|per\s+cucinare|per|di|del|della|dello|dei|degli|delle|al|alla|allo|ai|agli|alle)?\s*/i, "")
+        .replace(/^(come\s+si\s+(fa|fanno|prepara|preparano|cucina|cucinano)|come\s+(fare|preparare|cucinare))\s+/i, "")
+        .replace(/^(ingredienti\s+(per|di|del|della|dello|dei|degli|delle))\s+/i, "")
+        .replace(/^(il|lo|la|l'|i|gli|le|un|uno|una|un')\s+/i, "")
+        .replace(/[?.,!;:"'()]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    return ripulita;
+}
+
+async function gestisciRicetta(cleanQuery) {
+    const isRecipeQuery = /\b(ricett\w*|cucinar\w*|preparar\w*|ingredient\w*)\b/.test(cleanQuery) &&
+        !/\b(modulo|moduli|form|argo|didup|password|credenziali|segreteria|preside|dirigente|ferie|assemblea)\b/.test(cleanQuery);
+
+    if (!isRecipeQuery) return null;
+
+    const piatto = estraiPiattoDaRicetta(cleanQuery);
+    if (!piatto || piatto.length < 2) {
+        return "🍝 Scrivimi il nome del piatto che vuoi preparare (ad esempio: <em>\"ricetta parmigiana\"</em>, <em>\"ricetta tiramisù\"</em> o <em>\"ricetta carbonara\"</em>)!";
+    }
+
+    const piattoCap = piatto.charAt(0).toUpperCase() + piatto.slice(1);
+    const fonti = [
+        {
+            nome: "Wikibooks - Libro di cucina",
+            apiUrl: "https://it.wikibooks.org/w/api.php",
+            pageBaseUrl: "https://it.wikibooks.org/wiki/",
+            prefix: "Libro di cucina/Ricette/"
+        },
+        {
+            nome: "Wikipedia",
+            apiUrl: "https://it.wikipedia.org/w/api.php",
+            pageBaseUrl: "https://it.wikipedia.org/wiki/",
+            prefix: ""
+        }
+    ];
+
+    for (const fonte of fonti) {
+        try {
+            const directTitle = `${fonte.prefix}${piattoCap}`;
+            const directUrl = `${fonte.apiUrl}?action=query&format=json&origin=*&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=${encodeURIComponent(directTitle)}`;
+            const res = await fetch(directUrl);
+
+            if (res.ok) {
+                const data = await res.json();
+                const pages = data && data.query && data.query.pages ? data.query.pages : null;
+                if (pages) {
+                    const pageId = Object.keys(pages)[0];
+                    if (pageId && pageId !== "-1") {
+                        const page = pages[pageId];
+                        const estratto = (page.extract || "")
+                            .replace(/\n+/g, " ")
+                            .replace(/\s+/g, " ")
+                            .trim();
+
+                        if (estratto.length >= 30 && !/può riferirsi a:/i.test(estratto)) {
+                            const titoloPulito = (page.title || directTitle).replace(/^Libro di cucina\/Ricette\//i, "");
+                            const testoBreve = estratto.length > 480
+                                ? estratto.substring(0, 477).replace(/\s+\S*$/, "") + "..."
+                                : estratto;
+                            const linkRicetta = `${fonte.pageBaseUrl}${encodeURIComponent((page.title || directTitle).replace(/ /g, "_"))}`;
+
+                            activeConversationState = {
+                                type: "ricetta",
+                                id: "RICETTA_CUCINA",
+                                label: `Ricetta: ${titoloPulito}`,
+                                personName: null,
+                                isSchoolStaff: false,
+                                detailUrl: linkRicetta
+                            };
+
+                            return (
+                                `👨‍🍳 **Ricetta — ${titoloPulito}:**<br><br>` +
+                                `${testoBreve}<br><br>` +
+                                `🔗 <a href="${linkRicetta}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Leggi ingredienti e procedimento completo</a>`
+                            );
+                        }
+                    }
+                }
+            }
+
+            const searchTerm = fonte.prefix ? `Libro di cucina/Ricette ${piatto}` : `${piatto} piatto ricetta`;
+            const searchUrl = `${fonte.apiUrl}?action=query&format=json&origin=*&list=search&srlimit=3&srsearch=${encodeURIComponent(searchTerm)}`;
+            const searchRes = await fetch(searchUrl);
+            if (!searchRes.ok) continue;
+
+            const searchData = await searchRes.json();
+            const hits = searchData && searchData.query && Array.isArray(searchData.query.search)
+                ? searchData.query.search
+                : [];
+
+            const bestHit = fonte.prefix
+                ? hits.find(h => h.title && h.title.startsWith(fonte.prefix)) || hits[0]
+                : hits[0];
+
+            if (bestHit && bestHit.title) {
+                const hitUrl = `${fonte.apiUrl}?action=query&format=json&origin=*&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=${encodeURIComponent(bestHit.title)}`;
+                const hitRes = await fetch(hitUrl);
+                if (!hitRes.ok) continue;
+
+                const hitData = await hitRes.json();
+                const hitPages = hitData && hitData.query && hitData.query.pages ? hitData.query.pages : null;
+                if (!hitPages) continue;
+
+                const hitPageId = Object.keys(hitPages)[0];
+                if (!hitPageId || hitPageId === "-1") continue;
+
+                const hitPage = hitPages[hitPageId];
+                const hitEstratto = (hitPage.extract || "")
+                    .replace(/\n+/g, " ")
+                    .replace(/\s+/g, " ")
+                    .trim();
+
+                if (hitEstratto.length >= 30 && !/può riferirsi a:/i.test(hitEstratto)) {
+                    const titoloPulito = (hitPage.title || bestHit.title).replace(/^Libro di cucina\/Ricette\//i, "");
+                    const testoBreve = hitEstratto.length > 480
+                        ? hitEstratto.substring(0, 477).replace(/\s+\S*$/, "") + "..."
+                        : hitEstratto;
+                    const linkRicetta = `${fonte.pageBaseUrl}${encodeURIComponent((hitPage.title || bestHit.title).replace(/ /g, "_"))}`;
+
+                    activeConversationState = {
+                        type: "ricetta",
+                        id: "RICETTA_CUCINA",
+                        label: `Ricetta: ${titoloPulito}`,
+                        personName: null,
+                        isSchoolStaff: false,
+                        detailUrl: linkRicetta
+                    };
+
+                    return (
+                        `👨‍🍳 **Ricetta — ${titoloPulito}:**<br><br>` +
+                        `${testoBreve}<br><br>` +
+                        `🔗 <a href="${linkRicetta}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Leggi ingredienti e procedimento completo</a>`
+                    );
+                }
+            }
+        } catch (err) {
+            // Prosegue sulla fonte successiva senza bloccare la chat
+        }
+    }
+
+    return `👨‍🍳 Non ho trovato una scheda diretta per <strong>"${piatto}"</strong>. Prova a scrivere il nome esatto del piatto (es. <em>"ricetta parmigiana di melanzane"</em> o <em>"ricetta lasagna"</em>).`;
 }
 
 // =========================================================================
@@ -2560,8 +2712,14 @@ async function processUserQuery(query) {
     }
 
     // =====================================================================
-    // 3. OROLOGIO MONDO & LOCALE, METEO, CONVERSIONI, DIZIONARIO E CALCOLI
+    // 3. API RICETTE, OROLOGIO MONDO & LOCALE, METEO, CONVERSIONI, DIZIONARIO E CALCOLI
     // =====================================================================
+    const rispostaRicetta = await gestisciRicetta(cleanQuery);
+    if (rispostaRicetta) {
+        rispondiBot(rispostaRicetta);
+        return;
+    }
+
     const rispostaOrarioMondo = await gestisciOrarioMondo(cleanQuery);
     if (rispostaOrarioMondo) {
         rispondiBot(rispostaOrarioMondo);
