@@ -1115,17 +1115,33 @@ async function cercaDefinizioneWikizionario(termine) {
 // =========================================================================
 
 function estraiTerminiRicercaSito(cleanQuery) {
+    const stopWordsRicerca = new Set([
+        "dove", "trovo", "trovami", "trova", "cerco", "cerca", "vorrei", "posso",
+        "avere", "vedere", "scaricare", "scarica", "aprire", "modulo", "moduli",
+        "form", "file", "documento", "documenti", "domanda", "richiesta",
+        "informazioni", "info", "su", "sul", "sulla", "sulle", "sui", "sugli",
+        "per", "il", "lo", "la", "l", "i", "gli", "le", "un", "uno", "una",
+        "di", "del", "della", "dello", "dei", "degli", "delle", "a", "al", "alla", "ai", "agli", "alle"
+    ]);
+
     const ripulita = cleanQuery
-        .replace(/^(cerca|cerco|trova|trovami|dove trovo|dove posso trovare|vorrei|scaricare|scarica|modulo|moduli|domanda|richiesta|informazioni su|info su)\s+/i, "")
         .replace(/[?.,!;:"'()]/g, " ")
         .replace(/\s+/g, " ")
         .trim();
-    return ripulita.length >= 3 ? ripulita : cleanQuery;
+
+    const paroleUtili = ripulita
+        .split(" ")
+        .filter(w => w.length >= 2 && !stopWordsRicerca.has(w));
+
+    if (paroleUtili.length > 0) {
+        return paroleUtili.join(" ");
+    }
+    return ripulita.length >= 2 ? ripulita : cleanQuery;
 }
 
 async function cercaSulSitoIstituzionale(cleanQuery) {
     const termine = estraiTerminiRicercaSito(cleanQuery);
-    if (!termine || termine.length < 3) return null;
+    if (!termine || termine.length < 2) return null;
 
     const searchPageUrl = `https://www.istitutochecchi.edu.it/?s=${encodeURIComponent(termine)}`;
     const apiUrl = `https://www.istitutochecchi.edu.it/wp-json/wp/v2/search?search=${encodeURIComponent(termine)}&per_page=5`;
@@ -1144,14 +1160,13 @@ async function cercaSulSitoIstituzionale(cleanQuery) {
                 html += `<br>🔎 <a href='${searchPageUrl}' target='_blank' style='background: #1e3a8a; color: white; padding: 7px 12px; border-radius: 6px; display: inline-block; margin-top: 4px; text-decoration: none; font-weight: bold;'>Vedi tutti i risultati sul sito</a>`;
                 return html;
             }
-            return null;
         }
     } catch (err) {
-        // Se il server WordPress blocca la chiamata CORS dal browser, restituisce il link diretto alla ricerca del sito
+        // Fallback se la chiamata API è bloccata o non disponibile
     }
 
     return (
-        `🌐 Non ho questa informazione salvata nella mia memoria interna, ma posso indirizzarti direttamente alla ricerca ufficiale sul sito dell'istituto per <strong>"${termine}"</strong>:<br><br>` +
+        `🌐 Non ho trovato questo modulo direttamente nelle FAQ interne, ma puoi aprire subito la ricerca sul sito ufficiale per <strong>"${termine}"</strong>:<br><br>` +
         `🔎 <a href='${searchPageUrl}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; text-decoration: none; font-weight: bold;'>Cerca "${termine}" su istitutochecchi.edu.it</a>`
     );
 }
