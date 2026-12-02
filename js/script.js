@@ -275,7 +275,7 @@ let appConfig = {
         "chi e arturo"
       ],
       "responses": [
-        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Posso aiutarti a trovare moduli e documenti, darti informazioni sulla scuola, fare calcoli, conversioni, controllare il meteo e cercare parole nel dizionario!"
+        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Posso aiutarti a trovare moduli e documenti, darti informazioni sulla scuola, fare calcoli, conversioni, controllare il meteo, guardare l'orario di tutto il mondo e cercare parole nel dizionario!"
       ]
     },
     {
@@ -1358,8 +1358,172 @@ function formatSchoolDocumentsHtml(docs, termine) {
 }
 
 // =========================================================================
-// API ESTERNE & UTILITÀ DIDATTICHE: METEO (OPEN-METEO), CAMBIO VALUTE (FRANKFURTER) E UNITÀ
+// API ESTERNE & UTILITÀ DIDATTICHE: ORARIO MONDO, METEO, CAMBIO VALUTE E UNITÀ
 // =========================================================================
+
+const AREE_MULTIFUSO_ORARIO = {
+    "australia": [
+        { etichetta: "Sydney (AEDT / Est)", query: "Sydney" },
+        { etichetta: "Perth (AWST / Ovest)", query: "Perth" },
+        { etichetta: "Adelaide (ACDT / Centro)", query: "Adelaide" }
+    ],
+    "austaia": [
+        { etichetta: "Sydney (AEDT / Est)", query: "Sydney" },
+        { etichetta: "Perth (AWST / Ovest)", query: "Perth" },
+        { etichetta: "Adelaide (ACDT / Centro)", query: "Adelaide" }
+    ],
+    "africa": [
+        { etichetta: "Il Cairo (EET)", query: "Cairo" },
+        { etichetta: "Lagos (WAT)", query: "Lagos" },
+        { etichetta: "Johannesburg (SAST)", query: "Johannesburg" }
+    ],
+    "stati uniti": [
+        { etichetta: "New York (EST)", query: "New York" },
+        { etichetta: "Chicago (CST)", query: "Chicago" },
+        { etichetta: "Los Angeles (PST)", query: "Los Angeles" }
+    ],
+    "usa": [
+        { etichetta: "New York (EST)", query: "New York" },
+        { etichetta: "Chicago (CST)", query: "Chicago" },
+        { etichetta: "Los Angeles (PST)", query: "Los Angeles" }
+    ],
+    "canada": [
+        { etichetta: "Toronto (EST)", query: "Toronto" },
+        { etichetta: "Vancouver (PST)", query: "Vancouver" }
+    ],
+    "russia": [
+        { etichetta: "Mosca (MSK)", query: "Moscow" },
+        { etichetta: "Vladivostok (VLAT)", query: "Vladivostok" }
+    ],
+    "brasile": [
+        { etichetta: "San Paolo (BRT)", query: "Sao Paulo" },
+        { etichetta: "Manaus (AMT)", query: "Manaus" }
+    ],
+    "europa": [
+        { etichetta: "Roma / Berlino / Parigi (CET)", query: "Rome" },
+        { etichetta: "Londra (GMT)", query: "London" },
+        { etichetta: "Atene / Bucarest (EET)", query: "Athens" }
+    ],
+    "asia": [
+        { etichetta: "Tokyo (JST)", query: "Tokyo" },
+        { etichetta: "Dubai (GST)", query: "Dubai" },
+        { etichetta: "Nuova Delhi (IST)", query: "New Delhi" }
+    ]
+};
+
+function isWorldTimeQuery(cleanQuery) {
+    return /\b(che\s+ora\s+(e|sono|fanno)|ora\s+(locale|esatta|attuale)|orario)\b/.test(cleanQuery) &&
+        !/\b(apertura|segreteria|uffici|ricevimento)\b/.test(cleanQuery);
+}
+
+async function recuperaOrarioLocalita(nomeLocalita) {
+    const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(nomeLocalita)}&count=1&language=it&format=json`;
+    const geoRes = await fetch(geoUrl);
+    if (!geoRes.ok) return null;
+
+    const geoData = await geoRes.json();
+    if (!geoData.results || geoData.results.length === 0) return null;
+
+    const luogo = geoData.results[0];
+    const tz = luogo.timezone || "UTC";
+    const timeUrl = `https://api.open-meteo.com/v1/forecast?latitude=${luogo.latitude}&longitude=${luogo.longitude}&current=temperature_2m&timezone=${encodeURIComponent(tz)}`;
+    const timeRes = await fetch(timeUrl);
+    if (!timeRes.ok) return null;
+
+    const timeData = await timeRes.json();
+    const currentTimeStr = timeData && timeData.current && timeData.current.time ? timeData.current.time : null;
+    if (!currentTimeStr) return null;
+
+    const [dataParte, oraParte] = currentTimeStr.split("T");
+    const oraFormattata = oraParte ? (oraParte.length === 5 ? `${oraParte}:00` : oraParte) : "";
+
+    let dataFormattata = dataParte;
+    if (dataParte && /^\d{4}-\d{2}-\d{2}$/.test(dataParte)) {
+        const [anno, mese, giorno] = dataParte.split("-").map(Number);
+        const dt = new Date(Date.UTC(anno, mese - 1, giorno));
+        dataFormattata = dt.toLocaleDateString("it-IT", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+            timeZone: "UTC"
+        });
+    }
+
+    return {
+        name: luogo.name,
+        country: luogo.country || "",
+        admin1: luogo.admin1 || "",
+        timezone: timeData.timezone || tz,
+        abbr: timeData.timezone_abbreviation || "",
+        time: oraFormattata,
+        date: dataFormattata
+    };
+}
+
+async function gestisciOrarioMondo(cleanQuery) {
+    if (!isWorldTimeQuery(cleanQuery)) return null;
+
+    const ripulita = cleanQuery
+        .replace(/\b(che\s+ora\s+(e|sono|fanno)|ora\s+(esatta|attuale)|orario\s+(attuale|esatto)|in\s+questo\s+momento|in\s+questo\s+istante|ora\s+stesso|adesso|ora|di\s+adesso|che\s+ore\s+(sono|fanno)|che\s+ore\s+e|che\s+ora\s+e|in|a|ad|nel|nella|nell|nei|nelle|sul|sulla|su|del|della|dell|dei|degli|delle|per|verso|fuso\s+orario)\b/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    if (!ripulita || /^(qui|qua|locale|mio|nostro|nostra|italia)$/.test(ripulita)) {
+        return null;
+    }
+
+    const areaMulti = AREE_MULTIFUSO_ORARIO[ripulita];
+    if (areaMulti) {
+        const risultati = await Promise.all(
+            areaMulti.map(async (item) => {
+                const info = await recuperaOrarioLocalita(item.query);
+                return info ? { etichetta: item.etichetta, info } : null;
+            })
+        );
+        const validi = risultati.filter(Boolean);
+        if (validi.length > 0) {
+            const nomeArea = ripulita === "austaia" ? "Australia" : ripulita.charAt(0).toUpperCase() + ripulita.slice(1);
+            let html = `🌍 **Orario attuale in ${nomeArea}** *(più fusi orari)*:<br><br>`;
+            validi.forEach(({ etichetta, info }) => {
+                const sigla = info.abbr ? ` (${info.abbr})` : "";
+                html += `⏰ <strong>${etichetta}:</strong> ore <strong>${info.time}</strong>${sigla} — ${info.date}<br>`;
+            });
+            activeConversationState = {
+                type: "orario",
+                id: "ORARIO_MONDO",
+                label: `Orario in ${nomeArea}`,
+                personName: null,
+                isSchoolStaff: false,
+                detailUrl: null
+            };
+            return html;
+        }
+    }
+
+    try {
+        const info = await recuperaOrarioLocalita(ripulita);
+        if (!info) {
+            return `🌍 Non sono riuscito a trovare l'orario per <strong>"${ripulita}"</strong>. Prova con il nome di una città o di uno Stato (es. <em>"che ora è a Sydney"</em>, <em>"che ora è in Giappone"</em> o <em>"che ora è a New York"</em>).`;
+        }
+
+        const dettaglioLuogo = [info.admin1, info.country].filter(Boolean).join(", ");
+        const siglaFuso = info.abbr ? ` (${info.abbr})` : "";
+
+        activeConversationState = {
+            type: "orario",
+            id: "ORARIO_MONDO",
+            label: `Orario a ${info.name}`,
+            personName: null,
+            isSchoolStaff: false,
+            detailUrl: null
+        };
+
+        return `🌍 **Orario attuale a ${info.name}**${dettaglioLuogo ? ` (${dettaglioLuogo})` : ""}:<br><br>⏰ Sono le ore <strong>${info.time}</strong>${siglaFuso} di ${info.date}.`;
+    } catch (err) {
+        return null;
+    }
+}
 
 function descriviCodiceMeteo(code) {
     const map = {
@@ -2188,9 +2352,15 @@ async function processUserQuery(query) {
     }
 
     // =====================================================================
-    // 3. OROLOGIO, METEO, CONVERSIONI (VALUTE & UNITÀ), DIZIONARIO E CALCOLI
+    // 3. OROLOGIO MONDO & LOCALE, METEO, CONVERSIONI, DIZIONARIO E CALCOLI
     // =====================================================================
-    if (cleanQuery.includes("che ora e") || cleanQuery === "ora" || cleanQuery.includes("orario attuale")) {
+    const rispostaOrarioMondo = await gestisciOrarioMondo(cleanQuery);
+    if (rispostaOrarioMondo) {
+        rispondiBot(rispostaOrarioMondo);
+        return;
+    }
+
+    if (cleanQuery.includes("che ora e") || cleanQuery.includes("che ore sono") || cleanQuery === "ora" || cleanQuery.includes("orario attuale")) {
         const now = new Date();
         rispondiBot(`⏰ Sono le ore **${now.toLocaleTimeString('it-IT')}** di ${now.toLocaleDateString('it-IT', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}.`);
         return;
