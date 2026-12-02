@@ -1139,12 +1139,12 @@ function estraiTerminiRicercaSito(cleanQuery) {
     return paroleUtili.join(" ");
 }
 
-async function cercaSulSitoIstituzionale(cleanQuery) {
+async function cercaSulSitoIstituzionale(cleanQuery, forzaRicercaSingola = false) {
     if (/^(converti|trasforma|calcola|risolvi)\b/.test(cleanQuery)) {
         return null;
     }
 
-    const haIntentoEsplicito = /\b(cerca|cerco|trova|trovami|dove|modulo|moduli|circolare|circolari|servizio|servizi|domanda|richiesta|scarica|scaricare)\b/.test(cleanQuery);
+    const haIntentoEsplicito = forzaRicercaSingola || /\b(cerca|cerco|trova|trovami|dove|modulo|moduli|circolare|circolari|servizio|servizi|domanda|richiesta|scarica|scaricare)\b/.test(cleanQuery);
     const termine = estraiTerminiRicercaSito(cleanQuery);
     const paroleTermine = termine.split(" ").filter(Boolean);
 
@@ -1847,6 +1847,7 @@ async function processUserQuery(query) {
     if (isM365ActivationIntent(cleanQuery)) {
         activeTopicContext = null;
         waitingForFormSelection = false;
+        waitingForModuliClarification = false;
         m365ActivationFlowState = "awaiting_new_hire";
         rispondiBot(
             "🆕 Per indicarti il servizio corretto, aiutami prima a verificare una cosa:<br><br>" +
@@ -2036,12 +2037,14 @@ async function processUserQuery(query) {
             rispondiBot(sceltaMultiplaHtml);
             return;
         } else {
-            const risultatoSitoForm = await cercaSulSitoIstituzionale(cleanQuery);
+            const risultatoSitoForm = await cercaSulSitoIstituzionale(argomentoForm, true);
             if (risultatoSitoForm) {
                 rispondiBot(risultatoSitoForm);
                 return;
             }
-            rispondiNonConosco(`Non ho trovato un modulo corrispondente a <strong>"${argomentoForm}"</strong>. Digita <strong>form</strong> per vedere l'elenco dei Form disponibili.`);
+            rispondiBot(
+                `📄 Al momento non ho ancora a disposizione un modulo relativo a <strong>"${argomentoForm}"</strong>.<br><br>Sto ampliando continuamente l'archivio della modulistica: nel frattempo puoi provare a cercare con un altro termine oppure digitare <strong>form</strong> per visualizzare i moduli già disponibili.`
+            );
             return;
         }
     }
