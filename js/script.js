@@ -786,12 +786,12 @@ function shouldResetContextForQuery(cleanQuery) {
     return asksNamedContact || startsNewQuestion || cleanQuery.split(" ").length >= 4;
 }
 
-function rispondiDomandaDiversa(extraNote = "") {
+function rispondiNonConosco(extraNote = "") {
     const noteHtml = extraNote ? `<br>${extraNote}` : "";
     rispondiBot(
-        "🤖 Non ho capito la domanda oppure non ho ancora una risposta sicura per questa richiesta." +
+        "🤖 Non sono ancora a conoscenza della risposta per questa richiesta." +
         noteHtml +
-        "<br><br>Prova a <strong>riformulare la domanda</strong> in modo più specifico o a chiedermi qualcos'altro (ad esempio sull'istituto, sugli orari, sul dizionario o digitando <strong>form</strong> per i moduli digitali)."
+        "<br><br>Prova a <strong>riformulare la domanda</strong> in modo diverso oppure chiedimi informazioni sull'istituto, sugli orari, sul dizionario, sul meteo o digita <strong>form</strong> per i moduli digitali."
     );
 }
 
@@ -954,7 +954,7 @@ function checkPrivacyContactRequest(cleanQuery) {
         );
     }
 
-    // 4. Riferimento esplicito a un soggetto già attivo in memoria (es. "il suo numero", "scrivergli")
+    // 4. Riferimento esplicito a un soggetto già attivo in memoria
     if (hasExplicitContinuationCue(cleanQuery) && activeConversationState && activeConversationState.isSchoolStaff) {
         return buildStaffPrivacyResponse(
             activeConversationState.personName,
@@ -964,8 +964,8 @@ function checkPrivacyContactRequest(cleanQuery) {
 
     // 5. Qualsiasi altra richiesta di contatto di una persona non presente/non nota
     return (
-        "🔒 Non ho in archivio un contatto verificato per la persona richiesta e preferisco non darti informazioni fuori luogo.<br><br>" +
-        "Prova a <strong>inserire una domanda diversa</strong> (ad esempio chiedendo i contatti dell'istituto, gli orari di segreteria o un modulo tramite <strong>form</strong>), oppure contatta la segreteria al <strong>+39 0571 20889</strong> o a <strong>FIIS00300C@istruzione.it</strong>."
+        "🔒 Non sono ancora a conoscenza di un contatto verificato per la persona richiesta.<br><br>" +
+        "Prova a <strong>riformulare la domanda</strong> oppure contatta la segreteria dell'istituto al <strong>+39 0571 20889</strong> o all'indirizzo <strong>FIIS00300C@istruzione.it</strong>."
     );
 }
 
@@ -983,7 +983,7 @@ function gestisciFiloLogicoCoerente(cleanQuery) {
         }
         if (activeConversationState.id === "DIRIGENZA") {
             return (
-                "📅 Al momento non è presente un modulo online diretto per fissare un appuntamento con la Dirigente Scolastica **Jenny Pellitteri**.<br><br>" +
+                "📅 Al momento non è disponibile un modulo online diretto per fissare un appuntamento con la Dirigente Scolastica **Jenny Pellitteri**.<br><br>" +
                 "Puoi contattare la segreteria al numero istituzionale <strong>+39 0571 20889</strong> oppure scrivere a <strong>FIIS00300C@istruzione.it</strong>."
             );
         }
@@ -1138,11 +1138,15 @@ function estraiTerminiRicercaSito(cleanQuery) {
 }
 
 async function cercaSulSitoIstituzionale(cleanQuery) {
+    // Non avvia mai ricerche sul sito per richieste di conversione, calcoli o meteo
+    if (/^(converti|trasforma|calcola|risolvi)\b/.test(cleanQuery)) {
+        return null;
+    }
+
     const haIntentoEsplicito = /\b(cerca|cerco|trova|trovami|dove|modulo|moduli|circolare|circolari|servizio|servizi|domanda|richiesta|scarica|scaricare)\b/.test(cleanQuery);
     const termine = estraiTerminiRicercaSito(cleanQuery);
     const paroleTermine = termine.split(" ").filter(Boolean);
 
-    // Prudenza: se è una sola parola isolata senza una richiesta chiara (es. solo "argo"), non spara ricerche generiche
     if (paroleTermine.length === 0 || (paroleTermine.length === 1 && !haIntentoEsplicito)) {
         return null;
     }
@@ -1157,7 +1161,6 @@ async function cercaSulSitoIstituzionale(cleanQuery) {
         const results = await res.json();
         if (!Array.isArray(results) || results.length === 0) return null;
 
-        // Filtro di pertinenza: tiene SOLO i risultati in cui le parole cercate compaiono davvero nel TITOLO
         const risultatiPertinenti = results.filter((item) => {
             const titoloNorm = normalizeFormText(item.title || "");
             if (!titoloNorm) return false;
@@ -1171,7 +1174,7 @@ async function cercaSulSitoIstituzionale(cleanQuery) {
             return null;
         }
 
-        let html = `🌐 Ho trovato questi risultati pertinenti sul sito ufficiale dell'IIS "Arturo Checchi" per <strong>"${termine}"</strong>:<br><br>`;
+        let html = `🌐 Ho trovato questi risultati sul sito ufficiale dell'IIS "Arturo Checchi" per <strong>"${termine}"</strong>:<br><br>`;
         risultatiPertinenti.forEach((item) => {
             const titolo = (item.title || "Pagina del sito").replace(/<[^>]*>?/gm, "").trim();
             const link = item.url || searchPageUrl;
@@ -1317,6 +1320,48 @@ async function gestisciConversioneValuta(cleanQuery) {
 }
 
 function gestisciConversioneUnita(cleanQuery) {
+    // Riconosce anche "converti 10 gradi celsius" / "10 gradi celsiu" (con o senza destinazione esplicita)
+    const tempMatch = cleanQuery.match(/(?:converti|quanti|quanto\s+(?:sono|fa|vale)|trasforma)?\s*(-?\d+(?:[.,]\d+)?)\s*(?:gradi?\s*)?(c|celsius|celsiu|°c|f|fahrenheit|farenheit|°f|k|kelvin)(?:\s+(?:in|a)\s+(?:gradi?\s*)?(c|celsius|celsiu|°c|f|fahrenheit|farenheit|°f|k|kelvin))?$/i);
+    if (tempMatch) {
+        const val = parseFloat(tempMatch[1].replace(",", "."));
+        const daRaw = tempMatch[2].toLowerCase();
+        const aRaw = tempMatch[3] ? tempMatch[3].toLowerCase() : null;
+
+        if (!isNaN(val)) {
+            const isC = ["c", "celsius", "celsiu", "°c"].includes(daRaw);
+            const isF = ["f", "fahrenheit", "farenheit", "°f"].includes(daRaw);
+            const isK = ["k", "kelvin"].includes(daRaw);
+
+            if (isC) {
+                if (!aRaw || ["f", "fahrenheit", "farenheit", "°f"].includes(aRaw)) {
+                    const f = (val * 9 / 5) + 32;
+                    const k = val + 273.15;
+                    return !aRaw
+                        ? `📏 **Conversione Temperatura:** **${val} °C** = **${f.toFixed(2)} °F** (${k.toFixed(2)} K)`
+                        : `📏 **Conversione Temperatura:** **${val} °C** = **${f.toFixed(2)} °F**`;
+                }
+                if (["k", "kelvin"].includes(aRaw)) {
+                    return `📏 **Conversione Temperatura:** **${val} °C** = **${(val + 273.15).toFixed(2)} K**`;
+                }
+            }
+
+            if (isF) {
+                if (!aRaw || ["c", "celsius", "celsiu", "°c"].includes(aRaw)) {
+                    return `📏 **Conversione Temperatura:** **${val} °F** = **${(((val - 32) * 5) / 9).toFixed(2)} °C**`;
+                }
+                if (["k", "kelvin"].includes(aRaw)) {
+                    return `📏 **Conversione Temperatura:** **${val} °F** = **${((((val - 32) * 5) / 9) + 273.15).toFixed(2)} K**`;
+                }
+            }
+
+            if (isK) {
+                if (!aRaw || ["c", "celsius", "celsiu", "°c"].includes(aRaw)) {
+                    return `📏 **Conversione Temperatura:** **${val} K** = **${(val - 273.15).toFixed(2)} °C**`;
+                }
+            }
+        }
+    }
+
     const match = cleanQuery.match(/(?:converti|quanti|quanto\s+sono|trasforma)?\s*(-?\d+(?:[.,]\d+)?)\s*([a-z°]+)\s+(?:in|a)\s+([a-z°]+)/i);
     if (!match) return null;
 
@@ -1324,16 +1369,6 @@ function gestisciConversioneUnita(cleanQuery) {
     const da = match[2].toLowerCase();
     const a = match[3].toLowerCase();
     if (isNaN(val)) return null;
-
-    if ((da === "c" || da === "celsius" || da === "°c") && (a === "f" || a === "fahrenheit" || a === "°f")) {
-        return `📏 **Conversione Temperatura:** **${val} °C** = **${((val * 9 / 5) + 32).toFixed(2)} °F**`;
-    }
-    if ((da === "f" || da === "fahrenheit" || da === "°f") && (a === "c" || a === "celsius" || a === "°c")) {
-        return `📏 **Conversione Temperatura:** **${val} °F** = **${(((val - 32) * 5) / 9).toFixed(2)} °C**`;
-    }
-    if ((da === "c" || da === "celsius" || da === "°c") && (a === "k" || a === "kelvin")) {
-        return `📏 **Conversione Temperatura:** **${val} °C** = **${(val + 273.15).toFixed(2)} K**`;
-    }
 
     const lenMap = {
         "mm": 0.001, "millimetri": 0.001, "millimetro": 0.001,
@@ -1426,7 +1461,7 @@ function formatLinksInText(text) {
 }
 
 // =========================================================================
-// HELPER AUTOMATICI PER LA GESTIONE IBRIDA DEI FORM (VALIDI ANCHE PER FUTURI FORM)
+// HELPER AUTOMATICI PER LA GESTIONE IBRIDA DEI FORM
 // =========================================================================
 
 function getAllFormFaqs() {
@@ -1670,7 +1705,7 @@ function checkAmbiguousConcept(cleanQuery) {
                 return { resolvedText: getFaqResponse(targetFaq) };
             } else {
                 return {
-                    resolvedText: `🤖 Al momento non ho ancora inserito nel mio database le informazioni relative a: <strong>${matchedOption.label}</strong>. Prova a inserire una domanda diversa o a riformulare la richiesta.`
+                    resolvedText: `🤖 Non sono ancora a conoscenza delle informazioni relative a: <strong>${matchedOption.label}</strong>. Prova a riformulare la domanda.`
                 };
             }
         }
@@ -1712,7 +1747,6 @@ function findNonFormFaqMatches(cleanQuery) {
             continue;
         }
 
-        // Ricerca parziale limitata SOLO alle keywords (mai nel corpo delle risposte)
         if (queryTokens.length > 0) {
             const faqPool = normalizeFormText(faq.keywords.join(" "));
             const matchingTokens = queryTokens.filter(t => {
@@ -1735,7 +1769,7 @@ function buildClarificationPrompt(candidates) {
         const label = item.label ? item.label : getFaqShortLabel(item);
         msg += `<strong>${idx + 1}.</strong> ${label}<br>`;
     });
-    msg += `<br>Scrivimi pure il numero oppure inserisci una domanda diversa.`;
+    msg += `<br>Scrivimi pure il numero oppure riformula la domanda.`;
     return msg;
 }
 
@@ -1752,7 +1786,6 @@ async function processUserQuery(query) {
         return;
     }
 
-    // Se la frase non è coerente con un aggancio precedente, azzera la memoria così non forza risposte vecchie
     if (shouldResetContextForQuery(cleanQuery)) {
         clearConversationMemory();
     }
@@ -1790,7 +1823,7 @@ async function processUserQuery(query) {
             return;
         }
         m365ActivationFlowState = null;
-        rispondiDomandaDiversa();
+        rispondiNonConosco();
         return;
     } else if (m365ActivationFlowState === "awaiting_reset_confirm") {
         if (isAffirmativeReply(cleanQuery)) {
@@ -1803,11 +1836,11 @@ async function processUserQuery(query) {
         }
         if (isNegativeReply(cleanQuery)) {
             m365ActivationFlowState = null;
-            rispondiDomandaDiversa("Per le credenziali Microsoft 365 gestisco solo l'attivazione per il personale neo-assunto oppure il ripristino password (riservato ai plessi Moda, Calzaturiero e Liceo).");
+            rispondiNonConosco("Per le credenziali Microsoft 365 gestisco solo l'attivazione per il personale neo-assunto oppure il ripristino password (riservato ai plessi Moda, Calzaturiero e Liceo).");
             return;
         }
         m365ActivationFlowState = null;
-        rispondiDomandaDiversa();
+        rispondiNonConosco();
         return;
     }
 
@@ -1861,7 +1894,7 @@ async function processUserQuery(query) {
             rispondiBot(getFaqResponse(lastMatchedFaq));
             return;
         } else if (lastMatchedFaq) {
-            rispondiDomandaDiversa("Per questo argomento ho già condiviso tutte le informazioni disponibili.");
+            rispondiNonConosco("Per questo argomento ho già condiviso tutte le informazioni disponibili.");
             return;
         }
     }
@@ -1873,14 +1906,14 @@ async function processUserQuery(query) {
         const negazioni = ["no", "nessuno", "nessuna", "tutt altro", "non e questo", "non e quello", "nessuna di queste"];
         if (negazioni.some(neg => cleanQuery === neg || cleanQuery.startsWith(neg + " "))) {
             activeTopicContext = null;
-            rispondiDomandaDiversa();
+            rispondiNonConosco();
             return;
         }
 
         const { item: selectedItem, outOfRangeNumber } = resolveFromContextCandidates(cleanQuery, activeTopicContext.candidates);
 
         if (outOfRangeNumber) {
-            rispondiBot(`🔢 Hai inserito un numero non valido per l'elenco precedente: scegli un numero compreso tra <strong>1</strong> e <strong>${activeTopicContext.candidates.length}</strong>, oppure inserisci una domanda diversa.`);
+            rispondiBot(`🔢 Hai inserito un numero non valido per l'elenco precedente: scegli un numero compreso tra <strong>1</strong> e <strong>${activeTopicContext.candidates.length}</strong>, oppure riformula la domanda.`);
             return;
         }
 
@@ -1892,7 +1925,7 @@ async function processUserQuery(query) {
                 if (foundFaq) {
                     rispondiBot(getFaqResponse(foundFaq));
                 } else {
-                    rispondiDomandaDiversa(`Non ho ancora inserito nel mio database le informazioni relative a: <strong>${selectedItem.label}</strong>.`);
+                    rispondiNonConosco(`Non sono ancora a conoscenza delle informazioni relative a: <strong>${selectedItem.label}</strong>.`);
                 }
                 return;
             } else if (selectedItem.responses) {
@@ -1902,7 +1935,7 @@ async function processUserQuery(query) {
         }
 
         activeTopicContext = null;
-        rispondiDomandaDiversa();
+        rispondiNonConosco();
         return;
     }
 
@@ -1970,13 +2003,12 @@ async function processUserQuery(query) {
             rispondiBot(sceltaMultiplaHtml);
             return;
         } else {
-            // Cerca nei titoli del sito istituzionale con filtro prudente
             const risultatoSitoForm = await cercaSulSitoIstituzionale(cleanQuery);
             if (risultatoSitoForm) {
                 rispondiBot(risultatoSitoForm);
                 return;
             }
-            rispondiDomandaDiversa(`Non ho trovato nessun form corrispondente a <strong>"${argomentoForm}"</strong>. Digita <strong>form</strong> per vedere l'elenco completo.`);
+            rispondiNonConosco(`Non ho trovato un modulo corrispondente a <strong>"${argomentoForm}"</strong>. Digita <strong>form</strong> per vedere l'elenco dei moduli disponibili.`);
             return;
         }
     }
@@ -2007,6 +2039,11 @@ async function processUserQuery(query) {
     const rispostaValuta = await gestisciConversioneValuta(cleanQuery);
     if (rispostaValuta) {
         rispondiBot(rispostaValuta);
+        return;
+    }
+
+    if (/^(converti|trasforma)\b/.test(cleanQuery)) {
+        rispondiNonConosco("Per le conversioni puoi scrivermi ad esempio: <em>\"converti 10 gradi celsius in fahrenheit\"</em>, <em>\"converti 50 euro in dollari\"</em> oppure <em>\"converti 5 km in metri\"</em>.");
         return;
     }
 
@@ -2046,7 +2083,7 @@ async function processUserQuery(query) {
                 };
                 rispondiBot(defEsterna);
             } else {
-                rispondiDomandaDiversa("Non ho trovato una definizione affidabile per questo termine.");
+                rispondiNonConosco();
             }
         }
         return;
@@ -2166,13 +2203,12 @@ async function processUserQuery(query) {
             conceptCheck.concept.options.forEach((opt, idx) => {
                 promptHtml += `<strong>${idx + 1}.</strong> ${opt.label}<br>`;
             });
-            promptHtml += `<br>Scrivimi il numero oppure inserisci una domanda diversa.`;
+            promptHtml += `<br>Scrivimi il numero oppure riformula la domanda.`;
             rispondiBot(promptHtml);
             return;
         }
     }
 
-    // L'elenco di chiarimento scatta SOLO se ci sono almeno 2 FAQ realmente ambigue
     if (partialMatches.length > 1) {
         activeTopicContext = {
             candidates: partialMatches.slice(0, 4),
@@ -2184,7 +2220,7 @@ async function processUserQuery(query) {
     }
 
     if (/^\d+$/.test(cleanQuery)) {
-        rispondiDomandaDiversa(`Hai digitato il numero <strong>${query}</strong>, ma non ci sono scelte attive in questo momento.`);
+        rispondiNonConosco(`Hai digitato il numero <strong>${query}</strong>, ma non ci sono scelte attive in questo momento.`);
         return;
     }
 
@@ -2214,8 +2250,8 @@ async function processUserQuery(query) {
         }
     }
 
-    // Regola predefinita per qualsiasi input non riconosciuto o privo di risposta sicura
-    rispondiDomandaDiversa();
+    // Risposta predefinita quando Arturo non è ancora a conoscenza della risposta
+    rispondiNonConosco();
 }
 
 function rispondiBot(testo) {
