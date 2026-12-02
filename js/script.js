@@ -624,7 +624,7 @@ let appConfig = {
         "😄 Qual è il colmo per un diavolo? Avere una vita d'inferno.",
         "😄 Qual è il colmo per un cane? Avere una bella gatta da pelare.",
         "😄 Qual è il colmo per una gallina? Avere la pelle d'oca!",
-        "😄 Un uomo arriva in Paradiso e inizia a fare amicizia con le altre anime. Ad un certo punto vede un signore tutto infreddolito e gli chiede:\n«Tu di che cosa sei morto?»\nE quello: «Io sono morto congelato, e tu di che cosa sei morto?»\n«Sono morto di gioia!»\n«Come sei morto di gioia? Raccontami!»\n«Sono tornato a casa dal lavoro convinto che mia moglie mi tradisse, allora ho cominciato a cercare l'amante, ho cercato sotto il letto, in bagno, in cucina, negli armadi e non ho trovato niente, allora sono morto di gioia!»\nE l'altro: «Cretino, se aprivi il congelatore a quest'ora eravamo vivi tutti e due!»",
+        "😄 Un uomo arriva in Paradiso e inizia a fare amicizia con le altre anime. Ad un certo punto vede un signore tutto infreddolito e gli chiede:\n«Tu di che cosa sei morto?»\nE quello: «Io sono morto congelato, e tu di che cosa sei morto?»\n«Sono morto di gioia!»\n«Come sei morto di gioia? Raccontami!»\n«Sono tornato a casa dal lavoro convinto che mia moglie mi tradisse, allora ho cercato l'amante, ho cercato sotto il letto, in bagno, in cucina, negli armadi e non ho trovato niente, allora sono morto di gioia!»\nE l'altro: «Cretino, se aprivi il congelatore a quest'ora eravamo vivi tutti e due!»",
         "😄 Un gatto vuole mangiarsi un topo e lo bracca per diversi giorni. Dopo tanti tentativi decide di nascondersi dietro una porta e abbaia: «Bau, bau, bau».\nIl topolino, sentendo abbaiare, crede che dietro la porta ci sia un cane, così esce senza preoccuparsi e viene mangiato.\n«Ma come hai fatto?» chiede a questo punto un altro gatto.\n«Eh caro mio, oggi, se non parli almeno due lingue…»",
         "😄 Una mattina due amici si incontrano. Il primo, che sa che l'altro è un appassionato pescatore, chiede:\n«Come mai non sei andato a pesca quest'oggi?».\n«Perché tanto non avrei preso niente».\n«Come fai a esserne certo?».\n«Ho letto l'oroscopo di oggi che diceva: 'Giornata fortunata per i pesci'!»",
         "😄 Il piccolo Luca sta facendo i compiti e ad un certo punto chiede alla mamma: «Mamma, mamma, ma dov'è la Macedonia?». E la mamma: «Ma nel frigo, come sempre!».",
@@ -965,7 +965,7 @@ let usedRandomIndices = {};
 
 // =========================================================================
 // API INTERNA DI GUIDE ARGO (DOCENTI, FAMIGLIE, ALUNNI - NO PERSONALE)
-// Risposta diretta alla domanda + link di approfondimento per ruolo
+// Risposta diretta alla domanda (inclusi accesso e ripristino password) + link di approfondimento
 // =========================================================================
 const argoGuideApi = {
   awaitingRole: false,
@@ -977,6 +977,14 @@ const argoGuideApi = {
       linkLabel: "Apri guida per Docenti",
       manualUrl: "https://www.argosoft.it/argox/docx/guidesintetiche/didup/DID_01_GUIDA_RAPIDA.pdf",
       topics: [
+        {
+          match: /\b(password|ripristin\w*|recuper\w*|dimenticat\w*|smarrit\w*|bloccat\w*|credenzial\w*)\b/,
+          answer: "Per <strong>ripristinare la password di Argo didUP</strong> clicca su <strong>Password dimenticata?</strong> nella schermata di accesso e inserisci il tuo <strong>Codice Scuola</strong> e lo <strong>Username</strong> (o l'email associata al profilo) per ricevere il link di reimpostazione. Se non riesci a completare il recupero dalla piattaforma, rivolgiti direttamente all'<strong>Ufficio Alunni / Segreteria</strong>."
+        },
+        {
+          match: /\b(acced\w*|accesso|entr\w*|login|logg\w*|codice\s*scuola)\b/,
+          answer: "Per <strong>accedere ad Argo didUP</strong> apri il portale web <strong>didUP</strong> (o l'app <em>didUP</em>), inserisci il <strong>Codice Scuola</strong> dell'istituto, quindi digita il tuo <strong>Nome Utente</strong> e la tua <strong>Password</strong>."
+        },
         {
           match: /\b(firm\w*|ore|lezione|lezioni|ora\s+di\s+lezione)\b/,
           answer: "Per <strong>firmare le ore di lezione</strong> entra in <strong>didUP</strong>, apri la sezione <strong>Oggi</strong> (o il registro della classe/ora interessata) e conferma la firma della lezione sull'ora corrispondente."
@@ -990,7 +998,7 @@ const argoGuideApi = {
           answer: "Per inserire <strong>argomenti svolti, compiti o valutazioni</strong> accedi a <strong>didUP</strong> e utilizza le rispettive voci del registro della classe."
         }
       ],
-      defaultAnswer: "Su <strong>Argo didUP</strong> gestisci firma delle ore, appello, argomenti di lezione, compiti e valutazioni."
+      defaultAnswer: "Su <strong>Argo didUP</strong> puoi accedere con Codice Scuola, Username e Password e gestire firma delle ore, appello, argomenti di lezione, compiti e valutazioni."
     },
     famiglie: {
       roleLabel: "Famiglie",
@@ -998,6 +1006,14 @@ const argoGuideApi = {
       linkLabel: "Apri guida per Famiglie",
       manualUrl: "https://www.argosoft.it/argox/docx/scuolanext/famiglia/manualefamiglia.pdf",
       topics: [
+        {
+          match: /\b(password|ripristin\w*|recuper\w*|dimenticat\w*|smarrit\w*|bloccat\w*|credenzial\w*)\b/,
+          answer: "Per <strong>ripristinare la password di Argo Famiglie</strong> clicca su <strong>Password dimenticata?</strong> nella schermata di login di <strong>didUP Famiglia / Portale Famiglia</strong>, inserendo Codice Scuola e Nome Utente (o l'email registrata) per ricevere il link di reimpostazione. In alternativa puoi entrare subito tramite <strong>SPID</strong> o <strong>CIE</strong>. Se proprio non riesci dalla piattaforma, rivolgiti all'<strong>Ufficio Alunni</strong>."
+        },
+        {
+          match: /\b(acced\w*|accesso|entr\w*|login|logg\w*|spid|cie|codice\s*scuola)\b/,
+          answer: "Per <strong>accedere ad Argo Famiglie</strong> apri il <strong>Portale Famiglia</strong> o l'app <strong>didUP Famiglia</strong>: puoi entrare con <strong>Codice Scuola, Nome Utente e Password</strong> (al primo accesso ti verrà chiesto di impostare una password personale) oppure cliccare direttamente su <strong>Entra con SPID</strong> / <strong>Entra con CIE</strong>. Se riscontri problemi di accesso non risolvibili dalla piattaforma, rivolgiti all'<strong>Ufficio Alunni</strong>."
+        },
         {
           match: /\b(presa\s*visione|circolar\w*|bachec\w*)\b/,
           answer: "Per leggere le circolari e confermare la <strong>Presa Visione</strong> accedi al <strong>Portale Famiglia</strong> o all'app <strong>didUP Famiglia</strong>, apri la <strong>Bacheca</strong> e spunta la presa visione sul documento (ciascun genitore entra con il proprio account)."
@@ -1011,7 +1027,7 @@ const argoGuideApi = {
           answer: "Per controllare <strong>assenze, voti, compiti o pagelle</strong> accedi a <strong>didUP Famiglia</strong> / <strong>Portale Famiglia</strong> e consulta le relative voci del menu."
         }
       ],
-      defaultAnswer: "Tramite <strong>didUP Famiglia</strong> / <strong>Portale Famiglia</strong> puoi controllare assenze, voti, compiti, ricevimenti e presa visione in bacheca."
+      defaultAnswer: "Tramite <strong>didUP Famiglia</strong> / <strong>Portale Famiglia</strong> puoi accedere con credenziali Argo o SPID/CIE e controllare assenze, voti, compiti, ricevimenti e presa visione in bacheca."
     },
     alunni: {
       roleLabel: "Alunni",
@@ -1019,6 +1035,14 @@ const argoGuideApi = {
       linkLabel: "Apri guida per Alunni",
       manualUrl: "https://www.argosoft.it/argox/docx/alunniweb/manuale.pdf",
       topics: [
+        {
+          match: /\b(password|ripristin\w*|recuper\w*|dimenticat\w*|smarrit\w*|bloccat\w*|credenzial\w*)\b/,
+          answer: "Per <strong>ripristinare la password di Argo Alunni</strong> clicca su <strong>Password dimenticata?</strong> nella schermata di accesso e inserisci Codice Scuola e Nome Utente (o l'email associata) per ricevere il link di reimpostazione. Se non riesci a recuperarla dalla piattaforma, rivolgiti all'<strong>Ufficio Alunni</strong>."
+        },
+        {
+          match: /\b(acced\w*|accesso|entr\w*|login|logg\w*|spid|cie|codice\s*scuola)\b/,
+          answer: "Per <strong>accedere ad Argo Alunni</strong> apri il portale dedicato agli studenti e inserisci <strong>Codice Scuola, Nome Utente e Password</strong> (per gli alunni maggiorenni è disponibile anche l'accesso con <strong>SPID</strong> o <strong>CIE</strong>). Se non riesci ad accedere dalla piattaforma, rivolgiti all'<strong>Ufficio Alunni</strong>."
+        },
         {
           match: /\b(compit\w*|lezion\w*|orari\w*)\b/,
           answer: "Per consultare <strong>compiti assegnati, lezioni e orario</strong> accedi al portale Argo dedicato agli alunni con codice scuola e credenziali."
@@ -1028,7 +1052,7 @@ const argoGuideApi = {
           answer: "Per vedere <strong>valutazioni, bacheca o documenti condivisi</strong> entra nel portale Argo alunni e apri la sezione corrispondente."
         }
       ],
-      defaultAnswer: "Nel portale Argo per gli <strong>Alunni</strong> puoi consultare lezioni, compiti, orario, valutazioni e bacheca."
+      defaultAnswer: "Nel portale Argo per gli <strong>Alunni</strong> puoi accedere con Codice Scuola e credenziali per consultare lezioni, compiti, orario, valutazioni e bacheca."
     }
   },
 
@@ -1046,7 +1070,7 @@ const argoGuideApi = {
     if (/\b(docent\w*|prof\w*|insegnant\w*|didup\s*docent\w*|appello|firma\w*)\b/.test(queryNorm)) {
       return "docenti";
     }
-    if (/\b(famigl\w*|genitor\w*|mamma|papa|papà|riceviment\w*|colloqui\w*|presa\s*visione|spid)\b/.test(queryNorm)) {
+    if (/\b(famigl\w*|genitor\w*|mamma|papa|papà|riceviment\w*|colloqui\w*|presa\s*visione)\b/.test(queryNorm)) {
       return "famiglie";
     }
     if (/\b(alunn\w*|student\w*|ragazz\w*|compit\w*|pagell\w*)\b/.test(queryNorm)) {
@@ -1100,18 +1124,18 @@ const argoGuideApi = {
       return this.buildResponse(detectedRole, q);
     }
 
-    const hasGuideKeyword = /\b(guid\w*|manual\w*|istruzion\w*|tutorial|come\s+si\s+usa|come\s+funziona|aiuto\s+argo)\b/.test(q);
-    const mentionsArgo = /\bargo\b/.test(q);
+    const mentionsArgo = /\b(argo|didup|scuolanext)\b/.test(q);
+    const hasGuideOrAuthKeyword = /\b(guid\w*|manual\w*|istruzion\w*|tutorial|come\s+si\s+usa|come\s+funziona|aiuto\s+argo|acced\w*|accesso|entr\w*|login|password|ripristin\w*|recuper\w*|dimenticat\w*|smarrit\w*|credenzial\w*)\b/.test(q);
 
-    if (mentionsArgo && hasGuideKeyword) {
+    if (mentionsArgo && hasGuideOrAuthKeyword) {
       this.awaitingRole = true;
       return (
-        "📘 <strong>Guide Argo (Docenti, Famiglie e Alunni)</strong><br><br>" +
-        "Per quale profilo ti serve la guida?<br>" +
-        "<strong>1.</strong> Guida Argo docenti<br>" +
-        "<strong>2.</strong> Guida Argo famiglie<br>" +
-        "<strong>3.</strong> Guida Argo alunni<br><br>" +
-        "Scrivimi il profilo o il numero."
+        "📘 <strong>Argo (Docenti, Famiglie e Alunni)</strong><br><br>" +
+        "Per quale profilo ti serve supporto?<br>" +
+        "<strong>1.</strong> Docenti<br>" +
+        "<strong>2.</strong> Famiglie<br>" +
+        "<strong>3.</strong> Alunni<br><br>" +
+        "Scrivimi il profilo o il numero (oppure chiedi direttamente, es. <em>\"ripristino password argo famiglie\"</em>)."
       );
     }
 
