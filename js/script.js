@@ -1113,7 +1113,7 @@ async function cercaDefinizioneWikizionario(termine) {
 }
 
 // =========================================================================
-// RICERCA PRUDENTE SUL SITO ISTITUZIONALE (SOLO RISULTATI PERTINENTI NEL TITOLO)
+// RICERCA PRUDENTE SUL SITO ISTITUZIONALE (TITOLI PERTINENTI E VARIANTI)
 // =========================================================================
 
 function estraiTerminiRicercaSito(cleanQuery) {
@@ -1144,7 +1144,7 @@ async function cercaSulSitoIstituzionale(cleanQuery, forzaRicercaSingola = false
         return null;
     }
 
-    const haIntentoEsplicito = forzaRicercaSingola || /\b(cerca|cerco|trova|trovami|dove|modulo|moduli|circolare|circolari|servizio|servizi|domanda|richiesta|scarica|scaricare)\b/.test(cleanQuery);
+    const haIntentoEsplicito = forzaRicercaSingola || /\b(cerca|cerco|trova|trovami|dove|modulo|moduli|circolare|circolari|servizio|servizi|domanda|richiesta|scarica|scaricare|open|orientamento|iscrizioni|iscrizione)\b/.test(cleanQuery);
     const termine = estraiTerminiRicercaSito(cleanQuery);
     const paroleTermine = termine.split(" ").filter(Boolean);
 
@@ -1164,10 +1164,12 @@ async function cercaSulSitoIstituzionale(cleanQuery, forzaRicercaSingola = false
 
         const risultatiPertinenti = results.filter((item) => {
             const titoloNorm = normalizeFormText(item.title || "");
+            const titoloCompatto = titoloNorm.replace(/\s+/g, "");
             if (!titoloNorm) return false;
+
             return paroleTermine.every(parola => {
-                const rx = new RegExp(`(^|\\s)${parola}`);
-                return rx.test(titoloNorm);
+                // Accetta anche plurali/varianti (es. day -> days, open -> openday)
+                return titoloNorm.includes(parola) || titoloCompatto.includes(parola);
             });
         }).slice(0, 5);
 
@@ -2261,7 +2263,7 @@ async function processUserQuery(query) {
     }
 
     // =====================================================================
-    // 6. RICERCA PRUDENTE SUL SITO ISTITUZIONALE (SOLO TITOLI PERTINENTI)
+    // 6. RICERCA PRUDENTE SUL SITO ISTITUZIONALE (TITOLI PERTINENTI E VARIANTI)
     // =====================================================================
     const risultatoSito = await cercaSulSitoIstituzionale(cleanQuery);
     if (risultatoSito) {
