@@ -75,7 +75,7 @@ let appConfig = {
     "colonialismo": "📖 **Colonialismo:** Politica di conquista e sfruttamento economico di territori esterni da parte di una potenza.",
     "comunismo": "📖 **Comunismo:** Teoria e movimento politico-sociale che auspica l'abolizione della proprietà privata e la gestione collettiva.",
     "crociata": "📖 **Crociata:** Spedizione militare e religiosa promossa dalla Chiesa medievale per liberare la Terra Santa.",
-    "dittatura": "📖 **Dittatura:** Regime politico in cui il potere è concentrato nelle mani di una solo individuo o gruppo senza limiti.",
+    "dittatura": "📖 **Dittatura:** Regime politico in cui il potere è concentrato nelle mani di un solo individuo o gruppo senza limiti.",
     "feudalesimo": "📖 **Feudalesimo:** Sistema politico ed economico medievale basato sul feudo e sul rapporto di vassallaggio.",
     "accelerazione": "📖 **Accelerazione:** Grandezza fisica che misura la variazione della velocità di un corpo nell'unità di tempo.",
     "amminoacido": "📖 **Amminoacido:** Composto organico che costituisce il mattone fondamentale per la costruzione delle proteine.",
@@ -1111,6 +1111,52 @@ async function cercaDefinizioneWikizionario(termine) {
 }
 
 // =========================================================================
+// RICERCA AUTOMATICA SUL SITO ISTITUZIONALE (WORDPRESS API + FALLBACK LINK)
+// =========================================================================
+
+function estraiTerminiRicercaSito(cleanQuery) {
+    const ripulita = cleanQuery
+        .replace(/^(cerca|cerco|trova|trovami|dove trovo|dove posso trovare|vorrei|scaricare|scarica|modulo|moduli|domanda|richiesta|informazioni su|info su)\s+/i, "")
+        .replace(/[?.,!;:"'()]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    return ripulita.length >= 3 ? ripulita : cleanQuery;
+}
+
+async function cercaSulSitoIstituzionale(cleanQuery) {
+    const termine = estraiTerminiRicercaSito(cleanQuery);
+    if (!termine || termine.length < 3) return null;
+
+    const searchPageUrl = `https://www.istitutochecchi.edu.it/?s=${encodeURIComponent(termine)}`;
+    const apiUrl = `https://www.istitutochecchi.edu.it/wp-json/wp/v2/search?search=${encodeURIComponent(termine)}&per_page=5`;
+
+    try {
+        const res = await fetch(apiUrl);
+        if (res.ok) {
+            const results = await res.json();
+            if (Array.isArray(results) && results.length > 0) {
+                let html = `🌐 Ho cercato <strong>"${termine}"</strong> sul sito ufficiale dell'IIS "Arturo Checchi" e ho trovato questi risultati:<br><br>`;
+                results.forEach((item) => {
+                    const titolo = (item.title || "Pagina del sito").replace(/<[^>]*>?/gm, "").trim();
+                    const link = item.url || searchPageUrl;
+                    html += `📄 <a href='${link}' target='_blank' style='color: #1e3a8a; font-weight: bold; text-decoration: underline;'>${titolo}</a><br>`;
+                });
+                html += `<br>🔎 <a href='${searchPageUrl}' target='_blank' style='background: #1e3a8a; color: white; padding: 7px 12px; border-radius: 6px; display: inline-block; margin-top: 4px; text-decoration: none; font-weight: bold;'>Vedi tutti i risultati sul sito</a>`;
+                return html;
+            }
+            return null;
+        }
+    } catch (err) {
+        // Se il server WordPress blocca la chiamata CORS dal browser, restituisce il link diretto alla ricerca del sito
+    }
+
+    return (
+        `🌐 Non ho questa informazione salvata nella mia memoria interna, ma posso indirizzarti direttamente alla ricerca ufficiale sul sito dell'istituto per <strong>"${termine}"</strong>:<br><br>` +
+        `🔎 <a href='${searchPageUrl}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; text-decoration: none; font-weight: bold;'>Cerca "${termine}" su istitutochecchi.edu.it</a>`
+    );
+}
+
+// =========================================================================
 // API ESTERNE & UTILITÀ DIDATTICHE: METEO (OPEN-METEO), CAMBIO VALUTE (FRANKFURTER) E UNITÀ
 // =========================================================================
 
@@ -1611,7 +1657,7 @@ function findNonFormFaqMatches(cleanQuery) {
     let exactMatches = [];
     let partialMatches = [];
 
-    const stopWords = new Set(["chi", "che", "cosa", "cosa", "come", "dove", "quando", "quale", "quali", "quanti", "quante", "sono", "sei", "del", "della", "dello", "dei", "degli", "delle", "per", "con", "tra", "fra", "uno", "una", "gli", "loro", "mio", "mia", "tuo", "tua", "suo", "sua", "chiama", "chiamano", "chiami", "cerca", "cerco", "sapere", "vorrei", "puoi", "dirmi", "dimmi", "informazioni", "info", "sulla", "sullo", "sul", "sui", "sugli", "sulle", "al", "allo", "alla", "ai", "agli", "alle", "nel", "nella", "nello", "nei", "negli", "nelle", "istituto", "scuola", "checchi"]);
+    const stopWords = new Set(["chi", "che", "cosa", "come", "dove", "quando", "quale", "quali", "quanti", "quante", "sono", "sei", "del", "della", "dello", "dei", "degli", "delle", "per", "con", "tra", "fra", "uno", "una", "gli", "loro", "mio", "mia", "tuo", "tua", "suo", "sua", "chiama", "chiamano", "chiami", "cerca", "cerco", "sapere", "vorrei", "puoi", "dirmi", "dimmi", "informazioni", "info", "sulla", "sullo", "sul", "sui", "sugli", "sulle", "al", "allo", "alla", "ai", "agli", "alle", "nel", "nella", "nello", "nei", "negli", "nelle", "istituto", "scuola", "checchi"]);
 
     const queryTokens = normalizeFormText(cleanQuery)
         .split(" ")
@@ -1896,6 +1942,12 @@ async function processUserQuery(query) {
             rispondiBot(sceltaMultiplaHtml);
             return;
         } else {
+            // Se non trova un Form M365 interno, cerca comunque sul sito istituzionale prima di arrendersi
+            const risultatoSitoForm = await cercaSulSitoIstituzionale(argomentoForm);
+            if (risultatoSitoForm) {
+                rispondiBot(risultatoSitoForm);
+                return;
+            }
             rispondiDomandaDiversa(`Non ho trovato nessun form corrispondente a <strong>"${argomentoForm}"</strong>. Digita <strong>form</strong> per vedere l'elenco completo.`);
             return;
         }
@@ -2123,6 +2175,15 @@ async function processUserQuery(query) {
             rispondiBot(defSingolaEsterna);
             return;
         }
+    }
+
+    // =====================================================================
+    // 6. RICERCA AUTOMATICA SUL SITO ISTITUZIONALE PRIMA DI ARRENDERSI
+    // =====================================================================
+    const risultatoSito = await cercaSulSitoIstituzionale(cleanQuery);
+    if (risultatoSito) {
+        rispondiBot(risultatoSito);
+        return;
     }
 
     // Regola predefinita per qualsiasi input non riconosciuto o privo di risposta sicura
