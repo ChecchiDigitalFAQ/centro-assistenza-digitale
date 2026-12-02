@@ -818,6 +818,46 @@ const schoolDocuments = [
     "title": "Richiesta congedo malattia figlio",
     "category": "Moduli per assenze",
     "url": "https://www.istitutochecchi.edu.it/download/770/moduli-per-assenze/2800/richiesta-congedo-malattia-figlio.pdf"
+  },
+  {
+    "title": "Verbale assemblea di classe studenti editabile",
+    "category": "Modulistica studenti",
+    "url": "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2939/verbale-assemblea-di-classe-studenti-editabile.pdf"
+  },
+  {
+    "title": "Richiesta di certificazione per attività sportiva non agonistica",
+    "category": "Modulistica studenti",
+    "url": "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/5733/richiesta-di-certificazione-per-attivita-sportiva-non-agonistica.pdf"
+  },
+  {
+    "title": "Richiesta assemblea istituto",
+    "category": "Modulistica studenti",
+    "url": "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2941/richiesta_assemblea_istituto-2.docx"
+  },
+  {
+    "title": "Richiesta assemblea istituto",
+    "category": "Modulistica studenti",
+    "url": "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2940/richiesta_assemblea_istituto.pdf"
+  },
+  {
+    "title": "Modello verbale assemblea di istituto",
+    "category": "Modulistica studenti",
+    "url": "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2943/modello-verbale-assemblea-di-istituto-2.pdf"
+  },
+  {
+    "title": "Modello verbale assemblea di istituto",
+    "category": "Modulistica studenti",
+    "url": "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2938/modello-verbale-assemblea-di-istituto.docx"
+  },
+  {
+    "title": "Md. 20 - Richiesta rimborso alunni",
+    "category": "Modulistica studenti",
+    "url": "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2936/md_20_richiesta-rimborso-alunni-2.pdf"
+  },
+  {
+    "title": "Indicazioni richiesta assemblea di istituto",
+    "category": "Modulistica studenti",
+    "url": "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2942/indicazioni-richiesta-assemblea-di-istituto.pdf"
   }
 ];
 
