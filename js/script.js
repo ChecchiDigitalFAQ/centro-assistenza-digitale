@@ -1111,7 +1111,7 @@ async function cercaDefinizioneWikizionario(termine) {
 }
 
 // =========================================================================
-// RICERCA AUTOMATICA SUL SITO ISTITUZIONALE (WORDPRESS API + FALLBACK LINK)
+// RICERCA PRUDENTE SUL SITO ISTITUZIONALE (SOLO RISULTATI PERTINENTI NEL TITOLO)
 // =========================================================================
 
 function estraiTerminiRicercaSito(cleanQuery) {
@@ -1121,7 +1121,8 @@ function estraiTerminiRicercaSito(cleanQuery) {
         "form", "file", "documento", "documenti", "domanda", "richiesta",
         "informazioni", "info", "su", "sul", "sulla", "sulle", "sui", "sugli",
         "per", "il", "lo", "la", "l", "i", "gli", "le", "un", "uno", "una",
-        "di", "del", "della", "dello", "dei", "degli", "delle", "a", "al", "alla", "ai", "agli", "alle"
+        "di", "del", "della", "dello", "dei", "degli", "delle", "a", "al", "alla", "ai", "agli", "alle",
+        "come", "accedo", "accedere", "accesso", "link", "pagina", "sito"
     ]);
 
     const ripulita = cleanQuery
@@ -1131,44 +1132,56 @@ function estraiTerminiRicercaSito(cleanQuery) {
 
     const paroleUtili = ripulita
         .split(" ")
-        .filter(w => w.length >= 2 && !stopWordsRicerca.has(w));
+        .filter(w => w.length >= 3 && !stopWordsRicerca.has(w));
 
-    if (paroleUtili.length > 0) {
-        return paroleUtili.join(" ");
-    }
-    return ripulita.length >= 2 ? ripulita : cleanQuery;
+    return paroleUtili.join(" ");
 }
 
 async function cercaSulSitoIstituzionale(cleanQuery) {
+    const haIntentoEsplicito = /\b(cerca|cerco|trova|trovami|dove|modulo|moduli|circolare|circolari|servizio|servizi|domanda|richiesta|scarica|scaricare)\b/.test(cleanQuery);
     const termine = estraiTerminiRicercaSito(cleanQuery);
-    if (!termine || termine.length < 2) return null;
+    const paroleTermine = termine.split(" ").filter(Boolean);
+
+    // Prudenza: se è una sola parola isolata senza una richiesta chiara (es. solo "argo"), non spara ricerche generiche
+    if (paroleTermine.length === 0 || (paroleTermine.length === 1 && !haIntentoEsplicito)) {
+        return null;
+    }
 
     const searchPageUrl = `https://www.istitutochecchi.edu.it/?s=${encodeURIComponent(termine)}`;
-    const apiUrl = `https://www.istitutochecchi.edu.it/wp-json/wp/v2/search?search=${encodeURIComponent(termine)}&per_page=5`;
+    const apiUrl = `https://www.istitutochecchi.edu.it/wp-json/wp/v2/search?search=${encodeURIComponent(termine)}&per_page=10`;
 
     try {
         const res = await fetch(apiUrl);
-        if (res.ok) {
-            const results = await res.json();
-            if (Array.isArray(results) && results.length > 0) {
-                let html = `🌐 Ho cercato <strong>"${termine}"</strong> sul sito ufficiale dell'IIS "Arturo Checchi" e ho trovato questi risultati:<br><br>`;
-                results.forEach((item) => {
-                    const titolo = (item.title || "Pagina del sito").replace(/<[^>]*>?/gm, "").trim();
-                    const link = item.url || searchPageUrl;
-                    html += `📄 <a href='${link}' target='_blank' style='color: #1e3a8a; font-weight: bold; text-decoration: underline;'>${titolo}</a><br>`;
-                });
-                html += `<br>🔎 <a href='${searchPageUrl}' target='_blank' style='background: #1e3a8a; color: white; padding: 7px 12px; border-radius: 6px; display: inline-block; margin-top: 4px; text-decoration: none; font-weight: bold;'>Vedi tutti i risultati sul sito</a>`;
-                return html;
-            }
-        }
-    } catch (err) {
-        // Fallback se la chiamata API è bloccata o non disponibile
-    }
+        if (!res.ok) return null;
 
-    return (
-        `🌐 Non ho trovato questo modulo direttamente nelle FAQ interne, ma puoi aprire subito la ricerca sul sito ufficiale per <strong>"${termine}"</strong>:<br><br>` +
-        `🔎 <a href='${searchPageUrl}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; text-decoration: none; font-weight: bold;'>Cerca "${termine}" su istitutochecchi.edu.it</a>`
-    );
+        const results = await res.json();
+        if (!Array.isArray(results) || results.length === 0) return null;
+
+        // Filtro di pertinenza: tiene SOLO i risultati in cui le parole cercate compaiono davvero nel TITOLO
+        const risultatiPertinenti = results.filter((item) => {
+            const titoloNorm = normalizeFormText(item.title || "");
+            if (!titoloNorm) return false;
+            return paroleTermine.every(parola => {
+                const rx = new RegExp(`(^|\\s)${parola}`);
+                return rx.test(titoloNorm);
+            });
+        }).slice(0, 5);
+
+        if (risultatiPertinenti.length === 0) {
+            return null;
+        }
+
+        let html = `🌐 Ho trovato questi risultati pertinenti sul sito ufficiale dell'IIS "Arturo Checchi" per <strong>"${termine}"</strong>:<br><br>`;
+        risultatiPertinenti.forEach((item) => {
+            const titolo = (item.title || "Pagina del sito").replace(/<[^>]*>?/gm, "").trim();
+            const link = item.url || searchPageUrl;
+            html += `📄 <a href='${link}' target='_blank' style='color: #1e3a8a; font-weight: bold; text-decoration: underline;'>${titolo}</a><br>`;
+        });
+        html += `<br>🔎 <a href='${searchPageUrl}' target='_blank' style='background: #1e3a8a; color: white; padding: 7px 12px; border-radius: 6px; display: inline-block; margin-top: 4px; text-decoration: none; font-weight: bold;'>Vedi tutti i risultati sul sito</a>`;
+        return html;
+    } catch (err) {
+        return null;
+    }
 }
 
 // =========================================================================
@@ -1957,8 +1970,8 @@ async function processUserQuery(query) {
             rispondiBot(sceltaMultiplaHtml);
             return;
         } else {
-            // Se non trova un Form M365 interno, cerca comunque sul sito istituzionale prima di arrendersi
-            const risultatoSitoForm = await cercaSulSitoIstituzionale(argomentoForm);
+            // Cerca nei titoli del sito istituzionale con filtro prudente
+            const risultatoSitoForm = await cercaSulSitoIstituzionale(cleanQuery);
             if (risultatoSitoForm) {
                 rispondiBot(risultatoSitoForm);
                 return;
@@ -2175,6 +2188,15 @@ async function processUserQuery(query) {
         return;
     }
 
+    // =====================================================================
+    // 6. RICERCA PRUDENTE SUL SITO ISTITUZIONALE (SOLO TITOLI PERTINENTI)
+    // =====================================================================
+    const risultatoSito = await cercaSulSitoIstituzionale(cleanQuery);
+    if (risultatoSito) {
+        rispondiBot(risultatoSito);
+        return;
+    }
+
     if (parole.length === 1) {
         const defSingolaEsterna = await cercaDefinizioneWikizionario(cleanQuery);
         if (defSingolaEsterna) {
@@ -2190,15 +2212,6 @@ async function processUserQuery(query) {
             rispondiBot(defSingolaEsterna);
             return;
         }
-    }
-
-    // =====================================================================
-    // 6. RICERCA AUTOMATICA SUL SITO ISTITUZIONALE PRIMA DI ARRENDERSI
-    // =====================================================================
-    const risultatoSito = await cercaSulSitoIstituzionale(cleanQuery);
-    if (risultatoSito) {
-        rispondiBot(risultatoSito);
-        return;
     }
 
     // Regola predefinita per qualsiasi input non riconosciuto o privo di risposta sicura
