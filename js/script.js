@@ -793,6 +793,31 @@ const schoolDocuments = [
     "title": "Md. 18 - Relazione Progetto Personale ATA",
     "category": "Modulistica personale ATA",
     "url": "https://www.istitutochecchi.edu.it/download/768/moduli-relativi-al-ptof/2804/md_18_relazione-progetto-personale-ata.pdf"
+  },
+  {
+    "title": "Richiesta di permesso orario ATA",
+    "category": "Moduli per assenze",
+    "url": "https://www.istitutochecchi.edu.it/download/770/moduli-per-assenze/3604/richiesta-di-permesso-orario-ata.pdf"
+  },
+  {
+    "title": "Richiesta di assenza urgente generica ata",
+    "category": "Moduli per assenze",
+    "url": "https://www.istitutochecchi.edu.it/download/770/moduli-per-assenze/3603/richiesta-di-assenza-urgente-generica-ata.pdf"
+  },
+  {
+    "title": "Richiesta congedo parentale",
+    "category": "Moduli per assenze",
+    "url": "https://www.istitutochecchi.edu.it/download/770/moduli-per-assenze/3740/richiesta-congedo-parentale.pdf"
+  },
+  {
+    "title": "Richiesta congedo biennale per assistenza soggetto con handicap in situazione di gravità",
+    "category": "Moduli per assenze",
+    "url": "https://www.istitutochecchi.edu.it/download/770/moduli-per-assenze/7102/richiesta-congedo-biennale-per-assistenza-soggetto-con-handicap-in-situazione-di-gravita-2.pdf"
+  },
+  {
+    "title": "Richiesta congedo malattia figlio",
+    "category": "Moduli per assenze",
+    "url": "https://www.istitutochecchi.edu.it/download/770/moduli-per-assenze/2800/richiesta-congedo-malattia-figlio.pdf"
   }
 ];
 
@@ -2075,7 +2100,6 @@ async function processUserQuery(query) {
         return;
     }
 
-    // Controlla sempre prima i documenti scaricabili (es. "dichiarazione L104", "modulo dichiarazione L104", "104", "presa di servizio", ecc.)
     const matchedDocs = searchSchoolDocumentsIndex(cleanQuery);
     if (matchedDocs.length > 0) {
         const termineDoc = estraiTerminiDocumento(cleanQuery);
@@ -2083,7 +2107,6 @@ async function processUserQuery(query) {
         return;
     }
 
-    // Se la frase inizia con "form ...", cerca nei Form
     if (/^form\s+/.test(cleanQuery)) {
         const argomentoForm = cleanQuery.replace(/^form\s+/, "").trim();
         const matches = searchMatchingForms(argomentoForm);
