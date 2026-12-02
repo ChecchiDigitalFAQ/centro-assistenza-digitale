@@ -264,6 +264,21 @@ let appConfig = {
       ]
     },
     {
+      "id": "FERIE_ARGO",
+      "type": "scuola",
+      "keywords": [
+        "modulo ferie",
+        "ferie",
+        "richiesta ferie",
+        "domanda ferie",
+        "come chiedere ferie",
+        "fare ferie"
+      ],
+      "responses": [
+        "🗓️ Le **ferie** non si richiedono tramite modulo: vanno richieste direttamente su **Argo**."
+      ]
+    },
+    {
       "id": "AIUTO",
       "type": "scuola",
       "keywords": [
