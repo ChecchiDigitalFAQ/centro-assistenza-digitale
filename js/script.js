@@ -98,7 +98,46 @@ let appConfig = {
     "metonimia": "📖 **Metonimia:** Figura retorica che consiste nel sostituire un termine con un altro legato da un rapporto di vicinanza logica.",
     "ossimoro": "📖 **Ossimoro:** Figura retorica che accosta due termini di significato opposto (es. silenzio eloquente).",
     "software": "📖 **Software:** Insieme dei programmi e delle istruzioni che permettono a un computer di funzionare.",
-    "stampante": "📖 **Stampante:** Dispositivo hardware che trasferisce dati digitali su carta."
+    "stampante": "📖 **Stampante:** Dispositivo hardware che trasferisce dati digitali su carta.",
+
+    // Termini comuni (aggettivi, verbi, sostantivi d'uso quotidiano e scolastico)
+    "istruito": "📖 **Istruito:** Che ha ricevuto istruzione, colto, dotato di preparazione culturale o di indicazioni precise su come comportarsi.",
+    "istruzione": "📖 **Istruzione:** Insieme delle conoscenze e competenze acquisite attraverso l'educazione scolastica o formativa; oppure indicazione operativa.",
+    "tollerare": "📖 **Tollerare:** Accettare o sopportare con pazienza e rispetto idee, comportamenti o situazioni diverse dalle proprie o non gradite.",
+    "tolleranza": "📖 **Tolleranza:** Atteggiamento di apertura, pazienza e rispetto verso opinioni, culture o comportamenti altrui; in tecnica, margine ammesso di variazione.",
+    "dittongo": "📖 **Dittongo:** In fonetica, l'unione di due vocali all'interno della stessa sillaba pronunciate con un'unica emissione di voce (es. *piede*, *causa*).",
+    "onomatopea": "📖 **Onomatopea:** Parola o espressione che imita o richiama un suono, un rumore o un verso naturale (es. *tic tac*, *ronzio*, *bau*).",
+    "empatia": "📖 **Empatia:** Capacità di comprendere e condividere i sentimenti e il punto di vista di un'altra persona.",
+    "coerenza": "📖 **Coerenza:** Conformità logica e continuità tra pensieri, parole, azioni o dati senza contraddizioni.",
+    "obiettivita": "📖 **Obiettività:** Imparzialità e aderenza ai fatti concreti, senza farsi condizionare da pregiudizi o emozioni personali.",
+    "sintesi": "📖 **Sintesi:** Riassunto chiaro ed essenziale che raccoglie i punti principali di un testo o di un argomento; in chimica, formazione di un composto.",
+    "analisi": "📖 **Analisi:** Studio approfondito di un argomento, testo o problema suddividendolo nelle sue parti costitutive per comprenderlo meglio.",
+    "ipotesi": "📖 **Ipotesi:** Supposizione formulata come punto di partenza per una ricerca, una spiegazione o una verifica sperimentale.",
+    "argomentare": "📖 **Argomentare:** Sostenere un'opinione o una tesi portando ragioni, prove ed esempi logici a supporto.",
+    "motivare": "📖 **Motivare:** Spiegare le ragioni di una scelta o fornire una spinta e un interesse all'impegno e all'azione.",
+    "comprendere": "📖 **Comprendere:** Capire a fondo il significato di qualcosa o includere/contenere un elemento all'interno di un insieme.",
+    "collaborare": "📖 **Collaborare:** Lavorare insieme ad altre persone per raggiungere un obiettivo comune.",
+    "rispettare": "📖 **Rispettare:** Avere riguardo e considerazione verso le persone, le regole, l'ambiente e il lavoro altrui.",
+    "valutare": "📖 **Valutare:** Esaminare e stimare il valore, l'efficacia o il livello di raggiungimento di un obiettivo o di una prova.",
+    "disciplina": "📖 **Disciplina:** Rispetto ordinato delle regole e dell'autodisciplina; in ambito scolastico, materia di studio.",
+    "autonomia": "📖 **Autonomia:** Capacità di agire, organizzarsi o decidere in modo indipendente e responsabile.",
+    "responsabilita": "📖 **Responsabilità:** Impegno a rispondere delle proprie azioni e a svolgere con cura i compiti affidati.",
+    "inclusione": "📖 **Inclusione:** Processo che garantisce a ogni persona pari opportunità, partecipazione e valorizzazione senza esclusioni.",
+    "verifica": "📖 **Verifica:** Controllo o prova volta ad accertare la correttezza, il funzionamento o il livello di apprendimento raggiunto.",
+    "progetto": "📖 **Progetto:** Piano organizzato di attività, risorse e obiettivi finalizzato a realizzare un risultato.",
+    "scadenza": "📖 **Scadenza:** Termine ultimo entro cui va completata un'attività, consegnato un documento o effettuata una richiesta.",
+    "circolare": "📖 **Circolare:** Comunicazione ufficiale inviata dalla dirigenza o dagli uffici a più destinatari (docenti, studenti, famiglie, personale).",
+    "protocollo": "📖 **Protocollo:** Registro ufficiale o insieme di regole e procedure formali per gestire documenti, comunicazioni o attività.",
+    "giustificazione": "📖 **Giustificazione:** Motivazione formale presentata per spiegare un'assenza, un ritardo o un'inadempienza.",
+    "convocazione": "📖 **Convocazione:** Invito o chiamata ufficiale a partecipare a una riunione, assemblea o incontro in un luogo e orario stabiliti.",
+    "assemblea": "📖 **Assemblea:** Riunione collettiva di persone (studenti, genitori, docenti, lavoratori) per discutere e deliberare su temi comuni.",
+    "verbale": "📖 **Verbale:** Resoconto scritto e ufficiale di ciò che viene detto e deciso durante una riunione o seduta.",
+    "opportuno": "📖 **Opportuno:** Adatto, conveniente o indicato rispetto alla situazione, al momento o allo scopo.",
+    "pertinente": "📖 **Pertinente:** Che riguarda direttamente e in modo appropriato l'argomento o la domanda in questione.",
+    "ambiguo": "📖 **Ambiguo:** Che può essere interpretato in più modi diversi, generando incertezza o dubbio.",
+    "esaustivo": "📖 **Esaustivo:** Completo, che affronta l'argomento in modo approfondito senza lasciare lacune rilevanti.",
+    "efficace": "📖 **Efficace:** Capace di produrre l'effetto o il risultato desiderato.",
+    "efficiente": "📖 **Efficiente:** Capace di ottenere un risultato ottimale riducendo al minimo tempi, risorse o sprechi."
   },
   "faqs": [
     {
@@ -781,33 +820,73 @@ async function cercaDefinizioneWikizionario(termine) {
 
     for (const fonte of fonti) {
         try {
+            // 1. Tentativo diretto sul titolo esatto
             const url = `${fonte.baseUrl}?action=query&format=json&origin=*&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=${encodeURIComponent(lemma)}`;
             const res = await fetch(url);
-            if (!res.ok) continue;
+            if (res.ok) {
+                const data = await res.json();
+                const pages = data && data.query && data.query.pages ? data.query.pages : null;
+                if (pages) {
+                    const pageId = Object.keys(pages)[0];
+                    if (pageId && pageId !== "-1") {
+                        const page = pages[pageId];
+                        const estratto = (page.extract || "")
+                            .replace(/\n+/g, " ")
+                            .replace(/\s+/g, " ")
+                            .trim();
 
-            const data = await res.json();
-            const pages = data && data.query && data.query.pages ? data.query.pages : null;
-            if (!pages) continue;
+                        if (estratto.length >= 25 && !/può riferirsi a:/i.test(estratto)) {
+                            const titolo = page.title
+                                ? page.title.charAt(0).toUpperCase() + page.title.slice(1)
+                                : lemma.charAt(0).toUpperCase() + lemma.slice(1);
 
-            const pageId = Object.keys(pages)[0];
-            if (!pageId || pageId === "-1") continue;
+                            const testoBreve = estratto.length > 380
+                                ? estratto.substring(0, 377).replace(/\s+\S*$/, "") + "..."
+                                : estratto;
 
-            const page = pages[pageId];
-            const estratto = (page.extract || "")
-                .replace(/\n+/g, " ")
-                .replace(/\s+/g, " ")
-                .trim();
+                            return `📖 **${titolo}:** ${testoBreve}<br><br><small>Fonte: ${fonte.nome} (voce consultata automaticamente)</small>`;
+                        }
+                    }
+                }
+            }
 
-            if (estratto.length >= 15) {
-                const titolo = page.title
-                    ? page.title.charAt(0).toUpperCase() + page.title.slice(1)
-                    : lemma.charAt(0).toUpperCase() + lemma.slice(1);
+            // 2. Fallback tramite ricerca testuale se la voce esatta non ha estratto utile
+            const searchUrl = `${fonte.baseUrl}?action=query&format=json&origin=*&list=search&srlimit=1&srsearch=${encodeURIComponent(lemma)}`;
+            const searchRes = await fetch(searchUrl);
+            if (!searchRes.ok) continue;
+            const searchData = await searchRes.json();
+            const firstHit = searchData && searchData.query && Array.isArray(searchData.query.search)
+                ? searchData.query.search[0]
+                : null;
 
-                const testoBreve = estratto.length > 380
-                    ? estratto.substring(0, 377).replace(/\s+\S*$/, "") + "..."
-                    : estratto;
+            if (firstHit && firstHit.title) {
+                const hitUrl = `${fonte.baseUrl}?action=query&format=json&origin=*&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=${encodeURIComponent(firstHit.title)}`;
+                const hitRes = await fetch(hitUrl);
+                if (!hitRes.ok) continue;
+                const hitData = await hitRes.json();
+                const hitPages = hitData && hitData.query && hitData.query.pages ? hitData.query.pages : null;
+                if (!hitPages) continue;
 
-                return `📖 **${titolo}:** ${testoBreve}<br><br><small>Fonte: ${fonte.nome} (voce consultata automaticamente)</small>`;
+                const hitPageId = Object.keys(hitPages)[0];
+                if (!hitPageId || hitPageId === "-1") continue;
+
+                const hitPage = hitPages[hitPageId];
+                const hitEstratto = (hitPage.extract || "")
+                    .replace(/\n+/g, " ")
+                    .replace(/\s+/g, " ")
+                    .trim();
+
+                if (hitEstratto.length >= 25 && !/può riferirsi a:/i.test(hitEstratto)) {
+                    const titolo = hitPage.title
+                        ? hitPage.title.charAt(0).toUpperCase() + hitPage.title.slice(1)
+                        : lemma.charAt(0).toUpperCase() + lemma.slice(1);
+
+                    const testoBreve = hitEstratto.length > 380
+                        ? hitEstratto.substring(0, 377).replace(/\s+\S*$/, "") + "..."
+                        : hitEstratto;
+
+                    return `📖 **${titolo}:** ${testoBreve}<br><br><small>Fonte: ${fonte.nome} (voce consultata automaticamente)</small>`;
+                }
             }
         } catch (err) {
             // Prosegue sulla fonte successiva senza bloccare la chat
@@ -1620,7 +1699,9 @@ async function processUserQuery(query) {
     if (cercaSignificato) {
         let trovatoDizionario = false;
         for (const [term, def] of Object.entries(appConfig.dictionary)) {
-            if (cleanQuery.includes(term)) {
+            const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const termRegex = new RegExp(`(^|\\s)${escapedTerm}($|\\s|[.,!?'])`);
+            if (termRegex.test(cleanQuery)) {
                 rispondiBot(def);
                 trovatoDizionario = true;
                 break;
