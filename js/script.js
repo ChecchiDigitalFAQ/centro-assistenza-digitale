@@ -965,40 +965,70 @@ let usedRandomIndices = {};
 
 // =========================================================================
 // API INTERNA DI GUIDE ARGO (DOCENTI, FAMIGLIE, ALUNNI - NO PERSONALE)
+// Risposta diretta alla domanda + link di approfondimento per ruolo
 // =========================================================================
 const argoGuideApi = {
   awaitingRole: false,
 
   roles: {
     docenti: {
-      title: "👩‍🏫 Guida Argo Docenti (didUP)",
-      summary: "Operatività quotidiana in classe e sul registro elettronico.",
-      steps: [
-        "Accedi a <strong>didUP</strong> con le tue credenziali istituzionali.",
-        "Nella sezione <strong>Oggi</strong> visualizzi le ore del giorno e puoi firmare le lezioni.",
-        "Usa <strong>Appello</strong> per assenze, ingressi posticipati e uscite anticipate, e <strong>Attività / Valutazioni</strong> per argomenti, compiti e voti."
+      roleLabel: "Docenti",
+      guideTitle: "Guida Argo Docenti (didUP)",
+      linkLabel: "Apri guida per Docenti",
+      manualUrl: "https://www.argosoft.it/argox/docx/guidesintetiche/didup/DID_01_GUIDA_RAPIDA.pdf",
+      topics: [
+        {
+          match: /\b(firm\w*|ore|lezione|lezioni|ora\s+di\s+lezione)\b/,
+          answer: "Per <strong>firmare le ore di lezione</strong> entra in <strong>didUP</strong>, apri la sezione <strong>Oggi</strong> (o il registro della classe/ora interessata) e conferma la firma della lezione sull'ora corrispondente."
+        },
+        {
+          match: /\b(appell\w*|assenz\w*|ritard\w*|uscit\w*)\b/,
+          answer: "Per gestire <strong>appello, assenze, ritardi e uscite anticipate</strong> entra in <strong>didUP</strong> nella schermata della classe/ora e registra lo stato degli alunni presenti o assenti."
+        },
+        {
+          match: /\b(vot\w*|valutazion\w*|verific\w*|compit\w*|argoment\w*)\b/,
+          answer: "Per inserire <strong>argomenti svolti, compiti o valutazioni</strong> accedi a <strong>didUP</strong> e utilizza le rispettive voci del registro della classe."
+        }
       ],
-      manualUrl: "https://www.argosoft.it/argox/docx/guidesintetiche/didup/DID_01_GUIDA_RAPIDA.pdf"
+      defaultAnswer: "Su <strong>Argo didUP</strong> gestisci firma delle ore, appello, argomenti di lezione, compiti e valutazioni."
     },
     famiglie: {
-      title: "👨‍👩‍👧 Guida Argo Famiglie (didUP Famiglia / Portale Famiglia)",
-      summary: "Controllo del percorso scolastico, ricevimenti e presa visione circolari.",
-      steps: [
-        "Accedi al <strong>Portale Famiglia</strong> o all'app <strong>didUP Famiglia</strong> inserendo il codice scuola e le credenziali (oppure <strong>SPID / CIE</strong>).",
-        "Controlla assenze, voti, compiti, pagelle/pagellini e orario settimanale.",
-        "Vai in <strong>Bacheca</strong> per leggere le circolari e confermare la <strong>Presa Visione</strong> (ciascun genitore accede con il proprio account)."
+      roleLabel: "Famiglie",
+      guideTitle: "Guida Argo Famiglie (didUP Famiglia / Portale Famiglia)",
+      linkLabel: "Apri guida per Famiglie",
+      manualUrl: "https://www.argosoft.it/argox/docx/scuolanext/famiglia/manualefamiglia.pdf",
+      topics: [
+        {
+          match: /\b(presa\s*visione|circolar\w*|bachec\w*)\b/,
+          answer: "Per leggere le circolari e confermare la <strong>Presa Visione</strong> accedi al <strong>Portale Famiglia</strong> o all'app <strong>didUP Famiglia</strong>, apri la <strong>Bacheca</strong> e spunta la presa visione sul documento (ciascun genitore entra con il proprio account)."
+        },
+        {
+          match: /\b(riceviment\w*|colloqui\w*|appuntament\w*)\b/,
+          answer: "Per prenotare un <strong>ricevimento con i docenti</strong> entra nel <strong>Portale Famiglia</strong> / <strong>didUP Famiglia</strong> e utilizza la sezione dedicata ai colloqui/ricevimenti."
+        },
+        {
+          match: /\b(vot\w*|assenz\w*|pagell\w*|compit\w*)\b/,
+          answer: "Per controllare <strong>assenze, voti, compiti o pagelle</strong> accedi a <strong>didUP Famiglia</strong> / <strong>Portale Famiglia</strong> e consulta le relative voci del menu."
+        }
       ],
-      manualUrl: "https://www.argosoft.it/argox/docx/scuolanext/famiglia/manualefamiglia.pdf"
+      defaultAnswer: "Tramite <strong>didUP Famiglia</strong> / <strong>Portale Famiglia</strong> puoi controllare assenze, voti, compiti, ricevimenti e presa visione in bacheca."
     },
     alunni: {
-      title: "🎓 Guida Argo Alunni",
-      summary: "Consultazione attività didattiche, compiti, valutazioni e documenti.",
-      steps: [
-        "Accedi al portale Argo dedicato agli alunni con il codice scuola e il tuo account.",
-        "Consulta <strong>Lezioni / Compiti assegnati</strong>, <strong>Orario settimanale</strong>, <strong>Valutazioni</strong> e <strong>Bacheca Alunno</strong>.",
-        "Usa la sezione di condivisione documenti con i docenti per consultare o inviare materiali quando previsto."
+      roleLabel: "Alunni",
+      guideTitle: "Guida Argo Alunni",
+      linkLabel: "Apri guida per Alunni",
+      manualUrl: "https://www.argosoft.it/argox/docx/alunniweb/manuale.pdf",
+      topics: [
+        {
+          match: /\b(compit\w*|lezion\w*|orari\w*)\b/,
+          answer: "Per consultare <strong>compiti assegnati, lezioni e orario</strong> accedi al portale Argo dedicato agli alunni con codice scuola e credenziali."
+        },
+        {
+          match: /\b(vot\w*|valutazion\w*|bachec\w*|document\w*)\b/,
+          answer: "Per vedere <strong>valutazioni, bacheca o documenti condivisi</strong> entra nel portale Argo alunni e apri la sezione corrispondente."
+        }
       ],
-      manualUrl: "https://www.argosoft.it/argox/docx/alunniweb/manuale.pdf"
+      defaultAnswer: "Nel portale Argo per gli <strong>Alunni</strong> puoi consultare lezioni, compiti, orario, valutazioni e bacheca."
     }
   },
 
@@ -1025,26 +1055,26 @@ const argoGuideApi = {
     return null;
   },
 
-  getGuide(roleKey) {
-    const guide = this.roles[roleKey];
-    if (!guide) return null;
+  buildResponse(roleKey, queryNorm) {
+    const role = this.roles[roleKey];
+    if (!role) return null;
 
     this.awaitingRole = false;
     activeConversationState = {
       type: "guida_argo",
       id: `GUIDA_ARGO_${roleKey.toUpperCase()}`,
-      label: guide.title,
+      label: role.guideTitle,
       personName: null,
       isSchoolStaff: false,
-      detailUrl: guide.manualUrl
+      detailUrl: role.manualUrl
     };
 
-    const stepsHtml = guide.steps.map((s, idx) => `<strong>${idx + 1}.</strong> ${s}`).join("<br>");
+    const matchedTopic = role.topics.find(t => t.match.test(queryNorm));
+    const answerText = matchedTopic ? matchedTopic.answer : role.defaultAnswer;
+
     return (
-      `📘 <strong>${guide.title}</strong><br>` +
-      `${guide.summary}<br><br>` +
-      `${stepsHtml}<br><br>` +
-      `📄 Manuale ufficiale: <a href="${guide.manualUrl}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri guida PDF</a>`
+      `${answerText}<br><br>` +
+      `🔗 Per approfondire (ruolo <strong>${role.roleLabel}</strong>): <a href="${role.manualUrl}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">${role.linkLabel}</a>`
     );
   },
 
@@ -1059,19 +1089,19 @@ const argoGuideApi = {
     if (this.awaitingRole) {
       const chosenRole = this.detectRole(q);
       if (chosenRole) {
-        return this.getGuide(chosenRole);
+        return this.buildResponse(chosenRole, q);
       }
       this.awaitingRole = false;
       return null;
     }
 
+    const detectedRole = this.detectRole(q);
+    if (detectedRole) {
+      return this.buildResponse(detectedRole, q);
+    }
+
     const hasGuideKeyword = /\b(guid\w*|manual\w*|istruzion\w*|tutorial|come\s+si\s+usa|come\s+funziona|aiuto\s+argo)\b/.test(q);
     const mentionsArgo = /\bargo\b/.test(q);
-    const detectedRole = this.detectRole(q);
-
-    if (detectedRole && (mentionsArgo || hasGuideKeyword)) {
-      return this.getGuide(detectedRole);
-    }
 
     if (mentionsArgo && hasGuideKeyword) {
       this.awaitingRole = true;
