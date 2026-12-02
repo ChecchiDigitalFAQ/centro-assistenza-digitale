@@ -290,7 +290,7 @@ let appConfig = {
         "chi e arturo"
       ],
       "responses": [
-        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Posso aiutarti a trovare moduli e documenti, darti informazioni sulla scuola, fare calcoli, conversioni, controllare il meteo, guardare l'orario di tutto il mondo e cercare parole nel dizionario!"
+        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Posso aiutarti a trovare moduli e documenti, darti informazioni sulla scuola, consultare le guide Argo (docenti, famiglie e alunni), fare calcoli, conversioni, controllare il meteo, guardare l'orario di tutto il mondo e cercare parole nel dizionario!"
       ]
     },
     {
@@ -963,11 +963,138 @@ let lastMatchedFaq = null;
 let lastResponseIndex = -1;
 let usedRandomIndices = {};
 
+// =========================================================================
+// API INTERNA DI GUIDE ARGO (DOCENTI, FAMIGLIE, ALUNNI - NO PERSONALE)
+// =========================================================================
+const argoGuideApi = {
+  awaitingRole: false,
+
+  roles: {
+    docenti: {
+      title: "👩‍🏫 Guida Argo Docenti (didUP)",
+      summary: "Operatività quotidiana in classe e sul registro elettronico.",
+      steps: [
+        "Accedi a <strong>didUP</strong> con le tue credenziali istituzionali.",
+        "Nella sezione <strong>Oggi</strong> visualizzi le ore del giorno e puoi firmare le lezioni.",
+        "Usa <strong>Appello</strong> per assenze, ingressi posticipati e uscite anticipate, e <strong>Attività / Valutazioni</strong> per argomenti, compiti e voti."
+      ],
+      manualUrl: "https://www.argosoft.it/argox/docx/guidesintetiche/didup/DID_01_GUIDA_RAPIDA.pdf"
+    },
+    famiglie: {
+      title: "👨‍👩‍👧 Guida Argo Famiglie (didUP Famiglia / Portale Famiglia)",
+      summary: "Controllo del percorso scolastico, ricevimenti e presa visione circolari.",
+      steps: [
+        "Accedi al <strong>Portale Famiglia</strong> o all'app <strong>didUP Famiglia</strong> inserendo il codice scuola e le credenziali (oppure <strong>SPID / CIE</strong>).",
+        "Controlla assenze, voti, compiti, pagelle/pagellini e orario settimanale.",
+        "Vai in <strong>Bacheca</strong> per leggere le circolari e confermare la <strong>Presa Visione</strong> (ciascun genitore accede con il proprio account)."
+      ],
+      manualUrl: "https://www.argosoft.it/argox/docx/scuolanext/famiglia/manualefamiglia.pdf"
+    },
+    alunni: {
+      title: "🎓 Guida Argo Alunni",
+      summary: "Consultazione attività didattiche, compiti, valutazioni e documenti.",
+      steps: [
+        "Accedi al portale Argo dedicato agli alunni con il codice scuola e il tuo account.",
+        "Consulta <strong>Lezioni / Compiti assegnati</strong>, <strong>Orario settimanale</strong>, <strong>Valutazioni</strong> e <strong>Bacheca Alunno</strong>.",
+        "Usa la sezione di condivisione documenti con i docenti per consultare o inviare materiali quando previsto."
+      ],
+      manualUrl: "https://www.argosoft.it/argox/docx/alunniweb/manuale.pdf"
+    }
+  },
+
+  detectRole(queryNorm) {
+    if (/^(1|docente|docenti|prof|professori|professore|insegnante|insegnanti)$/.test(queryNorm)) {
+      return "docenti";
+    }
+    if (/^(2|famiglia|famiglie|genitore|genitori|mamma|papa|papà)$/.test(queryNorm)) {
+      return "famiglie";
+    }
+    if (/^(3|alunno|alunni|alunna|alunne|studente|studenti|studentessa|studentesse)$/.test(queryNorm)) {
+      return "alunni";
+    }
+
+    if (/\b(docent\w*|prof\w*|insegnant\w*|didup\s*docent\w*|appello|firma\w*)\b/.test(queryNorm)) {
+      return "docenti";
+    }
+    if (/\b(famigl\w*|genitor\w*|mamma|papa|papà|riceviment\w*|colloqui\w*|presa\s*visione|spid)\b/.test(queryNorm)) {
+      return "famiglie";
+    }
+    if (/\b(alunn\w*|student\w*|ragazz\w*|compit\w*|pagell\w*)\b/.test(queryNorm)) {
+      return "alunni";
+    }
+    return null;
+  },
+
+  getGuide(roleKey) {
+    const guide = this.roles[roleKey];
+    if (!guide) return null;
+
+    this.awaitingRole = false;
+    activeConversationState = {
+      type: "guida_argo",
+      id: `GUIDA_ARGO_${roleKey.toUpperCase()}`,
+      label: guide.title,
+      personName: null,
+      isSchoolStaff: false,
+      detailUrl: guide.manualUrl
+    };
+
+    const stepsHtml = guide.steps.map((s, idx) => `<strong>${idx + 1}.</strong> ${s}`).join("<br>");
+    return (
+      `📘 <strong>${guide.title}</strong><br>` +
+      `${guide.summary}<br><br>` +
+      `${stepsHtml}<br><br>` +
+      `📄 Manuale ufficiale: <a href="${guide.manualUrl}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri guida PDF</a>`
+    );
+  },
+
+  handleQuery(cleanQuery) {
+    const q = normalizeFormText(cleanQuery);
+
+    if (/\b(personale\s*ata|segreteria\s*argo|fascicol\w*|stipendi\w*|graduator\w*)\b/.test(q)) {
+      this.awaitingRole = false;
+      return null;
+    }
+
+    if (this.awaitingRole) {
+      const chosenRole = this.detectRole(q);
+      if (chosenRole) {
+        return this.getGuide(chosenRole);
+      }
+      this.awaitingRole = false;
+      return null;
+    }
+
+    const hasGuideKeyword = /\b(guid\w*|manual\w*|istruzion\w*|tutorial|come\s+si\s+usa|come\s+funziona|aiuto\s+argo)\b/.test(q);
+    const mentionsArgo = /\bargo\b/.test(q);
+    const detectedRole = this.detectRole(q);
+
+    if (detectedRole && (mentionsArgo || hasGuideKeyword)) {
+      return this.getGuide(detectedRole);
+    }
+
+    if (mentionsArgo && hasGuideKeyword) {
+      this.awaitingRole = true;
+      return (
+        "📘 <strong>Guide Argo (Docenti, Famiglie e Alunni)</strong><br><br>" +
+        "Per quale profilo ti serve la guida?<br>" +
+        "<strong>1.</strong> Guida Argo docenti<br>" +
+        "<strong>2.</strong> Guida Argo famiglie<br>" +
+        "<strong>3.</strong> Guida Argo alunni<br><br>" +
+        "Scrivimi il profilo o il numero."
+      );
+    }
+
+    return null;
+  }
+};
+
 function clearConversationMemory() {
     waitingForFormSelection = false;
     activeTopicContext = null;
     activeConversationState = null;
     m365ActivationFlowState = null;
+    argoGuideApi.awaitingRole = false;
 }
 
 function hasExplicitContinuationCue(cleanQuery) {
@@ -984,7 +1111,10 @@ function hasExplicitContinuationCue(cleanQuery) {
 }
 
 function shouldResetContextForQuery(cleanQuery) {
-    if (!activeConversationState && !activeTopicContext && !m365ActivationFlowState) {
+    if (argoGuideApi.awaitingRole && argoGuideApi.detectRole(normalizeFormText(cleanQuery))) {
+        return false;
+    }
+    if (!activeConversationState && !activeTopicContext && !m365ActivationFlowState && !argoGuideApi.awaitingRole) {
         return false;
     }
     if (hasExplicitContinuationCue(cleanQuery)) {
@@ -2235,6 +2365,15 @@ async function processUserQuery(query) {
     const rispostaFiloLogico = gestisciFiloLogicoCoerente(cleanQuery);
     if (rispostaFiloLogico) {
         rispondiBot(rispostaFiloLogico);
+        return;
+    }
+
+    // =====================================================================
+    // API INTERNA GUIDE ARGO (DOCENTI, FAMIGLIE, ALUNNI)
+    // =====================================================================
+    const rispostaGuidaArgo = argoGuideApi.handleQuery(cleanQuery);
+    if (rispostaGuidaArgo) {
+        rispondiBot(rispostaGuidaArgo);
         return;
     }
 
