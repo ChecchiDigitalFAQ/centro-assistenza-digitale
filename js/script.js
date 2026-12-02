@@ -611,7 +611,7 @@ let appConfig = {
         "😄 Qual è il colmo per una gallina? Avere la pelle d'oca!",
         "😄 Un uomo arriva in Paradiso e inizia a fare amicizia con le altre anime. Ad un certo punto vede un signore tutto infreddolito e gli chiede:\n«Tu di che cosa sei morto?»\nE quello: «Io sono morto congelato, e tu di che cosa sei morto?»\n«Sono morto di gioia!»\n«Come sei morto di gioia? Raccontami!»\n«Sono tornato a casa dal lavoro convinto che mia moglie mi tradisse, allora ho cominciato a cercare l'amante, ho cercato sotto il letto, in bagno, in cucina, negli armadi e non ho trovato niente, allora sono morto di gioia!»\nE l'altro: «Cretino, se aprivi il congelatore a quest'ora eravamo vivi tutti e due!»",
         "😄 Un gatto vuole mangiarsi un topo e lo bracca per diversi giorni. Dopo tanti tentativi decide di nascondersi dietro una porta e abbaia: «Bau, bau, bau».\nIl topolino, sentendo abbaiare, crede che dietro la porta ci sia un cane, così esce senza preoccuparsi e viene mangiato.\n«Ma come hai fatto?» chiede a questo punto un altro gatto.\n«Eh caro mio, oggi, se non parli almeno due lingue…»",
-        "😄 Una mattina due amici si incontrano. Il primo, che sa che l'altro è un appassionato pescatore, chiede:\n«Come mai non sei andato a pesca quest'oggi?».\n«Perché tanto non avrei preso niente».\n«Come fai a esserne certo?»\n«Ho letto l'oroscopo di oggi che diceva: 'Giornata fortunata per i pesci'!»",
+        "😄 Una mattina due amici si incontrano. Il primo, che sa che l'altro è un appassionato pescatore, chiede:\n«Come mai non sei andato a pesca quest'oggi?».\n«Perché tanto non avrei preso niente».\n«Come fai a esserne certo?».\n«Ho letto l'oroscopo di oggi che diceva: 'Giornata fortunata per i pesci'!»",
         "😄 Il piccolo Luca sta facendo i compiti e ad un certo punto chiede alla mamma: «Mamma, mamma, ma dov'è la Macedonia?». E la mamma: «Ma nel frigo, come sempre!».",
         "😄 Due amiche s'incontrano in palestra.\n\"Ciao Sandra, come stai? Come procede la dieta?\"\n\"Guarda Anna, proprio stamattina ho perso 2500 calorie!\"\n\"Caspita, e come hai fatto?\"\n\"Ho dimenticato la torta nel forno!\"",
         "😄 \"Roberto, 'io dormo' che tempo è?\" \"Notte fonda maestra!\"",
@@ -745,50 +745,55 @@ const ambiguousConcepts = [
 ];
 
 let waitingForFormSelection = false;
-// Memoria persistente delle opzioni di disambiguazione in corso
-let activeTopicContext = null; // { candidates: [], awaitingChoice: true/false, topicLabel: "" }
-// Memoria persistente dell'argomento attivo ("filo logico") valido per QUALSIASI tema iniziato
-let activeConversationState = null; // { type, id, label, personName, isSchoolStaff, emailExample, detailUrl }
-// Stato di verifica prima di fornire l'email per un nominativo non ancora confermato come personale scolastico
-let pendingStaffVerification = null; // { fullNameDisplay: "", computedEmail: "" }
-// Flusso guidato dedicato all'attivazione/ripristino credenziali Microsoft 365
-let m365ActivationFlowState = null; // null | "awaiting_new_hire" | "awaiting_reset_confirm"
+let activeTopicContext = null;
+let activeConversationState = null;
+let m365ActivationFlowState = null;
 let lastMatchedFaq = null;
 let lastResponseIndex = -1;
-let usedRandomIndices = {}; // Tiene traccia delle barzellette già raccontate nella sessione
+let usedRandomIndices = {};
 
-function calcolaEmailDaNomeCognome(nomeCompleto) {
-    const pulito = (nomeCompleto || "")
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^a-z]/g, "");
-    return pulito ? `${pulito}@istitutochecchi.edu.it` : null;
+function clearConversationMemory() {
+    waitingForFormSelection = false;
+    activeTopicContext = null;
+    activeConversationState = null;
+    m365ActivationFlowState = null;
 }
 
-function formattaNomeCognome(nomeCompleto) {
-    return (nomeCompleto || "")
-        .split(/\s+/)
-        .filter(Boolean)
-        .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
-        .join(" ");
+function hasExplicitContinuationCue(cleanQuery) {
+    if (/^\d+$/.test(cleanQuery)) return true;
+
+    const shortCues = [
+        "si", "s", "no", "n", "ok", "certo", "esatto", "confermo",
+        "ancora", "un'altra", "un altra", "un altro", "altra", "altro",
+        "di nuovo", "raccontane un'altra", "dimmene un'altra", "dimmene un altro"
+    ];
+    if (shortCues.includes(cleanQuery)) return true;
+
+    // Riferimenti espliciti al soggetto o all'argomento appena trattato
+    return /\b(suo|sua|suoi|sue|loro|lui|lei|gli|le|stesso|stessa|stessi|stesse|questo|questa|quello|quella|li|la|lo|ne)\b/.test(cleanQuery);
 }
 
-function estraiNomeCognomeDaRichiestaContatto(cleanQuery) {
-    const senzaTitoli = cleanQuery
-        .replace(/\b(professoressa|professore|prof|docente|insegnante|maestro|maestra|signor|signora|sig|sig\.ra|dottor|dottoressa|dott|dott\.ssa|personale|ata|tecnico|segretario|segretaria|collaboratore|collaboratrice|alunno|alunna|studente|studentessa)\b/gi, " ")
-        .replace(/\s+/g, " ")
-        .trim();
+function shouldResetContextForQuery(cleanQuery) {
+    if (!activeConversationState && !activeTopicContext && !m365ActivationFlowState) {
+        return false;
+    }
+    if (hasExplicitContinuationCue(cleanQuery)) {
+        return false;
+    }
 
-    const pattern = /\b(?:telefono|telefonico|cellulare|cell|recapito|recapiti|numero|contatto|contatti|email|e mail|mail|posta|indirizzo|chiamare|scrivere|contattare)\s+(?:di|del|della|dello|dei|degli|delle|al|allo|alla|a)\s+([a-z]+(?:\s+[a-z]+){1,2})$/i;
-    const match = senzaTitoli.match(pattern);
-    if (!match) return null;
+    const asksNamedContact = /\b(telefono|telefonico|cellulare|cell|recapito|recapiti|numero|contatto|contatti|email|e mail|mail|posta|pec|chiamare|scrivere|contattare)\s+(di|del|della|dello|dei|degli|delle|a|al|alla)\s+[a-z]{2,}/.test(cleanQuery);
+    const startsNewQuestion = /^(chi|cosa|che cosa|che|qual e|quale|dove|quando|come|quanto|quanti|meteo|che tempo fa|previsioni|converti|cambio|form|modulo|moduli|ciao|salve|buongiorno|buonasera)\b/.test(cleanQuery);
 
-    const paroleEscluse = new Set(["scuola", "istituto", "checchi", "segreteria", "ufficio", "uffici", "presidenza", "preside", "dirigente", "vicepreside", "persona", "qualcuno", "lui", "lei"]);
-    const candidateWords = match[1].split(" ").filter(w => w.length >= 2 && !paroleEscluse.has(w));
-    if (candidateWords.length < 2) return null;
+    return asksNamedContact || startsNewQuestion || cleanQuery.split(" ").length >= 4;
+}
 
-    return candidateWords.join(" ");
+function rispondiDomandaDiversa(extraNote = "") {
+    const noteHtml = extraNote ? `<br>${extraNote}` : "";
+    rispondiBot(
+        "🤖 Non ho una risposta sicura per questa richiesta e preferisco non darti informazioni fuori luogo." +
+        noteHtml +
+        "<br><br>Prova a <strong>inserire una domanda diversa</strong> o a riformularla in modo più chiaro (ad esempio sull'istituto, sugli orari, sul dizionario o digitando <strong>form</strong> per i moduli digitali)."
+    );
 }
 
 function setConversationContextFromFaq(faq) {
@@ -799,28 +804,23 @@ function setConversationContextFromFaq(faq) {
         label: getFaqShortLabel(faq),
         personName: null,
         isSchoolStaff: false,
-        emailExample: null,
         detailUrl: extractFormUrl(faq) !== "#" ? extractFormUrl(faq) : null
     };
 
     if (faq.id === "DIRIGENZA") {
         baseState.personName = "la Dirigente Scolastica **Jenny Pellitteri**";
         baseState.isSchoolStaff = true;
-        baseState.emailExample = calcolaEmailDaNomeCognome("Jenny Pellitteri");
     } else if (faq.id === "VICEPRESIDE_M") {
         baseState.personName = "il Collaboratore della Dirigente **Prof. Francesco Donato**";
         baseState.isSchoolStaff = true;
-        baseState.emailExample = calcolaEmailDaNomeCognome("Francesco Donato");
         baseState.detailUrl = "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/";
     } else if (faq.id === "VICEPRESIDE_F") {
         baseState.personName = "la Collaboratrice della Dirigente **Prof.ssa Nella Frediani**";
         baseState.isSchoolStaff = true;
-        baseState.emailExample = calcolaEmailDaNomeCognome("Nella Frediani");
         baseState.detailUrl = "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/";
     } else if (faq.id === "COLLABORATORI_DIRIGENTE" || faq.id === "FORM_PRENOTAZIONE_COLLABORATORI") {
         baseState.personName = "i Collaboratori della Dirigente (**Prof. Francesco Donato** e **Prof.ssa Nella Frediani**)";
         baseState.isSchoolStaff = true;
-        baseState.emailExample = `${calcolaEmailDaNomeCognome("Francesco Donato")} / ${calcolaEmailDaNomeCognome("Nella Frediani")}`;
         baseState.detailUrl = "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/";
     }
 
@@ -867,21 +867,18 @@ function getFaqResponse(faq) {
 // TUTELA PRIVACY SU CONTATTI PERSONALI (ALUNNI E PERSONALE SCOLASTICO)
 // =========================================================================
 
-function buildStaffPrivacyResponse(targetDesc = null, specificEmail = null, extraBookingUrl = null) {
+function buildStaffPrivacyResponse(targetDesc = null, extraBookingUrl = null) {
     const soggetto = targetDesc ? ` di ${targetDesc}` : " del personale scolastico";
-    const rigaEmail = specificEmail
-        ? `<br>📧 **Indirizzo email istituzionale:** <code>${specificEmail}</code>`
-        : "";
     const bookingLine = extraBookingUrl
         ? `<br>📅 **Prenotazione colloquio online:** ${extraBookingUrl}`
         : "";
 
     return (
         `🔒 **Tutela della Privacy:** Per motivi di riservatezza e protezione dei dati personali, **non sono autorizzato a divulgare numeri di telefono privati, cellulari o recapiti personali**${soggetto}.<br><br>` +
-        `Posso però fornirti esclusivamente i **contatti istituzionali e lavorativi** dell'IIS "Arturo Checchi":<br>` +
+        `Posso fornirti esclusivamente i **contatti istituzionali** dell'IIS "Arturo Checchi":<br>` +
         `☎️ **Centralino / Segreteria dell'Istituto:** +39 0571 20889<br>` +
         `🏢 **Email istituzionale della scuola:** FIIS00300C@istruzione.it` +
-        `${rigaEmail}${bookingLine}`
+        `${bookingLine}`
     );
 }
 
@@ -905,56 +902,48 @@ function checkPrivacyContactRequest(cleanQuery) {
     const isGenericSchoolContact = /\b(scuola|istituto|checchi|segreteria|uffici|ufficio|centralino|sede)\b/.test(cleanQuery) &&
         !/\b(preside|dirigente|vicepreside|vice preside|collaboratore|collaboratrice|prof|professoressa|professore|docente|docenti|insegnante|ata|tecnico|personale|segretario|dsga|pellitteri|donato|frediani)\b/.test(cleanQuery);
     if (isGenericSchoolContact) {
-        return null; // Lascia rispondere la FAQ ufficiale CONTATTI
+        return null;
     }
 
-    // 3. Riconoscimento figure scolastiche già note e verificate
+    // 3. Figure note della dirigenza
     if (/\b(preside|dirigente|pellitteri)\b/.test(cleanQuery)) {
-        const emailPreside = calcolaEmailDaNomeCognome("Jenny Pellitteri");
         activeConversationState = {
             type: "faq",
             id: "DIRIGENZA",
             label: "Dirigente Scolastica (Jenny Pellitteri)",
             personName: "la Dirigente Scolastica **Jenny Pellitteri**",
             isSchoolStaff: true,
-            emailExample: emailPreside,
             detailUrl: null
         };
-        return buildStaffPrivacyResponse("la Dirigente Scolastica **Jenny Pellitteri**", emailPreside);
+        return buildStaffPrivacyResponse("la Dirigente Scolastica **Jenny Pellitteri**");
     }
 
     if (/\b(donato|francesco|il vicepreside|il vice preside)\b/.test(cleanQuery)) {
-        const emailDonato = calcolaEmailDaNomeCognome("Francesco Donato");
         activeConversationState = {
             type: "faq",
             id: "VICEPRESIDE_M",
             label: "Prof. Francesco Donato",
             personName: "il Collaboratore della Dirigente **Prof. Francesco Donato**",
             isSchoolStaff: true,
-            emailExample: emailDonato,
             detailUrl: "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
         };
         return buildStaffPrivacyResponse(
             "il Collaboratore della Dirigente **Prof. Francesco Donato**",
-            emailDonato,
             "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
         );
     }
 
     if (/\b(frediani|nella|la vicepreside|la vice preside)\b/.test(cleanQuery)) {
-        const emailFrediani = calcolaEmailDaNomeCognome("Nella Frediani");
         activeConversationState = {
             type: "faq",
             id: "VICEPRESIDE_F",
             label: "Prof.ssa Nella Frediani",
             personName: "la Collaboratrice della Dirigente **Prof.ssa Nella Frediani**",
             isSchoolStaff: true,
-            emailExample: emailFrediani,
             detailUrl: "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
         };
         return buildStaffPrivacyResponse(
             "la Collaboratrice della Dirigente **Prof.ssa Nella Frediani**",
-            emailFrediani,
             "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
         );
     }
@@ -962,92 +951,32 @@ function checkPrivacyContactRequest(cleanQuery) {
     if (/\b(vicepreside|vice preside|vicepresidi|collaboratori|collaboratore|collaboratrice|vicario|vicaria)\b/.test(cleanQuery)) {
         return buildStaffPrivacyResponse(
             "i Collaboratori della Dirigente (**Prof. Francesco Donato** e **Prof.ssa Nella Frediani**)",
-            `${calcolaEmailDaNomeCognome("Francesco Donato")} / ${calcolaEmailDaNomeCognome("Nella Frediani")}`,
             "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
         );
     }
 
-    // 4. Nominativo specifico: verifica che sia personale scolastico prima di fornire la mail
-    const nominativo = estraiNomeCognomeDaRichiestaContatto(cleanQuery);
-    const explicitlySchoolStaff = /\b(prof|professoressa|professore|docente|docenti|insegnante|ata|tecnico|personale|segretario|segretaria|dsga)\b/.test(cleanQuery);
-
-    if (nominativo) {
-        const nomeFormattato = formattaNomeCognome(nominativo);
-        const emailCalcolata = calcolaEmailDaNomeCognome(nominativo);
-
-        if (explicitlySchoolStaff && emailCalcolata) {
-            activeConversationState = {
-                type: "staff_contact",
-                id: "STAFF_VERIFIED",
-                label: nomeFormattato,
-                personName: `**${nomeFormattato}** (personale scolastico)`,
-                isSchoolStaff: true,
-                emailExample: emailCalcolata,
-                detailUrl: null
-            };
-            return buildStaffPrivacyResponse(`**${nomeFormattato}**`, emailCalcolata, null);
-        }
-
-        pendingStaffVerification = {
-            fullNameDisplay: nomeFormattato,
-            computedEmail: emailCalcolata
-        };
-        return (
-            `🔒 **Verifica Privacy:** Prima di fornirti un recapito istituzionale, devo essere certo che la persona faccia parte del personale scolastico.<br><br>` +
-            `Puoi confermarmi se **${nomeFormattato}** è **personale scolastico** (docente, dirigente o personale ATA) dell'IIS "Arturo Checchi"?<br><br>` +
-            `👉 Rispondi **Sì** (se è personale scolastico) oppure **No** (se è uno studente o una persona esterna).`
+    // 4. Riferimento esplicito a un soggetto già attivo in memoria (es. "il suo numero", "scrivergli")
+    if (hasExplicitContinuationCue(cleanQuery) && activeConversationState && activeConversationState.isSchoolStaff) {
+        return buildStaffPrivacyResponse(
+            activeConversationState.personName,
+            activeConversationState.detailUrl
         );
     }
 
-    // 5. Richiesta generica riferita a un contatto senza nome o al soggetto attivo in memoria
-    const mentionsStaffOrPerson = /\b(prof|professoressa|professore|docente|docenti|insegnante|ata|tecnico|personale|segretario|dsga|qualcuno|persona|sua|suo|loro)\b/.test(cleanQuery) ||
-        /\b(numero|cellulare|recapito|contatto|mail|email)\s+(di|del|della|dello|dei|degli|delle)\b/.test(cleanQuery);
-
-    if (mentionsStaffOrPerson) {
-        if (activeConversationState && activeConversationState.isSchoolStaff) {
-            return buildStaffPrivacyResponse(
-                activeConversationState.personName,
-                activeConversationState.emailExample,
-                activeConversationState.detailUrl
-            );
-        }
-        return (
-            `🔒 **Tutela della Privacy:** Per motivi di riservatezza non posso divulgare numeri di telefono privati o recapiti personali.<br><br>` +
-            `Se mi indichi il **nome e cognome** di un membro del personale scolastico, posso chiederti conferma del ruolo e fornirti il relativo indirizzo email istituzionale, oppure puoi contattare il centralino al **+39 0571 20889** e scrivere a **FIIS00300C@istruzione.it**.`
-        );
-    }
-
-    return null;
+    // 5. Qualsiasi altra richiesta di contatto di una persona non presente/non nota: non inventa e invita a fare una domanda diversa
+    return (
+        "🔒 Non ho in archivio un contatto verificato per la persona richiesta e preferisco non darti informazioni fuori luogo.<br><br>" +
+        "Prova a <strong>inserire una domanda diversa</strong> (ad esempio chiedendo i contatti dell'istituto, gli orari di segreteria o un modulo tramite <strong>form</strong>), oppure contatta la segreteria al <strong>+39 0571 20889</strong> o a <strong>FIIS00300C@istruzione.it</strong>."
+    );
 }
 
 // =========================================================================
-// CONTINUITÀ UNIVERSALE DEL FILO LOGICO SU QUALSIASI ARGOMENTO INIZIATO
+// CONTINUITÀ COERENTE SOLO CON AGGANCIO ESPLICITO ALL'ARGOMENTO ATTIVO
 // =========================================================================
 
-function gestisciFiloLogicoUniversale(cleanQuery) {
-    if (!activeConversationState) return null;
+function gestisciFiloLogicoCoerente(cleanQuery) {
+    if (!activeConversationState || !hasExplicitContinuationCue(cleanQuery)) return null;
 
-    // 1. Richieste di contatto / telefono / email / privacy sul soggetto attivo
-    const asksContact = /\b(telefono|telefonico|cellulare|cell|recapito|recapiti|numero|contatto|contatti|email|e mail|mail|posta|pec|indirizzo|whatsapp|chiamare|chiamarla|chiamarlo|scrivere|scriverle|scrivergli|contattare|contattarla|contattarlo)\b/.test(cleanQuery);
-    if (asksContact) {
-        if (activeConversationState.isSchoolStaff) {
-            return buildStaffPrivacyResponse(
-                activeConversationState.personName,
-                activeConversationState.emailExample,
-                activeConversationState.detailUrl
-            );
-        }
-        if (activeConversationState.id === "SEGRETERIE" || activeConversationState.id === "SEDI_ISTITUTO" || activeConversationState.id === "CONTATTI") {
-            return (
-                "🏢 Ecco i recapiti istituzionali ufficiali dell'**IIS \"Arturo Checchi\"**:<br><br>" +
-                "☎️ **Telefono / Centralino:** +39 0571 20889<br>" +
-                "📧 **Email:** FIIS00300C@istruzione.it<br>" +
-                "📍 **Indirizzo:** Viale Gramsci 7 - 50054 Fucecchio (FI)"
-            );
-        }
-    }
-
-    // 2. Richiesta di appuntamento / prenotazione collegata al soggetto attivo
     if (isBookingIntent(cleanQuery)) {
         if (["VICEPRESIDE_M", "VICEPRESIDE_F", "COLLABORATORI_DIRIGENTE"].includes(activeConversationState.id)) {
             const bookingFaq = appConfig.faqs.find(f => f.id === "FORM_PRENOTAZIONE_COLLABORATORI");
@@ -1056,12 +985,11 @@ function gestisciFiloLogicoUniversale(cleanQuery) {
         if (activeConversationState.id === "DIRIGENZA") {
             return (
                 "📅 Al momento non è presente un modulo online diretto per fissare un appuntamento con la Dirigente Scolastica **Jenny Pellitteri**.<br><br>" +
-                "Puoi però richiedere un colloquio contattando la segreteria al numero istituzionale <strong>+39 0571 20889</strong> oppure scrivendo a <strong>FIIS00300C@istruzione.it</strong> (o all'indirizzo lavorativo <code>jennypellitteri@istitutochecchi.edu.it</code>)."
+                "Puoi contattare la segreteria al numero istituzionale <strong>+39 0571 20889</strong> oppure scrivere a <strong>FIIS00300C@istruzione.it</strong>."
             );
         }
     }
 
-    // 3. Richiesta di link / modulo / dove trovarlo sul tema attivo
     const asksLinkOrWhere = /\b(link|dove|pagina|sito|modulo|aprire|accedere|indirizzo|sede|ufficio|orario|orari)\b/.test(cleanQuery);
     if (asksLinkOrWhere) {
         if (activeConversationState.detailUrl) {
@@ -1073,22 +1001,6 @@ function gestisciFiloLogicoUniversale(cleanQuery) {
         if (activeConversationState.id === "SEDI_ISTITUTO") {
             return "📍 La **Sede Centrale** dell'IIS \"Arturo Checchi\" si trova in **Viale Gramsci 7 - 50054 Fucecchio (FI)** (Tel. **+39 0571 20889**).";
         }
-    }
-
-    // 4. Richiesta di approfondimento / spiegazione ulteriore ("approfondisci", "spiegamelo meglio", "altre info", "dimmi di più")
-    const asksDeepDive = /\b(approfondisci|spiegamelo meglio|spiega meglio|dimmi di piu|altre info|altre informazioni|piu dettagli|dettagli|altro su questo|in che senso|cosa vuol dire esattamente)\b/.test(cleanQuery);
-    if (asksDeepDive) {
-        if (activeConversationState.type === "dictionary" && activeConversationState.term) {
-            return `📚 Stiamo parlando del termine **${activeConversationState.term}**. Se vuoi confrontarlo con un altro concetto o cercare un sinonimo, scrivimi pure la parola specifica (es. <em>"cosa significa ..."</em>)!`;
-        }
-        if (activeConversationState.isSchoolStaff) {
-            return buildStaffPrivacyResponse(
-                activeConversationState.personName,
-                activeConversationState.emailExample,
-                activeConversationState.detailUrl
-            );
-        }
-        return `🤖 Riguardo a **${activeConversationState.label}**, ho già condiviso tutti i dati ufficiali presenti nel mio database scolastico. Se hai bisogno di un dettaglio specifico (ad esempio un modulo o un contatto istituzionale), chiedimelo pure!`;
     }
 
     return null;
@@ -1248,7 +1160,7 @@ async function gestisciRichiestaMeteo(cleanQuery) {
 
         const geoData = await geoRes.json();
         if (!geoData.results || geoData.results.length === 0) {
-            return `🌦️ Non sono riuscito a trovare la località <strong>"${citta}"</strong>. Prova con il nome di un comune o di una città (es. <em>"meteo Fucecchio"</em> o <em>"meteo Palermo"</em>).`;
+            return `🌦️ Non sono riuscito a trovare la località <strong>"${citta}"</strong>. Prova con il nome di un comune o di una città (es. <em>"meteo Fucecchio"</em> o <em>"meteo Palermo"</em>) oppure inserisci una domanda diversa.`;
         }
 
         const luogo = geoData.results[0];
@@ -1272,7 +1184,6 @@ async function gestisciRichiestaMeteo(cleanQuery) {
             label: `Meteo a ${luogo.name}`,
             personName: null,
             isSchoolStaff: false,
-            emailExample: null,
             detailUrl: null
         };
 
@@ -1323,7 +1234,6 @@ async function gestisciConversioneValuta(cleanQuery) {
             label: `Cambio ${fromCode} -> ${toCode}`,
             personName: null,
             isSchoolStaff: false,
-            emailExample: null,
             detailUrl: null
         };
 
@@ -1623,8 +1533,7 @@ function isAffirmativeReply(cleanQuery) {
         "neoassunto", "neo assunto", "nuova assunzione", "nuovo docente", "nuovo ata",
         "non ho ancora", "non ho ancora l account", "non possiedo",
         "dimenticato", "dimenticata", "ho dimenticato la password", "smarrito", "smarrita",
-        "ripristinare", "ripristino", "recuperare", "recupero", "bloccato", "bloccata",
-        "personale", "docente", "professore", "professoressa", "prof", "ata", "1"
+        "ripristinare", "ripristino", "recuperare", "recupero", "bloccato", "bloccata", "1"
     ];
     return yesPatterns.some(p => q === p || q.startsWith(p + " ") || q.includes(p));
 }
@@ -1632,9 +1541,8 @@ function isAffirmativeReply(cleanQuery) {
 function isNegativeReply(cleanQuery) {
     const q = normalizeFormText(cleanQuery);
     const noPatterns = [
-        "no", "n", "negativo", "non sono", "non lo e", "non e", "ho gia", "ho gia l account",
-        "ho gia le credenziali", "gia in possesso", "ce l ho gia", "non e questo",
-        "alunno", "studente", "esterno", "altro", "2"
+        "no", "n", "negativo", "non sono", "ho gia", "ho gia l account",
+        "ho gia le credenziali", "gia in possesso", "ce l ho gia", "non e questo", "2"
     ];
     return noPatterns.some(p => q === p || q.startsWith(p + " ") || q.includes(p));
 }
@@ -1689,7 +1597,7 @@ function checkAmbiguousConcept(cleanQuery) {
                 return { resolvedText: getFaqResponse(targetFaq) };
             } else {
                 return {
-                    resolvedText: `🤖 Al momento non ho ancora inserito nel mio database le informazioni relative a: <strong>${matchedOption.label}</strong>. Pertanto non posso darti una risposta precisa su questo argomento.`
+                    resolvedText: `🤖 Al momento non ho ancora inserito nel mio database le informazioni relative a: <strong>${matchedOption.label}</strong>. Prova a inserire una domanda diversa o a riformulare la richiesta.`
                 };
             }
         }
@@ -1753,7 +1661,7 @@ function buildClarificationPrompt(candidates) {
         const label = item.label ? item.label : getFaqShortLabel(item);
         msg += `<strong>${idx + 1}.</strong> ${label}<br>`;
     });
-    msg += `<br>Scrivimi pure il numero o qualche dettaglio in più (oppure dimmi se cercavi tutt'altro!).`;
+    msg += `<br>Scrivimi pure il numero oppure inserisci una domanda diversa.`;
     return msg;
 }
 
@@ -1765,38 +1673,14 @@ async function processUserQuery(query) {
 
     const paroleChiusura = ["niente", "nulla", "grazie", "no grazie", "no va bene cosi", "va bene cosi", "ok", "addio"];
     if (paroleChiusura.includes(cleanQuery)) {
-        waitingForFormSelection = false;
-        activeTopicContext = null;
-        activeConversationState = null;
-        pendingStaffVerification = null;
-        m365ActivationFlowState = null;
+        clearConversationMemory();
         rispondiBot("👋 Spero di esserti stato utile. Quando vuoi sono sempre pronto a fornirti nuove informazioni sui servizi dell'IIS \"Arturo Checchi\"!");
         return;
     }
 
-    // Risposta alla conferma di ruolo (personale scolastico vs studente/esterno)
-    if (pendingStaffVerification) {
-        const { fullNameDisplay, computedEmail } = pendingStaffVerification;
-        if (isAffirmativeReply(cleanQuery)) {
-            pendingStaffVerification = null;
-            activeConversationState = {
-                type: "staff_contact",
-                id: "STAFF_VERIFIED",
-                label: fullNameDisplay,
-                personName: `**${fullNameDisplay}** (personale scolastico)`,
-                isSchoolStaff: true,
-                emailExample: computedEmail,
-                detailUrl: null
-            };
-            rispondiBot(buildStaffPrivacyResponse(`**${fullNameDisplay}**`, computedEmail, null));
-            return;
-        }
-        if (isNegativeReply(cleanQuery)) {
-            pendingStaffVerification = null;
-            rispondiBot(buildStudentPrivacyResponse());
-            return;
-        }
-        pendingStaffVerification = null;
+    // Se la frase non è coerente con un aggancio precedente, azzera la memoria così non "spara" risposte vecchie
+    if (shouldResetContextForQuery(cleanQuery)) {
+        clearConversationMemory();
     }
 
     // =====================================================================
@@ -1832,6 +1716,8 @@ async function processUserQuery(query) {
             return;
         }
         m365ActivationFlowState = null;
+        rispondiDomandaDiversa();
+        return;
     } else if (m365ActivationFlowState === "awaiting_reset_confirm") {
         if (isAffirmativeReply(cleanQuery)) {
             m365ActivationFlowState = null;
@@ -1843,13 +1729,12 @@ async function processUserQuery(query) {
         }
         if (isNegativeReply(cleanQuery)) {
             m365ActivationFlowState = null;
-            rispondiBot(
-                "🤖 Ho capito! Al momento per le credenziali Microsoft 365 gestisco solo l'attivazione per il personale neo-assunto oppure il ripristino password (riservato ai plessi Moda, Calzaturiero e Liceo), quindi non ho un altro modulo da proporti.<br><br>" +
-                "Se hai bisogno di altro, chiedimi pure!"
-            );
+            rispondiDomandaDiversa("Per le credenziali Microsoft 365 gestisco solo l'attivazione per il personale neo-assunto oppure il ripristino password (riservato ai plessi Moda, Calzaturiero e Liceo).");
             return;
         }
         m365ActivationFlowState = null;
+        rispondiDomandaDiversa();
+        return;
     }
 
     if (isM365ActivationIntent(cleanQuery)) {
@@ -1885,9 +1770,9 @@ async function processUserQuery(query) {
     }
 
     // =====================================================================
-    // CONTINUITÀ UNIVERSALE DEL FILO LOGICO SU QUALSIASI ARGOMENTO INIZIATO
+    // CONTINUITÀ COERENTE SOLO CON AGGANCIO ESPLICITO
     // =====================================================================
-    const rispostaFiloLogico = gestisciFiloLogicoUniversale(cleanQuery);
+    const rispostaFiloLogico = gestisciFiloLogicoCoerente(cleanQuery);
     if (rispostaFiloLogico) {
         rispondiBot(rispostaFiloLogico);
         return;
@@ -1898,45 +1783,30 @@ async function processUserQuery(query) {
     // =====================================================================
     const comandiAncora = ["ancora", "un'altra", "un altra", "un altro", "altra", "altro", "di nuovo", "raccontane un'altra", "dimmene un'altra", "dimmene un altro"];
     if (comandiAncora.includes(cleanQuery)) {
-        if (activeTopicContext && activeTopicContext.candidates && activeTopicContext.candidates.length > 1) {
-            const { item } = resolveFromContextCandidates(cleanQuery, activeTopicContext.candidates);
-            if (item) {
-                if (item.faqId) {
-                    const foundFaq = appConfig.faqs.find(f => f.id === item.faqId);
-                    if (foundFaq) {
-                        rispondiBot(getFaqResponse(foundFaq));
-                        return;
-                    }
-                } else if (item.responses) {
-                    rispondiBot(getFaqResponse(item));
-                    return;
-                }
-            }
-        }
         if (lastMatchedFaq && lastMatchedFaq.responses && lastMatchedFaq.responses.length > 1) {
             rispondiBot(getFaqResponse(lastMatchedFaq));
             return;
         } else if (lastMatchedFaq) {
-            rispondiBot("🤖 Per questo argomento ho già condiviso tutte le informazioni che conosco! Chiedimi pure qualcos'altro.");
+            rispondiDomandaDiversa("Per questo argomento ho già condiviso tutte le informazioni disponibili.");
             return;
         }
     }
 
     // =====================================================================
-    // 0. GESTIONE FILO LOGICO / CONTESTO ATTIVO (ANCHE DOPO UNA PRIMA SCELTA)
+    // 0. GESTIONE SCELTA SU DISAMBIGUAZIONE IN CORSO
     // =====================================================================
     if (activeTopicContext && activeTopicContext.candidates && activeTopicContext.candidates.length > 0) {
         const negazioni = ["no", "nessuno", "nessuna", "tutt altro", "non e questo", "non e quello", "nessuna di queste"];
         if (negazioni.some(neg => cleanQuery === neg || cleanQuery.startsWith(neg + " "))) {
             activeTopicContext = null;
-            rispondiBot("🤖 Ho capito! Allora al momento non sono in grado di offrire una risposta a quella specifica domanda. Se vuoi, chiedimi pure altro sull'istituto o digita <strong>form</strong> per i moduli digitali.");
+            rispondiDomandaDiversa();
             return;
         }
 
         const { item: selectedItem, outOfRangeNumber } = resolveFromContextCandidates(cleanQuery, activeTopicContext.candidates);
 
         if (outOfRangeNumber) {
-            rispondiBot(`🔢 Hai inserito un numero non valido per l'elenco precedente: scegli un numero compreso tra <strong>1</strong> e <strong>${activeTopicContext.candidates.length}</strong>, oppure dimmi se cercavi altro.`);
+            rispondiBot(`🔢 Hai inserito un numero non valido per l'elenco precedente: scegli un numero compreso tra <strong>1</strong> e <strong>${activeTopicContext.candidates.length}</strong>, oppure inserisci una domanda diversa.`);
             return;
         }
 
@@ -1948,7 +1818,7 @@ async function processUserQuery(query) {
                 if (foundFaq) {
                     rispondiBot(getFaqResponse(foundFaq));
                 } else {
-                    rispondiBot(`🤖 Al momento non ho ancora inserito nel mio database le informazioni relative a: <strong>${selectedItem.label}</strong>. Pertanto non sono in grado di rispondere a questa richiesta.`);
+                    rispondiDomandaDiversa(`Non ho ancora inserito nel mio database le informazioni relative a: <strong>${selectedItem.label}</strong>.`);
                 }
                 return;
             } else if (selectedItem.responses) {
@@ -1957,17 +1827,9 @@ async function processUserQuery(query) {
             }
         }
 
-        if (activeTopicContext.awaitingChoice) {
-            const isFormRequest = /^(form|modulo|moduli)\b/.test(cleanQuery) || ["form", "lista form", "elenco form", "moduli"].includes(cleanQuery);
-            const directNewCheck = findNonFormFaqMatches(cleanQuery);
-            if (!isFormRequest && directNewCheck.exactMatches.length === 0) {
-                activeTopicContext = null;
-                rispondiBot("🤖 Non avendo ricevuto un riferimento preciso tra le opzioni, preferisco non darti una risposta sbagliata: al momento non sono in grado di rispondere a questa specifica domanda.");
-                return;
-            }
-        }
-
         activeTopicContext = null;
+        rispondiDomandaDiversa();
+        return;
     }
 
     // =====================================================================
@@ -2010,7 +1872,6 @@ async function processUserQuery(query) {
             label: "Elenco Moduli Digitali (Form)",
             personName: null,
             isSchoolStaff: false,
-            emailExample: null,
             detailUrl: null
         };
         rispondiBot(renderAllClickableForms());
@@ -2035,7 +1896,7 @@ async function processUserQuery(query) {
             rispondiBot(sceltaMultiplaHtml);
             return;
         } else {
-            rispondiBot(`🤖 Al momento non ho trovato nessun form corrispondente a <strong>"${argomentoForm}"</strong>.<br><br>Scrivi semplicemente <strong>form</strong> per visualizzare tutti i moduli cliccabili disponibili.`);
+            rispondiDomandaDiversa(`Non ho trovato nessun form corrispondente a <strong>"${argomentoForm}"</strong>. Digita <strong>form</strong> per vedere l'elenco completo.`);
             return;
         }
     }
@@ -2049,7 +1910,6 @@ async function processUserQuery(query) {
         return;
     }
 
-    // Meteo in tempo reale per qualsiasi città (Open-Meteo)
     if (/\b(meteo|che tempo fa|previsioni|temperatura)\b/.test(cleanQuery)) {
         const rispostaMeteo = await gestisciRichiestaMeteo(cleanQuery);
         if (rispostaMeteo) {
@@ -2058,14 +1918,12 @@ async function processUserQuery(query) {
         }
     }
 
-    // Conversione unità di misura (locale, istantanea)
     const rispostaUnita = gestisciConversioneUnita(cleanQuery);
     if (rispostaUnita) {
         rispondiBot(rispostaUnita);
         return;
     }
 
-    // Conversione valute (API Frankfurter BCE)
     const rispostaValuta = await gestisciConversioneValuta(cleanQuery);
     if (rispostaValuta) {
         rispondiBot(rispostaValuta);
@@ -2086,7 +1944,6 @@ async function processUserQuery(query) {
                     term: term,
                     personName: null,
                     isSchoolStaff: false,
-                    emailExample: null,
                     detailUrl: null
                 };
                 rispondiBot(def);
@@ -2105,12 +1962,11 @@ async function processUserQuery(query) {
                     term: lemmaRichiesto,
                     personName: null,
                     isSchoolStaff: false,
-                    emailExample: null,
                     detailUrl: null
                 };
                 rispondiBot(defEsterna);
             } else {
-                rispondiBot("🤖 Al momento questo termine mi è ancora sconosciuto, ma ho registrato la tua richiesta: a breve lo avrò inserito nel mio dizionario!");
+                rispondiDomandaDiversa("Non ho trovato una definizione affidabile per questo termine.");
             }
         }
         return;
@@ -2127,7 +1983,6 @@ async function processUserQuery(query) {
                 label: `Calcolo radice quadrata di ${num}`,
                 personName: null,
                 isSchoolStaff: false,
-                emailExample: null,
                 detailUrl: null
             };
             rispondiBot(`📐 La radice quadrata di **${num}** è **${risultato.toFixed(2)}**!`);
@@ -2158,7 +2013,6 @@ async function processUserQuery(query) {
                     label: `Calcolo ${exprCandidate}`,
                     personName: null,
                     isSchoolStaff: false,
-                    emailExample: null,
                     detailUrl: null
                 };
                 rispondiBot(`🧮 Il risultato di **${exprCandidate}** è **${calcoloRisultato}**!`);
@@ -2179,7 +2033,6 @@ async function processUserQuery(query) {
             term: cleanQuery,
             personName: null,
             isSchoolStaff: false,
-            emailExample: null,
             detailUrl: null
         };
         rispondiBot(appConfig.dictionary[cleanQuery]);
@@ -2198,7 +2051,7 @@ async function processUserQuery(query) {
     }
 
     // =====================================================================
-    // 5. RICERCA FAQ NON-FORM: RISPOSTA DIRETTA SE CHIARA, RESTRINGIMENTO SE AMBIGUA, RINUNCIA SE ASSENTE
+    // 5. RICERCA FAQ NON-FORM
     // =====================================================================
     const { exactMatches, partialMatches } = findNonFormFaqMatches(cleanQuery);
 
@@ -2233,7 +2086,7 @@ async function processUserQuery(query) {
             conceptCheck.concept.options.forEach((opt, idx) => {
                 promptHtml += `<strong>${idx + 1}.</strong> ${opt.label}<br>`;
             });
-            promptHtml += `<br>Scrivimi il numero oppure dimmi se cercavi tutt'altro!`;
+            promptHtml += `<br>Scrivimi il numero oppure inserisci una domanda diversa.`;
             rispondiBot(promptHtml);
             return;
         }
@@ -2250,7 +2103,7 @@ async function processUserQuery(query) {
     }
 
     if (/^\d+$/.test(cleanQuery)) {
-        rispondiBot(`🔢 Hai digitato il numero <strong>${query}</strong>, ma al momento non ci sono elenchi numerati aperti tra cui scegliere.<br>Scrivimi pure la tua domanda oppure digita <strong>form</strong> per i moduli digitali!`);
+        rispondiDomandaDiversa(`Hai digitato il numero <strong>${query}</strong>, ma non ci sono scelte attive in questo momento.`);
         return;
     }
 
@@ -2264,17 +2117,16 @@ async function processUserQuery(query) {
                 term: cleanQuery,
                 personName: null,
                 isSchoolStaff: false,
-                emailExample: null,
                 detailUrl: null
             };
             rispondiBot(defSingolaEsterna);
             return;
         }
-        rispondiBot(`🤔 Hai digitato la parola singola <strong>"${query}"</strong>, ma al momento non ho informazioni dirette su questo termine.<br>Prova a formulare una domanda più specifica (es. <em>'chi è il vicepreside'</em>, <em>'orario segreteria'</em> o <em>'form fotocopie'</em>).`);
+        rispondiDomandaDiversa(`La parola singola <strong>"${query}"</strong> non corrisponde a una voce o informazione riconosciuta.`);
         return;
     }
 
-    rispondiBot("🤖 Al momento non sono in grado di offrire una risposta a questa specifica domanda. Ti ricordo che <strong>Arturo non è un'intelligenza artificiale</strong>, ma un assistente virtuale programmato per darti informazioni precise sul nostro istituto.<br><br>Prova a riformulare la richiesta oppure chiedimi informazioni sui servizi dell'IIS \"Arturo Checchi\" (ad esempio digitando <strong>form</strong> per i moduli digitali)!");
+    rispondiDomandaDiversa();
 }
 
 function rispondiBot(testo) {
@@ -2283,10 +2135,7 @@ function rispondiBot(testo) {
 }
 
 function quickAction(id) {
-    waitingForFormSelection = false;
-    activeTopicContext = null;
-    pendingStaffVerification = null;
-    m365ActivationFlowState = null;
+    clearConversationMemory();
     if (id === "MICROSOFT365") {
         waitingForFormSelection = true;
         activeConversationState = {
@@ -2295,7 +2144,6 @@ function quickAction(id) {
             label: "Elenco Moduli Digitali (Form)",
             personName: null,
             isSchoolStaff: false,
-            emailExample: null,
             detailUrl: null
         };
         rispondiBot(renderAllClickableForms());
@@ -2331,11 +2179,7 @@ function appendMessage(text, sender) {
 function resetChat() {
     const chatBox = document.getElementById("chat-messages");
     if (!chatBox) return;
-    waitingForFormSelection = false;
-    activeTopicContext = null;
-    activeConversationState = null;
-    pendingStaffVerification = null;
-    m365ActivationFlowState = null;
+    clearConversationMemory();
     lastMatchedFaq = null;
     lastResponseIndex = -1;
     usedRandomIndices = {};
