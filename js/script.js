@@ -858,6 +858,26 @@ const schoolDocuments = [
     "title": "Indicazioni richiesta assemblea di istituto",
     "category": "Modulistica studenti",
     "url": "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2942/indicazioni-richiesta-assemblea-di-istituto.pdf"
+  },
+  {
+    "title": "Scheda rilevazione disagio",
+    "category": "Segnalazioni",
+    "url": "https://www.istitutochecchi.edu.it/download/771/segnalazioni/2827/scheda-rilevazione-disagio.pdf"
+  },
+  {
+    "title": "Modulo segnalazioni atti bullismo Checchi",
+    "category": "Segnalazioni",
+    "url": "https://www.istitutochecchi.edu.it/download/771/segnalazioni/2824/modulo-segnalazioni-atti-bullismo-checchi.docx"
+  },
+  {
+    "title": "Md. 08 R - Segnalazione reclamo",
+    "category": "Segnalazioni",
+    "url": "https://www.istitutochecchi.edu.it/download/771/segnalazioni/2825/md_08_r_segnalazione-reclamo.pdf"
+  },
+  {
+    "title": "Md. 08 E - Segnalazione elogio",
+    "category": "Segnalazioni",
+    "url": "https://www.istitutochecchi.edu.it/download/771/segnalazioni/2826/md_08_e_segnalazione-elogio.pdf"
   }
 ];
 
