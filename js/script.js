@@ -745,6 +745,7 @@ const ambiguousConcepts = [
 ];
 
 let waitingForFormSelection = false;
+let waitingForModuliClarification = false;
 let activeTopicContext = null;
 let activeConversationState = null;
 let m365ActivationFlowState = null;
@@ -754,6 +755,7 @@ let usedRandomIndices = {};
 
 function clearConversationMemory() {
     waitingForFormSelection = false;
+    waitingForModuliClarification = false;
     activeTopicContext = null;
     activeConversationState = null;
     m365ActivationFlowState = null;
@@ -773,7 +775,7 @@ function hasExplicitContinuationCue(cleanQuery) {
 }
 
 function shouldResetContextForQuery(cleanQuery) {
-    if (!activeConversationState && !activeTopicContext && !m365ActivationFlowState) {
+    if (!activeConversationState && !activeTopicContext && !m365ActivationFlowState && !waitingForModuliClarification) {
         return false;
     }
     if (hasExplicitContinuationCue(cleanQuery)) {
@@ -1138,7 +1140,6 @@ function estraiTerminiRicercaSito(cleanQuery) {
 }
 
 async function cercaSulSitoIstituzionale(cleanQuery) {
-    // Non avvia mai ricerche sul sito per richieste di conversione, calcoli o meteo
     if (/^(converti|trasforma|calcola|risolvi)\b/.test(cleanQuery)) {
         return null;
     }
@@ -1236,7 +1237,7 @@ async function gestisciRichiestaMeteo(cleanQuery) {
 
         const geoData = await geoRes.json();
         if (!geoData.results || geoData.results.length === 0) {
-            return `🌦️ Non sono riuscito a trovare la località <strong>"${citta}"</strong>. Prova con il nome di un comune o di una città (es. <em>"meteo Fucecchio"</em> o <em>"meteo Palermo"</em>) oppure inserisci una domanda diversa.`;
+            return `🌦️ Non sono riuscito a trovare la località <strong>"${citta}"</strong>. Prova con il nome di un comune o di una città (es. <em>"meteo Fucecchio"</em> o <em>"meteo Palermo"</em>) oppure riformula la domanda.`;
         }
 
         const luogo = geoData.results[0];
@@ -1320,7 +1321,6 @@ async function gestisciConversioneValuta(cleanQuery) {
 }
 
 function gestisciConversioneUnita(cleanQuery) {
-    // Riconosce anche "converti 10 gradi celsius" / "10 gradi celsiu" (con o senza destinazione esplicita)
     const tempMatch = cleanQuery.match(/(?:converti|quanti|quanto\s+(?:sono|fa|vale)|trasforma)?\s*(-?\d+(?:[.,]\d+)?)\s*(?:gradi?\s*)?(c|celsius|celsiu|°c|f|fahrenheit|farenheit|°f|k|kelvin)(?:\s+(?:in|a)\s+(?:gradi?\s*)?(c|celsius|celsiu|°c|f|fahrenheit|farenheit|°f|k|kelvin))?$/i);
     if (tempMatch) {
         const val = parseFloat(tempMatch[1].replace(",", "."));
@@ -1940,6 +1940,30 @@ async function processUserQuery(query) {
     }
 
     // =====================================================================
+    // 0B. CHIARIMENTO QUANDO L'UTENTE DIGITA SOLO "MODULI" O "MODULI DIGITALI"
+    // =====================================================================
+    if (waitingForModuliClarification) {
+        waitingForModuliClarification = false;
+        const rispostaNorm = cleanQuery.replace(/^(i|il|un|uno|una|del|dei|delle)\s+/, "").trim();
+
+        if (["form", "i form", "tutti i form", "lista form", "elenco form", "moduli digitali"].includes(rispostaNorm)) {
+            waitingForFormSelection = true;
+            activeConversationState = {
+                type: "form",
+                id: "LISTA_FORM",
+                label: "Elenco Moduli Digitali (Form)",
+                personName: null,
+                isSchoolStaff: false,
+                detailUrl: null
+            };
+            rispondiBot(renderAllClickableForms());
+            return;
+        }
+
+        cleanQuery = rispostaNorm;
+    }
+
+    // =====================================================================
     // 1. GESTIONE RISPOSTA DOPO ELENCO COMPLETO DEI FORM
     // =====================================================================
     if (waitingForFormSelection) {
@@ -1964,12 +1988,21 @@ async function processUserQuery(query) {
     }
 
     // =====================================================================
-    // 2. SISTEMA IBRIDO FORM
+    // 2. SISTEMA IBRIDO FORM & CHIARIMENTO SU "MODULI"
     // =====================================================================
+    const richiesteGenericheModuli = ["moduli", "i moduli", "moduli digitali", "i moduli digitali", "lista moduli", "elenco moduli", "tutti i moduli"];
+    if (richiesteGenericheModuli.includes(cleanQuery)) {
+        waitingForModuliClarification = true;
+        rispondiBot(
+            "📄 Con il termine <strong>moduli</strong> ci si può riferire ai <strong>Form</strong> online oppure a moduli in altri formati (come <strong>PDF o Word</strong>) presenti sul sito della scuola, oppure a un modulo specifico.<br><br>" +
+            "Ti riferisci ai <strong>Form</strong> oppure stai cercando <strong>qualche modulo in particolare</strong>? Scrivimelo pure così ti indirizzo nel modo giusto."
+        );
+        return;
+    }
+
     const comandiListaForm = [
         "form", "i form", "tutti i form", "lista form", "elenco form",
-        "lista dei form", "elenco dei form", "quali form ci sono", "mostra form",
-        "modulo", "moduli", "lista moduli", "elenco moduli", "tutti i moduli"
+        "lista dei form", "elenco dei form", "quali form ci sono", "mostra form"
     ];
     if (comandiListaForm.includes(cleanQuery)) {
         waitingForFormSelection = true;
@@ -2008,7 +2041,7 @@ async function processUserQuery(query) {
                 rispondiBot(risultatoSitoForm);
                 return;
             }
-            rispondiNonConosco(`Non ho trovato un modulo corrispondente a <strong>"${argomentoForm}"</strong>. Digita <strong>form</strong> per vedere l'elenco dei moduli disponibili.`);
+            rispondiNonConosco(`Non ho trovato un modulo corrispondente a <strong>"${argomentoForm}"</strong>. Digita <strong>form</strong> per vedere l'elenco dei Form disponibili.`);
             return;
         }
     }
