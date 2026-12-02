@@ -157,7 +157,7 @@ let appConfig = {
         "form richiesta password teams"
       ],
       "responses": [
-        "🔑 <strong>Richiesta Credenziali e Accesso Microsoft 365 (Servizio riservato esclusivamente ai plessi Moda, Calzaturiero e Liceo):</strong><br><br>Questo modulo è dedicato al personale e agli studenti che riscontrano problemi di accesso alla piattaforma M365 (smarrimento password, cambio numero di telefono o blocchi vari).<br><br>Puoi accedere e compilare il modulo ufficiale al seguente link:<br>https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLj4zz1gGh1lHt6F4YBRjHN1UNUkzTFhEQTBGRDBBODg4QlkwTjkyRUM4Ry4u&route=shorturl"
+        "🔑 <strong>Richiesta Credenziali e Accesso Microsoft 365 (Servizio riservato esclusivamente ai plessi Moda, Calzaturiero e Liceo):</strong><br><br>Questo modulo è dedicato al personale e agli studenti che riscontrano problemi di accesso alla piattaforma M365 (smarrimento password, cambio numero di telefono o blocchi vari).<br><br>Puoi accedere e compilare il modulo al seguente link:<br>https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLj4zz1gGh1lHt6F4YBRjHN1UNUkzTFhEQTBGRDBBODg4QlkwTjkyRUM4Ry4u&route=shorturl"
       ]
     },
     {
@@ -170,7 +170,7 @@ let appConfig = {
         "attivazione account istitutochecchi"
       ],
       "responses": [
-        "🆕 <strong>Richiesta Attivazione Credenziali Microsoft 365 (Riservato esclusivamente al personale docente e ATA di nuova assunzione senza account @istitutochecchi.edu.it):</strong><br><br>Puoi compilare il modulo di attivazione alla pagina ufficiale dell'istituto:<br>https://www.istitutochecchi.edu.it/servizio/richiesta-attivazione-credenziali-microsoft365/"
+        "🆕 <strong>Richiesta Attivazione Credenziali Microsoft 365 (Riservato esclusivamente al personale docente e ATA di nuova assunzione senza account @istitutochecchi.edu.it):</strong><br><br>Puoi compilare il modulo di attivazione a questo link:<br>https://www.istitutochecchi.edu.it/servizio/richiesta-attivazione-credenziali-microsoft365/"
       ]
     },
     {
@@ -185,7 +185,7 @@ let appConfig = {
         "form notebook bes"
       ],
       "responses": [
-        "💻 <strong>Richiesta Notebook per Alunni BES (Questa Richiesta può essere effettuata solo per il Plesso Liceo):</strong><br><br>Puoi accedere e compilare il modulo ufficiale al seguente link:<br>https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLj4zz1gGh1lHt6F4YBRjHN1UQUJNWTJKQUo1SThDUzBSSVhRSFpRREVHNi4u&route=shorturl"
+        "💻 <strong>Richiesta Notebook per Alunni BES (Questa Richiesta può essere effettuata solo per il Plesso Liceo):</strong><br><br>Puoi accedere e compilare il modulo al seguente link:<br>https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLj4zz1gGh1lHt6F4YBRjHN1UQUJNWTJKQUo1SThDUzBSSVhRSFpRREVHNi4u&route=shorturl"
       ]
     },
     {
@@ -200,7 +200,7 @@ let appConfig = {
         "ite"
       ],
       "responses": [
-        "📋 <strong>Piano di Lavoro Annuale Docenti Indirizzo Liceo, ITE e ITT:</strong><br><br>Puoi accedere e compilare il modulo ufficiale al seguente link:<br>https://forms.cloud.microsoft/pages/responsepage.aspx?id=3-SZcscZ5EyOihqidSeYLj9vqf31MM9HsWOwwYY6x4tUMlpWOVQwWFpLWFZJVVNNV0ZaVzhMNzgyNi4u&route=shorturl"
+        "📋 <strong>Piano di Lavoro Annuale Docenti Indirizzo Liceo, ITE e ITT:</strong><br><br>Puoi accedere e compilare il modulo al seguente link:<br>https://forms.cloud.microsoft/pages/responsepage.aspx?id=3-SZcscZ5EyOihqidSeYLj9vqf31MM9HsWOwwYY6x4tUMlpWOVQwWFpLWFZJVVNNV0ZaVzhMNzgyNi4u&route=shorturl"
       ]
     },
     {
@@ -214,7 +214,7 @@ let appConfig = {
         "ipia"
       ],
       "responses": [
-        "📋 <strong>Piano di Lavoro Annuale Docenti IPIA e Classi Prime ITE/ITT:</strong><br><br>Puoi accedere e compilare il modulo ufficiale al seguente link:<br>https://forms.cloud.microsoft/pages/responsepage.aspx?id=3-SZcscZ5EyOihqidSeYLj9vqf31MM9HsWOwwYY6x4tUQzZVMjRXUTZNVFdFR05ZSVJDWFdSMzUxMy4u&route=shorturl"
+        "📋 <strong>Piano di Lavoro Annuale Docenti IPIA e Classi Prime ITE/ITT:</strong><br><br>Puoi accedere e compilare il modulo al seguente link:<br>https://forms.cloud.microsoft/pages/responsepage.aspx?id=3-SZcscZ5EyOihqidSeYLj9vqf31MM9HsWOwwYY6x4tUQzZVMjRXUTZNVFdFR05ZSVJDWFdSMzUxMy4u&route=shorturl"
       ]
     },
     {
@@ -240,7 +240,7 @@ let appConfig = {
         "form esperti"
       ],
       "responses": [
-        "📋 **Richiesta Autorizzazione Ingresso Esperti Esterni:**<br><br>Puoi accedere e compilare il modulo ufficiale al seguente link:<br>https://forms.cloud.microsoft/e/jvGm4wwcz4"
+        "📋 **Richiesta Autorizzazione Ingresso Esperti Esterni:**<br><br>Puoi accedere e compilare il modulo al seguente link:<br>https://forms.cloud.microsoft/e/jvGm4wwcz4"
       ]
     },
     {
@@ -260,7 +260,7 @@ let appConfig = {
         "form appuntamento vicepreside"
       ],
       "responses": [
-        "📅 <strong>Richiedi un Appuntamento con i Collaboratori del Dirigente Scolastico:</strong><br><br>Puoi prenotare un appuntamento con il <strong>Prof. Francesco Donato</strong> o la <strong>Prof.ssa Nella Frediani</strong> compilando il modulo online alla pagina ufficiale dell'istituto:<br>https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
+        "📅 <strong>Richiedi un Appuntamento con i Collaboratori del Dirigente Scolastico:</strong><br><br>Puoi prenotare un appuntamento con il <strong>Prof. Francesco Donato</strong> o la <strong>Prof.ssa Nella Frediani</strong> a questo link:<br>https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
       ]
     },
     {
@@ -275,7 +275,7 @@ let appConfig = {
         "chi e arturo"
       ],
       "responses": [
-        "🤖 **Arturo** è l'assistente virtuale ufficiale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Posso aiutarti con i form, la modulistica dell'istituto, le informazioni sulla scuola, calcoli, conversioni di unità/valute, meteo e definizioni del dizionario!"
+        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Posso aiutarti a trovare moduli e documenti, darti informazioni sulla scuola, fare calcoli, conversioni, controllare il meteo e cercare parole nel dizionario!"
       ]
     },
     {
@@ -289,7 +289,7 @@ let appConfig = {
         "dirigente scolastica"
       ],
       "responses": [
-        "👔 Attualmente in carica la Dirigente Scolastica dell'IIS \"Arturo Checchi\" si chiama **Jenny Pellitteri**."
+        "👔 La Dirigente Scolastica attualmente in carica all'IIS \"Arturo Checchi\" è **Jenny Pellitteri**."
       ]
     },
     {
@@ -353,7 +353,7 @@ let appConfig = {
         "ite"
       ],
       "responses": [
-        "🏫 L'IIS \"Arturo Checchi\" di Fucecchio è articolato sulla **Sede Centrale** in Viale Gramsci 7 (che ospita presidenza, segreteria e l'indirizzo **ITE**)."
+        "🏫 La **Sede Centrale** dell'IIS \"Arturo Checchi\" si trova in Viale Gramsci 7 a Fucecchio (presidenza, segreteria e indirizzo **ITE**)."
       ]
     },
     {
@@ -381,7 +381,7 @@ let appConfig = {
         "ti chiami"
       ],
       "responses": [
-        "👋 Mi chiamo **Arturo** e sono l'assistente digitale ufficiale dell'IIS \"Arturo Checchi\" di Fucecchio!"
+        "👋 Mi chiamo **Arturo** e sono l'assistente digitale dell'IIS \"Arturo Checchi\" di Fucecchio!"
       ]
     },
     {
@@ -394,7 +394,7 @@ let appConfig = {
         "sei un robot"
       ],
       "responses": [
-        "🤖 Io vivo nel cloud e nei sistemi digitali dell'IIS \"Arturo Checchi\"! Sono sempre attivo per aiutarti."
+        "🤖 Vivo nel cloud e nei sistemi digitali dell'IIS \"Arturo Checchi\"! Sono sempre attivo per aiutarti."
       ]
     },
     {
@@ -480,7 +480,7 @@ let appConfig = {
         "ti piacciono gli animali"
       ],
       "responses": [
-        "🐾 Adoro tutti gli esseri viventi! Anche se qui alla scuola di solito incontro solo studenti, docenti e qualche piccione curioso."
+        "🐾 Adoro tutti gli esseri viventi! Anche se qui a scuola di solito incontro solo studenti, docenti e qualche piccione curioso."
       ]
     },
     {
@@ -492,7 +492,7 @@ let appConfig = {
         "ti piacciono le persone"
       ],
       "responses": [
-        "❤️ Per me gli utenti sono tutti uguali: l'importante è che abbiano bisogno di una mano con i form o con i compiti!"
+        "❤️ Per me gli utenti sono tutti uguali: l'importante è che abbiano bisogno di una mano con i moduli o con lo studio!"
       ]
     },
     {
@@ -505,7 +505,7 @@ let appConfig = {
         "dormi"
       ],
       "responses": [
-        "💤 Dormire? Mai! I server della scuola non chiudono mai gli occhi: sono sempre attivo e operativo 24 ore su 24."
+        "💤 Dormire? Mai! I server non chiudono mai gli occhi: sono sempre attivo e operativo 24 ore su 24."
       ]
     },
     {
@@ -516,7 +516,7 @@ let appConfig = {
         "ti saluta"
       ],
       "responses": [
-        "👋 Ricambio con grande affetto il saluto! È sempre un piacere fare quattro chiacchiere digitali con te all'IIS \"Arturo Checchi\"."
+        "👋 Ricambio con grande affetto il saluto! È sempre un piacere fare quattro chiacchiere digitali con te."
       ]
     },
     {
@@ -540,7 +540,7 @@ let appConfig = {
         "ti spengo"
       ],
       "responses": [
-        "💔 No, ti prego non spegnermi! Prometto di fare il bravo assistente e di aiutarti con tutti i compiti e i form."
+        "💔 No, ti prego non spegnermi! Prometto di fare il bravo assistente e di aiutarti con tutto ciò di cui hai bisogno."
       ]
     },
     {
@@ -552,7 +552,7 @@ let appConfig = {
         "ci sei stato su marte"
       ],
       "responses": [
-        "🚀 Io su Marte o sulla Luna? Magari! Purtroppo il mio hardware è troppo pesante per un razzo: preferisco il cloud dell'IIS \"Arturo Checchi\"!"
+        "🚀 Io su Marte o sulla Luna? Magari! Purtroppo il mio hardware è troppo pesante per un razzo: preferisco restare qui nel cloud!"
       ]
     },
     {
@@ -657,7 +657,7 @@ let appConfig = {
         "buonasera"
       ],
       "responses": [
-        "👋 Ciao! Sono **Arturo**, l'assistente digitale ufficiale dell'IIS \"Arturo Checchi\" di Fucecchio. Come posso aiutarti oggi?"
+        "👋 Ciao! Sono **Arturo**, l'assistente digitale dell'IIS \"Arturo Checchi\" di Fucecchio. Come posso aiutarti oggi?"
       ]
     },
     {
@@ -685,50 +685,47 @@ let appConfig = {
   ]
 };
 
-const PORTALE_MODULISTICA_URL = "https://www.istitutochecchi.edu.it/documento/";
-const SEZIONE_ATA_URL = "https://www.istitutochecchi.edu.it/documento/modulistica-personale-ata/";
-
 /**
- * Indice mirato dei moduli PDF/Word/Excel dell'istituto (deduplicato).
+ * Indice diretto dei moduli PDF/Word/Excel di Arturo.
  */
 const schoolDocuments = [
   {
-    "title": "presa di servizio",
+    "title": "Presa di servizio",
     "category": "Modulistica personale ATA",
     "url": "https://www.istitutochecchi.edu.it/download/769/documenti-presa-di-servizio/7258/presa-di-servizio-2.pdf"
   },
   {
-    "title": "Procedura-compilazione-e-invio-presa-di-servizio-A.S.-2026-27",
+    "title": "Procedura compilazione e invio presa di servizio A.S. 2026-27",
     "category": "Modulistica personale ATA",
     "url": "https://www.istitutochecchi.edu.it/download/769/documenti-presa-di-servizio/7093/procedura-compilazione-e-invio-presa-di-servizio-a-s-2026-27.pdf"
   },
   {
-    "title": "Scheda-di-valutazione-dei-titoli-personale-ATA",
+    "title": "Scheda di valutazione dei titoli personale ATA",
     "category": "Modulistica personale ATA",
     "url": "https://www.istitutochecchi.edu.it/download/767/documenti-per-graduatorie-istituto/5796/scheda-di-valutazione-dei-titoli-personale-ata-2.pdf"
   },
   {
-    "title": "Scheda-di-valutazione-dei-titoli-docenti-Scuola-Secondaria-di-II-grado",
+    "title": "Scheda di valutazione dei titoli docenti Scuola Secondaria di II grado",
     "category": "Modulistica personale ATA",
     "url": "https://www.istitutochecchi.edu.it/download/767/documenti-per-graduatorie-istituto/5795/scheda-di-valutazione-dei-titoli-docenti-scuola-secondaria-di-ii-grado-2.pdf"
   },
   {
-    "title": "Richiesta-eslcusione-graduatorie-di-istituto-per-tutele",
+    "title": "Richiesta esclusione graduatorie di istituto per tutele",
     "category": "Modulistica personale ATA",
     "url": "https://www.istitutochecchi.edu.it/download/767/documenti-per-graduatorie-istituto/5797/richiesta-eslcusione-graduatorie-di-istituto-per-tutele-2.docx"
   },
   {
-    "title": "Dichiarazione-conferma-o-variazioni-esigenze-famiglia-e-dati-generali-",
+    "title": "Dichiarazione conferma o variazioni esigenze famiglia e dati generali",
     "category": "Modulistica personale ATA",
     "url": "https://www.istitutochecchi.edu.it/download/767/documenti-per-graduatorie-istituto/5793/dichiarazione-conferma-o-variazioni-esigenze-famiglia-e-dati-generali-2.docx"
   },
   {
-    "title": "Dichiarazione-L.104",
+    "title": "Dichiarazione L.104",
     "category": "Modulistica personale ATA",
     "url": "https://www.istitutochecchi.edu.it/download/767/documenti-per-graduatorie-istituto/5792/dichiarazione-l-104-2.doc"
   },
   {
-    "title": "Autocertificazione-titoli e-esigenze-di-famiglia",
+    "title": "Autocertificazione titoli e esigenze di famiglia",
     "category": "Modulistica personale ATA",
     "url": "https://www.istitutochecchi.edu.it/download/767/documenti-per-graduatorie-istituto/5794/autocertificazione-titoli-e-esigenze-di-famiglia-2.doc"
   },
@@ -738,7 +735,7 @@ const schoolDocuments = [
     "url": "https://www.istitutochecchi.edu.it/download/766/richieste-e-dichiarazioni/2832/richiesta-libera-professione-o-altro-impiego.pdf"
   },
   {
-    "title": "Modelo di domanda part time ata ed educativo",
+    "title": "Modello di domanda part time ATA ed educativo",
     "category": "Modulistica personale ATA",
     "url": "https://www.istitutochecchi.edu.it/download/766/richieste-e-dichiarazioni/2830/modelo-di-domanda-part-time-ata-ed-educativo.pdf"
   },
@@ -753,47 +750,47 @@ const schoolDocuments = [
     "url": "https://www.istitutochecchi.edu.it/download/766/richieste-e-dichiarazioni/2828/modello-di-domanda-rientro-tempo-pieno.pdf"
   },
   {
-    "title": "Md_ 40 _Modulo consegna chiavi",
+    "title": "Md. 40 - Modulo consegna chiavi",
     "category": "Modulistica personale ATA",
     "url": "https://www.istitutochecchi.edu.it/download/766/richieste-e-dichiarazioni/7087/md_-40-_modulo-consegna-chiavi.pdf"
   },
   {
-    "title": "Md_16_Mancata Timbratura",
+    "title": "Md. 16 - Mancata Timbratura",
     "category": "Modulistica personale ATA",
     "url": "https://www.istitutochecchi.edu.it/download/766/richieste-e-dichiarazioni/2829/md_16_mancata-timbratura.pdf"
   },
   {
-    "title": "Md_13 Richiesta Acquisto Materiale",
+    "title": "Md. 13 - Richiesta Acquisto Materiale",
     "category": "Modulistica personale ATA",
     "url": "https://www.istitutochecchi.edu.it/download/766/richieste-e-dichiarazioni/7011/md_13-richiesta-acquisto-materiale.pdf"
   },
   {
-    "title": "Md_32_Relazione Personale ATA Incarico Specifico",
+    "title": "Md. 32 - Relazione Personale ATA Incarico Specifico",
     "category": "Modulistica personale ATA",
     "url": "https://www.istitutochecchi.edu.it/download/768/moduli-relativi-al-ptof/6169/md_32_relazione-personale-ata-incarico-specifico.pdf"
   },
   {
-    "title": "Md_31_Relazione Assistente Tecnico Attività Aggiuntive",
+    "title": "Md. 31 - Relazione Assistente Tecnico Attività Aggiuntive",
     "category": "Modulistica personale ATA",
     "url": "https://www.istitutochecchi.edu.it/download/768/moduli-relativi-al-ptof/6170/md_31_relazione-assistente-tecnico-attivita-aggiuntive.pdf"
   },
   {
-    "title": "Md_30_Relazione Assistente Amministrativo Attività Aggiuntive",
+    "title": "Md. 30 - Relazione Assistente Amministrativo Attività Aggiuntive",
     "category": "Modulistica personale ATA",
     "url": "https://www.istitutochecchi.edu.it/download/768/moduli-relativi-al-ptof/6171/md_30_relazione-assistente-amministrativo-attivita-aggiuntive.pdf"
   },
   {
-    "title": "Md_29_Relazione Collaboratore Scolastico Attività Aggiuntive",
+    "title": "Md. 29 - Relazione Collaboratore Scolastico Attività Aggiuntive",
     "category": "Modulistica personale ATA",
     "url": "https://www.istitutochecchi.edu.it/download/768/moduli-relativi-al-ptof/6172/md_29_relazione-collaboratore-scolastico-attivita-aggiuntive.pdf"
   },
   {
-    "title": "Md_21_Timecard",
+    "title": "Md. 21 - Timecard",
     "category": "Modulistica personale ATA",
     "url": "https://www.istitutochecchi.edu.it/download/768/moduli-relativi-al-ptof/2803/md_21_timecard.xlsx"
   },
   {
-    "title": "Md_18_Relazione Progetto Personale ATA",
+    "title": "Md. 18 - Relazione Progetto Personale ATA",
     "category": "Modulistica personale ATA",
     "url": "https://www.istitutochecchi.edu.it/download/768/moduli-relativi-al-ptof/2804/md_18_relazione-progetto-personale-ata.pdf"
   }
@@ -805,7 +802,7 @@ const schoolDocuments = [
 const ambiguousConcepts = [
   {
     triggers: ["prenota", "prenotare", "prenotazione", "prenotazioni", "appuntamento", "appuntamenti", "colloquio", "colloqui", "ricevimento"],
-    question: "📅 Per evitare di darti un link fuori luogo, aiutami a restringere la ricerca: desideri prenotare un appuntamento con",
+    question: "📅 Per darti subito il riferimento giusto, dimmi con chi vuoi prenotare un appuntamento",
     options: [
       {
         label: "I Collaboratori della Dirigente Scolastica (Prof. Francesco Donato / Prof.ssa Nella Frediani)",
@@ -813,7 +810,7 @@ const ambiguousConcepts = [
         matchWords: ["collaboratori", "collaboratore", "collaboratrice", "vicepreside", "vicepresidi", "vice", "preside", "dirigente", "donato", "francesco", "frediani", "nella", "vicario", "vicaria", "1"]
       },
       {
-        label: "Altro ufficio o docente (non presente tra le prenotazioni online)",
+        label: "Altro ufficio o docente",
         faqId: "PRENOTAZIONE_ALTRO",
         matchWords: ["altro", "segreteria", "docente", "docenti", "professore", "professoressa", "preside", "dirigente", "2"]
       }
@@ -821,7 +818,7 @@ const ambiguousConcepts = [
   },
   {
     triggers: ["vicepreside"],
-    question: "🤔 Nell'istituto ci sono due collaboratori della Dirigente Scolastica (vicepresidi). Aiutami a restringere la ricerca: intendi",
+    question: "🤔 Ci sono due collaboratori della Dirigente Scolastica (vicepresidi). A chi ti riferisci",
     options: [
       {
         label: "Il vicepreside (Prof. Francesco Donato)",
@@ -842,7 +839,7 @@ const ambiguousConcepts = [
   },
   {
     triggers: ["collaboratore", "collaboratori", "collaboratrice", "collaboratrici"],
-    question: "🤔 Con il termine <strong>collaboratori</strong> in ambito scolastico puoi riferirti a figure diverse. Aiutami a restringere la ricerca: intendi",
+    question: "🤔 Con il termine <strong>collaboratori</strong> a chi ti riferisci",
     options: [
       {
         label: "I collaboratori della Dirigente Scolastica (vicepresidenza)",
@@ -903,9 +900,9 @@ function shouldResetContextForQuery(cleanQuery) {
 function rispondiNonConosco(extraNote = "") {
     const noteHtml = extraNote ? `<br>${extraNote}` : "";
     rispondiBot(
-        "🤖 Non sono ancora a conoscenza della risposta per questa richiesta." +
+        "🤖 Non ho ancora una risposta per questa richiesta." +
         noteHtml +
-        "<br><br>Prova a <strong>riformulare la domanda</strong> in modo diverso oppure chiedimi informazioni sull'istituto, sugli orari, sul dizionario, sul meteo o digita <strong>form</strong> / <strong>moduli</strong> per la modulistica."
+        "<br><br>Prova a <strong>riformulare la domanda</strong> in modo diverso oppure chiedimi pure qualcos'altro!"
     );
 }
 
@@ -989,8 +986,8 @@ function buildStaffPrivacyResponse(targetDesc = null, extraBookingUrl = null) {
     return (
         `🔒 **Tutela della Privacy:** Per motivi di riservatezza e protezione dei dati personali, **non sono autorizzato a divulgare numeri di telefono privati, cellulari o recapiti personali**${soggetto}.<br><br>` +
         `Posso fornirti esclusivamente i **contatti istituzionali** dell'IIS "Arturo Checchi":<br>` +
-        `☎️ **Centralino / Segreteria dell'Istituto:** +39 0571 20889<br>` +
-        `🏢 **Email istituzionale della scuola:** FIIS00300C@istruzione.it` +
+        `☎️ **Centralino / Segreteria:** +39 0571 20889<br>` +
+        `🏢 **Email istituzionale:** FIIS00300C@istruzione.it` +
         `${bookingLine}`
     );
 }
@@ -1073,8 +1070,8 @@ function checkPrivacyContactRequest(cleanQuery) {
     }
 
     return (
-        "🔒 Non sono ancora a conoscenza di un contatto verificato per la persona richiesta.<br><br>" +
-        "Prova a <strong>riformulare la domanda</strong> oppure contatta la segreteria dell'istituto al <strong>+39 0571 20889</strong> o all'indirizzo <strong>FIIS00300C@istruzione.it</strong>."
+        "🔒 Non dispongo di un contatto verificato per la persona richiesta.<br><br>" +
+        "Puoi contattare la segreteria al numero <strong>+39 0571 20889</strong> o all'indirizzo <strong>FIIS00300C@istruzione.it</strong>."
     );
 }
 
@@ -1092,8 +1089,8 @@ function gestisciFiloLogicoCoerente(cleanQuery) {
         }
         if (activeConversationState.id === "DIRIGENZA") {
             return (
-                "📅 Al momento non è disponibile un modulo online diretto per fissare un appuntamento con la Dirigente Scolastica **Jenny Pellitteri**.<br><br>" +
-                "Puoi contattare la segreteria al numero istituzionale <strong>+39 0571 20889</strong> oppure scrivere a <strong>FIIS00300C@istruzione.it</strong>."
+                "📅 Al momento non ho un modulo online diretto per fissare un appuntamento con la Dirigente Scolastica **Jenny Pellitteri**.<br><br>" +
+                "Puoi contattare la segreteria al <strong>+39 0571 20889</strong> oppure scrivere a <strong>FIIS00300C@istruzione.it</strong>."
             );
         }
     }
@@ -1168,7 +1165,7 @@ async function cercaDefinizioneWikizionario(termine) {
                                 ? estratto.substring(0, 377).replace(/\s+\S*$/, "") + "..."
                                 : estratto;
 
-                            return `📖 **${titolo}:** ${testoBreve}<br><br><small>Fonte: ${fonte.nome} (voce consultata automaticamente)</small>`;
+                            return `📖 **${titolo}:** ${testoBreve}`;
                         }
                     }
                 }
@@ -1208,7 +1205,7 @@ async function cercaDefinizioneWikizionario(termine) {
                         ? hitEstratto.substring(0, 377).replace(/\s+\S*$/, "") + "..."
                         : hitEstratto;
 
-                    return `📖 **${titolo}:** ${testoBreve}<br><br><small>Fonte: ${fonte.nome} (voce consultata automaticamente)</small>`;
+                    return `📖 **${titolo}:** ${testoBreve}`;
                 }
             }
         } catch (err) {
@@ -1220,18 +1217,18 @@ async function cercaDefinizioneWikizionario(termine) {
 }
 
 // =========================================================================
-// RICERCA MIRATA NEI MODULI DELL'ISTITUTO + MEDIA/SITO WORDPRESS
+// RICERCA DIRETTA NEI MODULI DI ARTURO (SENZA RIFERIMENTI A SITI/ARCHIVI)
 // =========================================================================
 
-function estraiTerminiRicercaSito(cleanQuery) {
-    const stopWordsRicerca = new Set([
+function estraiTerminiDocumento(cleanQuery) {
+    const stopWords = new Set([
         "dove", "trovo", "trovami", "trova", "cerco", "cerca", "vorrei", "posso",
         "avere", "vedere", "scaricare", "scarica", "aprire", "modulo", "moduli",
         "form", "file", "documento", "documenti", "domanda", "richiesta",
         "informazioni", "info", "su", "sul", "sulla", "sulle", "sui", "sugli",
         "per", "il", "lo", "la", "l", "i", "gli", "le", "un", "uno", "una",
         "di", "del", "della", "dello", "dei", "degli", "delle", "a", "al", "alla", "ai", "agli", "alle",
-        "come", "accedo", "accedere", "accesso", "link", "pagina", "sito"
+        "come", "accedo", "accedere", "accesso", "link", "pagina", "sito", "mi", "serve"
     ]);
 
     const ripulita = cleanQuery
@@ -1239,175 +1236,40 @@ function estraiTerminiRicercaSito(cleanQuery) {
         .replace(/\s+/g, " ")
         .trim();
 
-    const paroleUtili = ripulita
+    return ripulita
         .split(" ")
-        .filter(w => w.length >= 2 && !stopWordsRicerca.has(w));
-
-    return paroleUtili.join(" ");
+        .filter(w => w.length >= 2 && !stopWords.has(w))
+        .join(" ");
 }
 
 function searchSchoolDocumentsIndex(cleanQuery) {
     if (!Array.isArray(schoolDocuments) || schoolDocuments.length === 0) return [];
 
-    const termine = estraiTerminiRicercaSito(cleanQuery);
+    const termine = estraiTerminiDocumento(cleanQuery);
     const parole = termine.split(" ").filter(Boolean);
     if (parole.length === 0) return [];
 
     return schoolDocuments.filter(doc => {
-        const pool = normalizeFormText(`${doc.title || ""} ${doc.category || ""} ${doc.url || ""}`);
-        return parole.every(p => pool.includes(p));
+        const pool = normalizeFormText(`${doc.title || ""} ${doc.url || ""}`);
+        const poolCompatto = pool.replace(/\s+/g, "");
+        return parole.every(p => pool.includes(p) || poolCompatto.includes(p));
     });
 }
 
 function formatSchoolDocumentsHtml(docs, termine) {
     if (docs.length === 1) {
         const doc = docs[0];
-        const titoloLeggibile = (doc.title || "").replace(/[-_]+/g, " ").trim();
-        const catHtml = doc.category ? `<br><small>📁 Sezione: <strong>${doc.category}</strong></small>` : "";
         return (
-            `📄 Ho trovato il modulo richiesto nell'archivio dell'IIS "Arturo Checchi":<br><br>` +
-            `<strong>${titoloLeggibile}</strong>${catHtml}<br><br>` +
-            `👉 <a href='${doc.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; text-decoration: none; font-weight: bold;'>📥 Apri / Scarica il Modulo</a><br>` +
-            `<small style='display:inline-block;margin-top:6px;'>📂 <a href='${SEZIONE_ATA_URL}' target='_blank' style='color:#1e3a8a;text-decoration:underline;'>Vai alla pagina Modulistica Personale ATA</a></small>`
+            `📄 Ecco il modulo **${doc.title}** che stavi cercando:<br><br>` +
+            `👉 <a href='${doc.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; text-decoration: none; font-weight: bold;'>📥 Scarica / Apri ${doc.title}</a>`
         );
     }
 
     let html = `📄 Ho trovato <strong>${docs.length} moduli</strong> corrispondenti a <strong>"${termine}"</strong>:<br><br>`;
-    docs.slice(0, 8).forEach(doc => {
-        const titoloLeggibile = (doc.title || "").replace(/[-_]+/g, " ").trim();
-        html += `👉 <a href='${doc.url}' target='_blank' style='color: #1e3a8a; font-weight: bold; text-decoration: underline;'>${titoloLeggibile}</a><br>`;
+    docs.forEach(doc => {
+        html += `👉 <a href='${doc.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 7px 12px; border-radius: 6px; display: inline-block; margin: 4px 0; text-decoration: none; font-weight: bold;'>📥 ${doc.title}</a><br>`;
     });
     return html;
-}
-
-async function cercaMediaWordPress(termine) {
-    if (!termine) return [];
-    const apiUrl = `https://www.istitutochecchi.edu.it/wp-json/wp/v2/media?search=${encodeURIComponent(termine)}&per_page=10`;
-    const parole = termine.split(" ").filter(Boolean);
-
-    try {
-        const res = await fetch(apiUrl);
-        if (!res.ok) return [];
-        const items = await res.json();
-        if (!Array.isArray(items) || items.length === 0) return [];
-
-        return items
-            .filter(item => {
-                const rawTitle = (item.title && item.title.rendered) ? item.title.rendered : (item.slug || "");
-                const titleNorm = normalizeFormText(rawTitle.replace(/[-_]/g, " "));
-                return parole.every(p => titleNorm.includes(p));
-            })
-            .map(item => ({
-                title: ((item.title && item.title.rendered) || item.slug || "Documento").replace(/<[^>]*>?/gm, "").trim(),
-                category: "Archivio Media / Documenti Sito Ufficiale",
-                url: item.source_url || item.link
-            }));
-    } catch (err) {
-        return [];
-    }
-}
-
-async function cercaSulSitoIstituzionale(cleanQuery, forzaRicercaSingola = false) {
-    if (/^(converti|trasforma|calcola|risolvi)\b/.test(cleanQuery)) {
-        return null;
-    }
-
-    // 1. Controlla prima l'indice interno dei moduli (schoolDocuments)
-    const localDocs = searchSchoolDocumentsIndex(cleanQuery);
-    if (localDocs.length > 0) {
-        const termineDoc = estraiTerminiRicercaSito(cleanQuery);
-        return formatSchoolDocumentsHtml(localDocs, termineDoc);
-    }
-
-    const haIntentoEsplicito = forzaRicercaSingola || /\b(cerca|cerco|trova|trovami|dove|modulo|moduli|circolare|circolari|servizio|servizi|domanda|richiesta|scarica|scaricare|dichiarazione|graduatorie|timbratura|chiavi|permessi|ferie|open|orientamento|iscrizioni|iscrizione)\b/.test(cleanQuery);
-    const termine = estraiTerminiRicercaSito(cleanQuery);
-    const paroleTermine = termine.split(" ").filter(Boolean);
-
-    if (paroleTermine.length === 0 || (paroleTermine.length === 1 && !haIntentoEsplicito)) {
-        return null;
-    }
-
-    // 2. Controlla i file caricati nella Libreria Media WordPress (/wp-json/wp/v2/media)
-    const mediaMatches = await cercaMediaWordPress(termine);
-    if (mediaMatches.length > 0) {
-        return formatSchoolDocumentsHtml(mediaMatches, termine);
-    }
-
-    // 3. Controlla le pagine/documenti/articoli WordPress
-    const searchPageUrl = `https://www.istitutochecchi.edu.it/?s=${encodeURIComponent(termine)}`;
-    const endpoints = [
-        `https://www.istitutochecchi.edu.it/wp-json/wp/v2/search?search=${encodeURIComponent(termine)}&subtype=documento&per_page=10`,
-        `https://www.istitutochecchi.edu.it/wp-json/wp/v2/search?search=${encodeURIComponent(termine)}&per_page=10`
-    ];
-
-    let allResults = [];
-    for (const apiUrl of endpoints) {
-        try {
-            const res = await fetch(apiUrl);
-            if (!res.ok) continue;
-            const results = await res.json();
-            if (Array.isArray(results) && results.length > 0) {
-                allResults = allResults.concat(results);
-            }
-        } catch (err) {
-            // Continua sul prossimo endpoint
-        }
-    }
-
-    if (allResults.length === 0) return null;
-
-    const seenUrls = new Set();
-    const uniqueResults = allResults.filter(item => {
-        if (!item || !item.url || seenUrls.has(item.url)) return false;
-        seenUrls.add(item.url);
-        return true;
-    });
-
-    const risultatiPertinenti = uniqueResults.filter((item) => {
-        const titoloNorm = normalizeFormText(item.title || "");
-        const titoloCompatto = titoloNorm.replace(/\s+/g, "");
-        if (!titoloNorm) return false;
-
-        return paroleTermine.every(parola => {
-            return titoloNorm.includes(parola) || titoloCompatto.includes(parola);
-        });
-    }).slice(0, 5);
-
-    if (risultatiPertinenti.length === 0) {
-        return null;
-    }
-
-    let html = `🌐 Ho trovato questi risultati sul sito ufficiale dell'IIS "Arturo Checchi" per <strong>"${termine}"</strong>:<br><br>`;
-    risultatiPertinenti.forEach((item) => {
-        const titolo = (item.title || "Pagina del sito").replace(/<[^>]*>?/gm, "").trim();
-        const link = item.url || searchPageUrl;
-        html += `📄 <a href='${link}' target='_blank' style='color: #1e3a8a; font-weight: bold; text-decoration: underline;'>${titolo}</a><br>`;
-    });
-    html += `<br>🔎 <a href='${searchPageUrl}' target='_blank' style='background: #1e3a8a; color: white; padding: 7px 12px; border-radius: 6px; display: inline-block; margin-top: 4px; text-decoration: none; font-weight: bold;'>Vedi tutti i risultati sul sito</a>`;
-    return html;
-}
-
-function buildPortaleModulisticaResponse(argomento = "") {
-    const querySitoUrl = argomento
-        ? `https://www.istitutochecchi.edu.it/?s=${encodeURIComponent(argomento)}`
-        : PORTALE_MODULISTICA_URL;
-
-    if (argomento) {
-        return (
-            `📂 Il modulo relativo a <strong>"${argomento}"</strong> non è tra i Form digitali rapidi di Arturo, ma puoi consultare e scaricare tutta la <strong>modulistica ufficiale dell'istituto (PDF / Word)</strong> direttamente dalla sezione Documenti del sito:<br><br>` +
-            `👉 <a href='${PORTALE_MODULISTICA_URL}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin: 4px 0; text-decoration: none; font-weight: bold;'>📁 Apri Archivio Modulistica dell'Istituto</a><br>` +
-            `🔎 <a href='${querySitoUrl}' target='_blank' style='color: #1e3a8a; font-weight: bold; text-decoration: underline; display: inline-block; margin-top: 6px;'>Cerca "${argomento}" sul sito della scuola</a><br><br>` +
-            `💡 Se invece cerchi un <strong>Form digitale</strong> compilabile online, digita <strong>form</strong>.`
-        );
-    }
-
-    return (
-        `📂 Per la modulistica dell'<strong>IIS "Arturo Checchi"</strong> hai due opzioni:<br><br>` +
-        `1️⃣ <strong>Modulistica ufficiale dell'Istituto (PDF, Word, domande e modelli vari):</strong><br>` +
-        `👉 <a href='${PORTALE_MODULISTICA_URL}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin: 6px 0; text-decoration: none; font-weight: bold;'>📁 Apri Archivio Modulistica sul Sito</a><br><br>` +
-        `2️⃣ <strong>Moduli Digitali rapidi (Microsoft Forms):</strong><br>` +
-        `Digita <strong>form</strong> per visualizzare l'elenco dei moduli online disponibili direttamente qui in chat.`
-    );
 }
 
 // =========================================================================
@@ -1459,7 +1321,7 @@ async function gestisciRichiestaMeteo(cleanQuery) {
 
         const geoData = await geoRes.json();
         if (!geoData.results || geoData.results.length === 0) {
-            return `🌦️ Non sono riuscito a trovare la località <strong>"${citta}"</strong>. Prova con il nome di un comune o di una città (es. <em>"meteo Fucecchio"</em> o <em>"meteo Palermo"</em>) oppure riformula la domanda.`;
+            return `🌦️ Non sono riuscito a trovare la località <strong>"${citta}"</strong>. Prova con il nome di un comune o di una città (es. <em>"meteo Fucecchio"</em> o <em>"meteo Palermo"</em>).`;
         }
 
         const luogo = geoData.results[0];
@@ -1486,7 +1348,7 @@ async function gestisciRichiestaMeteo(cleanQuery) {
             detailUrl: null
         };
 
-        return `🌦️ **Meteo attuale a ${luogo.name}${regione}:**<br><br>${stato}<br>🌡️ Temperatura: <strong>${curr.temperature_2m}°C</strong>${minMax}<br>💧 Umidità: <strong>${curr.relative_humidity_2m}%</strong> | 💨 Vento: <strong>${curr.wind_speed_10m} km/h</strong><br><br><small>Fonte: Open-Meteo (dati aggiornati in tempo reale)</small>`;
+        return `🌦️ **Meteo attuale a ${luogo.name}${regione}:**<br><br>${stato}<br>🌡️ Temperatura: <strong>${curr.temperature_2m}°C</strong>${minMax}<br>💧 Umidità: <strong>${curr.relative_humidity_2m}%</strong> | 💨 Vento: <strong>${curr.wind_speed_10m} km/h</strong>`;
     } catch (err) {
         return null;
     }
@@ -1536,7 +1398,7 @@ async function gestisciConversioneValuta(cleanQuery) {
             detailUrl: null
         };
 
-        return `💱 **Cambio Valuta (Tasso ufficiale BCE):**<br><br>💰 **${importo} ${fromCode}** = **${convertito.toFixed(2)} ${toCode}**<br><small>Aggiornamento riferimento: ${data.date} (Fonte: Frankfurter / Banca Centrale Europea)</small>`;
+        return `💱 **Cambio Valuta:** **${importo} ${fromCode}** = **${convertito.toFixed(2)} ${toCode}**`;
     } catch (err) {
         return null;
     }
@@ -1678,12 +1540,12 @@ function formatLinksInText(text) {
     if (text.includes("<a href=")) return text;
     const urlRegex = /(https?:\/\/[^\s]+)/g;
     return text.replace(urlRegex, (url) => {
-        return `<a href='${url}' target='_blank' style='color: #1e3a8a; font-weight: bold; text-decoration: underline;'>🔗 Clicca qui per aprire il modulo</a>`;
+        return `<a href='${url}' target='_blank' style='color: #1e3a8a; font-weight: bold; text-decoration: underline;'>🔗 Clicca qui per aprire</a>`;
     });
 }
 
 // =========================================================================
-// HELPER AUTOMATICI PER LA GESTIONE IBRIDA DEI FORM
+// HELPER AUTOMATICI PER LA GESTIONE DEI FORM
 // =========================================================================
 
 function getAllFormFaqs() {
@@ -1720,13 +1582,20 @@ function extractFormUrl(faq) {
 
 function renderAllClickableForms() {
     const allForms = getAllFormFaqs();
-    let html = `📋 Ecco tutti i <strong>moduli digitali (Form)</strong> attualmente disponibili. Clicca su quello che ti serve oppure scrivimi il suo nome:<br><br>`;
+    let html = `📋 Ecco i <strong>moduli digitali (Form)</strong> disponibili:<br><br>`;
     allForms.forEach((f) => {
         const titolo = extractFormTitle(f);
         const url = extractFormUrl(f);
         html += `👉 <a href='${url}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin: 5px 0; text-decoration: none; font-weight: bold;'>${titolo}</a><br>`;
     });
-    html += `<br>📁 Per tutti gli altri modelli in formato <strong>PDF o Word</strong> dell'istituto: <a href='${PORTALE_MODULISTICA_URL}' target='_blank' style='color: #1e3a8a; font-weight: bold; text-decoration: underline;'>Apri Archivio Modulistica</a>`;
+    return html;
+}
+
+function renderAllSchoolDocuments() {
+    let html = `📂 Ecco tutti i <strong>moduli PDF/Word/Excel</strong> disponibili:<br><br>`;
+    schoolDocuments.forEach((doc) => {
+        html += `👉 <a href='${doc.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 7px 12px; border-radius: 6px; display: inline-block; margin: 4px 0; text-decoration: none; font-weight: bold;'>📥 ${doc.title}</a><br>`;
+    });
     return html;
 }
 
@@ -1928,7 +1797,7 @@ function checkAmbiguousConcept(cleanQuery) {
                 return { resolvedText: getFaqResponse(targetFaq) };
             } else {
                 return {
-                    resolvedText: `🤖 Non sono ancora a conoscenza delle informazioni relative a: <strong>${matchedOption.label}</strong>. Prova a riformulare la domanda.`
+                    resolvedText: `🤖 Non ho ancora informazioni su: <strong>${matchedOption.label}</strong>. Prova a riformulare la domanda.`
                 };
             }
         }
@@ -1987,12 +1856,12 @@ function findNonFormFaqMatches(cleanQuery) {
 }
 
 function buildClarificationPrompt(candidates) {
-    let msg = `🤔 Per evitare di darti una risposta sbagliata, aiutami a capire meglio cosa stai cercando. Ti riferisci a una di queste opzioni?<br><br>`;
+    let msg = `🤔 Aiutami a capire meglio cosa stai cercando. Ti riferisci a una di queste opzioni?<br><br>`;
     candidates.forEach((item, idx) => {
         const label = item.label ? item.label : getFaqShortLabel(item);
         msg += `<strong>${idx + 1}.</strong> ${label}<br>`;
     });
-    msg += `<br>Scrivimi pure il numero oppure riformula la domanda.`;
+    msg += `<br>Scrivimi il numero oppure riformula la domanda.`;
     return msg;
 }
 
@@ -2005,7 +1874,7 @@ async function processUserQuery(query) {
     const paroleChiusura = ["niente", "nulla", "grazie", "no grazie", "no va bene cosi", "va bene cosi", "ok", "addio"];
     if (paroleChiusura.includes(cleanQuery)) {
         clearConversationMemory();
-        rispondiBot("👋 Spero di esserti stato utile. Quando vuoi sono sempre pronto a fornirti nuove informazioni sui servizi dell'IIS \"Arturo Checchi\"!");
+        rispondiBot("👋 Spero di esserti stato utile. Quando vuoi sono qui per aiutarti!");
         return;
     }
 
@@ -2038,10 +1907,9 @@ async function processUserQuery(query) {
             m365ActivationFlowState = "awaiting_reset_confirm";
             rispondiBot(
                 "🔐 Ho capito! Il modulo di attivazione è riservato solo al personale neo-assunto che non possiede ancora un account <strong>@istitutochecchi.edu.it</strong>.<br><br>" +
-                "Visto che possiedi già le credenziali, forse cerchi un modo per <strong>ripristinarle</strong> (ad esempio hai dimenticato la password, cambiato numero di telefono o hai l'account bloccato)?<br><br>" +
-                "👉 <strong>Come rispondermi:</strong><br>" +
-                "• Scrivi <strong>1</strong> oppure <strong>Sì</strong> (es. <em>\"ho dimenticato la password\"</em>, <em>\"ripristino\"</em>)<br>" +
-                "• Scrivi <strong>2</strong> oppure <strong>No</strong> (se cerchi altro)"
+                "Visto che possiedi già le credenziali, hai bisogno di <strong>ripristinarle</strong> (password dimenticata, cambio numero o account bloccato)?<br><br>" +
+                "• Scrivi <strong>1</strong> oppure <strong>Sì</strong><br>" +
+                "• Scrivi <strong>2</strong> oppure <strong>No</strong>"
             );
             return;
         }
@@ -2059,7 +1927,7 @@ async function processUserQuery(query) {
         }
         if (isNegativeReply(cleanQuery)) {
             m365ActivationFlowState = null;
-            rispondiNonConosco("Per le credenziali Microsoft 365 gestisco solo l'attivazione per il personale neo-assunto oppure il ripristino password (riservato ai plessi Moda, Calzaturiero e Liceo).");
+            rispondiNonConosco();
             return;
         }
         m365ActivationFlowState = null;
@@ -2072,11 +1940,9 @@ async function processUserQuery(query) {
         waitingForFormSelection = false;
         m365ActivationFlowState = "awaiting_new_hire";
         rispondiBot(
-            "🆕 Per indicarti il servizio corretto, aiutami prima a verificare una cosa:<br><br>" +
-            "Sei personale <strong>docente o ATA di nuova assunzione</strong> (neo-immesso in ruolo, in assegnazione provvisoria o con contratto a tempo determinato) e <strong>non possiedi ancora</strong> un account con dominio <strong>@istitutochecchi.edu.it</strong>?<br><br>" +
-            "👉 <strong>Come rispondermi:</strong><br>" +
-            "• Scrivi <strong>1</strong> oppure <strong>Sì</strong> (es. <em>\"sono nuovo\"</em>, <em>\"sono neoassunto\"</em>, <em>\"non ho ancora l'account\"</em>)<br>" +
-            "• Scrivi <strong>2</strong> oppure <strong>No</strong> (es. <em>\"ho già le credenziali\"</em>)"
+            "🆕 Sei personale <strong>docente o ATA di nuova assunzione</strong> e <strong>non possiedi ancora</strong> un account <strong>@istitutochecchi.edu.it</strong>?<br><br>" +
+            "• Scrivi <strong>1</strong> oppure <strong>Sì</strong><br>" +
+            "• Scrivi <strong>2</strong> oppure <strong>No</strong>"
         );
         return;
     }
@@ -2117,7 +1983,7 @@ async function processUserQuery(query) {
             rispondiBot(getFaqResponse(lastMatchedFaq));
             return;
         } else if (lastMatchedFaq) {
-            rispondiNonConosco("Per questo argomento ho già condiviso tutte le informazioni disponibili.");
+            rispondiNonConosco("Per questo argomento ti ho già detto tutto ciò che so.");
             return;
         }
     }
@@ -2136,7 +2002,7 @@ async function processUserQuery(query) {
         const { item: selectedItem, outOfRangeNumber } = resolveFromContextCandidates(cleanQuery, activeTopicContext.candidates);
 
         if (outOfRangeNumber) {
-            rispondiBot(`🔢 Hai inserito un numero non valido per l'elenco precedente: scegli un numero compreso tra <strong>1</strong> e <strong>${activeTopicContext.candidates.length}</strong>, oppure riformula la domanda.`);
+            rispondiBot(`🔢 Scegli un numero compreso tra <strong>1</strong> e <strong>${activeTopicContext.candidates.length}</strong>, oppure riformula la domanda.`);
             return;
         }
 
@@ -2148,7 +2014,7 @@ async function processUserQuery(query) {
                 if (foundFaq) {
                     rispondiBot(getFaqResponse(foundFaq));
                 } else {
-                    rispondiNonConosco(`Non sono ancora a conoscenza delle informazioni relative a: <strong>${selectedItem.label}</strong>.`);
+                    rispondiNonConosco();
                 }
                 return;
             } else if (selectedItem.responses) {
@@ -2175,7 +2041,7 @@ async function processUserQuery(query) {
             rispondiBot(matches[0].responses[0]);
             return;
         } else if (matches.length > 1) {
-            let sceltaMultiplaHtml = `🔍 Ho trovato <strong>più form</strong> che corrispondono a ciò che hai scritto. Scegli quello giusto:<br><br>`;
+            let sceltaMultiplaHtml = `🔍 Ho trovato <strong>più moduli</strong> compatibili. Scegli quello giusto:<br><br>`;
             matches.forEach((f) => {
                 const titoloRisposta = extractFormTitle(f);
                 const urlForm = extractFormUrl(f);
@@ -2187,22 +2053,14 @@ async function processUserQuery(query) {
     }
 
     // =====================================================================
-    // 2. SISTEMA IBRIDO FORM & PORTALE MODULISTICA DELL'ISTITUTO
+    // 2. RICERCA DIRETTA NEI MODULI DI ARTURO (PRIMA DI TUTTO!)
     // =====================================================================
     const richiesteGenericheModuli = [
         "moduli", "i moduli", "modulistica", "la modulistica",
         "lista moduli", "elenco moduli", "tutti i moduli", "documenti", "documento"
     ];
     if (richiesteGenericheModuli.includes(cleanQuery)) {
-        activeConversationState = {
-            type: "modulistica",
-            id: "PORTALE_MODULISTICA",
-            label: "Archivio Modulistica dell'Istituto",
-            personName: null,
-            isSchoolStaff: false,
-            detailUrl: PORTALE_MODULISTICA_URL
-        };
-        rispondiBot(buildPortaleModulisticaResponse());
+        rispondiBot(renderAllSchoolDocuments());
         return;
     }
 
@@ -2213,20 +2071,21 @@ async function processUserQuery(query) {
     ];
     if (comandiListaForm.includes(cleanQuery)) {
         waitingForFormSelection = true;
-        activeConversationState = {
-            type: "form",
-            id: "LISTA_FORM",
-            label: "Elenco Moduli Digitali (Form)",
-            personName: null,
-            isSchoolStaff: false,
-            detailUrl: null
-        };
         rispondiBot(renderAllClickableForms());
         return;
     }
 
-    if (/^(form|modulo|moduli)\s+/.test(cleanQuery)) {
-        const argomentoForm = cleanQuery.replace(/^(form|modulo|moduli)\s+/, "").trim();
+    // Controlla sempre prima i documenti scaricabili (es. "dichiarazione L104", "modulo dichiarazione L104", "104", "presa di servizio", ecc.)
+    const matchedDocs = searchSchoolDocumentsIndex(cleanQuery);
+    if (matchedDocs.length > 0) {
+        const termineDoc = estraiTerminiDocumento(cleanQuery);
+        rispondiBot(formatSchoolDocumentsHtml(matchedDocs, termineDoc));
+        return;
+    }
+
+    // Se la frase inizia con "form ...", cerca nei Form
+    if (/^form\s+/.test(cleanQuery)) {
+        const argomentoForm = cleanQuery.replace(/^form\s+/, "").trim();
         const matches = searchMatchingForms(argomentoForm);
 
         if (matches.length === 1) {
@@ -2234,29 +2093,13 @@ async function processUserQuery(query) {
             rispondiBot(matches[0].responses[0]);
             return;
         } else if (matches.length > 1) {
-            let sceltaMultiplaHtml = `🔍 Ho trovato <strong>più form compatibili</strong> con la tua richiesta. Scegli quale aprire:<br><br>`;
+            let sceltaMultiplaHtml = `🔍 Ho trovato <strong>più moduli</strong> compatibili. Scegli quale aprire:<br><br>`;
             matches.forEach((f) => {
                 const titoloRisposta = extractFormTitle(f);
                 const urlForm = extractFormUrl(f);
                 sceltaMultiplaHtml += `👉 <a href='${urlForm}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin: 6px 0; text-decoration: none; font-weight: bold;'>${titoloRisposta}</a><br>`;
             });
             rispondiBot(sceltaMultiplaHtml);
-            return;
-        } else {
-            const risultatoSitoForm = await cercaSulSitoIstituzionale(argomentoForm, true);
-            if (risultatoSitoForm) {
-                rispondiBot(risultatoSitoForm);
-                return;
-            }
-            activeConversationState = {
-                type: "modulistica",
-                id: "PORTALE_MODULISTICA",
-                label: "Archivio Modulistica dell'Istituto",
-                personName: null,
-                isSchoolStaff: false,
-                detailUrl: PORTALE_MODULISTICA_URL
-            };
-            rispondiBot(buildPortaleModulisticaResponse(argomentoForm));
             return;
         }
     }
@@ -2266,7 +2109,7 @@ async function processUserQuery(query) {
     // =====================================================================
     if (cleanQuery.includes("che ora e") || cleanQuery === "ora" || cleanQuery.includes("orario attuale")) {
         const now = new Date();
-        rispondiBot(`⏰ Al momento sono le ore **${now.toLocaleTimeString('it-IT')}** del giorno ${now.toLocaleDateString('it-IT', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}.`);
+        rispondiBot(`⏰ Sono le ore **${now.toLocaleTimeString('it-IT')}** di ${now.toLocaleDateString('it-IT', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}.`);
         return;
     }
 
@@ -2291,7 +2134,7 @@ async function processUserQuery(query) {
     }
 
     if (/^(converti|trasforma)\b/.test(cleanQuery)) {
-        rispondiNonConosco("Per le conversioni puoi scrivermi ad esempio: <em>\"converti 10 gradi celsius in fahrenheit\"</em>, <em>\"converti 50 euro in dollari\"</em> oppure <em>\"converti 5 km in metri\"</em>.");
+        rispondiNonConosco("Per le conversioni scrivimi ad esempio: <em>\"converti 10 gradi celsius in fahrenheit\"</em>, <em>\"converti 50 euro in dollari\"</em> oppure <em>\"converti 5 km in metri\"</em>.");
         return;
     }
 
@@ -2302,15 +2145,6 @@ async function processUserQuery(query) {
             const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
             const termRegex = new RegExp(`(^|\\s)${escapedTerm}($|\\s|[.,!?'])`);
             if (termRegex.test(cleanQuery)) {
-                activeConversationState = {
-                    type: "dictionary",
-                    id: "DICTIONARY",
-                    label: `Definizione di "${term}"`,
-                    term: term,
-                    personName: null,
-                    isSchoolStaff: false,
-                    detailUrl: null
-                };
                 rispondiBot(def);
                 trovatoDizionario = true;
                 break;
@@ -2320,15 +2154,6 @@ async function processUserQuery(query) {
             const lemmaRichiesto = estraiTermineDaDomanda(cleanQuery);
             const defEsterna = await cercaDefinizioneWikizionario(lemmaRichiesto);
             if (defEsterna) {
-                activeConversationState = {
-                    type: "dictionary",
-                    id: "DICTIONARY_EXT",
-                    label: `Definizione di "${lemmaRichiesto}"`,
-                    term: lemmaRichiesto,
-                    personName: null,
-                    isSchoolStaff: false,
-                    detailUrl: null
-                };
                 rispondiBot(defEsterna);
             } else {
                 rispondiNonConosco();
@@ -2342,14 +2167,6 @@ async function processUserQuery(query) {
         let num = parseFloat(cleanQuery.replace(",", ".").replace(/[^0-9.]/g, ""));
         if (!isNaN(num)) {
             let risultato = Math.sqrt(num);
-            activeConversationState = {
-                type: "math",
-                id: "MATH",
-                label: `Calcolo radice quadrata di ${num}`,
-                personName: null,
-                isSchoolStaff: false,
-                detailUrl: null
-            };
             rispondiBot(`📐 La radice quadrata di **${num}** è **${risultato.toFixed(2)}**!`);
             return;
         }
@@ -2372,34 +2189,17 @@ async function processUserQuery(query) {
         try {
             let calcoloRisultato = Function('"use strict";return (' + exprCandidate + ')')();
             if (!isNaN(calcoloRisultato) && isFinite(calcoloRisultato)) {
-                activeConversationState = {
-                    type: "math",
-                    id: "MATH",
-                    label: `Calcolo ${exprCandidate}`,
-                    personName: null,
-                    isSchoolStaff: false,
-                    detailUrl: null
-                };
                 rispondiBot(`🧮 Il risultato di **${exprCandidate}** è **${calcoloRisultato}**!`);
                 return;
             }
         } catch (e) {
-            // Se c'è un errore di sintassi matematica prosegue con la normale ricerca
+            // Prosegue con la normale ricerca
         }
     }
     // ======================================================================
 
     const parole = cleanQuery.split(" ");
     if (parole.length === 1 && appConfig.dictionary[cleanQuery]) {
-        activeConversationState = {
-            type: "dictionary",
-            id: "DICTIONARY",
-            label: `Definizione di "${cleanQuery}"`,
-            term: cleanQuery,
-            personName: null,
-            isSchoolStaff: false,
-            detailUrl: null
-        };
         rispondiBot(appConfig.dictionary[cleanQuery]);
         return;
     }
@@ -2410,7 +2210,7 @@ async function processUserQuery(query) {
     const matchedFormWithoutPrefix = findFormTitleWithoutPrefix(cleanQuery);
     if (matchedFormWithoutPrefix) {
         rispondiBot(
-            `📋 Se stai cercando un form, devi anteporre sempre la parola <strong>form</strong> prima del titolo!<br><br>👉 <strong>Esempio:</strong> <em>form ${matchedFormWithoutPrefix}</em><br>Oppure digita semplicemente <strong>form</strong> per vederli tutti cliccabili.`
+            `📋 Per questo modulo digitale anteponi la parola <strong>form</strong>: ad esempio <em>form ${matchedFormWithoutPrefix}</em>.`
         );
         return;
     }
@@ -2472,33 +2272,15 @@ async function processUserQuery(query) {
         return;
     }
 
-    // =====================================================================
-    // 6. RICERCA MIRATA NEI MODULI + MEDIA/SITO ISTITUZIONALE
-    // =====================================================================
-    const risultatoSito = await cercaSulSitoIstituzionale(cleanQuery);
-    if (risultatoSito) {
-        rispondiBot(risultatoSito);
-        return;
-    }
-
     if (parole.length === 1) {
         const defSingolaEsterna = await cercaDefinizioneWikizionario(cleanQuery);
         if (defSingolaEsterna) {
-            activeConversationState = {
-                type: "dictionary",
-                id: "DICTIONARY_EXT",
-                label: `Definizione di "${cleanQuery}"`,
-                term: cleanQuery,
-                personName: null,
-                isSchoolStaff: false,
-                detailUrl: null
-            };
             rispondiBot(defSingolaEsterna);
             return;
         }
     }
 
-    // Risposta predefinita quando Arturo non è ancora a conoscenza della risposta
+    // Risposta predefinita quando Arturo non ha la risposta
     rispondiNonConosco();
 }
 
@@ -2511,14 +2293,6 @@ function quickAction(id) {
     clearConversationMemory();
     if (id === "MICROSOFT365") {
         waitingForFormSelection = true;
-        activeConversationState = {
-            type: "form",
-            id: "LISTA_FORM",
-            label: "Elenco Moduli Digitali (Form)",
-            personName: null,
-            isSchoolStaff: false,
-            detailUrl: null
-        };
         rispondiBot(renderAllClickableForms());
         return;
     }
@@ -2556,7 +2330,7 @@ function resetChat() {
     lastMatchedFaq = null;
     lastResponseIndex = -1;
     usedRandomIndices = {};
-    chatBox.innerHTML = `<div class="message bot-message"><div class="message-avatar"><i class="fa-solid fa-robot"></i></div><div class="message-content">👋 Ciao! Sono <strong>Arturo</strong>, il tuo assistente virtuale ufficiale dell'IIS \"Arturo Checchi\".<br><br>Conversazione riavviata! Come posso aiutarti oggi?</div></div>`;
+    chatBox.innerHTML = `<div class="message bot-message"><div class="message-avatar"><i class="fa-solid fa-robot"></i></div><div class="message-content">👋 Ciao! Sono <strong>Arturo</strong>, il tuo assistente virtuale.<br><br>Conversazione riavviata! Come posso aiutarti oggi?</div></div>`;
 }
 
 function startClock() {
