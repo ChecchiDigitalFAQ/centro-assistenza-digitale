@@ -75,7 +75,7 @@ let appConfig = {
     "colonialismo": "📖 **Colonialismo:** Politica di conquista e sfruttamento economico di territori esterni da parte di una potenza.",
     "comunismo": "📖 **Comunismo:** Teoria e movimento politico-sociale che auspica l'abolizione della proprietà privata e la gestione collettiva.",
     "crociata": "📖 **Crociata:** Spedizione militare e religiosa promossa dalla Chiesa medievale per liberare la Terra Santa.",
-    "dittatura": "📖 **Dittatura:** Regime politico in cui il potere è concentrato nelle mani di un solo individuo o gruppo senza limiti.",
+    "dittatura": "📖 **Dittatura:** Regime politico in cui il potere è concentrato nelle mani di una solo individuo o gruppo senza limiti.",
     "feudalesimo": "📖 **Feudalesimo:** Sistema politico ed economico medievale basato sul feudo e sul rapporto di vassallaggio.",
     "accelerazione": "📖 **Accelerazione:** Grandezza fisica che misura la variazione della velocità di un corpo nell'unità di tempo.",
     "amminoacido": "📖 **Amminoacido:** Composto organico che costituisce il mattone fondamentale per la costruzione delle proteine.",
@@ -769,7 +769,6 @@ function hasExplicitContinuationCue(cleanQuery) {
     ];
     if (shortCues.includes(cleanQuery)) return true;
 
-    // Riferimenti espliciti al soggetto o all'argomento appena trattato
     return /\b(suo|sua|suoi|sue|loro|lui|lei|gli|le|stesso|stessa|stessi|stesse|questo|questa|quello|quella|li|la|lo|ne)\b/.test(cleanQuery);
 }
 
@@ -790,9 +789,9 @@ function shouldResetContextForQuery(cleanQuery) {
 function rispondiDomandaDiversa(extraNote = "") {
     const noteHtml = extraNote ? `<br>${extraNote}` : "";
     rispondiBot(
-        "🤖 Non ho una risposta sicura per questa richiesta e preferisco non darti informazioni fuori luogo." +
+        "🤖 Non ho capito la domanda oppure non ho ancora una risposta sicura per questa richiesta." +
         noteHtml +
-        "<br><br>Prova a <strong>inserire una domanda diversa</strong> o a riformularla in modo più chiaro (ad esempio sull'istituto, sugli orari, sul dizionario o digitando <strong>form</strong> per i moduli digitali)."
+        "<br><br>Prova a <strong>riformulare la domanda</strong> in modo più specifico o a chiedermi qualcos'altro (ad esempio sull'istituto, sugli orari, sul dizionario o digitando <strong>form</strong> per i moduli digitali)."
     );
 }
 
@@ -963,7 +962,7 @@ function checkPrivacyContactRequest(cleanQuery) {
         );
     }
 
-    // 5. Qualsiasi altra richiesta di contatto di una persona non presente/non nota: non inventa e invita a fare una domanda diversa
+    // 5. Qualsiasi altra richiesta di contatto di una persona non presente/non nota
     return (
         "🔒 Non ho in archivio un contatto verificato per la persona richiesta e preferisco non darti informazioni fuori luogo.<br><br>" +
         "Prova a <strong>inserire una domanda diversa</strong> (ad esempio chiedendo i contatti dell'istituto, gli orari di segreteria o un modulo tramite <strong>form</strong>), oppure contatta la segreteria al <strong>+39 0571 20889</strong> o a <strong>FIIS00300C@istruzione.it</strong>."
@@ -1566,7 +1565,7 @@ function resolveFromContextCandidates(cleanQuery, candidates) {
                 return rx.test(pool);
             });
         } else {
-            const pool = normalizeFormText(`${item.keywords.join(" ")} ${item.responses[0]}`);
+            const pool = normalizeFormText(item.keywords.join(" "));
             return tokens.some(t => pool.includes(t));
         }
     });
@@ -1612,7 +1611,7 @@ function findNonFormFaqMatches(cleanQuery) {
     let exactMatches = [];
     let partialMatches = [];
 
-    const stopWords = new Set(["chi", "che", "cosa", "come", "dove", "quando", "quale", "quali", "quanti", "quante", "sono", "sei", "del", "della", "dello", "dei", "degli", "delle", "per", "con", "tra", "fra", "uno", "una", "gli", "loro", "mio", "mia", "tuo", "tua", "suo", "sua", "chiama", "chiamano", "chiami", "cerca", "cerco", "sapere", "vorrei", "puoi", "dirmi", "dimmi", "informazioni", "info", "sulla", "sullo", "sul", "sui", "sugli", "sulle", "al", "allo", "alla", "ai", "agli", "alle", "nel", "nella", "nello", "nei", "negli", "nelle", "istituto", "scuola", "checchi"]);
+    const stopWords = new Set(["chi", "che", "cosa", "cosa", "come", "dove", "quando", "quale", "quali", "quanti", "quante", "sono", "sei", "del", "della", "dello", "dei", "degli", "delle", "per", "con", "tra", "fra", "uno", "una", "gli", "loro", "mio", "mia", "tuo", "tua", "suo", "sua", "chiama", "chiamano", "chiami", "cerca", "cerco", "sapere", "vorrei", "puoi", "dirmi", "dimmi", "informazioni", "info", "sulla", "sullo", "sul", "sui", "sugli", "sulle", "al", "allo", "alla", "ai", "agli", "alle", "nel", "nella", "nello", "nei", "negli", "nelle", "istituto", "scuola", "checchi"]);
 
     const queryTokens = normalizeFormText(cleanQuery)
         .split(" ")
@@ -1639,8 +1638,9 @@ function findNonFormFaqMatches(cleanQuery) {
             continue;
         }
 
+        // Ricerca parziale limitata SOLO alle keywords (mai nel corpo delle risposte)
         if (queryTokens.length > 0) {
-            const faqPool = normalizeFormText(`${faq.keywords.join(" ")} ${faq.responses[0]}`);
+            const faqPool = normalizeFormText(faq.keywords.join(" "));
             const matchingTokens = queryTokens.filter(t => {
                 const tokenRegex = new RegExp(`(^|\\s)${t}($|\\s)`);
                 return tokenRegex.test(faqPool);
@@ -1678,7 +1678,7 @@ async function processUserQuery(query) {
         return;
     }
 
-    // Se la frase non è coerente con un aggancio precedente, azzera la memoria così non "spara" risposte vecchie
+    // Se la frase non è coerente con un aggancio precedente, azzera la memoria così non forza risposte vecchie
     if (shouldResetContextForQuery(cleanQuery)) {
         clearConversationMemory();
     }
@@ -2092,7 +2092,8 @@ async function processUserQuery(query) {
         }
     }
 
-    if (partialMatches.length >= 1) {
+    // L'elenco di chiarimento scatta SOLO se ci sono almeno 2 FAQ realmente ambigue
+    if (partialMatches.length > 1) {
         activeTopicContext = {
             candidates: partialMatches.slice(0, 4),
             awaitingChoice: true,
@@ -2122,10 +2123,9 @@ async function processUserQuery(query) {
             rispondiBot(defSingolaEsterna);
             return;
         }
-        rispondiDomandaDiversa(`La parola singola <strong>"${query}"</strong> non corrisponde a una voce o informazione riconosciuta.`);
-        return;
     }
 
+    // Regola predefinita per qualsiasi input non riconosciuto o privo di risposta sicura
     rispondiDomandaDiversa();
 }
 
