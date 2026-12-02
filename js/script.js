@@ -1719,9 +1719,9 @@ async function processUserQuery(query) {
         return;
     }
 
-    // ==================== CALCOLI MATEMATICI ====================
+  // ==================== CALCOLI MATEMATICI ====================
     if (cleanQuery.includes("radice quadrata") || cleanQuery.includes("radice")) {
-        let num = parseFloat(cleanQuery.replace(/[^0-9.]/g, ""));
+        let num = parseFloat(cleanQuery.replace(",", ".").replace(/[^0-9.]/g, ""));
         if (!isNaN(num)) {
             let risultato = Math.sqrt(num);
             rispondiBot(`📐 La radice quadrata di **${num}** è **${risultato.toFixed(2)}**!`);
@@ -1729,20 +1729,31 @@ async function processUserQuery(query) {
         }
     }
 
+    let exprCandidate = cleanQuery
+        .replace(/^(quanto\s+(fa|fanno|vale|valgono|e|sono)|calcola|risolvi|fai|quanto\s+fa\s+il\s+calcolo\s+di)\s+/i, "")
+        .replace(/\bper\b/gi, "*")
+        .replace(/\bdiviso\b/gi, "/")
+        .replace(/\b(piu|più)\b/gi, "+")
+        .replace(/\bmeno\b/gi, "-")
+        .replace(/(\d)\s*x\s*(\d)/gi, "$1 * $2")
+        .replace(/(\d)\s*:\s*(\d)/g, "$1 / $2")
+        .replace(/(\d),(\d)/g, "$1.$2")
+        .trim();
+
     let mathRegex = /^[\d\s\+\-\*\/\(\)\.]+$/;
-    const hasMathOperator = /[\+\-\*\/\(\)]/.test(cleanQuery);
-    if (hasMathOperator && mathRegex.test(cleanQuery) && /\d/.test(cleanQuery)) {
+    const hasMathOperator = /[\+\-\*\/\(\)]/.test(exprCandidate);
+    if (hasMathOperator && mathRegex.test(exprCandidate) && /\d/.test(exprCandidate)) {
         try {
-            let calcoloRisultato = Function('"use strict";return (' + cleanQuery + ')')();
+            let calcoloRisultato = Function('"use strict";return (' + exprCandidate + ')')();
             if (!isNaN(calcoloRisultato) && isFinite(calcoloRisultato)) {
-                rispondiBot(`🧮 Il risultato di **${query}** è **${calcoloRisultato}**!`);
+                rispondiBot(`🧮 Il risultato di **${exprCandidate}** è **${calcoloRisultato}**!`);
                 return;
             }
         } catch (e) {
             // Se c'è un errore di sintassi matematica prosegue con la normale ricerca
         }
     }
-    // ======================================================================
+    // =======================================================================
 
     const parole = cleanQuery.split(" ");
     if (parole.length === 1 && appConfig.dictionary[cleanQuery]) {
