@@ -299,7 +299,136 @@ let appConfig = {
         "chi e arturo"
       ],
       "responses": [
-        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Il mio compito è darti una mano ogni giorno con: moduli e documenti scolastici, indirizzi di studio, guide Argo (Docenti, Famiglie e Alunni), ricette di cucina, calcoli, conversioni di unità e valute, meteo, orario nel mondo e definizioni del dizionario!"
+        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Cerco di rispondere alle domande relative all'istituto e anche a richieste di carattere generale.<br><br>Prova ad esempio a chiedermi informazioni su <strong>moduli e documenti scolastici, indirizzi di studio, guide Argo, guide Microsoft</strong>, oppure su storia, numeri e contatti della scuola!"
+      ]
+    },
+    {
+      "id": "NUMERI_ALUNNI",
+      "type": "scuola",
+      "keywords": [
+        "quanti alunni",
+        "quanti studenti",
+        "numero alunni",
+        "numero studenti",
+        "quanti ragazzi",
+        "quanti iscritti",
+        "alunni ha il checchi",
+        "studenti ha il checchi"
+      ],
+      "responses": [
+        "👨‍🎓 L'<strong>IIS \"Arturo Checchi\"</strong> conta complessivamente **1.027 alunni**, suddivisi in **55 classi** (con una media di **18 alunni per classe**)."
+      ]
+    },
+    {
+      "id": "NUMERI_CLASSI",
+      "type": "scuola",
+      "keywords": [
+        "quante classi",
+        "numero classi",
+        "numero delle classi",
+        "classi ci sono al checchi",
+        "classi ha il checchi"
+      ],
+      "responses": [
+        "🏫 All'<strong>IIS \"Arturo Checchi\"</strong> sono presenti **55 classi**, per un totale di **1.027 alunni** (media di **18 alunni per classe**)."
+      ]
+    },
+    {
+      "id": "NUMERI_MEDIA_CLASSE",
+      "type": "scuola",
+      "keywords": [
+        "media alunni",
+        "quanti alunni per classe",
+        "quanti studenti per classe",
+        "alunni per classe",
+        "studenti per classe",
+        "media per classe"
+      ],
+      "responses": [
+        "📊 La media dell'<strong>IIS \"Arturo Checchi\"</strong> è di **18 alunni per classe** (1.027 alunni distribuiti su 55 classi)."
+      ]
+    },
+    {
+      "id": "SCUOLA_IN_NUMERI",
+      "type": "scuola",
+      "keywords": [
+        "la scuola in numeri",
+        "numeri della scuola",
+        "numeri del checchi",
+        "statistiche scuola",
+        "dati scuola"
+      ],
+      "responses": [
+        "📊 <strong>L'IIS \"Arturo Checchi\" in numeri:</strong><br><br>👨‍🎓 <strong>Numero alunni:</strong> 1.027<br>🏫 <strong>Numero classi:</strong> 55<br>📈 <strong>Media alunni / classe:</strong> 18"
+      ]
+    },
+    {
+      "id": "PRESENTAZIONE_SCUOLA",
+      "type": "scuola",
+      "keywords": [
+        "presentazione",
+        "presentazione della scuola",
+        "presentazione istituto",
+        "presentazione checchi",
+        "cos e il checchi",
+        "cose il checchi",
+        "parlami del checchi",
+        "parlami della scuola",
+        "chi e il checchi",
+        "istituto arturo checchi"
+      ],
+      "responses": [
+        "🏫 <strong>Presentazione dell'IIS \"Arturo Checchi\" di Fucecchio:</strong><br><br>L'Istituto di Istruzione Superiore \"Arturo Checchi\" è un polo scolastico polivalente del territorio di Fucecchio che integra formazione <strong>liceale</strong>, <strong>tecnica</strong> e <strong>professionale</strong>, preparando gli studenti sia al proseguimento degli studi universitari sia all'inserimento nel mondo del lavoro.<br><br>🔗 <a href='https://www.istitutochecchi.edu.it/la-scuola/presentazione/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Leggi la presentazione completa della scuola</a>"
+      ]
+    },
+    {
+      "id": "CONTESTO_SCUOLA",
+      "type": "scuola",
+      "keywords": [
+        "contesto",
+        "il contesto",
+        "contesto della scuola",
+        "contesto istituto",
+        "contesto territoriale",
+        "territorio del checchi"
+      ],
+      "responses": [
+        "🌍 <strong>Il Contesto dell'IIS \"Arturo Checchi\":</strong><br><br>L'istituto opera nel territorio di Fucecchio e del comprensorio del Cuoio e dell'Empolese-Valdelsa, dialogando attivamente con il tessuto produttivo, artigianale, culturale e istituzionale locale per offrire percorsi formativi coerenti con le esigenze del territorio.<br><br>🔗 <a href='https://www.istitutochecchi.edu.it/il-contesto/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Approfondisci il contesto dell'istituto</a>"
+      ]
+    },
+    {
+      "id": "STORIA_SCUOLA",
+      "type": "scuola",
+      "keywords": [
+        "storia",
+        "la storia",
+        "storia della scuola",
+        "storia dell istituto",
+        "storia del checchi",
+        "chi era arturo checchi",
+        "perche si chiama checchi",
+        "origini della scuola",
+        "quando e nato il checchi"
+      ],
+      "responses": [
+        "📜 <strong>La Storia dell'IIS \"Arturo Checchi\":</strong><br><br>L'istituto porta il nome del pittore e scultore fucecchiese <strong>Arturo Checchi</strong> e affonda le sue radici nello sviluppo formativo, tecnico e culturale del territorio di Fucecchio, evolvendosi negli anni fino a diventare l'attuale polo superiore con indirizzi liceali, tecnici e professionali.<br><br>🔗 <a href='https://www.istitutochecchi.edu.it/la-scuola/la-storia/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Leggi la storia completa dell'istituto</a>"
+      ]
+    },
+    {
+      "id": "ORIENTAMENTO_OPENDAY",
+      "type": "scuola",
+      "keywords": [
+        "orientamento",
+        "open day",
+        "openday",
+        "open days",
+        "iscrizioni",
+        "visitare la scuola",
+        "giornate aperte",
+        "scuola aperta"
+      ],
+      "responses": [
+        "🧭 <strong>Orientamento e Open Day — IIS \"Arturo Checchi\":</strong><br><br>Per conoscere gli indirizzi di studio, visitare i plessi e partecipare agli incontri informativi dedicati agli studenti delle scuole medie e alle loro famiglie, puoi consultare la pagina ufficiale dell'Orientamento:<br><br>🔗 <a href='https://www.istitutochecchi.edu.it/documento/orientamento-2025-2026/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Apri la sezione Orientamento / Open Day</a>"
       ]
     },
     {
@@ -1063,7 +1192,7 @@ let lastResponseIndex = -1;
 let usedRandomIndices = {};
 
 // =========================================================================
-// MOTORE ANTIRIFUSI E RICONOSCIMENTO ERRORI DI BATTITURA
+// MOTORE ANTI-REFUSI E RICONOSCIMENTO ERRORI DI BATTITURA
 // =========================================================================
 function correggiRefusiTesto(testoNorm) {
   let out = ` ${testoNorm} `;
@@ -1095,7 +1224,6 @@ function correggiRefusiTesto(testoNorm) {
     "scusi": "scusi",
     "ki": "chi",
     "ki sei": "chi sei",
-    "dove vivi": "dove vivi",
     "dv vivi": "dove vivi",
     "qanti": "quanti",
     "quanti ani": "quanti anni",
@@ -1106,14 +1234,18 @@ function correggiRefusiTesto(testoNorm) {
     "inteligente": "intelligente",
     "arabi": "arrabbi",
     "arrabi": "arrabbi",
-    "pauraa": "paura",
-    "coloree": "colore",
-    "linguaa": "lingua",
-    "famigliaa": "famiglia",
-    "amicii": "amici",
-    "vacanzaa": "vacanza",
-    "stanchi": "stanchi",
-    "corpo": "corpo"
+    "chechi": "checchi",
+    "chekki": "checchi",
+    "cechi": "checchi",
+    "istito": "istituto",
+    "istituo": "istituto",
+    "aluni": "alunni",
+    "studentii": "studenti",
+    "clasi": "classi",
+    "storiaa": "storia",
+    "presentazionee": "presentazione",
+    "contestoo": "contesto",
+    "orientamentoo": "orientamento"
   };
 
   Object.keys(sostituzioniParole)
@@ -1123,11 +1255,10 @@ function correggiRefusiTesto(testoNorm) {
       out = out.replace(rx, `$1${sostituzioniParole[errato]}`);
     });
 
-  // Normalizza varianti grafiche tipiche da tastiera rapida
   out = out
-    .replace(/\bch([ie])/g, "c$1")
     .replace(/\bciami\b/g, "chiami")
-    .replace(/([a-z])\1+/g, "$1")
+    .replace(/\bchechi\b/g, "checchi")
+    .replace(/\bcechi\b/g, "checchi")
     .replace(/\s+/g, " ")
     .trim();
 
@@ -1341,7 +1472,8 @@ function gestisciParolaSingola(cleanQuery, rawQuery) {
     "aiuto", "help", "meteo", "ora", "form", "moduli", "modulistica",
     "barzelletta", "barzellette", "indovinello", "indovinelli",
     "ciao", "salve", "buongiorno", "buonasera",
-    "contatti", "dirigenza", "sedi", "plessi", "ferie", "fotocopie"
+    "contatti", "dirigenza", "sedi", "plessi", "ferie", "fotocopie",
+    "storia", "contesto", "presentazione", "orientamento", "openday"
   ];
   if (comandiEspliciti.includes(parola)) return null;
 
@@ -1350,6 +1482,9 @@ function gestisciParolaSingola(cleanQuery, rawQuery) {
   }
 
   const ambigueSingole = {
+    "checchi": "🏫 Con <strong>\"Checchi\"</strong> cosa vorresti sapere sull'<strong>IIS \"Arturo Checchi\"</strong>? Puoi chiedermi ad esempio la <strong>presentazione</strong>, la <strong>storia</strong>, il <strong>contesto</strong>, gli <strong>indirizzi di studio</strong>, i <strong>numeri della scuola</strong> (alunni e classi), l'<strong>orientamento</strong> o i <strong>contatti</strong>.",
+    "alunni": "🤔 Con <strong>\"alunni\"</strong> cosa cerchi? Puoi chiedermi <strong>quanti alunni ha il Checchi</strong> oppure informazioni su <strong>Argo Alunni</strong>.",
+    "classi": "🤔 Con <strong>\"classi\"</strong> intendi sapere <strong>quante classi ci sono al Checchi</strong>?",
     "compiti": "🤔 Con <strong>\"compiti\"</strong> cosa intendi? Posso aiutarti con la <strong>guida Argo</strong> (specificando se sei Docente, Famiglia o Alunno) oppure cercare una definizione nel dizionario.",
     "compito": "🤔 Con <strong>\"compito\"</strong> cosa intendi? Posso aiutarti con la <strong>guida Argo</strong> (specificando se sei Docente, Famiglia o Alunno) oppure cercare una definizione nel dizionario.",
     "orario": "🤔 Con <strong>\"orario\"</strong> cosa cerchi? Posso indicarti l'<strong>orario degli uffici di segreteria</strong>, l'<strong>orario locale</strong> o l'<strong>orario di un'altra città/paese</strong>.",
@@ -1377,7 +1512,7 @@ function gestisciParolaSingola(cleanQuery, rawQuery) {
   const testoUtente = (rawQuery || parola).replace(/</g, "&lt;").replace(/>/g, "&gt;");
   return (
     `🤖 Al momento non sono in grado di rispondere alla richiesta <strong>"${testoUtente}"</strong>, perché non ho un riscontro certo su ciò che stai cercando, ma conto di poterlo fare presto con i prossimi aggiornamenti.<br><br>` +
-    `Prova a formulare una domanda più completa (ad esempio indicando se cerchi un <strong>modulo</strong>, una <strong>guida Argo</strong>, un <strong>indirizzo di studio</strong>, una <strong>ricetta</strong> o il <strong>significato di una parola</strong>).`
+    `Prova a formulare una domanda più completa (ad esempio indicando se cerchi un <strong>modulo</strong>, una <strong>guida Argo</strong>, un <strong>indirizzo di studio</strong>, informazioni sull'<strong>istituto</strong> o il <strong>significato di una parola</strong>).`
   );
 }
 
@@ -1474,6 +1609,11 @@ const argoGuideApi = {
   },
 
   detectRole(queryNorm) {
+    // Non interferire con le domande sui numeri della scuola ("quanti alunni ha il checchi")
+    if (/\b(quanti|numero|media|checchi)\b/.test(queryNorm) && /\b(alunn\w*|student\w*)\b/.test(queryNorm) && !/\b(argo|didup|acced\w*|password|compit\w*|vot\w*|pagell\w*)\b/.test(queryNorm)) {
+      return null;
+    }
+
     if (/^(1|docente|docenti|prof|professori|professore|insegnante|insegnanti)$/.test(queryNorm)) {
       return "docenti";
     }
@@ -1593,7 +1733,7 @@ function shouldResetContextForQuery(cleanQuery) {
     }
 
     const asksNamedContact = /\b(telefono|telefonico|cellulare|cell|recapito|recapiti|numero|contatto|contatti|email|e mail|mail|posta|pec|chiamare|scrivere|contattare)\s+(di|del|della|dello|dei|degli|delle|a|al|alla)\s+[a-z]{2,}/.test(cleanQuery);
-    const startsNewQuestion = /^(chi|cosa|che cosa|che|qual e|quale|quali|dove|quando|come|quanto|quanti|meteo|che tempo fa|previsioni|converti|cambio|form|modulo|moduli|ricetta|ricette|ciao|salve|buongiorno|buonasera)\b/.test(cleanQuery);
+    const startsNewQuestion = /^(chi|cosa|che cosa|che|qual e|quale|quali|dove|quando|come|quanto|quanti|quante|meteo|che tempo fa|previsioni|converti|cambio|form|modulo|moduli|ricetta|ricette|ciao|salve|buongiorno|buonasera)\b/.test(cleanQuery);
 
     return asksNamedContact || startsNewQuestion || cleanQuery.split(" ").length >= 4;
 }
@@ -1703,6 +1843,11 @@ function checkPrivacyContactRequest(cleanQuery) {
     const qNorm = normalizeFormText(cleanQuery);
 
     if (!isCivicAddressQuery(qNorm) && /\b(indirizzi|indirizzo)\b/.test(qNorm)) {
+        return null;
+    }
+
+    // Non bloccare domande sui numeri della scuola ("numero alunni", "numero classi", "quanti alunni")
+    if (/\b(numero\s+(alunni|studenti|classi|delle\s+classi)|quanti\s+(alunni|studenti)|quante\s+classi|media\s+alunni)\b/.test(qNorm)) {
         return null;
     }
 
@@ -2725,6 +2870,14 @@ function getFaqShortLabel(faq) {
     if (faq.id === "SEDI_ISTITUTO") return "Sedi e plessi dell'istituto";
     if (faq.id === "SEGRETERIE") return "Orari degli uffici di segreteria";
     if (faq.id === "CONTATTI") return "Contatti, telefono e indirizzo";
+    if (faq.id === "NUMERI_ALUNNI") return "Numero di alunni dell'IIS Arturo Checchi (1.027)";
+    if (faq.id === "NUMERI_CLASSI") return "Numero di classi dell'IIS Arturo Checchi (55)";
+    if (faq.id === "NUMERI_MEDIA_CLASSE") return "Media alunni per classe (18)";
+    if (faq.id === "SCUOLA_IN_NUMERI") return "I numeri dell'IIS Arturo Checchi";
+    if (faq.id === "PRESENTAZIONE_SCUOLA") return "Presentazione dell'IIS Arturo Checchi";
+    if (faq.id === "CONTESTO_SCUOLA") return "Il contesto dell'IIS Arturo Checchi";
+    if (faq.id === "STORIA_SCUOLA") return "La storia dell'IIS Arturo Checchi";
+    if (faq.id === "ORIENTAMENTO_OPENDAY") return "Orientamento e Open Day";
 
     return cleanText.length > 85 ? cleanText.substring(0, 82) + "..." : cleanText;
 }
@@ -3173,7 +3326,7 @@ async function processUserQuery(query) {
     }
 
     let cercaSignificato = cleanQuery.includes("significa") || cleanQuery.includes("significhi") || cleanQuery.includes("cos e") || cleanQuery.includes("cose") || cleanQuery.includes("definizione") || cleanQuery.includes("significato");
-    if (cercaSignificato) {
+    if (cercaSignificato && !/\b(checchi|scuola|istituto)\b/.test(cleanQuery)) {
         let trovatoDizionario = false;
         for (const [term, def] of Object.entries(appConfig.dictionary)) {
             const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
