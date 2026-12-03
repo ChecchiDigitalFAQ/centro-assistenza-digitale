@@ -267,93 +267,6 @@ let appConfig = {
       ]
     },
     {
-      "id": "FORM_PASSAGGIO_INDIRIZZO",
-      "type": "form",
-      "keywords": [
-        "form passaggio indirizzo",
-        "modulo passaggio indirizzo",
-        "passaggio indirizzo",
-        "passaggio altro indirizzo",
-        "passaggio di indirizzo",
-        "passaggio di sezione",
-        "passaggio altra sezione",
-        "cambiare indirizzo di studio",
-        "cambio sezione",
-        "riorientamento interno"
-      ],
-      "responses": [
-        "🔄 <strong>Richiesta Passaggio Interno a Diverso Indirizzo di Studio o Sezione:</strong><br><br>" +
-        "Il servizio consente allo studente già iscritto di richiedere il passaggio a un diverso indirizzo di studio o sezione, valutato secondo criteri didattici, organizzativi e normativa ministeriale.<br><br>" +
-        "📌 <strong>Modalità (D.L. 9 settembre 2025 n. 127, conv. L. 30 ottobre 2025 n. 164):</strong><br>" +
-        "• <strong>Classi del biennio:</strong> passaggio alla corrispondente classe di altro indirizzo, articolazione o opzione <strong>senza dover sostenere alcun esame integrativo</strong> (con interventi didattici di riorientamento).<br>" +
-        "• <strong>Classi del triennio (dal 3° anno):</strong> richiedibile, concesso e accettato <strong>solo dopo lo scrutinio finale</strong>; l'iscrizione al nuovo indirizzo è subordinata al superamento di un <strong>esame integrativo</strong> in un'unica sessione prima dell'inizio delle lezioni (presumibilmente nella prima settimana di settembre).<br><br>" +
-        "👉 Compila il modulo di richiesta al seguente link:<br>https://forms.office.com/e/aZWB8t1hwX"
-      ]
-    },
-    {
-      "id": "FORM_TRASFERIMENTO_ISTITUTO",
-      "type": "form",
-      "keywords": [
-        "form trasferimento",
-        "modulo trasferimento",
-        "trasferimento da altro istituto",
-        "trasferimento da altri istituti",
-        "trasferimento da altra scuola",
-        "verifica disponibilita posti",
-        "disponibilita posti trasferimento",
-        "iscrizione da altro istituto",
-        "venire al checchi da altra scuola"
-      ],
-      "responses": [
-        "🏫 <strong>Richiesta Trasferimento da Altri Istituti (Verifica Preliminare Disponibilità Posti):</strong><br><br>" +
-        "Il servizio consente alle famiglie e agli studenti provenienti da altri istituti di richiedere la <strong>verifica preliminare della disponibilità di posti</strong> e, in caso di esito positivo, proseguire con l'accettazione del trasferimento.<br>" +
-        "<em>La compilazione del modulo non costituisce iscrizione né garanzia di accoglimento fino al ricevimento di una email con le indicazioni sulla procedura da completare.</em><br><br>" +
-        "📌 <strong>Modalità (D.L. 9 settembre 2025 n. 127, conv. L. 30 ottobre 2025 n. 164):</strong><br>" +
-        "• <strong>Classi del biennio:</strong> iscrizione alla corrispondente classe di altro indirizzo, articolazione o opzione <strong>senza esame integrativo</strong>.<br>" +
-        "• <strong>Classi del triennio (dal 3° anno):</strong> passaggio concesso dalla scuola di frequenza e accettato <strong>solo dopo lo scrutinio finale</strong>, subordinato al superamento di un <strong>esame integrativo</strong> prima dell'inizio delle lezioni (presumibilmente prima settimana di settembre).<br><br>" +
-        "👉 Compila il modulo digitale ufficiale al seguente link:<br>https://forms.office.com/e/XgM92Z08Ss"
-      ]
-    },
-    {
-      "id": "FORM_ASSEMBLEA_CLASSE",
-      "type": "form",
-      "keywords": [
-        "form assemblea di classe",
-        "form assemblea classe",
-        "modulo digitale assemblea di classe",
-        "richiesta assemblea di classe",
-        "richiesta assemblea classe",
-        "prenotare assemblea di classe",
-        "fare assemblea di classe"
-      ],
-      "responses": [
-        "🗣️ <strong>Richiesta Assemblea di Classe:</strong><br><br>" +
-        "Puoi inoltrare la richiesta per l'assemblea di classe direttamente tramite il modulo digitale ufficiale al seguente link:<br>https://forms.office.com/e/1YvNAhvTFR"
-      ]
-    },
-    {
-      "id": "FORM_SPORTELLO_DIDATTICO",
-      "type": "form",
-      "keywords": [
-        "form sportello didattico",
-        "sportello didattico",
-        "sportello didattico matematica",
-        "sportello matematica",
-        "prenotazione sportello didattico",
-        "prenotare sportello didattico",
-        "sportello salvadori",
-        "sportello mazzocchi",
-        "recupero matematica liceo"
-      ],
-      "responses": [
-        "📐 <strong>Prenotazione Sportello Didattico di Matematica (Liceo Scientifico – Classi Prime, attivo dal 16/11/2026):</strong><br><br>" +
-        "Gli sportelli si svolgono <strong>in presenza</strong> presso <strong>Aula A07 – Sede Liceo</strong> secondo il seguente calendario:<br>" +
-        "• <strong>1ALS, 1BLSa, 1FLSp (Prof. Salvadori):</strong> Lunedì 13:00–14:00<br>" +
-        "• <strong>1CLSa, 1ELSp (Prof.ssa Mazzocchi):</strong> Martedì 13:00–14:00<br><br>" +
-        "📌 <strong>Obbligo di prenotazione:</strong> è obbligatorio compilare il modulo online <strong>entro le ore 23:59 del giorno precedente</strong> allo sportello:<br>https://forms.office.com/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUNVhETzdPMUVZWEFUQ0tOVUs4S0ZKUDRSMS4u"
-      ]
-    },
-    {
       "id": "FERIE_ARGO",
       "type": "scuola",
       "keywords": [
@@ -389,7 +302,7 @@ let appConfig = {
         "chi e arturo"
       ],
       "responses": [
-        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Cerco di rispondere alle domande relative all'istituto e anche a richieste di carattere generale.<br><br>Prova ad esempio a chiedermi informazioni su <strong>moduli e documenti scolastici, prenotazione laboratori e spazi, sportello didattico, passaggio di indirizzo o trasferimento, nuovi docenti e presa di servizio, salute e sicurezza, indirizzi di studio, guide Argo, guide Microsoft, MLOL Scuola</strong>, oppure su storia, numeri e contatti della scuola!"
+        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Cerco di rispondere alle domande relative all'istituto e anche a richieste di carattere generale.<br><br>Prova ad esempio a chiedermi informazioni su <strong>moduli e documenti scolastici, prenotazione laboratori e spazi, nuovi docenti e presa di servizio, salute e sicurezza, indirizzi di studio, guide Argo, guide Microsoft, MLOL Scuola</strong>, oppure su storia, numeri e contatti della scuola!"
       ]
     },
     {
@@ -1309,22 +1222,6 @@ const schoolDocuments = [
  */
 const ambiguousConcepts = [
   {
-    triggers: ["passaggio", "trasferimento", "cambiare", "cambio", "riorientamento"],
-    question: "🔄 Per darti il modulo esatto, a quale situazione ti riferisci",
-    options: [
-      {
-        label: "Passaggio interno a diverso indirizzo di studio o sezione (studenti già iscritti al Checchi)",
-        faqId: "FORM_PASSAGGIO_INDIRIZZO",
-        matchWords: ["interno", "indirizzo", "sezione", "articolazione", "opzione", "passaggio", "1"]
-      },
-      {
-        label: "Trasferimento in ingresso da un altro Istituto (verifica preliminare disponibilità posti)",
-        faqId: "FORM_TRASFERIMENTO_ISTITUTO",
-        matchWords: ["trasferimento", "altro", "altri", "istituto", "istituti", "scuola", "posti", "disponibilita", "2"]
-      }
-    ]
-  },
-  {
     triggers: ["guide", "risorse", "guida", "risorsa", "manuale", "manuali", "tutorial"],
     question: "📖 A quale ambito o profilo ti riferisci con <strong>guide e risorse</strong>",
     options: [
@@ -1365,14 +1262,9 @@ const ambiguousConcepts = [
         matchWords: ["laboratori", "laboratorio", "biblioteca", "aula", "green", "conferenze", "cupola", "serra", "2"]
       },
       {
-        label: "Sportello Didattico di Matematica (Liceo Scientifico – Classi Prime)",
-        faqId: "FORM_SPORTELLO_DIDATTICO",
-        matchWords: ["sportello", "didattico", "matematica", "salvadori", "mazzocchi", "recupero", "3"]
-      },
-      {
         label: "Ricevimento docenti su Argo (Famiglie)",
         faqId: "GUIDE_ARGO_PROMPT",
-        matchWords: ["docenti", "professore", "professoressa", "argo", "famiglie", "4"]
+        matchWords: ["docenti", "professore", "professoressa", "argo", "famiglie", "3"]
       }
     ]
   },
@@ -1540,6 +1432,7 @@ function gestisciPrenotazioneLaboratori(cleanQuery) {
     return buildLabOutlookGuideHtml();
   }
 
+  // Se non ha specificato sotto-ambito (es. "come si prenotano i laboratori", "prenotazione laboratori", "circolare 57", "aula green"), CHIEDE PRIMA
   if (!/\b(spazi|sedi|informatic\w*|lunghi\s+period\w*|assistenz\w*|complet\w*|tutto)\b/.test(q)) {
     return promptPrenotazioneLaboratori();
   }
@@ -1763,6 +1656,7 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
     );
   }
 
+  // Documenti specifici dei docenti (solo se nominati o se specifica "docenti")
   if (/\b(prime\s+informazioni)\b/.test(q) && !/\b(checklist|check\s+list|vademecum)\b/.test(q)) {
     return (
       `📘 <strong>Prime Informazioni per i Docenti (a.s. 2026-27):</strong><br><br>` +
@@ -1789,7 +1683,7 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
     if (/\bdocent\w*\b/.test(q)) {
       return buildGuideDocentiHtml();
     }
-    return null;
+    return null; // Lascia che ambiguousConcepts chieda a quale ambito/profilo si riferisce
   }
 
   if (isGenericNewHireQuery(q)) {
@@ -1923,10 +1817,7 @@ function correggiRefusiTesto(testoNorm) {
     "neoimmesse": "neo immesse",
     "vademecum": "vademecum",
     "cecklist": "checklist",
-    "cheklist": "checklist",
-    "sportelo": "sportello",
-    "trasfermento": "trasferimento",
-    "pasaggio": "passaggio"
+    "cheklist": "checklist"
   };
 
   Object.keys(sostituzioniParole)
@@ -2014,6 +1905,7 @@ function trovaFaqConTolleranzaErrori(cleanQuery) {
         const coverageQ = matchedCount / qTokens.length;
         const score = (coverageKw * 0.6) + (coverageQ * 0.4);
 
+        // Soglia rigorosa: quasi tutte le parole della query devono corrispondere alla keyword
         if (matchedCount === kwTokens.length && coverageQ >= 0.75 && score > bestScore) {
           bestScore = score;
           bestFaq = faq;
@@ -2094,7 +1986,7 @@ function isCivicAddressQuery(q) {
 function gestisciIndirizziStudio(cleanQuery) {
   const q = normalizeFormText(cleanQuery);
 
-  if (/\b(form|modulo|moduli|piano\s+di\s+lavoro|piano\s+lavoro|piano\s+annuale|passaggio|trasferimento|sportello)\b/.test(q)) {
+  if (/\b(form|modulo|moduli|piano\s+di\s+lavoro|piano\s+lavoro|piano\s+annuale)\b/.test(q)) {
     return null;
   }
   if (isCivicAddressQuery(q)) {
@@ -2171,9 +2063,6 @@ function gestisciParolaSingola(cleanQuery, rawQuery) {
   }
 
   const ambigueSingole = {
-    "passaggio": "🔄 Con <strong>\"passaggio\"</strong> intendi il <strong>passaggio interno ad altro indirizzo/sezione</strong> (per studenti già iscritti) oppure il <strong>trasferimento da un altro istituto</strong>? Scrivimi ad esempio <em>\"form passaggio indirizzo\"</em> o <em>\"form trasferimento\"</em>.",
-    "trasferimento": "🏫 Con <strong>\"trasferimento\"</strong> intendi il <strong>trasferimento da un altro istituto</strong> (verifica disponibilità posti) oppure il <strong>passaggio interno ad altro indirizzo</strong>? Scrivimi ad esempio <em>\"form trasferimento\"</em> o <em>\"form passaggio indirizzo\"</em>.",
-    "sportello": "📐 Cerchi lo <strong>Sportello Didattico di Matematica</strong> (Liceo Scientifico – Classi Prime)? Scrivimi ad esempio <em>\"form sportello didattico\"</em>.",
     "storia": "📜 Con <strong>\"storia\"</strong> intendi la <strong>storia dell'IIS \"Arturo Checchi\"</strong> oppure il significato della parola? Scrivimi ad esempio <em>\"storia del Checchi\"</em>.",
     "contesto": "🌍 Con <strong>\"contesto\"</strong> intendi il <strong>contesto territoriale dell'IIS \"Arturo Checchi\"</strong> oppure la definizione del termine? Scrivimi ad esempio <em>\"contesto della scuola\"</em>.",
     "presentazione": "🏫 Con <strong>\"presentazione\"</strong> intendi la <strong>presentazione dell'IIS \"Arturo Checchi\"</strong>? Scrivimi ad esempio <em>\"presentazione della scuola\"</em>.",
@@ -2198,9 +2087,9 @@ function gestisciParolaSingola(cleanQuery, rawQuery) {
     "argo": "📘 Per quale profilo ti serve supporto su <strong>Argo</strong>? Scrivimi <strong>Docenti</strong>, <strong>Famiglie</strong> o <strong>Alunni</strong>.",
     "ricetta": "🍝 Scrivimi anche il nome del piatto che vuoi preparare (es. <em>\"ricetta parmigiana\"</em> o <em>\"ricetta tiramisù\"</em>).",
     "ricette": "🍝 Scrivimi anche il nome del piatto che vuoi preparare (es. <em>\"ricetta parmigiana\"</em> o <em>\"ricetta tiramisù\"</em>).",
-    "indirizzo": "🤔 Con <strong>\"indirizzo\"</strong> intendi l'<strong>indirizzo civico della scuola</strong>, gli <strong>indirizzi di studio</strong> dell'istituto oppure il <strong>passaggio di indirizzo</strong>?",
+    "indirizzo": "🤔 Con <strong>\"indirizzo\"</strong> intendi l'<strong>indirizzo civico della scuola</strong> oppure gli <strong>indirizzi di studio</strong> dell'istituto?",
     "indirizzi": "🤔 Intendi gli <strong>indirizzi di studio</strong> attivi all'IIS \"Arturo Checchi\"? Scrivimi ad esempio <em>\"indirizzi di studio\"</em>.",
-    "liceo": "🤔 Riguardo al <strong>Liceo</strong>, cerchi informazioni sugli <strong>indirizzi liceali</strong> (Scientifico, Scienze Applicate, Linguistico, Sportivo), sullo <strong>Sportello Didattico</strong>, sulla <strong>prenotazione di Aula Conferenze / Cupola Geodetica</strong> oppure sul <strong>Form Piano di Lavoro</strong>?",
+    "liceo": "🤔 Riguardo al <strong>Liceo</strong>, cerchi informazioni sugli <strong>indirizzi liceali</strong> (Scientifico, Scienze Applicate, Linguistico, Sportivo), sulla <strong>prenotazione di Aula Conferenze / Cupola Geodetica</strong> oppure sul <strong>Form Piano di Lavoro</strong>?",
     "moda": "🤔 Riguardo a <strong>Moda</strong>, cerchi informazioni sull'indirizzo <strong>Sistema moda articolazione calzaturiero</strong> oppure sul <strong>modulo credenziali M365</strong>?",
     "vademecum": "📖 Cerchi il <strong>Vademecum Docenti (a.s. 2026-27)</strong>? Scrivimi <em>\"vademecum docenti\"</em> per scaricarlo.",
     "checklist": "✅ Cerchi la <strong>Checklist Docenti (a.s. 2026-27)</strong>? Scrivimi <em>\"checklist docenti\"</em> per scaricarla.",
@@ -2214,7 +2103,7 @@ function gestisciParolaSingola(cleanQuery, rawQuery) {
   const testoUtente = (rawQuery || parola).replace(/</g, "&lt;").replace(/>/g, "&gt;");
   return (
     `🤖 Al momento non sono in grado di rispondere alla richiesta <strong>"${testoUtente}"</strong>, perché non ho un riscontro certo su ciò che stai cercando, ma conto di poterlo fare presto con i prossimi aggiornamenti.<br><br>` +
-    `Prova a formulare una domanda più completa (ad esempio indicando se cerchi la <strong>prenotazione laboratori</strong>, lo <strong>sportello didattico</strong>, il <strong>passaggio di indirizzo</strong>, il <strong>trasferimento</strong>, un <strong>modulo</strong>, una <strong>guida Argo</strong>, <strong>MLOL Scuola</strong>, un <strong>indirizzo di studio</strong> o il <strong>significato di una parola</strong>).`
+    `Prova a formulare una domanda più completa (ad esempio indicando se cerchi la <strong>prenotazione laboratori</strong>, un <strong>modulo</strong>, una <strong>guida Argo</strong>, <strong>MLOL Scuola</strong>, un <strong>indirizzo di studio</strong>, informazioni sull'<strong>istituto</strong> o il <strong>significato di una parola</strong>).`
   );
 }
 
@@ -2553,7 +2442,7 @@ function checkPrivacyContactRequest(cleanQuery) {
         return null;
     }
 
-    if (/\b(numero\s+(alunni|studenti|classi|delle\s+classi)|quanti\s+(alunni|studenti)|quante\s+classi|media\s+alunni|disponibilita\s+posti)\b/.test(qNorm)) {
+    if (/\b(numero\s+(alunni|studenti|classi|delle\s+classi)|quanti\s+(alunni|studenti)|quante\s+classi|media\s+alunni)\b/.test(qNorm)) {
         return null;
     }
 
@@ -2689,7 +2578,7 @@ function estraiPiattoDaRicetta(cleanQuery) {
 
 async function gestisciRicetta(cleanQuery) {
     const isRecipeQuery = /\b(ricett\w*|cucinar\w*|preparar\w*|ingredient\w*)\b/.test(cleanQuery) &&
-        !/\b(modulo|moduli|form|argo|didup|password|credenziali|segreteria|preside|dirigente|ferie|assemblea|indirizz\w*|studi\w*|mlol|medialibrary|laboratori\w*|sportell\w*|trasferiment\w*|passaggi\w*)\b/.test(cleanQuery);
+        !/\b(modulo|moduli|form|argo|didup|password|credenziali|segreteria|preside|dirigente|ferie|assemblea|indirizz\w*|studi\w*|mlol|medialibrary|laboratori\w*)\b/.test(cleanQuery);
 
     if (!isRecipeQuery) return null;
 
@@ -2927,13 +2816,9 @@ function searchSchoolDocumentsIndex(cleanQuery) {
         return [];
     }
 
-    // Se l'utente chiede il Form online dell'assemblea di classe, non interferire con il PDF del verbale
-    if (/\b(form\s+assemblea|richiesta\s+assemblea\s+di\s+classe|richiesta\s+assemblea\s+classe|prenotare\s+assemblea\s+di\s+classe|fare\s+assemblea\s+di\s+classe)\b/.test(qNorm)) {
-        return [];
-    }
-
     const termine = estraiTerminiDocumento(cleanQuery);
     const parole = termine.split(" ").filter(Boolean);
+    // Richiede almeno 2 parole distintive oppure una sigla/codice specifico (es. "104", "timecard", "md 16")
     if (parole.length === 0) return [];
     if (parole.length === 1 && !/^(104|timecard|bullismo|disagio|chiavi|reclamo|elogio|mediazione)$/.test(parole[0])) {
         return [];
@@ -3018,7 +2903,7 @@ const AREE_MULTIFUSO_ORARIO = {
 
 function isWorldTimeQuery(cleanQuery) {
     return /\b(che\s+ora\s+(e|sono|fanno)|ora\s+(locale|esatta|attuale)|orario)\b/.test(cleanQuery) &&
-        !/\b(apertura|segreteria|uffici|ricevimento|sportello)\b/.test(cleanQuery);
+        !/\b(apertura|segreteria|uffici|ricevimento)\b/.test(cleanQuery);
 }
 
 async function recuperaOrarioLocalita(nomeLocalita) {
@@ -3499,14 +3384,7 @@ function findFormTitleWithoutPrefix(cleanQuery) {
     const allForms = getAllFormFaqs();
 
     for (let faq of allForms) {
-        if ([
-            "FORM_PRENOTAZIONE_COLLABORATORI",
-            "FORM_ATTIVAZIONE_M365",
-            "FORM_PASSAGGIO_INDIRIZZO",
-            "FORM_TRASFERIMENTO_ISTITUTO",
-            "FORM_ASSEMBLEA_CLASSE",
-            "FORM_SPORTELLO_DIDATTICO"
-        ].includes(faq.id)) continue;
+        if (faq.id === "FORM_PRENOTAZIONE_COLLABORATORI" || faq.id === "FORM_ATTIVAZIONE_M365") continue;
 
         const rawTitle = extractFormTitle(faq);
         const titleNorm = normalizeFormText(rawTitle);
@@ -3561,10 +3439,6 @@ function getFaqShortLabel(faq) {
     if (faq.id === "COLLABORATORI_DIRIGENTE") return "Entrambi i collaboratori della Dirigente Scolastica";
     if (faq.id === "FORM_PRENOTAZIONE_COLLABORATORI") return "Prenotazione appuntamento con i Collaboratori della Dirigente";
     if (faq.id === "FORM_ATTIVAZIONE_M365") return "Richiesta attivazione credenziali Microsoft 365 (personale neo-assunto)";
-    if (faq.id === "FORM_PASSAGGIO_INDIRIZZO") return "Richiesta passaggio interno ad altro indirizzo di studio o sezione";
-    if (faq.id === "FORM_TRASFERIMENTO_ISTITUTO") return "Richiesta trasferimento da altri istituti (verifica disponibilità posti)";
-    if (faq.id === "FORM_ASSEMBLEA_CLASSE") return "Richiesta assemblea di classe (Form online)";
-    if (faq.id === "FORM_SPORTELLO_DIDATTICO") return "Prenotazione Sportello Didattico di Matematica (Liceo Scientifico - Classi Prime)";
     if (faq.id === "SEDI_ISTITUTO") return "Sedi e plessi dell'istituto";
     if (faq.id === "SEGRETERIE") return "Orari degli uffici di segreteria";
     if (faq.id === "CONTATTI") return "Contatti, telefono e indirizzo";
@@ -3678,14 +3552,7 @@ function resolveVirtualFaqId(virtualId) {
 }
 
 function checkAmbiguousConcept(cleanQuery) {
-    const qNorm = normalizeFormText(cleanQuery);
-    const normalizedWords = qNorm.split(" ");
-
-    // Evita false attivazioni su "cambio numero" (M365) o "presa di servizio"
-    if (/\b(cambio\s+numero|presa\s+di\s+servizio|presa\s+servizio)\b/.test(qNorm)) {
-        return null;
-    }
-
+    const normalizedWords = normalizeFormText(cleanQuery).split(" ");
     for (let concept of ambiguousConcepts) {
         const hasTrigger = concept.triggers.some(t => normalizedWords.includes(t));
         if (!hasTrigger) continue;
@@ -3693,7 +3560,7 @@ function checkAmbiguousConcept(cleanQuery) {
         const matchedOption = concept.options.find(opt =>
             opt.matchWords.some(mw => {
                 const rx = new RegExp(`(^|\\s)${mw}($|\\s)`);
-                return rx.test(qNorm);
+                return rx.test(normalizeFormText(cleanQuery));
             })
         );
 
@@ -3757,6 +3624,7 @@ function findNonFormFaqMatches(cleanQuery) {
             .split(" ")
             .filter(w => w.length > 2 && !stopWords.has(w));
 
+        // Richiede almeno 2 parole significative coincidenti: MAI rispondere su 1 sola parola vaga
         if (queryTokens.length >= 2) {
             const faqPool = normalizeFormText(faq.keywords.join(" "));
             const matchingTokens = queryTokens.filter(t => {
@@ -3978,7 +3846,7 @@ async function processUserQuery(query) {
     }
 
     // 1C. CONTROLLO CONCETTI AMBIGUI O GENERICI PRIMA DI QUALSIASI MATCH AUTOMATICO
-    // (Es. "passaggio/trasferimento", "guide e risorse", "prenotazione", "vicepreside", "collaboratori")
+    // (Es. "guide e risorse", "prenotazione", "vicepreside", "collaboratori")
     const conceptCheckEarly = checkAmbiguousConcept(cleanQuery);
     if (conceptCheckEarly) {
         if (conceptCheckEarly.resolvedText) {
@@ -4015,7 +3883,7 @@ async function processUserQuery(query) {
         return;
     }
 
-    // 2. RICERCA DIRETTA NEI MODULI E FORM DI ARTURO
+    // 2. RICERCA DIRETTA NEI MODULI DI ARTURO
     const richiesteGenericheModuli = [
         "moduli", "i moduli", "modulistica", "la modulistica",
         "lista moduli", "elenco moduli", "tutti i moduli", "documenti", "documento"
@@ -4153,36 +4021,32 @@ async function processUserQuery(query) {
         .replace(/(\d)\s*x\s*(\d)/gi, "$1 * $2")
         .replace(/(\d)\s*:\s*(\d)/g, "$1 / $2")
         .replace(/(\d),(\d)/g, "$1.$2")
-        .replace(/\s+/g, " ")
         .trim();
 
-    if (/^[0-9+\-*/().\s]+$/.test(exprCandidate) && /[\+\-\*\/]/.test(exprCandidate)) {
+    let mathRegex = /^[\d\s\+\-\*\/\(\)\.]+$/;
+    const hasMathOperator = /[\+\-\*\/\(\)]/.test(exprCandidate);
+    if (hasMathOperator && mathRegex.test(exprCandidate) && /\d/.test(exprCandidate)) {
         try {
-            let result = Function('"use strict";return (' + exprCandidate + ')')();
-            if (!isNaN(result) && isFinite(result)) {
-                rispondiBot(`🧮 Il risultato del calcolo è: **${Number(result.toFixed(6))}**`);
+            let calcoloRisultato = Function('"use strict";return (' + exprCandidate + ')')();
+            if (!isNaN(calcoloRisultato) && isFinite(calcoloRisultato)) {
+                rispondiBot(`🧮 Il risultato di **${exprCandidate}** è **${calcoloRisultato}**!`);
                 return;
             }
-        } catch (err) {}
+        } catch (e) {
+            // Prosegue con la normale ricerca
+        }
     }
 
-    // 4. CERCA TRA LE FAQ GENERALI NON-FORM E I NUOVI FORM ESPLICITI
-    const formMatchesDirect = searchMatchingForms(cleanQuery);
-    if (formMatchesDirect.length === 1) {
-        setConversationContextFromFaq(formMatchesDirect[0]);
-        rispondiBot(formMatchesDirect[0].responses[0]);
-        return;
-    } else if (formMatchesDirect.length > 1) {
-        let sceltaMultiplaHtml = `🔍 Ho trovato <strong>più moduli</strong> compatibili. Scegli quello giusto:<br><br>`;
-        formMatchesDirect.forEach((f) => {
-            const titoloRisposta = extractFormTitle(f);
-            const urlForm = extractFormUrl(f);
-            sceltaMultiplaHtml += `👉 <a href='${urlForm}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin: 6px 0; text-decoration: none; font-weight: bold;'>${titoloRisposta}</a><br>`;
-        });
-        rispondiBot(sceltaMultiplaHtml);
+    // 4. TITOLO FORM SCRITTO SENZA ANTEPORRE LA PAROLA "FORM"
+    const matchedFormWithoutPrefix = findFormTitleWithoutPrefix(cleanQuery);
+    if (matchedFormWithoutPrefix) {
+        rispondiBot(
+            `📋 Per questo modulo digitale anteponi la parola <strong>form</strong>: ad esempio <em>form ${matchedFormWithoutPrefix}</em>.`
+        );
         return;
     }
 
+    // 5. RICERCA FAQ NON-FORM (SOLO CORRISPONDENZA ESATTA E SICURA)
     const { exactMatches, partialMatches } = findNonFormFaqMatches(cleanQuery);
 
     if (exactMatches.length === 1) {
@@ -4200,114 +4064,90 @@ async function processUserQuery(query) {
         return;
     }
 
-    if (partialMatches.length === 1) {
-        const candidate = partialMatches[0];
+    const fuzzyFaq = trovaFaqConTolleranzaErrori(cleanQuery);
+    if (fuzzyFaq) {
+        rispondiBot(getFaqResponse(fuzzyFaq));
+        return;
+    }
+
+    if (partialMatches.length >= 1) {
         activeTopicContext = {
-            candidates: [candidate],
+            candidates: partialMatches.slice(0, 4),
             awaitingChoice: true,
             topicLabel: cleanQuery
         };
-        rispondiBot(
-            `🤔 Per evitare di darti una risposta sbagliata, confermami se intendevi questo:<br><br>` +
-            `<strong>1.</strong> ${getFaqShortLabel(candidate)}<br><br>` +
-            `Rispondimi <strong>Sì</strong> (oppure <strong>1</strong>), oppure riformula la domanda in modo più specifico.`
-        );
+        rispondiBot(buildClarificationPrompt(partialMatches.slice(0, 4)));
         return;
     }
 
-    if (partialMatches.length > 1) {
-        activeTopicContext = {
-            candidates: partialMatches,
-            awaitingChoice: true,
-            topicLabel: cleanQuery
-        };
-        rispondiBot(buildClarificationPrompt(partialMatches));
+    if (/^\d+$/.test(cleanQuery)) {
+        rispondiNonConosco(`Hai digitato il numero <strong>${query}</strong>, ma non ci sono scelte attive in questo momento.`);
         return;
     }
 
-    const faqConRefusi = trovaFaqConTolleranzaErrori(cleanQuery);
-    if (faqConRefusi) {
-        rispondiBot(getFaqResponse(faqConRefusi));
-        return;
-    }
-
-    // 5. SE HA DIGITATO IL TITOLO DI UN FORM DIMENTICANDO LA PAROLA "FORM"
-    const suggestedFormTitle = findFormTitleWithoutPrefix(cleanQuery);
-    if (suggestedFormTitle) {
-        rispondiBot(
-            `💡 Per accedere ai moduli digitali ricordati di scrivere prima la parola **form**!<br><br>` +
-            `👉 Prova a scrivermi ad esempio: **"form ${suggestedFormTitle}"**`
-        );
-        return;
-    }
-
-    // 6. FALLBACK ASSOLUTO ANTI-ALLUCINAZIONE
+    // FALLBACK GLOBALE: MEGLIO NON RISPONDERE CHE RISPONDERE MALE
     rispondiNonConosco();
 }
 
-function quickAction(actionId) {
-    clearConversationMemory();
+function rispondiBot(testo) {
+    let testoFormattato = formatLinksInText(testo);
+    appendMessage(testoFormattato, "bot");
+}
 
-    if (actionId === "MICROSOFT365") {
+function quickAction(id) {
+    clearConversationMemory();
+    if (id === "MICROSOFT365") {
         waitingForFormSelection = true;
         rispondiBot(renderAllClickableForms());
         return;
     }
-    const faq = appConfig.faqs.find(f => f.id === actionId);
-    if (faq) {
-        rispondiBot(getFaqResponse(faq));
-    }
-}
-
-function rispondiBot(testo) {
-    let formattedText = formatLinksInText(testo);
-    appendMessage(formattedText, "bot");
+    let found = appConfig.faqs.find(f => f.id === id);
+    if (found) { rispondiBot(getFaqResponse(found)); }
 }
 
 function appendMessage(text, sender) {
-    const chatBox = document.getElementById("chat-box");
+    const chatBox = document.getElementById("chat-messages");
     if (!chatBox) return;
-
-    const msgWrapper = document.createElement("div");
-    msgWrapper.className = `message ${sender}`;
-
-    const contentDiv = document.createElement("div");
-    contentDiv.className = "message-content";
-
-    let formattedHtml = text.replace(/\n/g, "<br>");
-    formattedHtml = formattedHtml.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-
-    contentDiv.innerHTML = formattedHtml;
-
-    const timeSpan = document.createElement("span");
-    timeSpan.className = "timestamp";
-    const now = new Date();
-    timeSpan.textContent = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
-
-    contentDiv.appendChild(timeSpan);
-    msgWrapper.appendChild(contentDiv);
-    chatBox.appendChild(msgWrapper);
+    const messageDiv = document.createElement("div");
+    const isBot = (sender === "bot");
+    messageDiv.classList.add("message", isBot ? "bot-message" : "user-message");
+    const avatarDiv = document.createElement("div");
+    avatarDiv.classList.add("message-avatar");
+    avatarDiv.innerHTML = `<i class="${isBot ? "fa-solid fa-robot" : "fa-solid fa-user"}"></i>`;
+    const bubble = document.createElement("div");
+    bubble.classList.add("message-content");
+    bubble.innerHTML = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, "<br>");
+    if (isBot) {
+        messageDiv.appendChild(avatarDiv);
+        messageDiv.appendChild(bubble);
+    } else {
+        messageDiv.appendChild(bubble);
+        messageDiv.appendChild(avatarDiv);
+    }
+    chatBox.appendChild(messageDiv);
     chatBox.scrollTop = chatBox.scrollHeight;
 }
 
-function startClock() {
-    const clockElement = document.getElementById("live-clock");
-    if (!clockElement) return;
-    function update() {
-        const now = new Date();
-        clockElement.textContent = now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
-    }
-    update();
-    setInterval(update, 1000);
-}
-
 function resetChat() {
-    const chatBox = document.getElementById("chat-box");
+    const chatBox = document.getElementById("chat-messages");
     if (!chatBox) return;
-    chatBox.innerHTML = "";
     clearConversationMemory();
     lastMatchedFaq = null;
     lastResponseIndex = -1;
     usedRandomIndices = {};
-    appendMessage("👋 Ciao! Sono **Arturo**, l'assistente virtuale dell'IIS \"Arturo Checchi\". Come posso aiutarti oggi?", "bot");
+    chatBox.innerHTML = `<div class="message bot-message"><div class="message-avatar"><i class="fa-solid fa-robot"></i></div><div class="message-content">👋 Ciao! Sono <strong>Arturo</strong>, il tuo assistente virtuale.<br><br>Conversazione riavviata! Come posso aiutarti oggi?</div></div>`;
+}
+
+function startClock() {
+    const clockEl = document.getElementById("live-clock");
+    if (!clockEl) return;
+    function updateDateTime() {
+        const now = new Date();
+        const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+        const dataFormattata = now.toLocaleDateString('it-IT', options);
+        const oraFormattata = now.toLocaleTimeString('it-IT');
+        if (clockEl) { clockEl.innerHTML = `<i class="fa-regular fa-clock"></i> ${dataFormattata} - ${oraFormattata}`; }
+    }
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
 }
