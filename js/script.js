@@ -1045,7 +1045,6 @@ function gestisciIndirizziStudio(cleanQuery) {
   }
 
   // 1. Controlla se l'utente chiede informazioni su un singolo indirizzo specifico
-  // (controlliamo prima Scienze Applicate e Sportivo, poi Scientifico base)
   for (const ind of indirizziStudioConfig) {
     if (ind.matchPattern.test(q)) {
       activeConversationState = {
@@ -1090,6 +1089,66 @@ function gestisciIndirizziStudio(cleanQuery) {
   }
 
   return null;
+}
+
+// =========================================================================
+// GESTIONE RIGOROSA PAROLA SINGOLA (NIENTE RISPOSTE A CASO O ASSUNZIONI)
+// =========================================================================
+function gestisciParolaSingola(cleanQuery, rawQuery) {
+  const parole = cleanQuery.split(" ").filter(Boolean);
+  if (parole.length !== 1) return null;
+
+  const parola = parole[0];
+
+  // 1. Se è un numero, lascia gestire la selezione contestuale o l'avviso dedicato
+  if (/^\d+$/.test(parola)) return null;
+
+  // 2. Comandi singoli espliciti e non ambigui già gestiti dai flussi dedicati
+  const comandiEspliciti = [
+    "aiuto", "help", "meteo", "ora", "form", "moduli", "modulistica",
+    "barzelletta", "barzellette", "indovinello", "indovinelli",
+    "ciao", "salve", "buongiorno", "buonasera",
+    "contatti", "dirigenza", "sedi", "plessi", "ferie", "fotocopie"
+  ];
+  if (comandiEspliciti.includes(parola)) return null;
+
+  // 3. Se è una voce presente nel dizionario interno di Arturo, è un'informazione certa che Arturo possiede
+  if (appConfig.dictionary && appConfig.dictionary[parola]) {
+    return appConfig.dictionary[parola];
+  }
+
+  // 4. Parole singole ambigue legate alle funzioni reali di Arturo: chiedi chiarimento prima di rispondere
+  const ambigueSingole = {
+    "compiti": "🤔 Con <strong>\"compiti\"</strong> cosa intendi? Posso aiutarti con la <strong>guida Argo</strong> (specificando se sei Docente, Famiglia o Alunno) oppure cercare una definizione nel dizionario.",
+    "compito": "🤔 Con <strong>\"compito\"</strong> cosa intendi? Posso aiutarti con la <strong>guida Argo</strong> (specificando se sei Docente, Famiglia o Alunno) oppure cercare una definizione nel dizionario.",
+    "orario": "🤔 Con <strong>\"orario\"</strong> cosa cerchi? Posso indicarti l'<strong>orario degli uffici di segreteria</strong>, l'<strong>orario locale</strong> o l'<strong>orario di un'altra città/paese</strong>.",
+    "orari": "🤔 Con <strong>\"orari\"</strong> cosa cerchi? Posso indicarti gli <strong>orari degli uffici di segreteria</strong> oppure l'<strong>orario di una città/paese</strong>.",
+    "password": "🤔 Per <strong>\"password\"</strong> ti serve il modulo per <strong>credenziali/accesso Microsoft 365</strong> oppure informazioni su <strong>Argo</strong> (Docenti, Famiglie o Alunni)?",
+    "credenziali": "🤔 Per <strong>\"credenziali\"</strong> ti serve il modulo per <strong>Microsoft 365</strong> (attivazione o recupero) oppure informazioni su <strong>Argo</strong> (Docenti, Famiglie o Alunni)?",
+    "lezioni": "🤔 Per <strong>\"lezioni\"</strong> cerchi informazioni su <strong>Argo</strong> (specificando Docenti, Famiglie o Alunni) oppure un termine nel dizionario?",
+    "lezione": "🤔 Per <strong>\"lezione\"</strong> cerchi informazioni su <strong>Argo</strong> (specificando Docenti, Famiglie o Alunni) oppure un termine nel dizionario?",
+    "voti": "🤔 Per <strong>\"voti\"</strong> cerchi informazioni su <strong>Argo</strong> (specificando Docenti, Famiglie o Alunni)?",
+    "assenze": "🤔 Per <strong>\"assenze\"</strong> cerchi la <strong>modulistica per assenze</strong> oppure informazioni su <strong>Argo</strong> (Docenti, Famiglie o Alunni)?",
+    "assenza": "🤔 Per <strong>\"assenza\"</strong> cerchi la <strong>modulistica per assenze</strong> oppure informazioni su <strong>Argo</strong> (Docenti, Famiglie o Alunni)?",
+    "argo": "📘 Per quale profilo ti serve supporto su <strong>Argo</strong>? Scrivimi <strong>Docenti</strong>, <strong>Famiglie</strong> o <strong>Alunni</strong>.",
+    "ricetta": "🍝 Scrivimi anche il nome del piatto che vuoi preparare (es. <em>\"ricetta parmigiana\"</em> o <em>\"ricetta tiramisù\"</em>).",
+    "ricette": "🍝 Scrivimi anche il nome del piatto che vuoi preparare (es. <em>\"ricetta parmigiana\"</em> o <em>\"ricetta tiramisù\"</em>).",
+    "indirizzo": "🤔 Con <strong>\"indirizzo\"</strong> intendi l'<strong>indirizzo civico della scuola</strong> oppure gli <strong>indirizzi di studio</strong> dell'istituto?",
+    "indirizzi": "🤔 Intendi gli <strong>indirizzi di studio</strong> attivi all'IIS \"Arturo Checchi\"? Scrivimi ad esempio <em>\"indirizzi di studio\"</em>.",
+    "liceo": "🤔 Riguardo al <strong>Liceo</strong>, cerchi informazioni sugli <strong>indirizzi liceali</strong> (Scientifico, Scienze Applicate, Linguistico, Sportivo) oppure il <strong>Form Piano di Lavoro</strong>?",
+    "moda": "🤔 Riguardo a <strong>Moda</strong>, cerchi informazioni sull'indirizzo <strong>Sistema moda articolazione calzaturiero</strong> oppure sul <strong>modulo credenziali M365</strong>?"
+  };
+
+  if (ambigueSingole[parola]) {
+    return `${ambigueSingole[parola]}<br><br>Scrivimi pure la richiesta in modo più completo.`;
+  }
+
+  // 5. Se Arturo non ha un riscontro certo sulla parola singola, non tira a indovinare
+  const testoUtente = (rawQuery || parola).replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return (
+    `🤖 Al momento non sono in grado di rispondere alla richiesta <strong>"${testoUtente}"</strong>, perché non ho un riscontro certo su ciò che stai cercando, ma conto di poterlo fare presto con i prossimi aggiornamenti.<br><br>` +
+    `Prova a formulare una domanda più completa (ad esempio indicando se cerchi un <strong>modulo</strong>, una <strong>guida Argo</strong>, un <strong>indirizzo di studio</strong>, una <strong>ricetta</strong> o il <strong>significato di una parola</strong>).`
+  );
 }
 
 // =========================================================================
@@ -1202,7 +1261,7 @@ const argoGuideApi = {
     if (/\b(famigl\w*|genitor\w*|mamma|papa|papà|riceviment\w*|colloqui\w*|presa\s*visione)\b/.test(queryNorm)) {
       return "famiglie";
     }
-    if (/\b(alunn\w*|student\w*|ragazz\w*|compit\w*|pagell\w*)\b/.test(queryNorm)) {
+    if (/\b(alunn\w*|student\w*|ragazz\w*|pagell\w*)\b/.test(queryNorm)) {
       return "alunni";
     }
     return null;
@@ -1254,7 +1313,7 @@ const argoGuideApi = {
     }
 
     const mentionsArgo = /\b(argo|didup|scuolanext)\b/.test(q);
-    const hasGuideOrAuthKeyword = /\b(guid\w*|manual\w*|istruzion\w*|tutorial|come\s+si\s+usa|come\s+funziona|aiuto\s+argo|acced\w*|accesso|entr\w*|login|password|ripristin\w*|recuper\w*|dimenticat\w*|smarrit\w*|credenzial\w*)\b/.test(q);
+    const hasGuideOrAuthKeyword = /\b(guid\w*|manual\w*|istruzion\w*|tutorial|come\s+si\s+usa|come\s+funziona|aiuto\s+argo|acced\w*|accesso|entr\w*|login|password|ripristin\w*|recuper\w*|dimenticat\w*|smarrit\w*|credenzial\w*|compit\w*|vot\w*|assenz\w*|orari\w*)\b/.test(q);
 
     if (mentionsArgo && hasGuideOrAuthKeyword) {
       this.awaitingRole = true;
@@ -1313,7 +1372,7 @@ function shouldResetContextForQuery(cleanQuery) {
 function rispondiNonConosco(extraNote = "") {
     const noteHtml = extraNote ? `<br>${extraNote}` : "";
     rispondiBot(
-        "🤖 Non ho ancora una risposta per questa richiesta." +
+        "🤖 Al momento non sono in grado di rispondere a questa domanda, ma conto di poterlo fare presto con i prossimi aggiornamenti." +
         noteHtml +
         "<br><br>Prova a <strong>riformulare la domanda</strong> in modo diverso oppure chiedimi pure qualcos'altro!"
     );
@@ -1414,7 +1473,6 @@ function buildStudentPrivacyResponse() {
 function checkPrivacyContactRequest(cleanQuery) {
     const qNorm = normalizeFormText(cleanQuery);
 
-    // Se l'utente sta chiedendo gli indirizzi di studio, non è una richiesta di contatto
     if (!isCivicAddressQuery(qNorm) && /\b(indirizzi|indirizzo)\b/.test(qNorm)) {
         return null;
     }
@@ -2533,7 +2591,7 @@ function checkAmbiguousConcept(cleanQuery) {
                 return { resolvedText: getFaqResponse(targetFaq) };
             } else {
                 return {
-                    resolvedText: `🤖 Non ho ancora informazioni su: <strong>${matchedOption.label}</strong>. Prova a riformulare la domanda.`
+                    resolvedText: `🤖 Al momento non ho ancora informazioni su <strong>${matchedOption.label}</strong>, ma conto di poterlo fare presto. Prova a riformulare la domanda.`
                 };
             }
         }
@@ -2711,24 +2769,6 @@ async function processUserQuery(query) {
     }
 
     // =====================================================================
-    // INDIRIZZI DI STUDIO (SEPARATI DALL'INDIRIZZO CIVICO)
-    // =====================================================================
-    const rispostaIndirizziStudio = gestisciIndirizziStudio(cleanQuery);
-    if (rispostaIndirizziStudio) {
-        rispondiBot(rispostaIndirizziStudio);
-        return;
-    }
-
-    // =====================================================================
-    // API INTERNA GUIDE ARGO (DOCENTI, FAMIGLIE, ALUNNI)
-    // =====================================================================
-    const rispostaGuidaArgo = argoGuideApi.handleQuery(cleanQuery);
-    if (rispostaGuidaArgo) {
-        rispondiBot(rispostaGuidaArgo);
-        return;
-    }
-
-    // =====================================================================
     // MEMORIA CONTESTUALE ("ancora", "un'altra", "un altro", "di nuovo")
     // =====================================================================
     const comandiAncora = ["ancora", "un'altra", "un altra", "un altro", "altra", "altro", "di nuovo", "raccontane un'altra", "dimmene un'altra", "dimmene un altro"];
@@ -2807,7 +2847,36 @@ async function processUserQuery(query) {
     }
 
     // =====================================================================
-    // 2. RICERCA DIRETTA NEI MODULI DI ARTURO (PRIMA DI TUTTO!)
+    // 1B. GESTIONE PAROLE SINGOLE (CHIARIMENTO O RISPOSTA ONESTA)
+    // =====================================================================
+    if (!argoGuideApi.awaitingRole) {
+        const rispostaParolaSingola = gestisciParolaSingola(cleanQuery, query);
+        if (rispostaParolaSingola) {
+            rispondiBot(rispostaParolaSingola);
+            return;
+        }
+    }
+
+    // =====================================================================
+    // 1C. INDIRIZZI DI STUDIO (SEPARATI DALL'INDIRIZZO CIVICO)
+    // =====================================================================
+    const rispostaIndirizziStudio = gestisciIndirizziStudio(cleanQuery);
+    if (rispostaIndirizziStudio) {
+        rispondiBot(rispostaIndirizziStudio);
+        return;
+    }
+
+    // =====================================================================
+    // 1D. API INTERNA GUIDE ARGO (DOCENTI, FAMIGLIE, ALUNNI)
+    // =====================================================================
+    const rispostaGuidaArgo = argoGuideApi.handleQuery(cleanQuery);
+    if (rispostaGuidaArgo) {
+        rispondiBot(rispostaGuidaArgo);
+        return;
+    }
+
+    // =====================================================================
+    // 2. RICERCA DIRETTA NEI MODULI DI ARTURO
     // =====================================================================
     const richiesteGenericheModuli = [
         "moduli", "i moduli", "modulistica", "la modulistica",
@@ -2962,12 +3031,6 @@ async function processUserQuery(query) {
     }
     // ======================================================================
 
-    const parole = cleanQuery.split(" ");
-    if (parole.length === 1 && appConfig.dictionary[cleanQuery]) {
-        rispondiBot(appConfig.dictionary[cleanQuery]);
-        return;
-    }
-
     // =====================================================================
     // 4. TITOLO FORM SCRITTO SENZA ANTEPORRE LA PAROLA "FORM"
     // =====================================================================
@@ -3034,14 +3097,6 @@ async function processUserQuery(query) {
     if (/^\d+$/.test(cleanQuery)) {
         rispondiNonConosco(`Hai digitato il numero <strong>${query}</strong>, ma non ci sono scelte attive in questo momento.`);
         return;
-    }
-
-    if (parole.length === 1) {
-        const defSingolaEsterna = await cercaDefinizioneWikizionario(cleanQuery);
-        if (defSingolaEsterna) {
-            rispondiBot(defSingolaEsterna);
-            return;
-        }
     }
 
     // Risposta predefinita quando Arturo non ha la risposta
