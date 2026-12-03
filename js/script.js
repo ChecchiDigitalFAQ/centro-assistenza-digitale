@@ -1,6 +1,6 @@
 /**
  * Database FAQ, Pulsanti Rapidi e Dizionario per Arturo | IIS "Arturo Checchi"
- * Aggiornato automaticamente dal pannello di amministrazione
+ * Principio cardine: MEGLIO UNA RISPOSTA NON DATA CHE UNA RISPOSTA SBAGLIATA O AZZARDATA.
  */
 let appConfig = {
   "quickButtons": [
@@ -398,7 +398,6 @@ let appConfig = {
       "id": "PRESENTAZIONE_SCUOLA",
       "type": "scuola",
       "keywords": [
-        "presentazione",
         "presentazione della scuola",
         "presentazione istituto",
         "presentazione checchi",
@@ -417,8 +416,6 @@ let appConfig = {
       "id": "CONTESTO_SCUOLA",
       "type": "scuola",
       "keywords": [
-        "contesto",
-        "il contesto",
         "contesto della scuola",
         "contesto istituto",
         "contesto territoriale",
@@ -432,8 +429,6 @@ let appConfig = {
       "id": "STORIA_SCUOLA",
       "type": "scuola",
       "keywords": [
-        "storia",
-        "la storia",
         "storia della scuola",
         "storia dell istituto",
         "storia del checchi",
@@ -593,7 +588,6 @@ let appConfig = {
         "come ti ciami",
         "como ti chiami",
         "presentati",
-        "nome",
         "ti chiami",
         "come ti chiamano"
       ],
@@ -964,7 +958,9 @@ let appConfig = {
       "type": "scuola",
       "keywords": [
         "segreteria e uffici",
-        "segreterie"
+        "segreterie",
+        "orari segreteria",
+        "orario segreteria"
       ],
       "responses": [
         "Orari Uffici (Viale Gramsci,7)\nORARIO DI APERTURA AL PUBBLICO DEGLI UFFICI DI SEGRETERIA:\n\nGli uffici di segreteria sono aperti per il ricevimento al pubblico Alunni, Famiglie e Personale Scolastico\n\nUff. DIDATTICA (Alunni)\n\nLunedì - dalle ore 14.00 alle ore 16.00\n\nMercoledì - Giovedì -  dalle ore 10.30 alle ore 13.00\n\nUff. PERSONALE\n\nLunedì - dalle ore 14.00 alle ore 16.00\n\nMercoledì - Giovedì -  dalle ore 10.30 alle ore 13.00\n\nUff. AMMINISTRATIVO\n\nLunedì - dalle ore 14.00 alle ore 16.00\n\nMercoledì - Giovedì -  dalle ore 10.30 alle ore 13.00"
@@ -1221,22 +1217,54 @@ const schoolDocuments = [
 ];
 
 /**
- * Mappa concetti/termini ambigui nel contesto scolastico.
+ * Mappa concetti/termini ambigui o generici nel contesto scolastico.
+ * Ogni richiesta vaga passa PRIMA da qui invece di generare risposte azzardate.
  */
 const ambiguousConcepts = [
   {
-    triggers: ["prenota", "prenotare", "prenotazione", "prenotazioni", "appuntamento", "appuntamenti", "colloquio", "colloqui", "ricevimento"],
-    question: "📅 Per darti subito il riferimento giusto, dimmi con chi vuoi prenotare un appuntamento",
+    triggers: ["guide", "risorse", "guida", "risorsa", "manuale", "manuali", "tutorial"],
+    question: "📖 A quale ambito o profilo ti riferisci con <strong>guide e risorse</strong>",
     options: [
       {
-        label: "I Collaboratori della Dirigente Scolastica (Prof. Francesco Donato / Prof.ssa Nella Frediani)",
-        faqId: "FORM_PRENOTAZIONE_COLLABORATORI",
-        matchWords: ["collaboratori", "collaboratore", "collaboratrice", "vicepreside", "vicepresidi", "vice", "preside", "dirigente", "donato", "francesco", "frediani", "nella", "vicario", "vicaria", "1"]
+        label: "Guide e Risorse per i Docenti (Prime Informazioni, Checklist, Vademecum)",
+        faqId: "GUIDE_DOCENTI_ALL",
+        matchWords: ["docenti", "docente", "prime", "informazioni", "checklist", "vademecum", "1"]
       },
       {
-        label: "Altro ufficio o docente",
-        faqId: "PRENOTAZIONE_ALTRO",
-        matchWords: ["altro", "segreteria", "docente", "docenti", "professore", "professoressa", "preside", "dirigente", "2"]
+        label: "Guide Argo (Docenti, Famiglie, Alunni)",
+        faqId: "GUIDE_ARGO_PROMPT",
+        matchWords: ["argo", "didup", "famiglie", "alunni", "2"]
+      },
+      {
+        label: "Guide MLOL Scuola (Biblioteca Digitale)",
+        faqId: "MLOL_SCUOLA",
+        matchWords: ["mlol", "medialibrary", "biblioteca", "ebook", "3"]
+      },
+      {
+        label: "Guide Prenotazione Laboratori e Spazi (Teams / Outlook / Videotutorial)",
+        faqId: "LAB_GUIDE_PROMPT",
+        matchWords: ["laboratori", "laboratorio", "teams", "outlook", "videotutorial", "4"]
+      }
+    ]
+  },
+  {
+    triggers: ["prenota", "prenotare", "prenotazione", "prenotazioni", "appuntamento", "appuntamenti", "colloquio", "colloqui", "ricevimento"],
+    question: "📅 Per darti subito il riferimento giusto, dimmi cosa vuoi prenotare",
+    options: [
+      {
+        label: "Un appuntamento con i Collaboratori della Dirigente Scolastica (Prof. Donato / Prof.ssa Frediani)",
+        faqId: "FORM_PRENOTAZIONE_COLLABORATORI",
+        matchWords: ["collaboratori", "collaboratore", "collaboratrice", "vicepreside", "vicepresidi", "vice", "preside", "dirigente", "donato", "francesco", "frediani", "nella", "vicario", "vicaria", "appuntamento", "1"]
+      },
+      {
+        label: "Laboratori, Biblioteca, Aula Green, Aula Conferenze o Cupola Geodetica (Circ. n. 57)",
+        faqId: "LAB_GUIDE_PROMPT",
+        matchWords: ["laboratori", "laboratorio", "biblioteca", "aula", "green", "conferenze", "cupola", "serra", "2"]
+      },
+      {
+        label: "Ricevimento docenti su Argo (Famiglie)",
+        faqId: "GUIDE_ARGO_PROMPT",
+        matchWords: ["docenti", "professore", "professoressa", "argo", "famiglie", "3"]
       }
     ]
   },
@@ -1314,7 +1342,7 @@ function buildLabOutlookGuideHtml() {
     `• Accedi a <strong>Microsoft 365 / Outlook</strong> (<a href="https://www.office.com/" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">www.office.com</a>) oppure utilizza l'app <strong>Outlook</strong> su <strong>smartphone</strong>.<br>` +
     `• Compila la prenotazione online e attendi la mail di conferma su <strong>nomecognome@istitutochecchi.edu.it</strong>.<br>` +
     `• <strong>Per annullare una prenotazione:</strong> apri l'evento/invito e usa <em>Annulla</em> / <em>Rimuovi</em>.<br><br>` +
-    `🎥 <strong>Videotutorial (accessibili solo con account istituzionale @istitutochecchi.edu.it):</strong><br>` +
+    `🎥 <strong>Videotutorial (visualizzabili solo con account istituzionale @istitutochecchi.edu.it):</strong><br>` +
     `• <a href="${URL_VT_PRENOTAZIONE_LAB}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Video Tutorial - Prenotazione laboratori</a><br>` +
     `• <a href="${URL_VT_VISUALIZZA_LAB}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Video Tutorial - Visualizza prenotazioni laboratori</a>`
   );
@@ -1336,10 +1364,41 @@ function buildLabOverviewHtml() {
   );
 }
 
+function promptPrenotazioneLaboratori() {
+  activeTopicContext = {
+    candidates: [
+      {
+        label: "Quadro completo (spazi inclusi, modalità digitale, lunghi periodi informatica e assistenza)",
+        matchWords: ["quadro", "completo", "spazi", "informatica", "assistenza", "1"],
+        responses: [buildLabOverviewHtml()]
+      },
+      {
+        label: "Guida attivazione app Prenota_Laboratori da Microsoft Teams (PC)",
+        matchWords: ["teams", "store", "attivazione", "pc", "2"],
+        responses: [buildLabTeamsGuideHtml()]
+      },
+      {
+        label: "Procedura da Outlook / Office 365, annullamento e videotutorial (solo account istituzionale)",
+        matchWords: ["outlook", "annullamento", "video", "videotutorial", "tutorial", "3"],
+        responses: [buildLabOutlookGuideHtml()]
+      }
+    ],
+    awaitingChoice: true,
+    topicLabel: "Prenotazione laboratori e spazi (Circ. n. 57)"
+  };
+
+  return (
+    `🏫 Per <strong>prenotare laboratori e spazi</strong> (Circolare n. 57) cosa ti serve con precisione?<br><br>` +
+    `<strong>1.</strong> Quadro generale (spazi inclusi, prenotazione lunghi periodi informatica e assistenza)<br>` +
+    `<strong>2.</strong> Guida per attivare l'app <em>Prenota_Laboratori</em> da Microsoft Teams su PC<br>` +
+    `<strong>3.</strong> Procedura da Outlook / Office 365, annullamento e videotutorial <em>(solo account istituzionale)</em><br><br>` +
+    `Scrivimi il numero oppure precisa cosa stai cercando.`
+  );
+}
+
 function gestisciPrenotazioneLaboratori(cleanQuery) {
   const q = normalizeFormText(cleanQuery);
 
-  // Escludi esplicitamente la prenotazione appuntamenti con i collaboratori del DS
   if (/\b(collaborator\w*|vicepresid\w*|donato|frediani)\b/.test(q)) {
     return null;
   }
@@ -1351,64 +1410,31 @@ function gestisciPrenotazioneLaboratori(cleanQuery) {
     return null;
   }
 
-  // Risposta mirata: solo video visualizzazione prenotazioni
   if (/\b(visualizz\w*)\b/.test(q) && /\b(prenotazion\w*|video|tutorial)\b/.test(q)) {
     return (
-      `🎥 <strong>Video Tutorial — Visualizza Prenotazioni Laboratori</strong> <em>(visibile solo con account istituzionale)</em>:<br><br>` +
+      `🎥 <strong>Video Tutorial — Visualizza Prenotazioni Laboratori</strong> <em>(visualizzabile solo con account istituzionale)</em>:<br><br>` +
       `👉 <a href="${URL_VT_VISUALIZZA_LAB}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri Video Tutorial - Visualizza Prenotazioni Laboratori</a>`
     );
   }
 
-  // Risposta mirata: solo video prenotazione laboratori
   if (/\b(video\s*tutorial|videotutorial|video)\b/.test(q) && !/\b(visualizz\w*)\b/.test(q)) {
     return (
-      `🎥 <strong>Video Tutorial — Prenotazione Laboratori</strong> <em>(visibile solo con account istituzionale)</em>:<br><br>` +
+      `🎥 <strong>Video Tutorial — Prenotazione Laboratori</strong> <em>(visualizzabile solo con account istituzionale)</em>:<br><br>` +
       `👉 <a href="${URL_VT_PRENOTAZIONE_LAB}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri Video Tutorial - Prenotazione Laboratori</a>`
     );
   }
 
-  // Risposta mirata: attivazione/installazione da Teams
   if (/\b(teams|store|install\w*|attiva\w*|consens\w*|approvazion\w*)\b/.test(q) && !/\b(outlook|annull\w*)\b/.test(q)) {
     return buildLabTeamsGuideHtml();
   }
 
-  // Risposta mirata: procedura da Outlook / annullamento / smartphone
   if (/\b(outlook|office\s*365|annull\w*|disdir\w*|rimuover\w*|smartphone)\b/.test(q) && !/\b(teams|store)\b/.test(q)) {
     return buildLabOutlookGuideHtml();
   }
 
-  // Se la domanda è generica ("come si prenotano i laboratori", "prenotazione laboratori", "circolare 57"):
-  // CHIEDI PRIMA cosa serve con precisione oppure offri il quadro chiaro senza inventare nulla
-  if (/^(come\s+si\s+prenotano\s+i\s+laboratori|come\s+prenotare\s+i\s+laboratori|prenotazione\s+laboratori|prenota\s+laboratori|laboratori|circolare\s*57|circ\s*57)$/.test(q)) {
-    activeTopicContext = {
-      candidates: [
-        {
-          label: "Quadro completo (spazi inclusi, modalità digitale, lunghi periodi informatica e assistenza)",
-          matchWords: ["quadro", "completo", "spazi", "informatica", "assistenza", "1"],
-          responses: [buildLabOverviewHtml()]
-        },
-        {
-          label: "Guida attivazione app Prenota_Laboratori da Microsoft Teams (PC)",
-          matchWords: ["teams", "store", "attivazione", "pc", "2"],
-          responses: [buildLabTeamsGuideHtml()]
-        },
-        {
-          label: "Procedura da Outlook / Office 365, annullamento e videotutorial (solo account istituzionale)",
-          matchWords: ["outlook", "annullamento", "video", "videotutorial", "tutorial", "3"],
-          responses: [buildLabOutlookGuideHtml()]
-        }
-      ],
-      awaitingChoice: true,
-      topicLabel: "Prenotazione laboratori e spazi (Circ. n. 57)"
-    };
-
-    return (
-      `🏫 Per <strong>prenotare laboratori e spazi</strong> (Circolare n. 57) cosa ti serve con precisione?<br><br>` +
-      `<strong>1.</strong> Quadro generale (spazi inclusi, prenotazione lunghi periodi informatica e assistenza)<br>` +
-      `<strong>2.</strong> Guida per attivare l'app <em>Prenota_Laboratori</em> da Microsoft Teams su PC<br>` +
-      `<strong>3.</strong> Procedura da Outlook / Office 365, annullamento e videotutorial <em>(solo account istituzionale)</em><br><br>` +
-      `Scrivimi il numero oppure precisa cosa stai cercando.`
-    );
+  // Se non ha specificato sotto-ambito (es. "come si prenotano i laboratori", "prenotazione laboratori", "circolare 57", "aula green"), CHIEDE PRIMA
+  if (!/\b(spazi|sedi|informatic\w*|lunghi\s+period\w*|assistenz\w*|complet\w*|tutto)\b/.test(q)) {
+    return promptPrenotazioneLaboratori();
   }
 
   return buildLabOverviewHtml();
@@ -1416,7 +1442,7 @@ function gestisciPrenotazioneLaboratori(cleanQuery) {
 
 // =========================================================================
 // PERCORSO NUOVI DOCENTI / NEOASSUNTI, PRESA DI SERVIZIO, SICUREZZA E GUIDE
-// REGOLA PRINCIPALE: SE NON È UNIVOCO, CHIEDE PRIMA E NON AZZARDA MAI
+// REGOLA GLOBALE: SE NON È UNIVOCO, CHIEDE PRIMA E NON AZZARDA MAI
 // =========================================================================
 
 const SICUREZZA_MODULI_BASE = [
@@ -1439,6 +1465,16 @@ function buildSicurezzaModuliHtml() {
   });
   html += `<br>Al termine, compila e sottoscrivi la <strong>Relazione Finale</strong> (<a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/10/1-Relazione.-F.BASE-NEOASSUNTO.doc" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Scarica .DOC</a>) e inviala a <strong>fiis00300c@istruzione.it</strong> e <strong>ingstefano.rod@virgilio.it</strong>.`;
   return html;
+}
+
+function buildGuideDocentiHtml() {
+  return (
+    `📖 <strong>Guide e Risorse per i Docenti (a.s. 2026-27)</strong> — Percorso consigliato: <em>Prime Informazioni → Checklist Docenti → Vademecum</em>:<br><br>` +
+    `• <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Prime-informazioni-per-i-docenti-a.s.-26-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Prime Informazioni (PDF)</a><br>` +
+    `• <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Check-list-per-i-docenti-a.s.-26-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Checklist Docenti (PDF)</a><br>` +
+    `• <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Vademecum-per-i-docenti-a.s.-26-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Vademecum Docenti (PDF)</a><br><br>` +
+    `🔗 <a href="https://www.istitutochecchi.edu.it/guide-e-risorse/" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri la pagina Guide e Risorse</a>`
+  );
 }
 
 function isGenericNewHireQuery(q) {
@@ -1620,37 +1656,34 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
     );
   }
 
-  const mentionsGuideDocenti = /\b(prime\s+informazioni|checklist\s+docenti|check\s+list\s+docenti|vademecum|guide\s+e\s+risorse|guida\s+docenti|guide\s+docenti)\b/.test(q);
-  if (mentionsGuideDocenti) {
-    if (/\b(prime\s+informazioni)\b/.test(q) && !/\b(checklist|check\s+list|vademecum)\b/.test(q)) {
-      return (
-        `📘 <strong>Prime Informazioni per i Docenti (a.s. 2026-27):</strong><br><br>` +
-        `👉 <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Prime-informazioni-per-i-docenti-a.s.-26-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Scarica Prime Informazioni (PDF)</a><br>` +
-        `🔗 <a href="https://www.istitutochecchi.edu.it/guide-e-risorse/" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri la pagina Guide e Risorse</a>`
-      );
-    }
-    if (/\b(checklist|check\s+list)\b/.test(q) && !/\b(prime\s+informazioni|vademecum)\b/.test(q)) {
-      return (
-        `✅ <strong>Checklist Docenti (a.s. 2026-27):</strong><br><br>` +
-        `👉 <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Check-list-per-i-docenti-a.s.-26-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Scarica Checklist Docenti (PDF)</a><br>` +
-        `🔗 <a href="https://www.istitutochecchi.edu.it/guide-e-risorse/" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri la pagina Guide e Risorse</a>`
-      );
-    }
-    if (/\b(vademecum)\b/.test(q) && !/\b(prime\s+informazioni|checklist|check\s+list)\b/.test(q)) {
-      return (
-        `📖 <strong>Vademecum Docenti (a.s. 2026-27):</strong><br><br>` +
-        `👉 <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Vademecum-per-i-docenti-a.s.-26-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Scarica Vademecum Docenti (PDF)</a><br>` +
-        `🔗 <a href="https://www.istitutochecchi.edu.it/guide-e-risorse/" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri la pagina Guide e Risorse</a>`
-      );
-    }
-
+  // Documenti specifici dei docenti (solo se nominati o se specifica "docenti")
+  if (/\b(prime\s+informazioni)\b/.test(q) && !/\b(checklist|check\s+list|vademecum)\b/.test(q)) {
     return (
-      `📖 <strong>Guide e Risorse per i Docenti (a.s. 2026-27)</strong> — Percorso consigliato: <em>Prime Informazioni → Checklist Docenti → Vademecum</em>:<br><br>` +
-      `• <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Prime-informazioni-per-i-docenti-a.s.-26-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Prime Informazioni (PDF)</a><br>` +
-      `• <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Check-list-per-i-docenti-a.s.-26-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Checklist Docenti (PDF)</a><br>` +
-      `• <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Vademecum-per-i-docenti-a.s.-26-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Vademecum Docenti (PDF)</a><br><br>` +
+      `📘 <strong>Prime Informazioni per i Docenti (a.s. 2026-27):</strong><br><br>` +
+      `👉 <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Prime-informazioni-per-i-docenti-a.s.-26-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Scarica Prime Informazioni (PDF)</a><br>` +
       `🔗 <a href="https://www.istitutochecchi.edu.it/guide-e-risorse/" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri la pagina Guide e Risorse</a>`
     );
+  }
+  if (/\b(checklist|check\s+list)\b/.test(q) && !/\b(prime\s+informazioni|vademecum)\b/.test(q)) {
+    return (
+      `✅ <strong>Checklist Docenti (a.s. 2026-27):</strong><br><br>` +
+      `👉 <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Check-list-per-i-docenti-a.s.-26-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Scarica Checklist Docenti (PDF)</a><br>` +
+      `🔗 <a href="https://www.istitutochecchi.edu.it/guide-e-risorse/" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri la pagina Guide e Risorse</a>`
+    );
+  }
+  if (/\b(vademecum)\b/.test(q) && !/\b(prime\s+informazioni|checklist|check\s+list)\b/.test(q)) {
+    return (
+      `📖 <strong>Vademecum Docenti (a.s. 2026-27):</strong><br><br>` +
+      `👉 <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Vademecum-per-i-docenti-a.s.-26-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Scarica Vademecum Docenti (PDF)</a><br>` +
+      `🔗 <a href="https://www.istitutochecchi.edu.it/guide-e-risorse/" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri la pagina Guide e Risorse</a>`
+    );
+  }
+
+  if (/\b(guide\s+e\s+risorse|guida\s+docenti|guide\s+docenti)\b/.test(q)) {
+    if (/\bdocent\w*\b/.test(q)) {
+      return buildGuideDocentiHtml();
+    }
+    return null; // Lascia che ambiguousConcepts chieda a quale ambito/profilo si riferisce
   }
 
   if (isGenericNewHireQuery(q)) {
@@ -1681,15 +1714,9 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
           ]
         },
         {
-          label: "Guide e risorse (Prime Informazioni, Checklist, Vademecum)",
+          label: "Guide e risorse per i Docenti (Prime Informazioni, Checklist, Vademecum)",
           matchWords: ["guide", "risorse", "prime", "informazioni", "checklist", "vademecum", "4"],
-          responses: [
-            `📖 <strong>Guide e Risorse (a.s. 2026-27):</strong><br><br>` +
-            `• <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Prime-informazioni-per-i-docenti-a.s.-26-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Prime Informazioni (PDF)</a><br>` +
-            `• <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Check-list-per-i-docenti-a.s.-26-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Checklist Docenti (PDF)</a><br>` +
-            `• <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Vademecum-per-i-docenti-a.s.-26-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Vademecum Docenti (PDF)</a><br>` +
-            `🔗 <a href="https://www.istitutochecchi.edu.it/guide-e-risorse/" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri la pagina Guide e Risorse</a>`
-          ]
+          responses: [buildGuideDocentiHtml()]
         },
         {
           label: "Sedi dell'Istituto e Referente Onboarding (Prof. Francesco Donato)",
@@ -1713,7 +1740,7 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
       `<strong>1.</strong> Presa di servizio e modulistica<br>` +
       `<strong>2.</strong> Attivazione account Microsoft 365 / Teams / Outlook<br>` +
       `<strong>3.</strong> Salute e sicurezza sul lavoro (formazione base e relazione finale)<br>` +
-      `<strong>4.</strong> Guide e risorse (Prime Informazioni, Checklist, Vademecum)<br>` +
+      `<strong>4.</strong> Guide e risorse per i Docenti (Prime Informazioni, Checklist, Vademecum)<br>` +
       `<strong>5.</strong> Sedi dell'Istituto e Referente Onboarding (Prof. Francesco Donato)<br><br>` +
       `Scrivimi il numero oppure precisa cosa ti serve.`
     );
@@ -1834,8 +1861,8 @@ function distanzaLevenshtein(a, b) {
 
 function paroleSimili(w1, w2) {
   if (w1 === w2) return true;
-  if (w1.length < 3 || w2.length < 3) return false;
-  const maxDist = Math.max(w1.length, w2.length) >= 6 ? 2 : 1;
+  if (w1.length < 4 || w2.length < 4) return false;
+  const maxDist = Math.max(w1.length, w2.length) >= 7 ? 2 : 1;
   return distanzaLevenshtein(w1, w2) <= maxDist;
 }
 
@@ -1876,9 +1903,10 @@ function trovaFaqConTolleranzaErrori(cleanQuery) {
 
         const coverageKw = matchedCount / kwTokens.length;
         const coverageQ = matchedCount / qTokens.length;
-        const score = (coverageKw * 0.7) + (coverageQ * 0.3);
+        const score = (coverageKw * 0.6) + (coverageQ * 0.4);
 
-        if (matchedCount === kwTokens.length && coverageKw >= 0.75 && score > bestScore) {
+        // Soglia rigorosa: quasi tutte le parole della query devono corrispondere alla keyword
+        if (matchedCount === kwTokens.length && coverageQ >= 0.75 && score > bestScore) {
           bestScore = score;
           bestFaq = faq;
         }
@@ -1886,7 +1914,7 @@ function trovaFaqConTolleranzaErrori(cleanQuery) {
     }
   }
 
-  return bestScore >= 0.65 ? bestFaq : null;
+  return bestScore >= 0.85 ? bestFaq : null;
 }
 
 // =========================================================================
@@ -1952,7 +1980,7 @@ function isCivicAddressQuery(q) {
   return (
     hasAddressWord &&
     /\b(scuola|istituto|checchi|sede|segreteria|presidenza|dove|trova|trovate|strada|mappa|fucecchio)\b/.test(q)
-  ) || /^(indirizzo|qual e l indirizzo|quale e l indirizzo|indirizzo della scuola|indirizzo dell istituto)$/.test(q);
+  ) || /^(qual e l indirizzo|quale e l indirizzo|indirizzo della scuola|indirizzo dell istituto)$/.test(q);
 }
 
 function gestisciIndirizziStudio(cleanQuery) {
@@ -2026,8 +2054,7 @@ function gestisciParolaSingola(cleanQuery, rawQuery) {
     "barzelletta", "barzellette", "indovinello", "indovinelli",
     "ciao", "salve", "buongiorno", "buonasera",
     "contatti", "dirigenza", "sedi", "plessi", "ferie", "fotocopie",
-    "storia", "contesto", "presentazione", "orientamento", "openday",
-    "mlol", "medialibrary", "medialibraryonline"
+    "orientamento", "openday", "mlol", "medialibrary", "medialibraryonline"
   ];
   if (comandiEspliciti.includes(parola)) return null;
 
@@ -2036,9 +2063,14 @@ function gestisciParolaSingola(cleanQuery, rawQuery) {
   }
 
   const ambigueSingole = {
+    "storia": "📜 Con <strong>\"storia\"</strong> intendi la <strong>storia dell'IIS \"Arturo Checchi\"</strong> oppure il significato della parola? Scrivimi ad esempio <em>\"storia del Checchi\"</em>.",
+    "contesto": "🌍 Con <strong>\"contesto\"</strong> intendi il <strong>contesto territoriale dell'IIS \"Arturo Checchi\"</strong> oppure la definizione del termine? Scrivimi ad esempio <em>\"contesto della scuola\"</em>.",
+    "presentazione": "🏫 Con <strong>\"presentazione\"</strong> intendi la <strong>presentazione dell'IIS \"Arturo Checchi\"</strong>? Scrivimi ad esempio <em>\"presentazione della scuola\"</em>.",
+    "guide": "📖 A quali <strong>guide</strong> ti riferisci? (Docenti, Argo, MLOL Scuola oppure Prenotazione Laboratori). Scrivimi il profilo o l'argomento.",
+    "risorse": "📖 A quali <strong>risorse</strong> ti riferisci? (Guide e Risorse Docenti, MLOL Scuola oppure modulistica). Scrivimi cosa stai cercando.",
     "biblioteca": "📚 Cerchi informazioni su <strong>MLOL Scuola (MediaLibraryOnLine)</strong> oppure sulla <strong>prenotazione della Biblioteca</strong> (Circolare n. 57)? Scrivimi cosa ti serve con precisione.",
     "ebook": "📚 Cerchi la piattaforma <strong>MLOL Scuola</strong> per leggere e prendere in prestito ebook e risorse digitali dell'istituto? Scrivimi ad esempio <em>\"mlol scuola\"</em>.",
-    "checchi": "🏫 Con <strong>\"Checchi\"</strong> cosa vorresti sapere sull'<strong>IIS \"Arturo Checchi\"</strong>? Puoi chiedermi ad esempio la <strong>presentazione</strong>, la <strong>storia</strong>, il <strong>contesto</strong>, gli <strong>indirizzi di studio</strong>, i <strong>numeri della scuola</strong> (alunni e classi), la <strong>prenotazione laboratori e spazi</strong>, <strong>MLOL Scuola</strong>, l'<strong>orientamento</strong> o i <strong>contatti</strong>.",
+    "checchi": "🏫 Con <strong>\"Checchi\"</strong> cosa vorresti sapere sull'<strong>IIS \"Arturo Checchi\"</strong>? Puoi chiedermi la <strong>presentazione</strong>, la <strong>storia</strong>, il <strong>contesto</strong>, gli <strong>indirizzi di studio</strong>, i <strong>numeri della scuola</strong>, la <strong>prenotazione laboratori</strong>, <strong>MLOL Scuola</strong>, l'<strong>orientamento</strong> o i <strong>contatti</strong>.",
     "alunni": "🤔 Con <strong>\"alunni\"</strong> cosa cerchi? Puoi chiedermi <strong>quanti alunni ha il Checchi</strong> oppure informazioni su <strong>Argo Alunni</strong>.",
     "classi": "🤔 Con <strong>\"classi\"</strong> intendi sapere <strong>quante classi ci sono al Checchi</strong>?",
     "compiti": "🤔 Con <strong>\"compiti\"</strong> cosa intendi? Posso aiutarti con la <strong>guida Argo</strong> (specificando se sei Docente, Famiglia o Alunno) oppure cercare una definizione nel dizionario.",
@@ -2239,7 +2271,7 @@ const argoGuideApi = {
     }
 
     const detectedRole = this.detectRole(q);
-    if (detectedRole) {
+    if (detectedRole && /\b(argo|didup|scuolanext)\b/.test(q)) {
       return this.buildResponse(detectedRole, q);
     }
 
@@ -2303,9 +2335,9 @@ function shouldResetContextForQuery(cleanQuery) {
 function rispondiNonConosco(extraNote = "") {
     const noteHtml = extraNote ? `<br>${extraNote}` : "";
     rispondiBot(
-        "🤖 Al momento non sono in grado di rispondere a questa domanda, ma conto di poterlo fare presto con i prossimi aggiornamenti." +
+        "🤖 Al momento non sono in grado di rispondere con certezza a questa richiesta, quindi preferisco non darti un'informazione imprecisa." +
         noteHtml +
-        "<br><br>Prova a <strong>riformulare la domanda</strong> in modo diverso oppure chiedimi pure qualcos'altro!"
+        "<br><br>Prova a <strong>specificare meglio cosa stai cercando</strong> (ad esempio indicando l'ambito, il profilo o l'ufficio) oppure chiedimi pure qualcos'altro!"
     );
 }
 
@@ -2546,7 +2578,7 @@ function estraiPiattoDaRicetta(cleanQuery) {
 
 async function gestisciRicetta(cleanQuery) {
     const isRecipeQuery = /\b(ricett\w*|cucinar\w*|preparar\w*|ingredient\w*)\b/.test(cleanQuery) &&
-        !/\b(modulo|moduli|form|argo|didup|password|credenziali|segreteria|preside|dirigente|ferie|assemblea|indirizz\w*|studi\w*|mlol|medialibrary)\b/.test(cleanQuery);
+        !/\b(modulo|moduli|form|argo|didup|password|credenziali|segreteria|preside|dirigente|ferie|assemblea|indirizz\w*|studi\w*|mlol|medialibrary|laboratori\w*)\b/.test(cleanQuery);
 
     if (!isRecipeQuery) return null;
 
@@ -2737,44 +2769,6 @@ async function cercaDefinizioneWikizionario(termine) {
                     }
                 }
             }
-
-            const searchUrl = `${fonte.baseUrl}?action=query&format=json&origin=*&list=search&srlimit=1&srsearch=${encodeURIComponent(lemma)}`;
-            const searchRes = await fetch(searchUrl);
-            if (!searchRes.ok) continue;
-            const searchData = await searchRes.json();
-            const firstHit = searchData && searchData.query && Array.isArray(searchData.query.search)
-                ? searchData.query.search[0]
-                : null;
-
-            if (firstHit && firstHit.title) {
-                const hitUrl = `${fonte.baseUrl}?action=query&format=json&origin=*&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=${encodeURIComponent(firstHit.title)}`;
-                const hitRes = await fetch(hitUrl);
-                if (!hitRes.ok) continue;
-                const hitData = await hitRes.json();
-                const hitPages = hitData && hitData.query && hitData.query.pages ? hitData.query.pages : null;
-                if (!hitPages) continue;
-
-                const hitPageId = Object.keys(hitPages)[0];
-                if (!hitPageId || hitPageId === "-1") continue;
-
-                const hitPage = hitPages[hitPageId];
-                const hitEstratto = (hitPage.extract || "")
-                    .replace(/\n+/g, " ")
-                    .replace(/\s+/g, " ")
-                    .trim();
-
-                if (hitEstratto.length >= 25 && !/può riferirsi a:/i.test(hitEstratto)) {
-                    const titolo = hitPage.title
-                        ? hitPage.title.charAt(0).toUpperCase() + hitPage.title.slice(1)
-                        : lemma.charAt(0).toUpperCase() + lemma.slice(1);
-
-                    const testoBreve = hitEstratto.length > 380
-                        ? hitEstratto.substring(0, 377).replace(/\s+\S*$/, "") + "..."
-                        : hitEstratto;
-
-                    return `📖 **${titolo}:** ${testoBreve}`;
-                }
-            }
         } catch (err) {
             // Prosegue sulla fonte successiva senza bloccare la chat
         }
@@ -2784,7 +2778,7 @@ async function cercaDefinizioneWikizionario(termine) {
 }
 
 // =========================================================================
-// RICERCA DIRETTA NEI MODULI DI ARTURO (SENZA RIFERIMENTI A SITI/ARCHIVI)
+// RICERCA DIRETTA NEI MODULI DI ARTURO (SOLO CORRISPONDENZA SPECIFICA)
 // =========================================================================
 
 function estraiTerminiDocumento(cleanQuery) {
@@ -2824,10 +2818,14 @@ function searchSchoolDocumentsIndex(cleanQuery) {
 
     const termine = estraiTerminiDocumento(cleanQuery);
     const parole = termine.split(" ").filter(Boolean);
+    // Richiede almeno 2 parole distintive oppure una sigla/codice specifico (es. "104", "timecard", "md 16")
     if (parole.length === 0) return [];
+    if (parole.length === 1 && !/^(104|timecard|bullismo|disagio|chiavi|reclamo|elogio|mediazione)$/.test(parole[0])) {
+        return [];
+    }
 
     return schoolDocuments.filter(doc => {
-        const pool = normalizeFormText(`${doc.title || ""} ${doc.url || ""}`);
+        const pool = normalizeFormText(`${doc.title || ""}`);
         const poolCompatto = pool.replace(/\s+/g, "");
         return parole.every(p => pool.includes(p) || poolCompatto.includes(p));
     });
@@ -3532,6 +3530,27 @@ function resolveFromContextCandidates(cleanQuery, candidates) {
     return { item: null, outOfRangeNumber: false };
 }
 
+function resolveVirtualFaqId(virtualId) {
+    if (virtualId === "GUIDE_DOCENTI_ALL") {
+        return buildGuideDocentiHtml();
+    }
+    if (virtualId === "GUIDE_ARGO_PROMPT") {
+        argoGuideApi.awaitingRole = true;
+        return (
+            "📘 <strong>Argo (Docenti, Famiglie e Alunni)</strong><br><br>" +
+            "Per quale profilo ti serve supporto?<br>" +
+            "<strong>1.</strong> Docenti<br>" +
+            "<strong>2.</strong> Famiglie<br>" +
+            "<strong>3.</strong> Alunni<br><br>" +
+            "Scrivimi il profilo o il numero (oppure chiedi direttamente, es. <em>\"ripristino password argo famiglie\"</em>)."
+        );
+    }
+    if (virtualId === "LAB_GUIDE_PROMPT") {
+        return promptPrenotazioneLaboratori();
+    }
+    return null;
+}
+
 function checkAmbiguousConcept(cleanQuery) {
     const normalizedWords = normalizeFormText(cleanQuery).split(" ");
     for (let concept of ambiguousConcepts) {
@@ -3546,12 +3565,16 @@ function checkAmbiguousConcept(cleanQuery) {
         );
 
         if (matchedOption) {
+            const virtualHtml = resolveVirtualFaqId(matchedOption.faqId);
+            if (virtualHtml) {
+                return { resolvedText: virtualHtml };
+            }
             const targetFaq = appConfig.faqs.find(f => f.id === matchedOption.faqId);
             if (targetFaq) {
                 return { resolvedText: getFaqResponse(targetFaq) };
             } else {
                 return {
-                    resolvedText: `🤖 Al momento non ho ancora informazioni su <strong>${matchedOption.label}</strong>, ma conto di poterlo fare presto. Prova a riformulare la domanda.`
+                    resolvedText: `🤖 Al momento non ho ancora informazioni su <strong>${matchedOption.label}</strong>, quindi preferisco non azzardare una risposta. Prova a specificare meglio cosa stai cercando.`
                 };
             }
         }
@@ -3601,14 +3624,15 @@ function findNonFormFaqMatches(cleanQuery) {
             .split(" ")
             .filter(w => w.length > 2 && !stopWords.has(w));
 
-        if (queryTokens.length > 0) {
+        // Richiede almeno 2 parole significative coincidenti: MAI rispondere su 1 sola parola vaga
+        if (queryTokens.length >= 2) {
             const faqPool = normalizeFormText(faq.keywords.join(" "));
             const matchingTokens = queryTokens.filter(t => {
                 const tokenRegex = new RegExp(`(^|\\s)${t}($|\\s)`);
                 return tokenRegex.test(faqPool);
             });
 
-            if (matchingTokens.length >= 2 || (queryTokens.length === 1 && matchingTokens.length === 1 && queryTokens[0].length >= 6)) {
+            if (matchingTokens.length >= 2) {
                 partialMatches.push(faq);
             }
         }
@@ -3754,6 +3778,11 @@ async function processUserQuery(query) {
             activeTopicContext = null;
 
             if (selectedItem.faqId) {
+                const virtualHtml = resolveVirtualFaqId(selectedItem.faqId);
+                if (virtualHtml) {
+                    rispondiBot(virtualHtml);
+                    return;
+                }
                 const foundFaq = appConfig.faqs.find(f => f.id === selectedItem.faqId);
                 if (foundFaq) {
                     rispondiBot(getFaqResponse(foundFaq));
@@ -3800,7 +3829,7 @@ async function processUserQuery(query) {
         return;
     }
 
-    // 1A-BIS. NUOVI DOCENTI / NEOASSUNTI, PRESA DI SERVIZIO, SICUREZZA E GUIDE
+    // 1A-BIS. NUOVI DOCENTI / NEOASSUNTI, PRESA DI SERVIZIO, SICUREZZA E GUIDE SPECIFICHE
     const rispostaNuoviDocenti = gestisciNuoviDocentiESicurezza(cleanQuery);
     if (rispostaNuoviDocenti) {
         rispondiBot(rispostaNuoviDocenti);
@@ -3816,14 +3845,38 @@ async function processUserQuery(query) {
         }
     }
 
-    // 1C. INDIRIZZI DI STUDIO
+    // 1C. CONTROLLO CONCETTI AMBIGUI O GENERICI PRIMA DI QUALSIASI MATCH AUTOMATICO
+    // (Es. "guide e risorse", "prenotazione", "vicepreside", "collaboratori")
+    const conceptCheckEarly = checkAmbiguousConcept(cleanQuery);
+    if (conceptCheckEarly) {
+        if (conceptCheckEarly.resolvedText) {
+            rispondiBot(conceptCheckEarly.resolvedText);
+            return;
+        }
+        if (conceptCheckEarly.concept) {
+            activeTopicContext = {
+                candidates: conceptCheckEarly.concept.options,
+                awaitingChoice: true,
+                topicLabel: cleanQuery
+            };
+            let promptHtml = `${conceptCheckEarly.concept.question}?<br><br>`;
+            conceptCheckEarly.concept.options.forEach((opt, idx) => {
+                promptHtml += `<strong>${idx + 1}.</strong> ${opt.label}<br>`;
+            });
+            promptHtml += `<br>Scrivimi il numero oppure precisa cosa stai cercando.`;
+            rispondiBot(promptHtml);
+            return;
+        }
+    }
+
+    // 1D. INDIRIZZI DI STUDIO
     const rispostaIndirizziStudio = gestisciIndirizziStudio(cleanQuery);
     if (rispostaIndirizziStudio) {
         rispondiBot(rispostaIndirizziStudio);
         return;
     }
 
-    // 1D. API INTERNA GUIDE ARGO
+    // 1E. API INTERNA GUIDE ARGO
     const rispostaGuidaArgo = argoGuideApi.handleQuery(cleanQuery);
     if (rispostaGuidaArgo) {
         rispondiBot(rispostaGuidaArgo);
@@ -3874,6 +3927,9 @@ async function processUserQuery(query) {
                 sceltaMultiplaHtml += `👉 <a href='${urlForm}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin: 6px 0; text-decoration: none; font-weight: bold;'>${titoloRisposta}</a><br>`;
             });
             rispondiBot(sceltaMultiplaHtml);
+            return;
+        } else {
+            rispondiNonConosco(`Non ho trovato un modulo digitale corrispondente a <strong>"form ${argomentoForm}"</strong>.`);
             return;
         }
     }
@@ -3990,7 +4046,7 @@ async function processUserQuery(query) {
         return;
     }
 
-    // 5. RICERCA FAQ NON-FORM (ESATTA, PARZIALE E CON TOLLERANZA ERRORI DI BATTITURA)
+    // 5. RICERCA FAQ NON-FORM (SOLO CORRISPONDENZA ESATTA E SICURA)
     const { exactMatches, partialMatches } = findNonFormFaqMatches(cleanQuery);
 
     if (exactMatches.length === 1) {
@@ -4014,29 +4070,7 @@ async function processUserQuery(query) {
         return;
     }
 
-    const conceptCheck = checkAmbiguousConcept(cleanQuery);
-    if (conceptCheck) {
-        if (conceptCheck.resolvedText) {
-            rispondiBot(conceptCheck.resolvedText);
-            return;
-        }
-        if (conceptCheck.concept) {
-            activeTopicContext = {
-                candidates: conceptCheck.concept.options,
-                awaitingChoice: true,
-                topicLabel: cleanQuery
-            };
-            let promptHtml = `${conceptCheck.concept.question}:<br><br>`;
-            conceptCheck.concept.options.forEach((opt, idx) => {
-                promptHtml += `<strong>${idx + 1}.</strong> ${opt.label}<br>`;
-            });
-            promptHtml += `<br>Scrivimi il numero oppure riformula la domanda.`;
-            rispondiBot(promptHtml);
-            return;
-        }
-    }
-
-    if (partialMatches.length > 1) {
+    if (partialMatches.length >= 1) {
         activeTopicContext = {
             candidates: partialMatches.slice(0, 4),
             awaitingChoice: true,
@@ -4051,6 +4085,7 @@ async function processUserQuery(query) {
         return;
     }
 
+    // FALLBACK GLOBALE: MEGLIO NON RISPONDERE CHE RISPONDERE MALE
     rispondiNonConosco();
 }
 
