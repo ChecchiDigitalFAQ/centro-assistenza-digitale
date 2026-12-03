@@ -1309,6 +1309,25 @@ const schoolDocuments = [
  */
 const ambiguousConcepts = [
   {
+    triggers: ["assemblea"],
+    question: "🗣️ Riguardo all'<strong>assemblea di classe</strong>, cosa ti serve con precisione",
+    options: [
+      {
+        label: "Richiesta Assemblea di Classe (Form online)",
+        faqId: "FORM_ASSEMBLEA_CLASSE",
+        matchWords: ["richiesta", "form", "modulo", "online", "prenotare", "fare", "1"]
+      },
+      {
+        label: "Verbale assemblea di classe studenti editabile (PDF)",
+        matchWords: ["verbale", "pdf", "editabile", "scaricare", "2"],
+        responses: [
+          `📄 Ecco il modulo <strong>Verbale assemblea di classe studenti editabile</strong>:<br><br>` +
+          `👉 <a href='https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2939/verbale-assemblea-di-classe-studenti-editabile.pdf' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; text-decoration: none; font-weight: bold;'>📥 Scarica / Apri Verbale assemblea di classe studenti editabile</a>`
+        ]
+      }
+    ]
+  },
+  {
     triggers: ["passaggio", "trasferimento", "cambiare", "cambio", "riorientamento"],
     question: "🔄 Per darti il modulo esatto, a quale situazione ti riferisci",
     options: [
@@ -2171,6 +2190,7 @@ function gestisciParolaSingola(cleanQuery, rawQuery) {
   }
 
   const ambigueSingole = {
+    "assemblea": "🗣️ Riguardo all'<strong>assemblea di classe</strong>, cosa ti serve con precisione?<br><strong>1.</strong> Richiesta Assemblea di Classe (Form online)<br><strong>2.</strong> Verbale assemblea di classe studenti editabile (PDF)",
     "passaggio": "🔄 Con <strong>\"passaggio\"</strong> intendi il <strong>passaggio interno ad altro indirizzo/sezione</strong> (per studenti già iscritti) oppure il <strong>trasferimento da un altro istituto</strong>? Scrivimi ad esempio <em>\"form passaggio indirizzo\"</em> o <em>\"form trasferimento\"</em>.",
     "trasferimento": "🏫 Con <strong>\"trasferimento\"</strong> intendi il <strong>trasferimento da un altro istituto</strong> (verifica disponibilità posti) oppure il <strong>passaggio interno ad altro indirizzo</strong>? Scrivimi ad esempio <em>\"form trasferimento\"</em> o <em>\"form passaggio indirizzo\"</em>.",
     "sportello": "📐 Cerchi lo <strong>Sportello Didattico di Matematica</strong> (Liceo Scientifico – Classi Prime)? Scrivimi ad esempio <em>\"form sportello didattico\"</em>.",
@@ -2208,6 +2228,16 @@ function gestisciParolaSingola(cleanQuery, rawQuery) {
   };
 
   if (ambigueSingole[parola]) {
+    if (parola === "assemblea") {
+      const assembleaConcept = ambiguousConcepts.find(c => c.triggers.includes("assemblea"));
+      if (assembleaConcept) {
+        activeTopicContext = {
+          candidates: assembleaConcept.options,
+          awaitingChoice: true,
+          topicLabel: cleanQuery
+        };
+      }
+    }
     return `${ambigueSingole[parola]}<br><br>Scrivimi pure la richiesta in modo più completo.`;
   }
 
@@ -2928,6 +2958,10 @@ function searchSchoolDocumentsIndex(cleanQuery) {
     }
 
     if (/\b(form\s+assemblea|richiesta\s+assemblea\s+di\s+classe|richiesta\s+assemblea\s+classe|prenotare\s+assemblea\s+di\s+classe|fare\s+assemblea\s+di\s+classe)\b/.test(qNorm)) {
+        return [];
+    }
+
+    if (/\b(assemblea\s+di\s+classe|assemblea\s+classe)\b/.test(qNorm) && !/\bverbale\b/.test(qNorm)) {
         return [];
     }
 
@@ -3684,6 +3718,10 @@ function checkAmbiguousConcept(cleanQuery) {
         return null;
     }
 
+    if (/\b(form\s+assemblea|richiesta\s+assemblea\s+di\s+classe|richiesta\s+assemblea\s+classe|prenotare\s+assemblea\s+di\s+classe|fare\s+assemblea\s+di\s+classe|verbale\s+assemblea)\b/.test(qNorm)) {
+        return null;
+    }
+
     for (let concept of ambiguousConcepts) {
         const hasTrigger = concept.triggers.some(t => normalizedWords.includes(t));
         if (!hasTrigger) continue;
@@ -4136,38 +4174,19 @@ async function processUserQuery(query) {
         .replace(/^(quanto\s+(fa|fanno|vale|valgono|e|sono)|calcola|risolvi|fai|quanto\s+fa\s+il\s+calcolo\s+di)\s+/i, "")
         .replace(/\bper\b/gi, "*")
         .replace(/\bdiviso\b/gi, "/")
-        .replace(/\b(piu|più)\b/gi, "+")
+        .replace(/\bpiu\b/gi, "+")
         .replace(/\bmeno\b/gi, "-")
-        .replace(/(\d)\s*x\s*(\d)/gi, "$1 * $2")
-        .replace(/(\d)\s*:\s*(\d)/g, "$1 / $2")
-        .replace(/(\d),(\d)/g, "$1.$2")
-        .replace(/\s+/g, " ")
+        .replace(/,/g, ".")
         .trim();
 
-    if (/^[0-9+\-*/().\s]+$/.test(exprCandidate) && /[\+\-\*\/]/.test(exprCandidate)) {
+    if (/^[0-9+\-*/().\s]+$/.test(exprCandidate) && /[+\-*/]/.test(exprCandidate) && /\d/.test(exprCandidate)) {
         try {
-            let result = Function('"use strict";return (' + exprCandidate + ')')();
-            if (!isNaN(result) && isFinite(result)) {
-                rispondiBot(`🧮 Il risultato del calcolo è: **${Number(result.toFixed(6))}**`);
+            const risultato = Function(`"use strict"; return (${exprCandidate})`)();
+            if (typeof risultato === "number" && !isNaN(risultato) && isFinite(risultato)) {
+                rispondiBot(`🧮 Il risultato è **${Number(risultato.toFixed(6))}**!`);
                 return;
             }
         } catch (err) {}
-    }
-
-    const formMatchesDirect = searchMatchingForms(cleanQuery);
-    if (formMatchesDirect.length === 1) {
-        setConversationContextFromFaq(formMatchesDirect[0]);
-        rispondiBot(formMatchesDirect[0].responses[0]);
-        return;
-    } else if (formMatchesDirect.length > 1) {
-        let sceltaMultiplaHtml = `🔍 Ho trovato <strong>più moduli</strong> compatibili. Scegli quello giusto:<br><br>`;
-        formMatchesDirect.forEach((f) => {
-            const titoloRisposta = extractFormTitle(f);
-            const urlForm = extractFormUrl(f);
-            sceltaMultiplaHtml += `👉 <a href='${urlForm}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin: 6px 0; text-decoration: none; font-weight: bold;'>${titoloRisposta}</a><br>`;
-        });
-        rispondiBot(sceltaMultiplaHtml);
-        return;
     }
 
     const { exactMatches, partialMatches } = findNonFormFaqMatches(cleanQuery);
@@ -4208,55 +4227,32 @@ async function processUserQuery(query) {
         return;
     }
 
-    const suggestedFormTitle = findFormTitleWithoutPrefix(cleanQuery);
-    if (suggestedFormTitle) {
-        rispondiNonConosco(
-            `Se cercavi un modulo digitale, prova a scrivere <strong>"form ${suggestedFormTitle}"</strong>.`
-        );
+    const formTitleWithoutPrefix = findFormTitleWithoutPrefix(cleanQuery);
+    if (formTitleWithoutPrefix) {
+        rispondiBot(`🤖 Non ho trovato una risposta certa per la tua richiesta. Se cercavi un modulo digitale, prova a digitare **form ${formTitleWithoutPrefix}** (oppure scrivi **form** per vedere l'elenco completo).`);
         return;
     }
 
     rispondiNonConosco();
 }
 
-function quickAction(buttonId) {
-    clearConversationMemory();
-
-    if (buttonId === "MICROSOFT365") {
-        waitingForFormSelection = true;
-        appendMessage("Moduli Digitali (Form)", "user");
-        setTimeout(() => { rispondiBot(renderAllClickableForms()); }, 200);
-        return;
-    }
-
-    let btnObj = appConfig.quickButtons.find(b => b.id === buttonId);
-    let label = btnObj ? btnObj.label : buttonId;
-    appendMessage(label, "user");
-    setTimeout(() => {
-        let faq = appConfig.faqs.find(f => f.id === buttonId);
-        if (faq) {
-            rispondiBot(getFaqResponse(faq));
-        } else {
-            processUserQuery(label);
-        }
-    }, 200);
-}
-
 function appendMessage(text, sender) {
-    const chatBox = document.getElementById("chat-box") || document.getElementById("chat-messages");
+    const chatBox = document.getElementById("chat-box");
     if (!chatBox) return;
-
     const msgDiv = document.createElement("div");
-    msgDiv.className = "message " + (sender === "user" ? "user-message" : "bot-message");
+    msgDiv.classList.add("message", sender);
+
+    const avatarDiv = document.createElement("div");
+    avatarDiv.classList.add("avatar");
+    avatarDiv.textContent = sender === "bot" ? "🤖" : "👤";
 
     const contentDiv = document.createElement("div");
-    contentDiv.className = "message-content";
-
-    let formattedText = text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
-    formattedText = formattedText.replace(/\n/g, "<br>");
+    contentDiv.classList.add("content");
+    let formattedText = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
     formattedText = formatLinksInText(formattedText);
+    contentDiv.innerHTML = formattedText;
 
-    contentDiv.innerHTML = `<p>${formattedText}</p>`;
+    msgDiv.appendChild(avatarDiv);
     msgDiv.appendChild(contentDiv);
     chatBox.appendChild(msgDiv);
     chatBox.scrollTop = chatBox.scrollHeight;
@@ -4266,42 +4262,39 @@ function rispondiBot(text) {
     appendMessage(text, "bot");
 }
 
-function resetChat() {
-    const chatBox = document.getElementById("chat-box") || document.getElementById("chat-messages");
-    if (!chatBox) return;
+function quickAction(actionType) {
+    if (actionType === "MICROSOFT365") {
+        appendMessage("Moduli Digitali (Form)", "user");
+        setTimeout(() => { processUserQuery("form"); }, 250);
+        return;
+    }
 
+    const faq = appConfig.faqs.find(f => f.id === actionType);
+    if (faq) {
+        const cleanLabel = appConfig.quickButtons.find(b => b.id === actionType)?.label || actionType;
+        appendMessage(cleanLabel, "user");
+        setTimeout(() => { rispondiBot(getFaqResponse(faq)); }, 250);
+    }
+}
+
+function resetChat() {
+    const chatBox = document.getElementById("chat-box");
+    if (!chatBox) return;
     clearConversationMemory();
     lastMatchedFaq = null;
     lastResponseIndex = -1;
     usedRandomIndices = {};
-
-    chatBox.innerHTML = `
-        <div class="message bot-message">
-            <div class="message-content">
-                <p>👋 Ciao! Sono <strong>Arturo</strong>, il tuo assistente virtuale ufficiale dell'IIS "Arturo Checchi".</p>
-                <p style="margin-top: 6px;">Posso aiutarti con i termini del dizionario, informazioni scolastiche, calcoli matematici al volo o rispondere alle tue curiosità. Come posso aiutarti oggi?</p>
-            </div>
-        </div>
-    `;
+    chatBox.innerHTML = "";
+    appendMessage("👋 Ciao! Sono **Arturo**, l'assistente digitale dell'IIS \"Arturo Checchi\" di Fucecchio. Come posso aiutarti oggi?", "bot");
 }
 
 function startClock() {
-    const clockEl = document.getElementById("live-clock");
-    if (!clockEl) return;
-    const updateTime = () => {
+    const clockElement = document.getElementById("live-clock");
+    if (!clockElement) return;
+    function update() {
         const now = new Date();
-        const dataStr = now.toLocaleDateString("it-IT", {
-            weekday: "short",
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric"
-        });
-        const oraStr = now.toLocaleTimeString("it-IT", {
-            hour: "2-digit",
-            minute: "2-digit"
-        });
-        clockEl.innerHTML = `<i class="fa-regular fa-clock"></i> ${dataStr} - ${oraStr}`;
-    };
-    updateTime();
-    setInterval(updateTime, 1000);
+        clockElement.textContent = now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+    update();
+    setInterval(update, 1000);
 }
