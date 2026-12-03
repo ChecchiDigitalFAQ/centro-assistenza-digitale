@@ -170,7 +170,10 @@ let appConfig = {
         "attivazione account istitutochecchi"
       ],
       "responses": [
-        "🆕 <strong>Richiesta Attivazione Credenziali Microsoft 365 (Riservato esclusivamente al personale docente e ATA di nuova assunzione senza account @istitutochecchi.edu.it):</strong><br><br>Puoi compilare il modulo di attivazione a questo link:<br>https://www.istitutochecchi.edu.it/servizio/richiesta-attivazione-credenziali-microsoft365/"
+        "🆕 <strong>Richiesta Attivazione Credenziali Microsoft 365 (Riservato esclusivamente al personale docente e ATA di nuova assunzione senza account @istitutochecchi.edu.it):</strong><br><br>" +
+        "Una volta completata la procedura vengono attivati <strong>Microsoft 365</strong>, <strong>Microsoft Outlook istituzionale</strong> e <strong>Microsoft Teams</strong>.<br><br>" +
+        "Modulo diretto (Microsoft Forms):<br>https://forms.cloud.microsoft/e/Rxw0YYmVTZ<br><br>" +
+        "Pagina informativa della procedura:<br>https://www.istitutochecchi.edu.it/servizio/richiesta-attivazione-credenziali-microsoft365/"
       ]
     },
     {
@@ -299,7 +302,7 @@ let appConfig = {
         "chi e arturo"
       ],
       "responses": [
-        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Cerco di rispondere alle domande relative all'istituto e anche a richieste di carattere generale.<br><br>Prova ad esempio a chiedermi informazioni su <strong>moduli e documenti scolastici, indirizzi di studio, guide Argo, guide Microsoft, MLOL Scuola</strong>, oppure su storia, numeri e contatti della scuola!"
+        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Cerco di rispondere alle domande relative all'istituto e anche a richieste di carattere generale.<br><br>Prova ad esempio a chiedermi informazioni su <strong>moduli e documenti scolastici, nuovi docenti e presa di servizio, salute e sicurezza, indirizzi di studio, guide Argo, guide Microsoft, MLOL Scuola</strong>, oppure su storia, numeri e contatti della scuola!"
       ]
     },
     {
@@ -407,7 +410,7 @@ let appConfig = {
         "istituto arturo checchi"
       ],
       "responses": [
-        "🏫 <strong>Presentazione dell'IIS \"Arturo Checchi\" di Fucecchio:</strong><br><br>L'Istituto di Istruzione Superiore \"Arturo Checchi\" è un polo scolastico polivalente del territorio di Fucecchio che integra formazione <strong>liceale</strong>, <strong>tecnica</strong> e <strong>professionale</strong>, preparando gli studenti sia al proseguimento degli studi universitari sia all'inserimento nel mondo del lavoro.<br><br>🔗 <a href='https://www.istitutochecchi.edu.it/la-scuola/presentazione/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Leggi la presentazione completa della scuola</a>"
+        "🏫 <strong>Presentazione dell'IIS \"Arturo Checchi\" di Fucecchio:</strong><br><br>L'Istituto di Istruzione Superiore \"Arturo Checchi\" è un polo scolastico polivalente del territorio di Fucecchio che integra formazione <strong>liceale</strong>, <strong>tecnica</strong> e <strong>professionale</strong> (ITE: AFM e RIM; Tecnologico: Sistema Moda; Professionale: Moda e MAT; Licei: Scientifico, Scienze Applicate, Sportivo e Linguistico), preparando gli studenti sia al proseguimento degli studi universitari sia all'inserimento nel mondo del lavoro.<br><br>🔗 <a href='https://www.istitutochecchi.edu.it/la-scuola/presentazione/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Leggi la presentazione completa della scuola</a>"
       ]
     },
     {
@@ -468,10 +471,26 @@ let appConfig = {
         "preside",
         "dirigente",
         "dirigente scolastico",
-        "dirigente scolastica"
+        "dirigente scolastica",
+        "genny pellitteri",
+        "jenny pellitteri"
       ],
       "responses": [
-        "👔 La Dirigente Scolastica attualmente in carica all'IIS \"Arturo Checchi\" è **Jenny Pellitteri**."
+        "👔 La Dirigente Scolastica attualmente in carica all'IIS \"Arturo Checchi\" è la **Prof.ssa Genny Pellitteri**."
+      ]
+    },
+    {
+      "id": "REFERENTE_ONBOARDING",
+      "type": "scuola",
+      "keywords": [
+        "referente onboarding",
+        "referente nuovi docenti",
+        "onboarding docenti",
+        "chi segue i nuovi docenti"
+      ],
+      "responses": [
+        "👥 Il <strong>Referente Onboarding</strong> per i nuovi docenti dell'IIS \"Arturo Checchi\" è il <strong>Prof. Francesco Donato</strong>.<br><br>" +
+        "📅 Prenotazione appuntamento: https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
       ]
     },
     {
@@ -531,10 +550,18 @@ let appConfig = {
         "plessi",
         "quanti plessi",
         "sedi",
-        "sede centrale"
+        "sede centrale",
+        "sede liceo",
+        "sede moda",
+        "via padre checchi",
+        "piazza vittorio veneto",
+        "viale gramsci"
       ],
       "responses": [
-        "🏫 La **Sede Centrale** dell'IIS \"Arturo Checchi\" si trova in Viale Gramsci 7 a Fucecchio (presidenza, segreteria e indirizzo **ITE**)."
+        "🏫 Le sedi dell'<strong>IIS \"Arturo Checchi\"</strong> sono:<br><br>" +
+        "• <strong>Sede Centrale:</strong> Viale Gramsci, 7 (Presidenza, Segreteria e ITE)<br>" +
+        "• <strong>Sede Liceo:</strong> Via Padre Checchi<br>" +
+        "• <strong>Sede Moda:</strong> Piazza Vittorio Veneto"
       ]
     },
     {
@@ -972,12 +999,42 @@ const schoolDocuments = [
     "url": "https://www.istitutochecchi.edu.it/download/812/mlol/5488/guida-per-ottenere-credenziali-mlol-scuola.pdf"
   },
   {
+    "title": "Prime informazioni per i docenti a.s. 26-27",
+    "category": "Guide nuovi docenti",
+    "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Prime-informazioni-per-i-docenti-a.s.-26-27.pdf"
+  },
+  {
+    "title": "Check list per i docenti a.s. 26-27",
+    "category": "Guide nuovi docenti",
+    "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Check-list-per-i-docenti-a.s.-26-27.pdf"
+  },
+  {
+    "title": "Vademecum per i docenti a.s. 26-27",
+    "category": "Guide nuovi docenti",
+    "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Vademecum-per-i-docenti-a.s.-26-27.pdf"
+  },
+  {
+    "title": "Presa di servizio (modulo PDF editabile)",
+    "category": "Presa di servizio",
+    "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/presa-di-servizio-1-1.pdf"
+  },
+  {
+    "title": "Procedura compilazione e invio presa di servizio A.S. 2026-27",
+    "category": "Presa di servizio",
+    "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/08/Procedura-compilazione-e-invio-presa-di-servizio-A.S.-2026-27.pdf"
+  },
+  {
+    "title": "Relazione Finale Formazione Base Neoassunto (Sicurezza)",
+    "category": "Salute e sicurezza",
+    "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/10/1-Relazione.-F.BASE-NEOASSUNTO.doc"
+  },
+  {
     "title": "Presa di servizio",
     "category": "Modulistica personale ATA",
     "url": "https://www.istitutochecchi.edu.it/download/769/documenti-presa-di-servizio/7258/presa-di-servizio-2.pdf"
   },
   {
-    "title": "Procedura compilazione e invio presa di servizio A.S. 2026-27",
+    "title": "Procedura compilazione e invio presa di servizio A.S. 2026-27 (Archivio)",
     "category": "Modulistica personale ATA",
     "url": "https://www.istitutochecchi.edu.it/download/769/documenti-presa-di-servizio/7093/procedura-compilazione-e-invio-presa-di-servizio-a-s-2026-27.pdf"
   },
@@ -1229,6 +1286,303 @@ let m365ActivationFlowState = null;
 let lastMatchedFaq = null;
 let lastResponseIndex = -1;
 let usedRandomIndices = {};
+
+// =========================================================================
+// PERCORSO NUOVI DOCENTI, PRESA DI SERVIZIO, SICUREZZA E GUIDE (PRECISIONE + CHIEDI PRIMA)
+// =========================================================================
+
+const SICUREZZA_MODULI_BASE = [
+  { num: 1, title: "Principi generali della sicurezza sul lavoro", url: "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/10/1.OPT_.01-R.FORM_.B.S_.pdf" },
+  { num: 2, title: "Microclima e illuminazione", url: "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/10/2.OPT_Microclima_e_illuminazione-gen.pdf" },
+  { num: 3, title: "Stress lavoro-correlato", url: "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/10/3.OPT_Stress-lavoro-correlato.2.GEN_.pdf" },
+  { num: 4, title: "Ambienti di lavoro", url: "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/10/4.OPT_Ambienti_di_Lavoro-1-GEN.pdf" },
+  { num: 5, title: "Videoterminali", url: "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/10/5.OPI_.02-R-Videoterminali-II.pdf" },
+  { num: 6, title: "Segnaletica di sicurezza", url: "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/10/6.OPI_.03-Segnaletica.pdf" },
+  { num: 7, title: "Movimentazione manuale dei carichi", url: "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/10/7.OPI_.04-Movimentazione_Manuale-_dei-_Carichi.pdf" },
+  { num: 8, title: "Rischio elettrico", url: "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/10/8.OPI_.05-Elementi-di-rischio-elettrico.pdf" },
+  { num: 9, title: "Rischi infortunistici", url: "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/10/9.OPI_.06_Rischi_Infortuni-XGEN.pdf" },
+  { num: 10, title: "Dispositivi di Protezione Individuale (DPI)", url: "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/10/10.OPI_.07-R_DPI_Dispositivi_di_Protezione_Individuale-GEN.pdf" }
+];
+
+function buildSicurezzaModuliHtml() {
+  let html = `📚 <strong>Documentazione Corso Formazione Base — Salute e Sicurezza sul Lavoro (10 moduli):</strong><br><br>`;
+  SICUREZZA_MODULI_BASE.forEach(m => {
+    html += `• <strong>Modulo ${m.num} — ${m.title}:</strong> <a href="${m.url}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri PDF</a><br>`;
+  });
+  html += `<br>Al termine, compila e sottoscrivi la <strong>Relazione Finale</strong> (<a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/10/1-Relazione.-F.BASE-NEOASSUNTO.doc" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Scarica .DOC</a>) e inviala a <strong>fiis00300c@istruzione.it</strong> e <strong>ingstefano.rod@virgilio.it</strong>.`;
+  return html;
+}
+
+function gestisciNuoviDocentiESicurezza(cleanQuery) {
+  const q = normalizeFormText(cleanQuery);
+
+  // 1. Risposte mirate su PRESA DI SERVIZIO
+  const mentionsPresaServizio = /\b(presa\s+di\s+servizio|presadiservizio)\b/.test(q);
+  if (mentionsPresaServizio) {
+    if (/\b(oggetto|mail|email|posta|indirizzo|dove\s+inviar\w*|a\s+chi\s+inviar\w*|trasmetter\w*|chiavetta|usb|cartace\w*|a\s+mano)\b/.test(q)) {
+      return (
+        `📧 <strong>Invio Presa di Servizio (A.S. 2026/27):</strong><br><br>` +
+        `• <strong>Email:</strong> <strong>fiis00300c@istruzione.it</strong><br>` +
+        `• <strong>Oggetto obbligatorio:</strong> <strong>COGNOME NOME - Presa di servizio DOCENTE/ATA A.S. 2026/27</strong><br>` +
+        `• <strong>Formato:</strong> solo PDF editabile compilato in digitale (non sono accettati moduli cartacei o compilati a mano). Se impossibilitati all'invio email, presentarsi il giorno della presa di servizio con la documentazione già compilata su <strong>chiavetta USB</strong>.<br><br>` +
+        `🔗 <a href="https://www.istitutochecchi.edu.it/procedura-compilazione-e-invio-presa-di-servizio/" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Vai alla pagina Presa di Servizio e Modulistica</a>`
+      );
+    }
+
+    if (/\b(allegat\w*|document\w*|carta\s+d\s+identita|codice\s+fiscale|tessera\s+sanitaria|titol\w*|cfu|individuazion\w*|ambito\s+territoriale)\b/.test(q)) {
+      return (
+        `📎 <strong>Documenti da allegare alla Presa di Servizio:</strong><br><br>` +
+        `• Copia della carta d'identità<br>` +
+        `• Codice fiscale o tessera sanitaria<br>` +
+        `• Copia dei titoli dichiarati<br>` +
+        `• Eventuali crediti universitari utili alla verifica del titolo di accesso<br>` +
+        `• Attestati relativi alla sicurezza (formazione generale, specifica, primo soccorso, ecc.)<br>` +
+        `• Lettera di individuazione dell'Ufficio di Ambito Territoriale di Firenze<br><br>` +
+        `🔗 <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/08/Procedura-compilazione-e-invio-presa-di-servizio-A.S.-2026-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Scarica la procedura completa (PDF)</a>`
+      );
+    }
+
+    if (/\b(modul\w*|editabil\w*|scaric\w*)\b/.test(q) && !/\b(procedur\w*|invio|allegat\w*)\b/.test(q)) {
+      return (
+        `📄 <strong>Modulo di Presa di Servizio (PDF editabile):</strong><br><br>` +
+        `👉 <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/presa-di-servizio-1-1.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Scarica il modulo di presa di servizio</a><br>` +
+        `👉 <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/08/Procedura-compilazione-e-invio-presa-di-servizio-A.S.-2026-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Scarica la procedura completa (PDF)</a>`
+      );
+    }
+
+    // Richiesta generica su "presa di servizio": chiedi prima cosa serve
+    activeTopicContext = {
+      candidates: [
+        {
+          label: "Procedura, allegati e invio (email, oggetto e chiavetta USB)",
+          responses: [
+            `📄 <strong>Presa di Servizio — Procedura e Invio (A.S. 2026/27):</strong><br><br>` +
+            `Il modulo PDF editabile va compilato <strong>in formato digitale</strong> (no moduli cartacei o compilati a mano) e inviato a <strong>fiis00300c@istruzione.it</strong> con oggetto:<br>` +
+            `<strong>COGNOME NOME - Presa di servizio DOCENTE/ATA A.S. 2026/27</strong><br>` +
+            `<em>(In caso di impossibilità all'invio email, presentarsi il giorno della presa di servizio con i documenti già compilati su <strong>chiavetta USB</strong>.)</em><br><br>` +
+            `📎 <strong>Allegati richiesti:</strong> carta d'identità, codice fiscale/tessera sanitaria, titoli dichiarati, eventuali CFU per il titolo di accesso, attestati sicurezza (formazione generale, specifica, primo soccorso, ecc.) e lettera di individuazione dell'Ambito Territoriale di Firenze.<br><br>` +
+            `🔗 <a href="https://www.istitutochecchi.edu.it/procedura-compilazione-e-invio-presa-di-servizio/" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri la sezione Presa di Servizio e Modulistica</a>`
+          ]
+        },
+        {
+          label: "Scaricare il modulo PDF editabile e la procedura PDF",
+          responses: [
+            `📄 <strong>Download Presa di Servizio:</strong><br><br>` +
+            `• <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/presa-di-servizio-1-1.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Modulo di presa di servizio (PDF editabile)</a><br>` +
+            `• <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/08/Procedura-compilazione-e-invio-presa-di-servizio-A.S.-2026-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Procedura compilazione e invio A.S. 2026-27 (PDF)</a>`
+          ]
+        },
+        {
+          label: "Attivazione credenziali Microsoft 365 dopo la presa di servizio",
+          faqId: "FORM_ATTIVAZIONE_M365"
+        }
+      ],
+      awaitingChoice: true,
+      topicLabel: "Presa di servizio"
+    };
+
+    return (
+      `📄 Per la <strong>Presa di Servizio</strong> cosa ti serve in particolare?<br><br>` +
+      `<strong>1.</strong> Procedura, allegati e modalità di invio (email, oggetto e chiavetta USB)<br>` +
+      `<strong>2.</strong> Scaricare il modulo PDF editabile e la procedura PDF<br>` +
+      `<strong>3.</strong> Attivare le credenziali Microsoft 365 dopo la presa di servizio<br><br>` +
+      `Scrivimi il numero o dimmi cosa cerchi.`
+    );
+  }
+
+  // 2. Risposte mirate su SALUTE E SICUREZZA SUL LAVORO
+  const mentionsSicurezza = /\b(sicurezza\s+sul\s+lavoro|salute\s+e\s+sicurezza|formazione\s+sicurezza|formazione\s+generale|relazione\s+finale|neoassunto|moduli\s+sicurezza|ore\s+sicurezza|durata\s+sicurezza|piano\s+di\s+emergenza|piano\s+emergenza|primo\s+soccorso|evacuazion\w*|infortun\w*|maternit\w*|prepost\w*|rspp|aspp|rls)\b/.test(q);
+  if (mentionsSicurezza) {
+    if (/\b(relazione\s+finale|inviar\w*|indirizzo|email|mail|stefano|rod)\b/.test(q) && !/\b(moduli|durata|ore|emergenza|primo\s+soccorso)\b/.test(q)) {
+      return (
+        `📝 <strong>Relazione Finale — Corso Formazione Base Sicurezza:</strong><br><br>` +
+        `Dopo aver consultato la documentazione del Corso di Formazione Base, compila e sottoscrivi la <strong>Relazione Finale</strong> (<a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/10/1-Relazione.-F.BASE-NEOASSUNTO.doc" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Scarica .DOC</a>) e inviala a:<br>` +
+        `• <strong>fiis00300c@istruzione.it</strong><br>` +
+        `• <strong>ingstefano.rod@virgilio.it</strong><br><br>` +
+        `Si consiglia di conservare una copia della documentazione inviata.`
+      );
+    }
+
+    if (/\b(durat\w*|quante\s+ore|ore)\b/.test(q)) {
+      return (
+        `⏱️ <strong>Principali durate dei percorsi formativi (Salute e Sicurezza):</strong><br><br>` +
+        `• <strong>Formazione Generale:</strong> 4 ore<br>` +
+        `• <strong>ATA:</strong> 4 ore<br>` +
+        `• <strong>Docenti e Collaboratori:</strong> 8 ore<br>` +
+        `• <strong>Preposti:</strong> 8 ore<br>` +
+        `• <strong>Dirigenti:</strong> 16 ore<br>` +
+        `• <strong>Primo Soccorso:</strong> 12 ore`
+      );
+    }
+
+    if (/\b(modul\w*|10\s+moduli|corso\s+base|formazione\s+base)\b/.test(q)) {
+      return buildSicurezzaModuliHtml();
+    }
+
+    if (/\b(piano\s+di\s+emergenza|piano\s+emergenza|emergenz\w*|primo\s+soccorso|evacuazion\w*|infortun\w*|maternit\w*|prevenzion\w*)\b/.test(q)) {
+      return (
+        `🚑 <strong>Informazioni di sicurezza dell'Istituto:</strong><br><br>` +
+        `L'area dedicata copre: <strong>Piano di Emergenza</strong>, <strong>Piano di Primo Soccorso</strong>, <strong>procedure di evacuazione</strong>, <strong>gestione degli infortuni sul lavoro</strong>, <strong>misure di prevenzione e protezione</strong> e <strong>tutela della maternità</strong>.<br><br>` +
+        `🔗 <a href="https://www.istitutochecchi.edu.it/salute-e-sicurezza-sul-lavoro/" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri la sezione Salute e Sicurezza sul Lavoro</a>`
+      );
+    }
+
+    // Richiesta generica su sicurezza: chiedi prima cosa serve
+    activeTopicContext = {
+      candidates: [
+        {
+          label: "Corso Formazione Base (10 moduli PDF) e Relazione Finale",
+          responses: [
+            buildSicurezzaModuliHtml()
+          ]
+        },
+        {
+          label: "Durate dei percorsi formativi (ore)",
+          responses: [
+            `⏱️ <strong>Principali durate dei percorsi formativi (Salute e Sicurezza):</strong><br><br>` +
+            `• <strong>Formazione Generale:</strong> 4 ore<br>` +
+            `• <strong>ATA:</strong> 4 ore<br>` +
+            `• <strong>Docenti e Collaboratori:</strong> 8 ore<br>` +
+            `• <strong>Preposti:</strong> 8 ore<br>` +
+            `• <strong>Dirigenti:</strong> 16 ore<br>` +
+            `• <strong>Primo Soccorso:</strong> 12 ore`
+          ]
+        },
+        {
+          label: "Attestati già posseduti e aggiornamenti",
+          responses: [
+            `🔄 <strong>Formazione già posseduta e aggiornamenti:</strong><br><br>` +
+            `Se possiedi già attestati relativi a corsi di formazione o aggiornamento, rendili disponibili all'Istituto per le opportune verifiche (Formazione Generale, Formazione Specifica, Aggiornamento Lavoratori, Preposti, Dirigenti, Primo Soccorso, RLS, ASPP, RSPP).<br><br>` +
+            `🔗 <a href="https://www.istitutochecchi.edu.it/salute-e-sicurezza-sul-lavoro/" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri la sezione Salute e Sicurezza sul Lavoro</a>`
+          ]
+        },
+        {
+          label: "Piani di emergenza, primo soccorso, evacuazione, infortuni e maternità",
+          responses: [
+            `🚑 <strong>Informazioni di sicurezza dell'Istituto:</strong><br><br>` +
+            `• Piano di Emergenza<br>` +
+            `• Piano di Primo Soccorso<br>` +
+            `• Procedure di evacuazione<br>` +
+            `• Gestione degli infortuni sul lavoro<br>` +
+            `• Misure di prevenzione e protezione adottate dall'Istituto<br>` +
+            `• Tutela della maternità<br><br>` +
+            `🔗 <a href="https://www.istitutochecchi.edu.it/salute-e-sicurezza-sul-lavoro/" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri la sezione Salute e Sicurezza sul Lavoro</a>`
+          ]
+        }
+      ],
+      awaitingChoice: true,
+      topicLabel: "Salute e sicurezza sul lavoro"
+    };
+
+    return (
+      `🦺 Per <strong>Salute e Sicurezza sul Lavoro</strong> cosa ti serve?<br><br>` +
+      `<strong>1.</strong> Corso Formazione Base (10 moduli PDF) e Relazione Finale<br>` +
+      `<strong>2.</strong> Durate dei percorsi formativi (ore)<br>` +
+      `<strong>3.</strong> Attestati già posseduti e aggiornamenti<br>` +
+      `<strong>4.</strong> Piani di emergenza, primo soccorso, evacuazione, infortuni e maternità<br><br>` +
+      `Scrivimi il numero o specifica la tua richiesta.`
+    );
+  }
+
+  // 3. Risposte mirate su GUIDE E RISORSE (Prime informazioni, Checklist, Vademecum)
+  const mentionsGuideDocenti = /\b(prime\s+informazioni|checklist\s+docenti|check\s+list\s+docenti|vademecum|guide\s+e\s+risorse|guida\s+docenti)\b/.test(q);
+  if (mentionsGuideDocenti) {
+    if (/\b(prime\s+informazioni)\b/.test(q) && !/\b(checklist|check\s+list|vademecum)\b/.test(q)) {
+      return (
+        `📘 <strong>Prime Informazioni per i Docenti (a.s. 2026-27):</strong><br><br>` +
+        `👉 <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Prime-informazioni-per-i-docenti-a.s.-26-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Scarica Prime Informazioni (PDF)</a><br>` +
+        `🔗 <a href="https://www.istitutochecchi.edu.it/guide-e-risorse/" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri la pagina Guide e Risorse</a>`
+      );
+    }
+    if (/\b(checklist|check\s+list)\b/.test(q) && !/\b(prime\s+informazioni|vademecum)\b/.test(q)) {
+      return (
+        `✅ <strong>Checklist Docenti (a.s. 2026-27):</strong><br><br>` +
+        `👉 <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Check-list-per-i-docenti-a.s.-26-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Scarica Checklist Docenti (PDF)</a><br>` +
+        `🔗 <a href="https://www.istitutochecchi.edu.it/guide-e-risorse/" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri la pagina Guide e Risorse</a>`
+      );
+    }
+    if (/\b(vademecum)\b/.test(q) && !/\b(prime\s+informazioni|checklist|check\s+list)\b/.test(q)) {
+      return (
+        `📖 <strong>Vademecum Docenti (a.s. 2026-27):</strong><br><br>` +
+        `👉 <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Vademecum-per-i-docenti-a.s.-26-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Scarica Vademecum Docenti (PDF)</a><br>` +
+        `🔗 <a href="https://www.istitutochecchi.edu.it/guide-e-risorse/" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri la pagina Guide e Risorse</a>`
+      );
+    }
+
+    return (
+      `📖 <strong>Guide e Risorse per i Docenti (a.s. 2026-27)</strong> — Percorso consigliato: <em>Prime Informazioni → Checklist Docenti → Vademecum</em>:<br><br>` +
+      `• <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Prime-informazioni-per-i-docenti-a.s.-26-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Prime Informazioni (PDF)</a><br>` +
+      `• <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Check-list-per-i-docenti-a.s.-26-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Checklist Docenti (PDF)</a><br>` +
+      `• <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Vademecum-per-i-docenti-a.s.-26-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Vademecum Docenti (PDF)</a><br><br>` +
+      `🔗 <a href="https://www.istitutochecchi.edu.it/guide-e-risorse/" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri la pagina Guide e Risorse</a>`
+    );
+  }
+
+  // 4. Richiesta generica su NUOVI DOCENTI / ACCOGLIENZA / ONBOARDING: chiedi prima su quale aspetto procedere
+  const mentionsNuoviDocenti = /\b(nuov\w*\s+docent\w*|nuov\w*\s+insegnant\w*|accoglienz\w*|onboarding|benvenuti\s+al\s+checchi)\b/.test(q);
+  if (mentionsNuoviDocenti) {
+    activeTopicContext = {
+      candidates: [
+        {
+          label: "Presa di servizio e modulistica",
+          responses: [
+            `📄 <strong>Presa di Servizio (A.S. 2026/27):</strong><br><br>` +
+            `Compila il modulo PDF editabile in formato digitale e invialo a <strong>fiis00300c@istruzione.it</strong> con oggetto <strong>COGNOME NOME - Presa di servizio DOCENTE/ATA A.S. 2026/27</strong> (oppure presentati con i file su <strong>chiavetta USB</strong> il giorno della presa di servizio).<br><br>` +
+            `👉 <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/presa-di-servizio-1-1.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Scarica il modulo editabile</a><br>` +
+            `🔗 <a href="https://www.istitutochecchi.edu.it/procedura-compilazione-e-invio-presa-di-servizio/" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri la pagina Presa di Servizio</a>`
+          ]
+        },
+        {
+          label: "Attivazione account Microsoft 365 / Teams / Outlook",
+          faqId: "FORM_ATTIVAZIONE_M365"
+        },
+        {
+          label: "Salute e sicurezza sul lavoro (formazione base e relazione finale)",
+          responses: [
+            `🦺 <strong>Salute e Sicurezza sul Lavoro:</strong><br><br>` +
+            `Durante la presa di servizio viene verificata la posizione formativa. Se non possiedi la Formazione Generale, puoi consultare i 10 moduli del Corso di Formazione Base, compilare la Relazione Finale (.DOC) e inviarla a <strong>fiis00300c@istruzione.it</strong> e <strong>ingstefano.rod@virgilio.it</strong>.<br><br>` +
+            `🔗 <a href="https://www.istitutochecchi.edu.it/salute-e-sicurezza-sul-lavoro/" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri la sezione Salute e Sicurezza sul Lavoro</a>`
+          ]
+        },
+        {
+          label: "Guide e risorse (Prime Informazioni, Checklist, Vademecum)",
+          responses: [
+            `📖 <strong>Guide e Risorse (a.s. 2026-27):</strong><br><br>` +
+            `• <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Prime-informazioni-per-i-docenti-a.s.-26-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Prime Informazioni (PDF)</a><br>` +
+            `• <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Check-list-per-i-docenti-a.s.-26-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Checklist Docenti (PDF)</a><br>` +
+            `• <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Vademecum-per-i-docenti-a.s.-26-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Vademecum Docenti (PDF)</a><br>` +
+            `🔗 <a href="https://www.istitutochecchi.edu.it/guide-e-risorse/" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri la pagina Guide e Risorse</a>`
+          ]
+        },
+        {
+          label: "Sedi dell'Istituto e Referente Onboarding (Prof. Francesco Donato)",
+          responses: [
+            `🏫 <strong>Sedi e Referente Onboarding:</strong><br><br>` +
+            `• <strong>Referente Onboarding:</strong> <strong>Prof. Francesco Donato</strong><br>` +
+            `• <strong>Sede Centrale:</strong> Viale Gramsci, 7<br>` +
+            `• <strong>Sede Liceo:</strong> Via Padre Checchi<br>` +
+            `• <strong>Sede Moda:</strong> Piazza Vittorio Veneto<br><br>` +
+            `🔗 <a href="https://www.istitutochecchi.edu.it/conosci-listituto/" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri Scopri il Checchi</a>`
+          ]
+        }
+      ],
+      awaitingChoice: true,
+      topicLabel: "Nuovi docenti"
+    };
+
+    return (
+      `🎓 Benvenuto all'<strong>IIS "Arturo Checchi"</strong>! Dimmi su quale punto vuoi concentrarti:<br><br>` +
+      `<strong>1.</strong> Presa di servizio e modulistica<br>` +
+      `<strong>2.</strong> Attivazione account Microsoft 365 / Teams / Outlook<br>` +
+      `<strong>3.</strong> Salute e sicurezza sul lavoro (formazione base e relazione finale)<br>` +
+      `<strong>4.</strong> Guide e risorse (Prime Informazioni, Checklist, Vademecum)<br>` +
+      `<strong>5.</strong> Sedi dell'Istituto e Referente Onboarding (Prof. Francesco Donato)<br><br>` +
+      `Scrivimi il numero o il tema che ti interessa.`
+    );
+  }
+
+  return null;
+}
 
 // =========================================================================
 // MOTORE ANTI-REFUSI E RICONOSCIMENTO ERRORI DI BATTITURA
@@ -1547,7 +1901,9 @@ function gestisciParolaSingola(cleanQuery, rawQuery) {
     "indirizzo": "🤔 Con <strong>\"indirizzo\"</strong> intendi l'<strong>indirizzo civico della scuola</strong> oppure gli <strong>indirizzi di studio</strong> dell'istituto?",
     "indirizzi": "🤔 Intendi gli <strong>indirizzi di studio</strong> attivi all'IIS \"Arturo Checchi\"? Scrivimi ad esempio <em>\"indirizzi di studio\"</em>.",
     "liceo": "🤔 Riguardo al <strong>Liceo</strong>, cerchi informazioni sugli <strong>indirizzi liceali</strong> (Scientifico, Scienze Applicate, Linguistico, Sportivo) oppure il <strong>Form Piano di Lavoro</strong>?",
-    "moda": "🤔 Riguardo a <strong>Moda</strong>, cerchi informazioni sull'indirizzo <strong>Sistema moda articolazione calzaturiero</strong> oppure sul <strong>modulo credenziali M365</strong>?"
+    "moda": "🤔 Riguardo a <strong>Moda</strong>, cerchi informazioni sull'indirizzo <strong>Sistema moda articolazione calzaturiero</strong> oppure sul <strong>modulo credenziali M365</strong>?",
+    "vademecum": "📖 Cerchi il <strong>Vademecum Docenti (a.s. 2026-27)</strong>? Scrivimi <em>\"vademecum docenti\"</em> per scaricarlo.",
+    "onboarding": "🎓 Cerchi informazioni sul percorso per i <strong>nuovi docenti</strong> o sul <strong>Referente Onboarding</strong> (Prof. Francesco Donato)? Scrivimi ad esempio <em>\"nuovi docenti\"</em>."
   };
 
   if (ambigueSingole[parola]) {
@@ -1654,12 +2010,10 @@ const argoGuideApi = {
   },
 
   detectRole(queryNorm) {
-    // Non interferire con le domande su MLOL Scuola / MediaLibrary
     if (/\b(mlol|medialibrary|media\s*library)\b/.test(queryNorm)) {
       return null;
     }
 
-    // Non interferire con le domande sui numeri della scuola ("quanti alunni ha il checchi")
     if (/\b(quanti|numero|media|checchi)\b/.test(queryNorm) && /\b(alunn\w*|student\w*)\b/.test(queryNorm) && !/\b(argo|didup|acced\w*|password|compit\w*|vot\w*|pagell\w*)\b/.test(queryNorm)) {
       return null;
     }
@@ -1809,7 +2163,7 @@ function setConversationContextFromFaq(faq) {
     };
 
     if (faq.id === "DIRIGENZA") {
-        baseState.personName = "la Dirigente Scolastica **Jenny Pellitteri**";
+        baseState.personName = "la Dirigente Scolastica **Prof.ssa Genny Pellitteri**";
         baseState.isSchoolStaff = true;
     } else if (faq.id === "VICEPRESIDE_M") {
         baseState.personName = "il Collaboratore della Dirigente **Prof. Francesco Donato**";
@@ -1898,7 +2252,6 @@ function checkPrivacyContactRequest(cleanQuery) {
         return null;
     }
 
-    // Non bloccare domande sui numeri della scuola ("numero alunni", "numero classi", "quanti alunni")
     if (/\b(numero\s+(alunni|studenti|classi|delle\s+classi)|quanti\s+(alunni|studenti)|quante\s+classi|media\s+alunni)\b/.test(qNorm)) {
         return null;
     }
@@ -1921,12 +2274,12 @@ function checkPrivacyContactRequest(cleanQuery) {
         activeConversationState = {
             type: "faq",
             id: "DIRIGENZA",
-            label: "Dirigente Scolastica (Jenny Pellitteri)",
-            personName: "la Dirigente Scolastica **Jenny Pellitteri**",
+            label: "Dirigente Scolastica (Prof.ssa Genny Pellitteri)",
+            personName: "la Dirigente Scolastica **Prof.ssa Genny Pellitteri**",
             isSchoolStaff: true,
             detailUrl: null
         };
-        return buildStaffPrivacyResponse("la Dirigente Scolastica **Jenny Pellitteri**");
+        return buildStaffPrivacyResponse("la Dirigente Scolastica **Prof.ssa Genny Pellitteri**");
     }
 
     if (/\b(donato|francesco|il vicepreside|il vice preside)\b/.test(cleanQuery)) {
@@ -1993,7 +2346,7 @@ function gestisciFiloLogicoCoerente(cleanQuery) {
         }
         if (activeConversationState.id === "DIRIGENZA") {
             return (
-                "📅 Al momento non ho un modulo online diretto per fissare un appuntamento con la Dirigente Scolastica **Jenny Pellitteri**.<br><br>" +
+                "📅 Al momento non ho un modulo online diretto per fissare un appuntamento con la Dirigente Scolastica **Prof.ssa Genny Pellitteri**.<br><br>" +
                 "Puoi contattare la segreteria al <strong>+39 0571 20889</strong> oppure scrivere a <strong>FIIS00300C@istruzione.it</strong>."
             );
         }
@@ -2005,10 +2358,10 @@ function gestisciFiloLogicoCoerente(cleanQuery) {
             return `🔗 Ecco il riferimento diretto collegato a **${activeConversationState.label}**:<br><br>${activeConversationState.detailUrl}`;
         }
         if (activeConversationState.id === "DIRIGENZA") {
-            return "📍 L'ufficio di Presidenza della Dirigente Scolastica **Jenny Pellitteri** si trova presso la **Sede Centrale** in Viale Gramsci 7, Fucecchio (FI) — Tel. **+39 0571 20889**.";
+            return "📍 L'ufficio di Presidenza della Dirigente Scolastica **Prof.ssa Genny Pellitteri** si trova presso la **Sede Centrale** in Viale Gramsci 7, Fucecchio (FI) — Tel. **+39 0571 20889**.";
         }
         if (activeConversationState.id === "SEDI_ISTITUTO") {
-            return "📍 La **Sede Centrale** dell'IIS \"Arturo Checchi\" si trova in **Viale Gramsci 7 - 50054 Fucecchio (FI)** (Tel. **+39 0571 20889**).";
+            return "📍 Le sedi dell'IIS \"Arturo Checchi\" sono: **Sede Centrale** (Viale Gramsci, 7), **Sede Liceo** (Via Padre Checchi) e **Sede Moda** (Piazza Vittorio Veneto) — Tel. **+39 0571 20889**.";
         }
     }
 
@@ -2301,7 +2654,6 @@ function estraiTerminiDocumento(cleanQuery) {
 function searchSchoolDocumentsIndex(cleanQuery) {
     if (!Array.isArray(schoolDocuments) || schoolDocuments.length === 0) return [];
 
-    // Per richieste generali su MLOL Scuola / MediaLibrary usiamo la FAQ dedicata
     if (/\b(mlol|medialibrary|media\s*library)\b/.test(cleanQuery) && !/\b(pdf|scarica|scaricare|modulo|document\w*)\b/.test(cleanQuery)) {
         return [];
     }
@@ -2801,7 +3153,7 @@ function extractFormTitle(faq) {
 }
 
 function extractFormUrl(faq) {
-    const match = (faq.responses[0] || "").match(/(https?:\/\/[^\s]+)/);
+    const match = (faq.responses[0] || "").match(/(https?:\/\/[^\s<]+)/);
     return match ? match[1] : "#";
 }
 
@@ -2918,7 +3270,8 @@ function getFaqShortLabel(faq) {
         .replace(/\s+/g, " ")
         .trim();
 
-    if (faq.id === "DIRIGENZA") return "Dirigente Scolastica (Jenny Pellitteri)";
+    if (faq.id === "DIRIGENZA") return "Dirigente Scolastica (Prof.ssa Genny Pellitteri)";
+    if (faq.id === "REFERENTE_ONBOARDING") return "Referente Onboarding (Prof. Francesco Donato)";
     if (faq.id === "VICEPRESIDE_M") return "Il collaboratore della Dirigente / vicepreside (Prof. Francesco Donato)";
     if (faq.id === "VICEPRESIDE_F") return "La collaboratrice della Dirigente / vicepreside (Prof.ssa Nella Frediani)";
     if (faq.id === "COLLABORATORI_DIRIGENTE") return "Entrambi i collaboratori della Dirigente Scolastica";
@@ -2956,9 +3309,10 @@ function isM365ActivationIntent(cleanQuery) {
     const q = normalizeFormText(cleanQuery);
     if (/\b(mlol|medialibrary|media\s*library)\b/.test(q)) return false;
 
-    const hasActivationVerb = /\b(attivazione|attivazioni|attivare|attiva|attivo|creare|creazione|nuovo|nuove|nuovi|primo accesso|non ho ancora|non possiedo)\b/.test(q);
-    const hasAccountTarget = /\b(credenziali|account|microsoft|microsoft 365|microsoft365|m365|office|office 365|office365|teams|istitutochecchi)\b/.test(q);
-    return hasActivationVerb && hasAccountTarget;
+    const hasAccountTarget = /\b(credenziali|account|microsoft|microsoft 365|microsoft365|m365|office|office 365|office365|teams|outlook|istitutochecchi)\b/.test(q);
+    if (!hasAccountTarget) return false;
+
+    return /\b(attivazione|attivazioni|attivare|attiva|attivo|creare|creazione|nuov\w*|primo accesso|non ho ancora|non possiedo)\b/.test(q);
 }
 
 function isAffirmativeReply(cleanQuery) {
@@ -3228,7 +3582,7 @@ async function processUserQuery(query) {
         }
 
         if (selectedItem) {
-            activeTopicContext.awaitingChoice = false;
+            activeTopicContext = null;
 
             if (selectedItem.faqId) {
                 const foundFaq = appConfig.faqs.find(f => f.id === selectedItem.faqId);
@@ -3239,7 +3593,7 @@ async function processUserQuery(query) {
                 }
                 return;
             } else if (selectedItem.responses) {
-                rispondiBot(getFaqResponse(selectedItem));
+                rispondiBot(selectedItem.responses[0]);
                 return;
             }
         }
@@ -3268,6 +3622,13 @@ async function processUserQuery(query) {
             rispondiBot(sceltaMultiplaHtml);
             return;
         }
+    }
+
+    // 1A-BIS. NUOVI DOCENTI, PRESA DI SERVIZIO, SICUREZZA E GUIDE
+    const rispostaNuoviDocenti = gestisciNuoviDocentiESicurezza(cleanQuery);
+    if (rispostaNuoviDocenti) {
+        rispondiBot(rispostaNuoviDocenti);
+        return;
     }
 
     // 1B. GESTIONE PAROLE SINGOLE (CHIARIMENTO O RISPOSTA ONESTA)
