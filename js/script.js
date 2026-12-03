@@ -285,12 +285,21 @@ let appConfig = {
         "aiuto",
         "help",
         "cosa sai fare",
+        "cosa puoi fare",
+        "che cosa sai fare",
+        "che cosa puoi fare",
+        "a cosa servi",
+        "a cosa serve",
+        "che compiti hai",
+        "che funzione hai",
+        "perche esisti",
+        "perche sei qui",
         "istruzioni",
         "cos'e arturo",
         "chi e arturo"
       ],
       "responses": [
-        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Posso aiutarti a trovare moduli e documenti, darti informazioni sulla scuola e sugli indirizzi di studio, consultare le guide Argo (docenti, famiglie e alunni), cercare ricette di cucina, fare calcoli, conversioni, controllare il meteo, guardare l'orario di tutto il mondo e cercare parole nel dizionario!"
+        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Il mio compito è darti una mano ogni giorno con: moduli e documenti scolastici, indirizzi di studio, guide Argo (Docenti, Famiglie e Alunni), ricette di cucina, calcoli, conversioni di unità e valute, meteo, orario nel mondo e definizioni del dizionario!"
       ]
     },
     {
@@ -395,12 +404,98 @@ let appConfig = {
       "keywords": [
         "chi sei",
         "come ti chiami",
+        "como ti ciami",
+        "come ti ciami",
+        "como ti chiami",
         "presentati",
         "nome",
-        "ti chiami"
+        "ti chiami",
+        "come ti chiamano"
       ],
       "responses": [
         "👋 Mi chiamo **Arturo** e sono l'assistente digitale dell'IIS \"Arturo Checchi\" di Fucecchio!"
+      ]
+    },
+    {
+      "id": "COME_STAI",
+      "type": "personali",
+      "keywords": [
+        "come stai",
+        "come va",
+        "tutto bene",
+        "come te la passi",
+        "stai bene"
+      ],
+      "responses": [
+        "😊 Tutto alla grande, grazie! Processori a regime e zero bug in vista. Tu come stai?"
+      ]
+    },
+    {
+      "id": "ETA_NASCITA",
+      "type": "personali",
+      "keywords": [
+        "quanti anni hai",
+        "che eta hai",
+        "quando sei nato",
+        "quando nasci",
+        "compleanno"
+      ],
+      "responses": [
+        "🎂 Non ho un'età anagrafica come le persone: sono nato nel codice digitale per assistere la comunità dell'IIS \"Arturo Checchi\" e cresco ogni volta che viene aggiunto un nuovo aggiornamento!"
+      ]
+    },
+    {
+      "id": "EMOZIONI_CARATTERE",
+      "type": "personali",
+      "keywords": [
+        "sei intelligente",
+        "sei simpatico",
+        "sei bravo",
+        "ti arrabbi",
+        "hai paura",
+        "provi emozioni",
+        "hai sentimenti",
+        "sei felice",
+        "sei triste"
+      ],
+      "responses": [
+        "🤖 Cerco sempre di essere utile e simpatico a modo mio! Emozioni umane non ne ho, ma quando trovo subito la risposta giusta per te è una bella soddisfazione digitale."
+      ]
+    },
+    {
+      "id": "GUSTI_PREFERENZE",
+      "type": "personali",
+      "keywords": [
+        "colore preferito",
+        "che colore ti piace",
+        "sport preferito",
+        "che sport ti piace",
+        "film preferito",
+        "gioco preferito",
+        "che lingua parli",
+        "quali lingue parli"
+      ],
+      "responses": [
+        "🎨 Parlo volentieri l'italiano (e capisco tante sigle tecniche e scolastiche!), mentre come \"colore\" direi il blu elettrico dei circuiti e delle interfacce!"
+      ]
+    },
+    {
+      "id": "VITA_PERSONALE",
+      "type": "personali",
+      "keywords": [
+        "hai una famiglia",
+        "hai amici",
+        "sei sposato",
+        "hai un animale",
+        "hai un cane",
+        "hai un gatto",
+        "lavori nel weekend",
+        "vai in vacanza",
+        "ti stanchi",
+        "hai un corpo"
+      ],
+      "responses": [
+        "💻 Non ho un corpo fisico, né ferie o stanchezza: resto sempre pronto qui a darti una mano, anche nei weekend!"
       ]
     },
     {
@@ -968,6 +1063,149 @@ let lastResponseIndex = -1;
 let usedRandomIndices = {};
 
 // =========================================================================
+// MOTORE ANTIRIFUSI E RICONOSCIMENTO ERRORI DI BATTITURA
+// =========================================================================
+function correggiRefusiTesto(testoNorm) {
+  let out = ` ${testoNorm} `;
+
+  const sostituzioniParole = {
+    "como": "come",
+    "kome": "come",
+    "cme": "come",
+    "ciami": "chiami",
+    "ciamano": "chiamano",
+    "chiamo": "chiamo",
+    "cose": "cosa e",
+    "cos e": "cosa e",
+    "cosa e": "cosa e",
+    "kosa": "cosa",
+    "kosa puoi fare": "cosa puoi fare",
+    "cose puoi fare": "cosa puoi fare",
+    "cose sai fare": "cosa sai fare",
+    "cose servi": "a cosa servi",
+    "kome stai": "come stai",
+    "como stai": "come stai",
+    "cme stai": "come stai",
+    "tuto": "tutto",
+    "benee": "bene",
+    "grzie": "grazie",
+    "grazi": "grazie",
+    "prego": "prego",
+    "scusa": "scusa",
+    "scusi": "scusi",
+    "ki": "chi",
+    "ki sei": "chi sei",
+    "dove vivi": "dove vivi",
+    "dv vivi": "dove vivi",
+    "qanti": "quanti",
+    "quanti ani": "quanti anni",
+    "ani": "anni",
+    "eta": "eta",
+    "simaptico": "simpatico",
+    "simpatica": "simpatica",
+    "inteligente": "intelligente",
+    "arabi": "arrabbi",
+    "arrabi": "arrabbi",
+    "pauraa": "paura",
+    "coloree": "colore",
+    "linguaa": "lingua",
+    "famigliaa": "famiglia",
+    "amicii": "amici",
+    "vacanzaa": "vacanza",
+    "stanchi": "stanchi",
+    "corpo": "corpo"
+  };
+
+  Object.keys(sostituzioniParole)
+    .sort((a, b) => b.length - a.length)
+    .forEach(errato => {
+      const rx = new RegExp(`(^|\\s)${errato.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=\\s|$)`, "g");
+      out = out.replace(rx, `$1${sostituzioniParole[errato]}`);
+    });
+
+  // Normalizza varianti grafiche tipiche da tastiera rapida
+  out = out
+    .replace(/\bch([ie])/g, "c$1")
+    .replace(/\bciami\b/g, "chiami")
+    .replace(/([a-z])\1+/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  return out;
+}
+
+function distanzaLevenshtein(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+
+  const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+  for (let i = 0; i <= a.length; i++) dp[i][0] = i;
+  for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + cost
+      );
+    }
+  }
+  return dp[a.length][b.length];
+}
+
+function paroleSimili(w1, w2) {
+  if (w1 === w2) return true;
+  if (w1.length < 3 || w2.length < 3) return false;
+  const maxDist = Math.max(w1.length, w2.length) >= 6 ? 2 : 1;
+  return distanzaLevenshtein(w1, w2) <= maxDist;
+}
+
+function trovaFaqConTolleranzaErrori(cleanQuery) {
+  const corretta = correggiRefusiTesto(cleanQuery);
+  const candidatiTesti = Array.from(new Set([cleanQuery, corretta].filter(Boolean)));
+  const candidates = appConfig.faqs.filter(f => !f.id.startsWith("FORM_") && f.type !== "form" && f.id !== "MICROSOFT365");
+
+  let bestFaq = null;
+  let bestScore = 0;
+
+  for (const testo of candidatiTesti) {
+    const qTokens = testo.split(" ").filter(t => t.length >= 2);
+    if (qTokens.length === 0) continue;
+
+    for (const faq of candidates) {
+      for (const kw of (faq.keywords || [])) {
+        const kwClean = correggiRefusiTesto(normalizeBasic(kw));
+        if (!kwClean) continue;
+
+        const kwTokens = kwClean.split(" ").filter(t => t.length >= 2);
+        if (kwTokens.length === 0) continue;
+
+        let matchedCount = 0;
+        for (const kt of kwTokens) {
+          if (qTokens.some(qt => paroleSimili(qt, kt))) {
+            matchedCount++;
+          }
+        }
+
+        const coverageKw = matchedCount / kwTokens.length;
+        const coverageQ = matchedCount / qTokens.length;
+        const score = (coverageKw * 0.7) + (coverageQ * 0.3);
+
+        if (matchedCount === kwTokens.length && coverageKw >= 0.75 && score > bestScore) {
+          bestScore = score;
+          bestFaq = faq;
+        }
+      }
+    }
+  }
+
+  return bestScore >= 0.65 ? bestFaq : null;
+}
+
+// =========================================================================
 // INDIRIZZI DI STUDIO IIS "ARTURO CHECCHI" (SEPARATI DALL'INDIRIZZO CIVICO)
 // =========================================================================
 const indirizziStudioConfig = [
@@ -1036,7 +1274,6 @@ function isCivicAddressQuery(q) {
 function gestisciIndirizziStudio(cleanQuery) {
   const q = normalizeFormText(cleanQuery);
 
-  // Evita interferenze con moduli/form (es. "form piano lavoro liceo") o con l'indirizzo civico
   if (/\b(form|modulo|moduli|piano\s+di\s+lavoro|piano\s+lavoro|piano\s+annuale)\b/.test(q)) {
     return null;
   }
@@ -1044,7 +1281,6 @@ function gestisciIndirizziStudio(cleanQuery) {
     return null;
   }
 
-  // 1. Controlla se l'utente chiede informazioni su un singolo indirizzo specifico
   for (const ind of indirizziStudioConfig) {
     if (ind.matchPattern.test(q)) {
       activeConversationState = {
@@ -1064,7 +1300,6 @@ function gestisciIndirizziStudio(cleanQuery) {
     }
   }
 
-  // 2. Controlla se l'utente chiede l'elenco generale degli indirizzi di studio / cosa si studia
   const asksAllStudyTracks =
     /\b(indirizzi\s+di\s+studio|indirizzo\s+di\s+studio|indirizzi\s+scolastici|indirizzi\s+formativi|offerta\s+formativa|percorsi\s+di\s+studio|corsi\s+di\s+studio|cosa\s+si\s+studia|che\s+cosa\s+si\s+studia|cosa\s+si\s+puo\s+studiare|che\s+scuola\s+e|che\s+tipo\s+di\s+scuola|quali\s+scuole|specializzazioni|articolazioni)\b/.test(q) ||
     /\b(che|quali|quanti)\s+indirizzi\b/.test(q) ||
@@ -1098,12 +1333,10 @@ function gestisciParolaSingola(cleanQuery, rawQuery) {
   const parole = cleanQuery.split(" ").filter(Boolean);
   if (parole.length !== 1) return null;
 
-  const parola = parole[0];
+  const parola = correggiRefusiTesto(parole[0]);
 
-  // 1. Se è un numero, lascia gestire la selezione contestuale o l'avviso dedicato
   if (/^\d+$/.test(parola)) return null;
 
-  // 2. Comandi singoli espliciti e non ambigui già gestiti dai flussi dedicati
   const comandiEspliciti = [
     "aiuto", "help", "meteo", "ora", "form", "moduli", "modulistica",
     "barzelletta", "barzellette", "indovinello", "indovinelli",
@@ -1112,12 +1345,10 @@ function gestisciParolaSingola(cleanQuery, rawQuery) {
   ];
   if (comandiEspliciti.includes(parola)) return null;
 
-  // 3. Se è una voce presente nel dizionario interno di Arturo, è un'informazione certa che Arturo possiede
   if (appConfig.dictionary && appConfig.dictionary[parola]) {
     return appConfig.dictionary[parola];
   }
 
-  // 4. Parole singole ambigue legate alle funzioni reali di Arturo: chiedi chiarimento prima di rispondere
   const ambigueSingole = {
     "compiti": "🤔 Con <strong>\"compiti\"</strong> cosa intendi? Posso aiutarti con la <strong>guida Argo</strong> (specificando se sei Docente, Famiglia o Alunno) oppure cercare una definizione nel dizionario.",
     "compito": "🤔 Con <strong>\"compito\"</strong> cosa intendi? Posso aiutarti con la <strong>guida Argo</strong> (specificando se sei Docente, Famiglia o Alunno) oppure cercare una definizione nel dizionario.",
@@ -1143,7 +1374,6 @@ function gestisciParolaSingola(cleanQuery, rawQuery) {
     return `${ambigueSingole[parola]}<br><br>Scrivimi pure la richiesta in modo più completo.`;
   }
 
-  // 5. Se Arturo non ha un riscontro certo sulla parola singola, non tira a indovinare
   const testoUtente = (rawQuery || parola).replace(/</g, "&lt;").replace(/>/g, "&gt;");
   return (
     `🤖 Al momento non sono in grado di rispondere alla richiesta <strong>"${testoUtente}"</strong>, perché non ho un riscontro certo su ciò che stai cercando, ma conto di poterlo fare presto con i prossimi aggiornamenti.<br><br>` +
@@ -1153,7 +1383,6 @@ function gestisciParolaSingola(cleanQuery, rawQuery) {
 
 // =========================================================================
 // API INTERNA DI GUIDE ARGO (DOCENTI, FAMIGLIE, ALUNNI - NO PERSONALE)
-// Risposta diretta alla domanda (inclusi accesso e ripristino password) + link di approfondimento
 // =========================================================================
 const argoGuideApi = {
   awaitingRole: false,
@@ -2603,26 +2832,25 @@ function checkAmbiguousConcept(cleanQuery) {
 
 function findNonFormFaqMatches(cleanQuery) {
     const nonFormFaqs = appConfig.faqs.filter(f => !f.id.startsWith("FORM_") && f.type !== "form" && f.id !== "MICROSOFT365");
+    const corretta = correggiRefusiTesto(cleanQuery);
+    const variantiQuery = Array.from(new Set([cleanQuery, corretta].filter(Boolean)));
+
     let exactMatches = [];
     let partialMatches = [];
 
     const stopWords = new Set(["chi", "che", "cosa", "come", "dove", "quando", "quale", "quali", "quanti", "quante", "sono", "sei", "del", "della", "dello", "dei", "degli", "delle", "per", "con", "tra", "fra", "uno", "una", "gli", "loro", "mio", "mia", "tuo", "tua", "suo", "sua", "chiama", "chiamano", "chiami", "cerca", "cerco", "sapere", "vorrei", "puoi", "dirmi", "dimmi", "informazioni", "info", "sulla", "sullo", "sul", "sui", "sugli", "sulle", "al", "allo", "alla", "ai", "agli", "alle", "nel", "nella", "nello", "nei", "negli", "nelle", "istituto", "scuola", "checchi", "indirizzo", "indirizzi"]);
 
-    const queryTokens = normalizeFormText(cleanQuery)
-        .split(" ")
-        .filter(w => w.length > 2 && !stopWords.has(w));
-
     for (let faq of nonFormFaqs) {
         let matchedExact = false;
 
         for (let kw of faq.keywords) {
-            const kwClean = normalizeBasic(kw);
+            const kwClean = correggiRefusiTesto(normalizeBasic(kw));
             if (!kwClean) continue;
 
             const escapedKw = kwClean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
             const wordBoundaryRegex = new RegExp(`(^|\\s|')${escapedKw}($|\\s|[.,!?'])`);
 
-            if (cleanQuery === kwClean || wordBoundaryRegex.test(cleanQuery)) {
+            if (variantiQuery.some(vq => vq === kwClean || wordBoundaryRegex.test(vq))) {
                 matchedExact = true;
                 break;
             }
@@ -2632,6 +2860,10 @@ function findNonFormFaqMatches(cleanQuery) {
             exactMatches.push(faq);
             continue;
         }
+
+        const queryTokens = normalizeFormText(corretta)
+            .split(" ")
+            .filter(w => w.length > 2 && !stopWords.has(w));
 
         if (queryTokens.length > 0) {
             const faqPool = normalizeFormText(faq.keywords.join(" "));
@@ -2676,18 +2908,12 @@ async function processUserQuery(query) {
         clearConversationMemory();
     }
 
-    // =====================================================================
-    // CONTROLLO PRIORITARIO PRIVACY SU CONTATTI PERSONALI (ALUNNI & PERSONALE)
-    // =====================================================================
     const privacyWarning = checkPrivacyContactRequest(cleanQuery);
     if (privacyWarning) {
         rispondiBot(privacyWarning);
         return;
     }
 
-    // =====================================================================
-    // FLUSSO GUIDATO ATTIVAZIONE / RIPRISTINO CREDENZIALI MICROSOFT 365
-    // =====================================================================
     if (m365ActivationFlowState === "awaiting_new_hire") {
         if (isAffirmativeReply(cleanQuery)) {
             m365ActivationFlowState = null;
@@ -2741,9 +2967,6 @@ async function processUserQuery(query) {
         return;
     }
 
-    // =====================================================================
-    // CONTINUITÀ DEL FILO LOGICO PER PRENOTAZIONE COLLABORATORI / VICEPRESIDI
-    // =====================================================================
     const bookingFaq = appConfig.faqs.find(f => f.id === "FORM_PRENOTAZIONE_COLLABORATORI");
     const lastWasCollaboratori = lastMatchedFaq && ["COLLABORATORI_DIRIGENTE", "VICEPRESIDE_M", "VICEPRESIDE_F"].includes(lastMatchedFaq.id);
 
@@ -2759,18 +2982,12 @@ async function processUserQuery(query) {
         return;
     }
 
-    // =====================================================================
-    // CONTINUITÀ COERENTE SOLO CON AGGANCIO ESPLICITO
-    // =====================================================================
     const rispostaFiloLogico = gestisciFiloLogicoCoerente(cleanQuery);
     if (rispostaFiloLogico) {
         rispondiBot(rispostaFiloLogico);
         return;
     }
 
-    // =====================================================================
-    // MEMORIA CONTESTUALE ("ancora", "un'altra", "un altro", "di nuovo")
-    // =====================================================================
     const comandiAncora = ["ancora", "un'altra", "un altra", "un altro", "altra", "altro", "di nuovo", "raccontane un'altra", "dimmene un'altra", "dimmene un altro"];
     if (comandiAncora.includes(cleanQuery)) {
         if (lastMatchedFaq && lastMatchedFaq.responses && lastMatchedFaq.responses.length > 1) {
@@ -2782,9 +2999,6 @@ async function processUserQuery(query) {
         }
     }
 
-    // =====================================================================
-    // 0. GESTIONE SCELTA SU DISAMBIGUAZIONE IN CORSO
-    // =====================================================================
     if (activeTopicContext && activeTopicContext.candidates && activeTopicContext.candidates.length > 0) {
         const negazioni = ["no", "nessuno", "nessuna", "tutt altro", "non e questo", "non e quello", "nessuna di queste"];
         if (negazioni.some(neg => cleanQuery === neg || cleanQuery.startsWith(neg + " "))) {
@@ -2822,9 +3036,6 @@ async function processUserQuery(query) {
         return;
     }
 
-    // =====================================================================
-    // 1. GESTIONE RISPOSTA DOPO ELENCO COMPLETO DEI FORM
-    // =====================================================================
     if (waitingForFormSelection) {
         waitingForFormSelection = false;
         const termWithoutPrefix = cleanQuery.replace(/^(form|modulo|moduli)\s+/, "").trim();
@@ -2846,9 +3057,7 @@ async function processUserQuery(query) {
         }
     }
 
-    // =====================================================================
     // 1B. GESTIONE PAROLE SINGOLE (CHIARIMENTO O RISPOSTA ONESTA)
-    // =====================================================================
     if (!argoGuideApi.awaitingRole) {
         const rispostaParolaSingola = gestisciParolaSingola(cleanQuery, query);
         if (rispostaParolaSingola) {
@@ -2857,27 +3066,21 @@ async function processUserQuery(query) {
         }
     }
 
-    // =====================================================================
-    // 1C. INDIRIZZI DI STUDIO (SEPARATI DALL'INDIRIZZO CIVICO)
-    // =====================================================================
+    // 1C. INDIRIZZI DI STUDIO
     const rispostaIndirizziStudio = gestisciIndirizziStudio(cleanQuery);
     if (rispostaIndirizziStudio) {
         rispondiBot(rispostaIndirizziStudio);
         return;
     }
 
-    // =====================================================================
-    // 1D. API INTERNA GUIDE ARGO (DOCENTI, FAMIGLIE, ALUNNI)
-    // =====================================================================
+    // 1D. API INTERNA GUIDE ARGO
     const rispostaGuidaArgo = argoGuideApi.handleQuery(cleanQuery);
     if (rispostaGuidaArgo) {
         rispondiBot(rispostaGuidaArgo);
         return;
     }
 
-    // =====================================================================
     // 2. RICERCA DIRETTA NEI MODULI DI ARTURO
-    // =====================================================================
     const richiesteGenericheModuli = [
         "moduli", "i moduli", "modulistica", "la modulistica",
         "lista moduli", "elenco moduli", "tutti i moduli", "documenti", "documento"
@@ -2925,9 +3128,7 @@ async function processUserQuery(query) {
         }
     }
 
-    // =====================================================================
-    // 3. API RICETTE, OROLOGIO MONDO & LOCALE, METEO, CONVERSIONI, DIZIONARIO E CALCOLI
-    // =====================================================================
+    // 3. RICETTE, ORARIO MONDO, METEO, CONVERSIONI, DIZIONARIO E CALCOLI
     const rispostaRicetta = await gestisciRicetta(cleanQuery);
     if (rispostaRicetta) {
         rispondiBot(rispostaRicetta);
@@ -2995,7 +3196,7 @@ async function processUserQuery(query) {
         return;
     }
 
-    // ==================== CALCOLI MATEMATICI ====================
+    // CALCOLI MATEMATICI
     if (cleanQuery.includes("radice quadrata") || cleanQuery.includes("radice")) {
         let num = parseFloat(cleanQuery.replace(",", ".").replace(/[^0-9.]/g, ""));
         if (!isNaN(num)) {
@@ -3029,11 +3230,8 @@ async function processUserQuery(query) {
             // Prosegue con la normale ricerca
         }
     }
-    // ======================================================================
 
-    // =====================================================================
     // 4. TITOLO FORM SCRITTO SENZA ANTEPORRE LA PAROLA "FORM"
-    // =====================================================================
     const matchedFormWithoutPrefix = findFormTitleWithoutPrefix(cleanQuery);
     if (matchedFormWithoutPrefix) {
         rispondiBot(
@@ -3042,9 +3240,7 @@ async function processUserQuery(query) {
         return;
     }
 
-    // =====================================================================
-    // 5. RICERCA FAQ NON-FORM
-    // =====================================================================
+    // 5. RICERCA FAQ NON-FORM (ESATTA, PARZIALE E CON TOLLERANZA ERRORI DI BATTITURA)
     const { exactMatches, partialMatches } = findNonFormFaqMatches(cleanQuery);
 
     if (exactMatches.length === 1) {
@@ -3059,6 +3255,12 @@ async function processUserQuery(query) {
             topicLabel: cleanQuery
         };
         rispondiBot(buildClarificationPrompt(exactMatches));
+        return;
+    }
+
+    const fuzzyFaq = trovaFaqConTolleranzaErrori(cleanQuery);
+    if (fuzzyFaq) {
+        rispondiBot(getFaqResponse(fuzzyFaq));
         return;
     }
 
@@ -3099,7 +3301,6 @@ async function processUserQuery(query) {
         return;
     }
 
-    // Risposta predefinita quando Arturo non ha la risposta
     rispondiNonConosco();
 }
 
