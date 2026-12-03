@@ -1024,7 +1024,7 @@ const schoolDocuments = [
     "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/08/Procedura-compilazione-e-invio-presa-di-servizio-A.S.-2026-27.pdf"
   },
   {
-    "title": "Relazione Finale Formazione Base Neoassunto (Sicurezza)",
+    "title": "Relazione Finale Formazione Base Sicurezza",
     "category": "Salute e sicurezza",
     "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/10/1-Relazione.-F.BASE-NEOASSUNTO.doc"
   },
@@ -1288,7 +1288,8 @@ let lastResponseIndex = -1;
 let usedRandomIndices = {};
 
 // =========================================================================
-// PERCORSO NUOVI DOCENTI, PRESA DI SERVIZIO, SICUREZZA E GUIDE (PRECISIONE + CHIEDI PRIMA)
+// PERCORSO NUOVI DOCENTI / NEOASSUNTI, PRESA DI SERVIZIO, SICUREZZA E GUIDE
+// REGOLA PRINCIPALE: SE NON È UNIVOCO, CHIEDE PRIMA E NON AZZARDA MAI
 // =========================================================================
 
 const SICUREZZA_MODULI_BASE = [
@@ -1313,13 +1314,21 @@ function buildSicurezzaModuliHtml() {
   return html;
 }
 
+function isGenericNewHireQuery(q) {
+  const genericPatterns = [
+    /\b(neo\s*assunt\w*|neoassunt\w*|neo\s*immess\w*|neoimmess\w*|nuov\w*\s+assunt\w*|nuov\w*\s+docent\w*|nuov\w*\s+insegnant\w*|nuov\w*\s+ata|nuov\w*\s+personale|nuov\w*\s+arriv\w*|appena\s+assunt\w*|appena\s+arrivat\w*|primo\s+giorno\s+di\s+scuola|primo\s+giorno\s+al\s+checchi|cosa\s+devo\s+fare\s+appena\s+arrivat\w*|cosa\s+fare\s+appena\s+arrivat\w*|percorso\s+nuovi\s+docenti|accoglienz\w*|onboarding|benvenuti\s+al\s+checchi)\b/
+  ];
+  return genericPatterns.some(rx => rx.test(q));
+}
+
 function gestisciNuoviDocentiESicurezza(cleanQuery) {
   const q = normalizeFormText(cleanQuery);
 
-  // 1. Risposte mirate su PRESA DI SERVIZIO
-  const mentionsPresaServizio = /\b(presa\s+di\s+servizio|presadiservizio)\b/.test(q);
+  // 1. PRESA DI SERVIZIO (variazioni naturali: presa di servizio, prendere servizio, assunzione in servizio)
+  const mentionsPresaServizio = /\b(presa\s+di\s+servizio|presa\s+servizio|presadiservizio|prender\w*\s+servizio|assunzione\s+in\s+servizio|prendo\s+servizio)\b/.test(q);
   if (mentionsPresaServizio) {
-    if (/\b(oggetto|mail|email|posta|indirizzo|dove\s+inviar\w*|a\s+chi\s+inviar\w*|trasmetter\w*|chiavetta|usb|cartace\w*|a\s+mano)\b/.test(q)) {
+    // Domande specifiche su invio, oggetto mail, formato digitale o chiavetta USB
+    if (/\b(oggetto|mail|email|posta|indirizzo|dove\s+inviar\w*|a\s+chi\s+inviar\w*|come\s+inviar\w*|trasmetter\w*|chiavetta|usb|cartace\w*|a\s+mano|editabil\w*\s+come)\b/.test(q)) {
       return (
         `📧 <strong>Invio Presa di Servizio (A.S. 2026/27):</strong><br><br>` +
         `• <strong>Email:</strong> <strong>fiis00300c@istruzione.it</strong><br>` +
@@ -1329,7 +1338,8 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
       );
     }
 
-    if (/\b(allegat\w*|document\w*|carta\s+d\s+identita|codice\s+fiscale|tessera\s+sanitaria|titol\w*|cfu|individuazion\w*|ambito\s+territoriale)\b/.test(q)) {
+    // Domande specifiche sugli allegati richiesti
+    if (/\b(allegat\w*|document\w*\s+da\s+allegar\w*|cosa\s+allegar\w*|che\s+document\w*\s+servono|carta\s+d\s+identita|codice\s+fiscale|tessera\s+sanitaria|titol\w*|cfu|individuazion\w*|ambito\s+territoriale)\b/.test(q)) {
       return (
         `📎 <strong>Documenti da allegare alla Presa di Servizio:</strong><br><br>` +
         `• Copia della carta d'identità<br>` +
@@ -1342,7 +1352,8 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
       );
     }
 
-    if (/\b(modul\w*|editabil\w*|scaric\w*)\b/.test(q) && !/\b(procedur\w*|invio|allegat\w*)\b/.test(q)) {
+    // Domanda specifica solo sul download del modulo
+    if (/\b(scaric\w*|modul\w*\s+pdf|editabil\w*)\b/.test(q) && !/\b(procedur\w*|invio|allegat\w*)\b/.test(q)) {
       return (
         `📄 <strong>Modulo di Presa di Servizio (PDF editabile):</strong><br><br>` +
         `👉 <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/presa-di-servizio-1-1.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Scarica il modulo di presa di servizio</a><br>` +
@@ -1350,11 +1361,12 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
       );
     }
 
-    // Richiesta generica su "presa di servizio": chiedi prima cosa serve
+    // Richiesta generica su "presa di servizio": CHIEDI PRIMA cosa serve con precisione
     activeTopicContext = {
       candidates: [
         {
           label: "Procedura, allegati e invio (email, oggetto e chiavetta USB)",
+          matchWords: ["procedura", "allegati", "invio", "email", "mail", "oggetto", "chiavetta", "usb", "1"],
           responses: [
             `📄 <strong>Presa di Servizio — Procedura e Invio (A.S. 2026/27):</strong><br><br>` +
             `Il modulo PDF editabile va compilato <strong>in formato digitale</strong> (no moduli cartacei o compilati a mano) e inviato a <strong>fiis00300c@istruzione.it</strong> con oggetto:<br>` +
@@ -1366,6 +1378,7 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
         },
         {
           label: "Scaricare il modulo PDF editabile e la procedura PDF",
+          matchWords: ["scaricare", "modulo", "pdf", "editabile", "2"],
           responses: [
             `📄 <strong>Download Presa di Servizio:</strong><br><br>` +
             `• <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/presa-di-servizio-1-1.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Modulo di presa di servizio (PDF editabile)</a><br>` +
@@ -1374,6 +1387,7 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
         },
         {
           label: "Attivazione credenziali Microsoft 365 dopo la presa di servizio",
+          matchWords: ["microsoft", "365", "m365", "credenziali", "account", "teams", "outlook", "3"],
           faqId: "FORM_ATTIVAZIONE_M365"
         }
       ],
@@ -1382,18 +1396,19 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
     };
 
     return (
-      `📄 Per la <strong>Presa di Servizio</strong> cosa ti serve in particolare?<br><br>` +
+      `📄 Per la <strong>Presa di Servizio</strong> cosa ti serve con precisione?<br><br>` +
       `<strong>1.</strong> Procedura, allegati e modalità di invio (email, oggetto e chiavetta USB)<br>` +
       `<strong>2.</strong> Scaricare il modulo PDF editabile e la procedura PDF<br>` +
       `<strong>3.</strong> Attivare le credenziali Microsoft 365 dopo la presa di servizio<br><br>` +
-      `Scrivimi il numero o dimmi cosa cerchi.`
+      `Scrivimi il numero oppure precisa cosa stai cercando.`
     );
   }
 
-  // 2. Risposte mirate su SALUTE E SICUREZZA SUL LAVORO
-  const mentionsSicurezza = /\b(sicurezza\s+sul\s+lavoro|salute\s+e\s+sicurezza|formazione\s+sicurezza|formazione\s+generale|relazione\s+finale|neoassunto|moduli\s+sicurezza|ore\s+sicurezza|durata\s+sicurezza|piano\s+di\s+emergenza|piano\s+emergenza|primo\s+soccorso|evacuazion\w*|infortun\w*|maternit\w*|prepost\w*|rspp|aspp|rls)\b/.test(q);
+  // 2. SALUTE E SICUREZZA SUL LAVORO (variazioni naturali)
+  const mentionsSicurezza = /\b(sicurezza\s+sul\s+lavoro|salute\s+e\s+sicurezza|corso\s+sicurezza|formazione\s+sicurezza|formazione\s+generale|formazione\s+base|relazione\s+finale|relazione\s+sicurezza|moduli\s+sicurezza|ore\s+sicurezza|durata\s+sicurezza|piano\s+di\s+emergenza|piano\s+emergenza|primo\s+soccorso|evacuazion\w*|infortun\w*|maternit\w*|prepost\w*|rspp|aspp|rls)\b/.test(q) || /^sicurezza$/.test(q);
   if (mentionsSicurezza) {
-    if (/\b(relazione\s+finale|inviar\w*|indirizzo|email|mail|stefano|rod)\b/.test(q) && !/\b(moduli|durata|ore|emergenza|primo\s+soccorso)\b/.test(q)) {
+    // Domanda specifica su Relazione Finale
+    if (/\b(relazione\s+finale|relazione\s+sicurezza|dove\s+inviar\w*|a\s+chi\s+inviar\w*|indirizzo|email|mail|stefano|rod)\b/.test(q) && !/\b(moduli|durata|ore|emergenza|primo\s+soccorso)\b/.test(q)) {
       return (
         `📝 <strong>Relazione Finale — Corso Formazione Base Sicurezza:</strong><br><br>` +
         `Dopo aver consultato la documentazione del Corso di Formazione Base, compila e sottoscrivi la <strong>Relazione Finale</strong> (<a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/10/1-Relazione.-F.BASE-NEOASSUNTO.doc" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Scarica .DOC</a>) e inviala a:<br>` +
@@ -1403,6 +1418,7 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
       );
     }
 
+    // Domanda specifica sulle ore / durate
     if (/\b(durat\w*|quante\s+ore|ore)\b/.test(q)) {
       return (
         `⏱️ <strong>Principali durate dei percorsi formativi (Salute e Sicurezza):</strong><br><br>` +
@@ -1415,10 +1431,12 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
       );
     }
 
+    // Domanda specifica sui 10 moduli PDF
     if (/\b(modul\w*|10\s+moduli|corso\s+base|formazione\s+base)\b/.test(q)) {
       return buildSicurezzaModuliHtml();
     }
 
+    // Domanda specifica su emergenza, primo soccorso, evacuazione, infortuni o maternità
     if (/\b(piano\s+di\s+emergenza|piano\s+emergenza|emergenz\w*|primo\s+soccorso|evacuazion\w*|infortun\w*|maternit\w*|prevenzion\w*)\b/.test(q)) {
       return (
         `🚑 <strong>Informazioni di sicurezza dell'Istituto:</strong><br><br>` +
@@ -1427,17 +1445,19 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
       );
     }
 
-    // Richiesta generica su sicurezza: chiedi prima cosa serve
+    // Richiesta generica su "sicurezza": CHIEDI PRIMA cosa serve con precisione
     activeTopicContext = {
       candidates: [
         {
           label: "Corso Formazione Base (10 moduli PDF) e Relazione Finale",
+          matchWords: ["corso", "base", "moduli", "relazione", "finale", "1"],
           responses: [
             buildSicurezzaModuliHtml()
           ]
         },
         {
           label: "Durate dei percorsi formativi (ore)",
+          matchWords: ["durata", "durate", "ore", "quante", "2"],
           responses: [
             `⏱️ <strong>Principali durate dei percorsi formativi (Salute e Sicurezza):</strong><br><br>` +
             `• <strong>Formazione Generale:</strong> 4 ore<br>` +
@@ -1450,6 +1470,7 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
         },
         {
           label: "Attestati già posseduti e aggiornamenti",
+          matchWords: ["attestati", "attestato", "aggiornamenti", "aggiornamento", "3"],
           responses: [
             `🔄 <strong>Formazione già posseduta e aggiornamenti:</strong><br><br>` +
             `Se possiedi già attestati relativi a corsi di formazione o aggiornamento, rendili disponibili all'Istituto per le opportune verifiche (Formazione Generale, Formazione Specifica, Aggiornamento Lavoratori, Preposti, Dirigenti, Primo Soccorso, RLS, ASPP, RSPP).<br><br>` +
@@ -1458,6 +1479,7 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
         },
         {
           label: "Piani di emergenza, primo soccorso, evacuazione, infortuni e maternità",
+          matchWords: ["emergenza", "soccorso", "evacuazione", "infortuni", "maternita", "4"],
           responses: [
             `🚑 <strong>Informazioni di sicurezza dell'Istituto:</strong><br><br>` +
             `• Piano di Emergenza<br>` +
@@ -1475,17 +1497,17 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
     };
 
     return (
-      `🦺 Per <strong>Salute e Sicurezza sul Lavoro</strong> cosa ti serve?<br><br>` +
+      `🦺 Per <strong>Salute e Sicurezza sul Lavoro</strong> cosa ti serve con precisione?<br><br>` +
       `<strong>1.</strong> Corso Formazione Base (10 moduli PDF) e Relazione Finale<br>` +
       `<strong>2.</strong> Durate dei percorsi formativi (ore)<br>` +
       `<strong>3.</strong> Attestati già posseduti e aggiornamenti<br>` +
       `<strong>4.</strong> Piani di emergenza, primo soccorso, evacuazione, infortuni e maternità<br><br>` +
-      `Scrivimi il numero o specifica la tua richiesta.`
+      `Scrivimi il numero oppure precisa cosa stai cercando.`
     );
   }
 
-  // 3. Risposte mirate su GUIDE E RISORSE (Prime informazioni, Checklist, Vademecum)
-  const mentionsGuideDocenti = /\b(prime\s+informazioni|checklist\s+docenti|check\s+list\s+docenti|vademecum|guide\s+e\s+risorse|guida\s+docenti)\b/.test(q);
+  // 3. GUIDE E RISORSE (Prime informazioni, Checklist, Vademecum)
+  const mentionsGuideDocenti = /\b(prime\s+informazioni|checklist\s+docenti|check\s+list\s+docenti|vademecum|guide\s+e\s+risorse|guida\s+docenti|guide\s+docenti)\b/.test(q);
   if (mentionsGuideDocenti) {
     if (/\b(prime\s+informazioni)\b/.test(q) && !/\b(checklist|check\s+list|vademecum)\b/.test(q)) {
       return (
@@ -1518,13 +1540,13 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
     );
   }
 
-  // 4. Richiesta generica su NUOVI DOCENTI / ACCOGLIENZA / ONBOARDING: chiedi prima su quale aspetto procedere
-  const mentionsNuoviDocenti = /\b(nuov\w*\s+docent\w*|nuov\w*\s+insegnant\w*|accoglienz\w*|onboarding|benvenuti\s+al\s+checchi)\b/.test(q);
-  if (mentionsNuoviDocenti) {
+  // 4. RICHIESTA AMPIA / GENERICA SU NUOVI DOCENTI O NEOASSUNTI: CHIEDI PRIMA COSA SERVE CON PRECISIONE
+  if (isGenericNewHireQuery(q)) {
     activeTopicContext = {
       candidates: [
         {
           label: "Presa di servizio e modulistica",
+          matchWords: ["presa", "servizio", "modulistica", "1"],
           responses: [
             `📄 <strong>Presa di Servizio (A.S. 2026/27):</strong><br><br>` +
             `Compila il modulo PDF editabile in formato digitale e invialo a <strong>fiis00300c@istruzione.it</strong> con oggetto <strong>COGNOME NOME - Presa di servizio DOCENTE/ATA A.S. 2026/27</strong> (oppure presentati con i file su <strong>chiavetta USB</strong> il giorno della presa di servizio).<br><br>` +
@@ -1534,10 +1556,12 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
         },
         {
           label: "Attivazione account Microsoft 365 / Teams / Outlook",
+          matchWords: ["microsoft", "365", "m365", "teams", "outlook", "credenziali", "account", "2"],
           faqId: "FORM_ATTIVAZIONE_M365"
         },
         {
           label: "Salute e sicurezza sul lavoro (formazione base e relazione finale)",
+          matchWords: ["sicurezza", "salute", "formazione", "relazione", "3"],
           responses: [
             `🦺 <strong>Salute e Sicurezza sul Lavoro:</strong><br><br>` +
             `Durante la presa di servizio viene verificata la posizione formativa. Se non possiedi la Formazione Generale, puoi consultare i 10 moduli del Corso di Formazione Base, compilare la Relazione Finale (.DOC) e inviarla a <strong>fiis00300c@istruzione.it</strong> e <strong>ingstefano.rod@virgilio.it</strong>.<br><br>` +
@@ -1546,6 +1570,7 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
         },
         {
           label: "Guide e risorse (Prime Informazioni, Checklist, Vademecum)",
+          matchWords: ["guide", "risorse", "prime", "informazioni", "checklist", "vademecum", "4"],
           responses: [
             `📖 <strong>Guide e Risorse (a.s. 2026-27):</strong><br><br>` +
             `• <a href="https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Prime-informazioni-per-i-docenti-a.s.-26-27.pdf" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Prime Informazioni (PDF)</a><br>` +
@@ -1556,6 +1581,7 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
         },
         {
           label: "Sedi dell'Istituto e Referente Onboarding (Prof. Francesco Donato)",
+          matchWords: ["sedi", "sede", "referente", "onboarding", "donato", "5"],
           responses: [
             `🏫 <strong>Sedi e Referente Onboarding:</strong><br><br>` +
             `• <strong>Referente Onboarding:</strong> <strong>Prof. Francesco Donato</strong><br>` +
@@ -1567,17 +1593,17 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
         }
       ],
       awaitingChoice: true,
-      topicLabel: "Nuovi docenti"
+      topicLabel: "Nuovo personale / Neoassunti"
     };
 
     return (
-      `🎓 Benvenuto all'<strong>IIS "Arturo Checchi"</strong>! Dimmi su quale punto vuoi concentrarti:<br><br>` +
+      `🎓 Benvenuto all'<strong>IIS "Arturo Checchi"</strong>! Per darti subito l'informazione giusta, dimmi cosa stai cercando con precisione:<br><br>` +
       `<strong>1.</strong> Presa di servizio e modulistica<br>` +
       `<strong>2.</strong> Attivazione account Microsoft 365 / Teams / Outlook<br>` +
       `<strong>3.</strong> Salute e sicurezza sul lavoro (formazione base e relazione finale)<br>` +
       `<strong>4.</strong> Guide e risorse (Prime Informazioni, Checklist, Vademecum)<br>` +
       `<strong>5.</strong> Sedi dell'Istituto e Referente Onboarding (Prof. Francesco Donato)<br><br>` +
-      `Scrivimi il numero o il tema che ti interessa.`
+      `Scrivimi il numero oppure precisa cosa ti serve.`
     );
   }
 
@@ -1641,7 +1667,18 @@ function correggiRefusiTesto(testoNorm) {
     "orientamentoo": "orientamento",
     "medialibrari": "medialibrary",
     "medialibray": "medialibrary",
-    "bibloteca": "biblioteca"
+    "bibloteca": "biblioteca",
+    "neoassunto": "neo assunto",
+    "neoassunta": "neo assunta",
+    "neoassunti": "neo assunti",
+    "neoassunte": "neo assunte",
+    "neoimmesso": "neo immesso",
+    "neoimmessa": "neo immessa",
+    "neoimmessi": "neo immessi",
+    "neoimmesse": "neo immesse",
+    "vademecum": "vademecum",
+    "cecklist": "checklist",
+    "cheklist": "checklist"
   };
 
   Object.keys(sostituzioniParole)
@@ -1903,7 +1940,8 @@ function gestisciParolaSingola(cleanQuery, rawQuery) {
     "liceo": "🤔 Riguardo al <strong>Liceo</strong>, cerchi informazioni sugli <strong>indirizzi liceali</strong> (Scientifico, Scienze Applicate, Linguistico, Sportivo) oppure il <strong>Form Piano di Lavoro</strong>?",
     "moda": "🤔 Riguardo a <strong>Moda</strong>, cerchi informazioni sull'indirizzo <strong>Sistema moda articolazione calzaturiero</strong> oppure sul <strong>modulo credenziali M365</strong>?",
     "vademecum": "📖 Cerchi il <strong>Vademecum Docenti (a.s. 2026-27)</strong>? Scrivimi <em>\"vademecum docenti\"</em> per scaricarlo.",
-    "onboarding": "🎓 Cerchi informazioni sul percorso per i <strong>nuovi docenti</strong> o sul <strong>Referente Onboarding</strong> (Prof. Francesco Donato)? Scrivimi ad esempio <em>\"nuovi docenti\"</em>."
+    "checklist": "✅ Cerchi la <strong>Checklist Docenti (a.s. 2026-27)</strong>? Scrivimi <em>\"checklist docenti\"</em> per scaricarla.",
+    "relazione": "🤔 Con <strong>\"relazione\"</strong> a quale documento ti riferisci? Ad esempio la <strong>Relazione Finale Sicurezza</strong> oppure le <strong>relazioni attività aggiuntive / progetti ATA</strong>?"
   };
 
   if (ambigueSingole[parola]) {
@@ -2654,7 +2692,14 @@ function estraiTerminiDocumento(cleanQuery) {
 function searchSchoolDocumentsIndex(cleanQuery) {
     if (!Array.isArray(schoolDocuments) || schoolDocuments.length === 0) return [];
 
-    if (/\b(mlol|medialibrary|media\s*library)\b/.test(cleanQuery) && !/\b(pdf|scarica|scaricare|modulo|document\w*)\b/.test(cleanQuery)) {
+    const qNorm = normalizeFormText(cleanQuery);
+
+    if (/\b(mlol|medialibrary|media\s*library)\b/.test(qNorm) && !/\b(pdf|scarica|scaricare|modulo|document\w*)\b/.test(qNorm)) {
+        return [];
+    }
+
+    // Non azzardare mai un singolo documento PDF su query generiche/ambigue di profilo o stato
+    if (isGenericNewHireQuery(qNorm) || /\b(neo\s*assunt\w*|neoassunt\w*|neo\s*immess\w*|neoimmess\w*|nuov\w*\s+assunt\w*|nuov\w*\s+docent\w*|nuov\w*\s+insegnant\w*|nuov\w*\s+ata)\b/.test(qNorm)) {
         return [];
     }
 
@@ -3624,7 +3669,7 @@ async function processUserQuery(query) {
         }
     }
 
-    // 1A-BIS. NUOVI DOCENTI, PRESA DI SERVIZIO, SICUREZZA E GUIDE
+    // 1A-BIS. NUOVI DOCENTI / NEOASSUNTI, PRESA DI SERVIZIO, SICUREZZA E GUIDE
     const rispostaNuoviDocenti = gestisciNuoviDocentiESicurezza(cleanQuery);
     if (rispostaNuoviDocenti) {
         rispondiBot(rispostaNuoviDocenti);
