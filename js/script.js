@@ -75,7 +75,7 @@ let appConfig = {
     "colonialismo": "📖 **Colonialismo:** Politica di conquista e sfruttamento economico di territori esterni da parte di una potenza.",
     "comunismo": "📖 **Comunismo:** Teoria e movimento politico-sociale che auspica l'abolizione della proprietà privata e la gestione collettiva.",
     "crociata": "📖 **Crociata:** Spedizione militare e religiosa promossa dalla Chiesa medievale per liberare la Terra Santa.",
-    "dittatura": "📖 **Dittatura:** Regime politico in cui il potere è concentrato nelle mani di un solo individuo o gruppo senza limiti.",
+    "dittatura": "📖 **Dittatura:** Regime politico in cui il potere è concentrato nelle mani di una sola individuo o gruppo senza limiti.",
     "feudalesimo": "📖 **Feudalesimo:** Sistema politico ed economico medievale basato sul feudo e sul rapporto di vassallaggio.",
     "accelerazione": "📖 **Accelerazione:** Grandezza fisica che misura la variazione della velocità di un corpo nell'unità di tempo.",
     "amminoacido": "📖 **Amminoacido:** Composto organico che costituisce il mattone fondamentale per la costruzione delle proteine.",
@@ -299,7 +299,36 @@ let appConfig = {
         "chi e arturo"
       ],
       "responses": [
-        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Cerco di rispondere alle domande relative all'istituto e anche a richieste di carattere generale.<br><br>Prova ad esempio a chiedermi informazioni su <strong>moduli e documenti scolastici, indirizzi di studio, guide Argo, guide Microsoft</strong>, oppure su storia, numeri e contatti della scuola!"
+        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Cerco di rispondere alle domande relative all'istituto e anche a richieste di carattere generale.<br><br>Prova ad esempio a chiedermi informazioni su <strong>moduli e documenti scolastici, indirizzi di studio, guide Argo, guide Microsoft, MLOL Scuola</strong>, oppure su storia, numeri e contatti della scuola!"
+      ]
+    },
+    {
+      "id": "MLOL_SCUOLA",
+      "type": "scuola",
+      "keywords": [
+        "mlol",
+        "mlol scuola",
+        "medialibrary",
+        "media library",
+        "medialibraryonline",
+        "biblioteca digitale",
+        "biblioteca online",
+        "biblioteca scolastica",
+        "ebook scuola",
+        "libri digitali",
+        "prestito digitale",
+        "come accedere a mlol",
+        "come entrare su mlol",
+        "come accedere a medialibrary",
+        "credenziali mlol",
+        "credenziali medialibrary"
+      ],
+      "responses": [
+        "📚 <strong>MLOL Scuola (MediaLibraryOnLine) — Biblioteca Digitale dell'IIS \"Arturo Checchi\":</strong><br><br>" +
+        "L'istituto mette a disposizione di studenti, docenti e personale la piattaforma <strong>MLOL Scuola</strong> per consultare e prendere in prestito ebook, giornali e risorse digitali.<br><br>" +
+        "🔑 <strong>Come accedere:</strong> collegati al portale <a href='https://scuola.medialibrary.it/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>scuola.medialibrary.it</a> e inserisci innanzitutto il tuo account istituzionale <strong>nome.cognome@istitutochecchi.edu.it</strong>.<br><br>" +
+        "📘 <a href='https://www.istitutochecchi.edu.it/download/812/mlol/3277/mlol-scuola-guida-utente.pdf' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Scarica la Guida Utente MLOL Scuola (PDF)</a><br>" +
+        "🔐 <a href='https://www.istitutochecchi.edu.it/download/812/mlol/5488/guida-per-ottenere-credenziali-mlol-scuola.pdf' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Scarica la Guida per ottenere le credenziali MLOL Scuola (PDF)</a>"
       ]
     },
     {
@@ -933,6 +962,16 @@ let appConfig = {
  */
 const schoolDocuments = [
   {
+    "title": "MLOL Scuola - Guida Utente",
+    "category": "MLOL / Biblioteca Digitale",
+    "url": "https://www.istitutochecchi.edu.it/download/812/mlol/3277/mlol-scuola-guida-utente.pdf"
+  },
+  {
+    "title": "Guida per ottenere credenziali MLOL Scuola",
+    "category": "MLOL / Biblioteca Digitale",
+    "url": "https://www.istitutochecchi.edu.it/download/812/mlol/5488/guida-per-ottenere-credenziali-mlol-scuola.pdf"
+  },
+  {
     "title": "Presa di servizio",
     "category": "Modulistica personale ATA",
     "url": "https://www.istitutochecchi.edu.it/download/769/documenti-presa-di-servizio/7258/presa-di-servizio-2.pdf"
@@ -1245,7 +1284,10 @@ function correggiRefusiTesto(testoNorm) {
     "storiaa": "storia",
     "presentazionee": "presentazione",
     "contestoo": "contesto",
-    "orientamentoo": "orientamento"
+    "orientamentoo": "orientamento",
+    "medialibrari": "medialibrary",
+    "medialibray": "medialibrary",
+    "bibloteca": "biblioteca"
   };
 
   Object.keys(sostituzioniParole)
@@ -1473,7 +1515,8 @@ function gestisciParolaSingola(cleanQuery, rawQuery) {
     "barzelletta", "barzellette", "indovinello", "indovinelli",
     "ciao", "salve", "buongiorno", "buonasera",
     "contatti", "dirigenza", "sedi", "plessi", "ferie", "fotocopie",
-    "storia", "contesto", "presentazione", "orientamento", "openday"
+    "storia", "contesto", "presentazione", "orientamento", "openday",
+    "mlol", "medialibrary", "medialibraryonline"
   ];
   if (comandiEspliciti.includes(parola)) return null;
 
@@ -1482,15 +1525,17 @@ function gestisciParolaSingola(cleanQuery, rawQuery) {
   }
 
   const ambigueSingole = {
-    "checchi": "🏫 Con <strong>\"Checchi\"</strong> cosa vorresti sapere sull'<strong>IIS \"Arturo Checchi\"</strong>? Puoi chiedermi ad esempio la <strong>presentazione</strong>, la <strong>storia</strong>, il <strong>contesto</strong>, gli <strong>indirizzi di studio</strong>, i <strong>numeri della scuola</strong> (alunni e classi), l'<strong>orientamento</strong> o i <strong>contatti</strong>.",
+    "biblioteca": "📚 Cerchi informazioni su <strong>MLOL Scuola (MediaLibraryOnLine)</strong>, la biblioteca digitale dell'IIS \"Arturo Checchi\"? Scrivimi ad esempio <em>\"mlol scuola\"</em> o <em>\"biblioteca digitale\"</em>.",
+    "ebook": "📚 Cerchi la piattaforma <strong>MLOL Scuola</strong> per leggere e prendere in prestito ebook e risorse digitali dell'istituto? Scrivimi ad esempio <em>\"mlol scuola\"</em>.",
+    "checchi": "🏫 Con <strong>\"Checchi\"</strong> cosa vorresti sapere sull'<strong>IIS \"Arturo Checchi\"</strong>? Puoi chiedermi ad esempio la <strong>presentazione</strong>, la <strong>storia</strong>, il <strong>contesto</strong>, gli <strong>indirizzi di studio</strong>, i <strong>numeri della scuola</strong> (alunni e classi), <strong>MLOL Scuola</strong>, l'<strong>orientamento</strong> o i <strong>contatti</strong>.",
     "alunni": "🤔 Con <strong>\"alunni\"</strong> cosa cerchi? Puoi chiedermi <strong>quanti alunni ha il Checchi</strong> oppure informazioni su <strong>Argo Alunni</strong>.",
     "classi": "🤔 Con <strong>\"classi\"</strong> intendi sapere <strong>quante classi ci sono al Checchi</strong>?",
     "compiti": "🤔 Con <strong>\"compiti\"</strong> cosa intendi? Posso aiutarti con la <strong>guida Argo</strong> (specificando se sei Docente, Famiglia o Alunno) oppure cercare una definizione nel dizionario.",
     "compito": "🤔 Con <strong>\"compito\"</strong> cosa intendi? Posso aiutarti con la <strong>guida Argo</strong> (specificando se sei Docente, Famiglia o Alunno) oppure cercare una definizione nel dizionario.",
     "orario": "🤔 Con <strong>\"orario\"</strong> cosa cerchi? Posso indicarti l'<strong>orario degli uffici di segreteria</strong>, l'<strong>orario locale</strong> o l'<strong>orario di un'altra città/paese</strong>.",
     "orari": "🤔 Con <strong>\"orari\"</strong> cosa cerchi? Posso indicarti gli <strong>orari degli uffici di segreteria</strong> oppure l'<strong>orario di una città/paese</strong>.",
-    "password": "🤔 Per <strong>\"password\"</strong> ti serve il modulo per <strong>credenziali/accesso Microsoft 365</strong> oppure informazioni su <strong>Argo</strong> (Docenti, Famiglie o Alunni)?",
-    "credenziali": "🤔 Per <strong>\"credenziali\"</strong> ti serve il modulo per <strong>Microsoft 365</strong> (attivazione o recupero) oppure informazioni su <strong>Argo</strong> (Docenti, Famiglie o Alunni)?",
+    "password": "🤔 Per <strong>\"password\"</strong> ti serve il modulo per <strong>credenziali/accesso Microsoft 365</strong>, informazioni su <strong>Argo</strong> oppure sulle credenziali <strong>MLOL Scuola</strong>?",
+    "credenziali": "🤔 Per <strong>\"credenziali\"</strong> ti serve il modulo per <strong>Microsoft 365</strong>, informazioni su <strong>Argo</strong> oppure le credenziali per <strong>MLOL Scuola</strong>?",
     "lezioni": "🤔 Per <strong>\"lezioni\"</strong> cerchi informazioni su <strong>Argo</strong> (specificando Docenti, Famiglie o Alunni) oppure un termine nel dizionario?",
     "lezione": "🤔 Per <strong>\"lezione\"</strong> cerchi informazioni su <strong>Argo</strong> (specificando Docenti, Famiglie o Alunni) oppure un termine nel dizionario?",
     "voti": "🤔 Per <strong>\"voti\"</strong> cerchi informazioni su <strong>Argo</strong> (specificando Docenti, Famiglie o Alunni)?",
@@ -1512,7 +1557,7 @@ function gestisciParolaSingola(cleanQuery, rawQuery) {
   const testoUtente = (rawQuery || parola).replace(/</g, "&lt;").replace(/>/g, "&gt;");
   return (
     `🤖 Al momento non sono in grado di rispondere alla richiesta <strong>"${testoUtente}"</strong>, perché non ho un riscontro certo su ciò che stai cercando, ma conto di poterlo fare presto con i prossimi aggiornamenti.<br><br>` +
-    `Prova a formulare una domanda più completa (ad esempio indicando se cerchi un <strong>modulo</strong>, una <strong>guida Argo</strong>, un <strong>indirizzo di studio</strong>, informazioni sull'<strong>istituto</strong> o il <strong>significato di una parola</strong>).`
+    `Prova a formulare una domanda più completa (ad esempio indicando se cerchi un <strong>modulo</strong>, una <strong>guida Argo</strong>, <strong>MLOL Scuola</strong>, un <strong>indirizzo di studio</strong>, informazioni sull'<strong>istituto</strong> o il <strong>significato di una parola</strong>).`
   );
 }
 
@@ -1609,6 +1654,11 @@ const argoGuideApi = {
   },
 
   detectRole(queryNorm) {
+    // Non interferire con le domande su MLOL Scuola / MediaLibrary
+    if (/\b(mlol|medialibrary|media\s*library)\b/.test(queryNorm)) {
+      return null;
+    }
+
     // Non interferire con le domande sui numeri della scuola ("quanti alunni ha il checchi")
     if (/\b(quanti|numero|media|checchi)\b/.test(queryNorm) && /\b(alunn\w*|student\w*)\b/.test(queryNorm) && !/\b(argo|didup|acced\w*|password|compit\w*|vot\w*|pagell\w*)\b/.test(queryNorm)) {
       return null;
@@ -1773,6 +1823,8 @@ function setConversationContextFromFaq(faq) {
         baseState.personName = "i Collaboratori della Dirigente (**Prof. Francesco Donato** e **Prof.ssa Nella Frediani**)";
         baseState.isSchoolStaff = true;
         baseState.detailUrl = "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/";
+    } else if (faq.id === "MLOL_SCUOLA") {
+        baseState.detailUrl = "https://scuola.medialibrary.it/";
     }
 
     activeConversationState = baseState;
@@ -1983,7 +2035,7 @@ function estraiPiattoDaRicetta(cleanQuery) {
 
 async function gestisciRicetta(cleanQuery) {
     const isRecipeQuery = /\b(ricett\w*|cucinar\w*|preparar\w*|ingredient\w*)\b/.test(cleanQuery) &&
-        !/\b(modulo|moduli|form|argo|didup|password|credenziali|segreteria|preside|dirigente|ferie|assemblea|indirizz\w*|studi\w*)\b/.test(cleanQuery);
+        !/\b(modulo|moduli|form|argo|didup|password|credenziali|segreteria|preside|dirigente|ferie|assemblea|indirizz\w*|studi\w*|mlol|medialibrary)\b/.test(cleanQuery);
 
     if (!isRecipeQuery) return null;
 
@@ -2248,6 +2300,11 @@ function estraiTerminiDocumento(cleanQuery) {
 
 function searchSchoolDocumentsIndex(cleanQuery) {
     if (!Array.isArray(schoolDocuments) || schoolDocuments.length === 0) return [];
+
+    // Per richieste generali su MLOL Scuola / MediaLibrary usiamo la FAQ dedicata
+    if (/\b(mlol|medialibrary|media\s*library)\b/.test(cleanQuery) && !/\b(pdf|scarica|scaricare|modulo|document\w*)\b/.test(cleanQuery)) {
+        return [];
+    }
 
     const termine = estraiTerminiDocumento(cleanQuery);
     const parole = termine.split(" ").filter(Boolean);
@@ -2870,6 +2927,7 @@ function getFaqShortLabel(faq) {
     if (faq.id === "SEDI_ISTITUTO") return "Sedi e plessi dell'istituto";
     if (faq.id === "SEGRETERIE") return "Orari degli uffici di segreteria";
     if (faq.id === "CONTATTI") return "Contatti, telefono e indirizzo";
+    if (faq.id === "MLOL_SCUOLA") return "MLOL Scuola (MediaLibraryOnLine — Biblioteca Digitale)";
     if (faq.id === "NUMERI_ALUNNI") return "Numero di alunni dell'IIS Arturo Checchi (1.027)";
     if (faq.id === "NUMERI_CLASSI") return "Numero di classi dell'IIS Arturo Checchi (55)";
     if (faq.id === "NUMERI_MEDIA_CLASSE") return "Media alunni per classe (18)";
@@ -2896,6 +2954,8 @@ function isCollaboratoriTarget(cleanQuery) {
 
 function isM365ActivationIntent(cleanQuery) {
     const q = normalizeFormText(cleanQuery);
+    if (/\b(mlol|medialibrary|media\s*library)\b/.test(q)) return false;
+
     const hasActivationVerb = /\b(attivazione|attivazioni|attivare|attiva|attivo|creare|creazione|nuovo|nuove|nuovi|primo accesso|non ho ancora|non possiedo)\b/.test(q);
     const hasAccountTarget = /\b(credenziali|account|microsoft|microsoft 365|microsoft365|m365|office|office 365|office365|teams|istitutochecchi)\b/.test(q);
     return hasActivationVerb && hasAccountTarget;
@@ -3326,7 +3386,7 @@ async function processUserQuery(query) {
     }
 
     let cercaSignificato = cleanQuery.includes("significa") || cleanQuery.includes("significhi") || cleanQuery.includes("cos e") || cleanQuery.includes("cose") || cleanQuery.includes("definizione") || cleanQuery.includes("significato");
-    if (cercaSignificato && !/\b(checchi|scuola|istituto)\b/.test(cleanQuery)) {
+    if (cercaSignificato && !/\b(checchi|scuola|istituto|mlol|medialibrary)\b/.test(cleanQuery)) {
         let trovatoDizionario = false;
         for (const [term, def] of Object.entries(appConfig.dictionary)) {
             const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
