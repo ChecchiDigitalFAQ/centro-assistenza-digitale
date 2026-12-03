@@ -1305,9 +1305,27 @@ const schoolDocuments = [
 
 /**
  * Mappa concetti/termini ambigui o generici nel contesto scolastico.
- * Ogni richiesta vaga passa PRIMA da qui invece di generare risposte azzardate.
+ * Ogni richiesta vaga o con più opzioni simili passa PRIMA da qui.
  */
 const ambiguousConcepts = [
+  {
+    triggers: ["assemblea", "verbale"],
+    question: "🗣️ Riguardo all'<strong>assemblea di classe</strong>, cosa ti serve con precisione",
+    options: [
+      {
+        label: "Modulo digitale per la Richiesta di Assemblea di Classe (Form online)",
+        faqId: "FORM_ASSEMBLEA_CLASSE",
+        matchWords: ["richiesta", "richiedere", "prenotare", "fare", "modulo", "form", "digitale", "online", "domanda", "1"]
+      },
+      {
+        label: "Verbale assemblea di classe studenti editabile (PDF da compilare dopo l'assemblea)",
+        customHtml:
+          `📄 Ecco il documento <strong>Verbale assemblea di classe studenti editabile</strong>:<br><br>` +
+          `👉 <a href="https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2939/verbale-assemblea-di-classe-studenti-editabile.pdf" target="_blank" style="background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; text-decoration: none; font-weight: bold;">📥 Scarica / Apri Verbale assemblea di classe studenti editabile</a>`,
+        matchWords: ["verbale", "resoconto", "compilare", "pdf", "editabile", "dopo", "2"]
+      }
+    ]
+  },
   {
     triggers: ["passaggio", "trasferimento", "cambiare", "cambio", "riorientamento"],
     question: "🔄 Per darti il modulo esatto, a quale situazione ti riferisci",
@@ -1505,7 +1523,7 @@ function promptPrenotazioneLaboratori() {
 }
 
 function gestisciPrenotazioneLaboratori(cleanQuery) {
-  const q = normalizeFormText(cleanQuery);
+  const q = normalizeFormText(correggiRefusiTesto(cleanQuery));
 
   if (/\b(collaborator\w*|vicepresid\w*|donato|frediani)\b/.test(q)) {
     return null;
@@ -1592,7 +1610,7 @@ function isGenericNewHireQuery(q) {
 }
 
 function gestisciNuoviDocentiESicurezza(cleanQuery) {
-  const q = normalizeFormText(cleanQuery);
+  const q = normalizeFormText(correggiRefusiTesto(cleanQuery));
 
   const mentionsPresaServizio = /\b(presa\s+di\s+servizio|presa\s+servizio|presadiservizio|prender\w*\s+servizio|assunzione\s+in\s+servizio|prendo\s+servizio)\b/.test(q);
   if (mentionsPresaServizio) {
@@ -1862,10 +1880,23 @@ function correggiRefusiTesto(testoNorm) {
   let out = ` ${testoNorm} `;
 
   const sostituzioniParole = {
+    "cio": "ciao",
+    "ciaoo": "ciao",
+    "ciaao": "ciao",
+    "salvee": "salve",
+    "buongirono": "buongiorno",
+    "buonaseraa": "buonasera",
     "como": "come",
+    "comu": "come",
     "kome": "come",
     "cme": "come",
+    "ome": "come",
+    "tu": "ti",
+    "ti": "ti",
+    "chami": "chiami",
     "ciami": "chiami",
+    "chaimi": "chiami",
+    "chiam": "chiami",
     "ciamano": "chiamano",
     "chiamo": "chiamo",
     "cose": "cosa e",
@@ -1878,6 +1909,7 @@ function correggiRefusiTesto(testoNorm) {
     "cose servi": "a cosa servi",
     "kome stai": "come stai",
     "como stai": "come stai",
+    "comu stai": "come stai",
     "cme stai": "come stai",
     "tuto": "tutto",
     "benee": "bene",
@@ -1926,7 +1958,13 @@ function correggiRefusiTesto(testoNorm) {
     "cheklist": "checklist",
     "sportelo": "sportello",
     "trasfermento": "trasferimento",
-    "pasaggio": "passaggio"
+    "pasaggio": "passaggio",
+    "asemblea": "assemblea",
+    "assemble": "assemblea",
+    "classe": "classe",
+    "claes": "classe",
+    "verble": "verbale",
+    "verbali": "verbale"
   };
 
   Object.keys(sostituzioniParole)
@@ -1938,6 +1976,8 @@ function correggiRefusiTesto(testoNorm) {
 
   out = out
     .replace(/\bciami\b/g, "chiami")
+    .replace(/\bchami\b/g, "chiami")
+    .replace(/\bcomu\b/g, "come")
     .replace(/\bchechi\b/g, "checchi")
     .replace(/\bcechi\b/g, "checchi")
     .replace(/\s+/g, " ")
@@ -1970,13 +2010,20 @@ function distanzaLevenshtein(a, b) {
 
 function paroleSimili(w1, w2) {
   if (w1 === w2) return true;
-  if (w1.length < 4 || w2.length < 4) return false;
-  const maxDist = Math.max(w1.length, w2.length) >= 7 ? 2 : 1;
+  if (w1.length < 3 || w2.length < 3) return false;
+  const maxDist = Math.max(w1.length, w2.length) >= 6 ? 2 : 1;
   return distanzaLevenshtein(w1, w2) <= maxDist;
 }
 
 function isIdentityOrGreetingQuery(q) {
-  return /\b(chi\s+sei|come\s+ti\s+chiami|ti\s+chiami|presentati|ciao|salve|buongiorno|buonasera)\b/.test(q);
+  const c = correggiRefusiTesto(q);
+  if (/\b(chi\s+sei|come\s+ti\s+chiami|ti\s+chiami|presentati|ciao|salve|buongiorno|buonasera)\b/.test(c)) {
+    return true;
+  }
+  const tokens = c.split(" ").filter(Boolean);
+  const hasChiamiSimile = tokens.some(t => paroleSimili(t, "chiami") || paroleSimili(t, "sei"));
+  const hasComeSimile = tokens.some(t => paroleSimili(t, "come") || paroleSimili(t, "chi"));
+  return hasChiamiSimile && (hasComeSimile || tokens.length <= 4);
 }
 
 function trovaFaqConTolleranzaErrori(cleanQuery) {
@@ -1992,7 +2039,7 @@ function trovaFaqConTolleranzaErrori(cleanQuery) {
     if (qTokens.length === 0) continue;
 
     for (const faq of candidates) {
-      if (["CHI_SEI", "SALUTO"].includes(faq.id) && (qTokens.length > 3 || !isIdentityOrGreetingQuery(testo))) {
+      if (["CHI_SEI", "SALUTO"].includes(faq.id) && (qTokens.length > 4 || !isIdentityOrGreetingQuery(testo))) {
         continue;
       }
 
@@ -2014,7 +2061,7 @@ function trovaFaqConTolleranzaErrori(cleanQuery) {
         const coverageQ = matchedCount / qTokens.length;
         const score = (coverageKw * 0.6) + (coverageQ * 0.4);
 
-        if (matchedCount === kwTokens.length && coverageQ >= 0.75 && score > bestScore) {
+        if (matchedCount === kwTokens.length && coverageQ >= 0.5 && score > bestScore) {
           bestScore = score;
           bestFaq = faq;
         }
@@ -2022,7 +2069,7 @@ function trovaFaqConTolleranzaErrori(cleanQuery) {
     }
   }
 
-  return bestScore >= 0.85 ? bestFaq : null;
+  return bestScore >= 0.7 ? bestFaq : null;
 }
 
 // =========================================================================
@@ -2092,7 +2139,7 @@ function isCivicAddressQuery(q) {
 }
 
 function gestisciIndirizziStudio(cleanQuery) {
-  const q = normalizeFormText(cleanQuery);
+  const q = normalizeFormText(correggiRefusiTesto(cleanQuery));
 
   if (/\b(form|modulo|moduli|piano\s+di\s+lavoro|piano\s+lavoro|piano\s+annuale|passaggio|trasferimento|sportello)\b/.test(q)) {
     return null;
@@ -2365,7 +2412,7 @@ const argoGuideApi = {
   },
 
   handleQuery(cleanQuery) {
-    const q = normalizeFormText(cleanQuery);
+    const q = normalizeFormText(correggiRefusiTesto(cleanQuery));
 
     if (/\b(personale\s*ata|segreteria\s*argo|fascicol\w*|stipendi\w*|graduator\w*)\b/.test(q)) {
       this.awaitingRole = false;
@@ -2419,7 +2466,8 @@ function hasExplicitContinuationCue(cleanQuery) {
     const shortCues = [
         "si", "s", "no", "n", "ok", "certo", "esatto", "confermo",
         "ancora", "un'altra", "un altra", "un altro", "altra", "altro",
-        "di nuovo", "raccontane un'altra", "dimmene un'altra", "dimmene un altro"
+        "di nuovo", "raccontane un'altra", "dimmene un'altra", "dimmene un altro",
+        "richiesta", "verbale", "modulo", "form", "pdf"
     ];
     if (shortCues.includes(cleanQuery)) return true;
 
@@ -2427,7 +2475,7 @@ function hasExplicitContinuationCue(cleanQuery) {
 }
 
 function shouldResetContextForQuery(cleanQuery) {
-    if (argoGuideApi.awaitingRole && argoGuideApi.detectRole(normalizeFormText(cleanQuery))) {
+    if (argoGuideApi.awaitingRole && argoGuideApi.detectRole(normalizeFormText(correggiRefusiTesto(cleanQuery)))) {
         return false;
     }
     if (!activeConversationState && !activeTopicContext && !m365ActivationFlowState && !argoGuideApi.awaitingRole) {
@@ -2547,7 +2595,7 @@ function buildStudentPrivacyResponse() {
 }
 
 function checkPrivacyContactRequest(cleanQuery) {
-    const qNorm = normalizeFormText(cleanQuery);
+    const qNorm = normalizeFormText(correggiRefusiTesto(cleanQuery));
 
     if (!isCivicAddressQuery(qNorm) && /\b(indirizzi|indirizzo)\b/.test(qNorm)) {
         return null;
@@ -2557,21 +2605,21 @@ function checkPrivacyContactRequest(cleanQuery) {
         return null;
     }
 
-    const asksContact = /\b(telefono|telefonico|cellulare|cell|recapito|recapiti|numero|contatto|contatti|email|e mail|mail|posta|pec|whatsapp|chiamare|chiamarla|chiamarlo|scrivere|scriverle|scrivergli|contattare|contattarla|contattarlo)\b/.test(cleanQuery) || isCivicAddressQuery(qNorm);
+    const asksContact = /\b(telefono|telefonico|cellulare|cell|recapito|recapiti|numero|contatto|contatti|email|e mail|mail|posta|pec|whatsapp|chiamare|chiamarla|chiamarlo|scrivere|scriverle|scrivergli|contattare|contattarla|contattarlo)\b/.test(qNorm) || isCivicAddressQuery(qNorm);
     if (!asksContact) return null;
 
-    const mentionsStudent = /\b(alunno|alunni|alunna|alunne|studente|studenti|studentessa|studentesse|ragazzo|ragazzi|ragazza|ragazze|classe|compagno|compagna)\b/.test(cleanQuery);
+    const mentionsStudent = /\b(alunno|alunni|alunna|alunne|studente|studenti|studentessa|studentesse|ragazzo|ragazzi|ragazza|ragazze|classe|compagno|compagna)\b/.test(qNorm);
     if (mentionsStudent) {
         return buildStudentPrivacyResponse();
     }
 
-    const isGenericSchoolContact = (/\b(scuola|istituto|checchi|segreteria|uffici|ufficio|centralino|sede)\b/.test(cleanQuery) || isCivicAddressQuery(qNorm)) &&
-        !/\b(preside|dirigente|vicepreside|vice preside|collaboratore|collaboratrice|prof|professoressa|professore|docente|docenti|insegnante|ata|tecnico|personale|segretario|dsga|pellitteri|donato|frediani)\b/.test(cleanQuery);
+    const isGenericSchoolContact = (/\b(scuola|istituto|checchi|segreteria|uffici|ufficio|centralino|sede)\b/.test(qNorm) || isCivicAddressQuery(qNorm)) &&
+        !/\b(preside|dirigente|vicepreside|vice preside|collaboratore|collaboratrice|prof|professoressa|professore|docente|docenti|insegnante|ata|tecnico|personale|segretario|dsga|pellitteri|donato|frediani)\b/.test(qNorm);
     if (isGenericSchoolContact) {
         return null;
     }
 
-    if (/\b(preside|dirigente|pellitteri)\b/.test(cleanQuery)) {
+    if (/\b(preside|dirigente|pellitteri)\b/.test(qNorm)) {
         activeConversationState = {
             type: "faq",
             id: "DIRIGENZA",
@@ -2583,7 +2631,7 @@ function checkPrivacyContactRequest(cleanQuery) {
         return buildStaffPrivacyResponse("la Dirigente Scolastica **Prof.ssa Genny Pellitteri**");
     }
 
-    if (/\b(donato|francesco|il vicepreside|il vice preside)\b/.test(cleanQuery)) {
+    if (/\b(donato|francesco|il vicepreside|il vice preside)\b/.test(qNorm)) {
         activeConversationState = {
             type: "faq",
             id: "VICEPRESIDE_M",
@@ -2598,7 +2646,7 @@ function checkPrivacyContactRequest(cleanQuery) {
         );
     }
 
-    if (/\b(frediani|nella|la vicepreside|la vice preside)\b/.test(cleanQuery)) {
+    if (/\b(frediani|nella|la vicepreside|la vice preside)\b/.test(qNorm)) {
         activeConversationState = {
             type: "faq",
             id: "VICEPRESIDE_F",
@@ -2613,7 +2661,7 @@ function checkPrivacyContactRequest(cleanQuery) {
         );
     }
 
-    if (/\b(vicepreside|vice preside|vicepresidi|collaboratori|collaboratore|collaboratrice|vicario|vicaria)\b/.test(cleanQuery)) {
+    if (/\b(vicepreside|vice preside|vicepresidi|collaboratori|collaboratore|collaboratrice|vicario|vicaria)\b/.test(qNorm)) {
         return buildStaffPrivacyResponse(
             "i Collaboratori della Dirigente (**Prof. Francesco Donato** e **Prof.ssa Nella Frediani**)",
             "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
@@ -2917,7 +2965,7 @@ function estraiTerminiDocumento(cleanQuery) {
 function searchSchoolDocumentsIndex(cleanQuery) {
     if (!Array.isArray(schoolDocuments) || schoolDocuments.length === 0) return [];
 
-    const qNorm = normalizeFormText(cleanQuery);
+    const qNorm = normalizeFormText(correggiRefusiTesto(cleanQuery));
 
     if (/\b(mlol|medialibrary|media\s*library)\b/.test(qNorm) && !/\b(pdf|scarica|scaricare|modulo|document\w*)\b/.test(qNorm)) {
         return [];
@@ -2927,11 +2975,11 @@ function searchSchoolDocumentsIndex(cleanQuery) {
         return [];
     }
 
-    if (/\b(form\s+assemblea|richiesta\s+assemblea\s+di\s+classe|richiesta\s+assemblea\s+classe|prenotare\s+assemblea\s+di\s+classe|fare\s+assemblea\s+di\s+classe)\b/.test(qNorm)) {
+    if (/\b(assemblea\s+di\s+classe|assemblea\s+classe|verbale\s+assemblea)\b/.test(qNorm)) {
         return [];
     }
 
-    const termine = estraiTerminiDocumento(cleanQuery);
+    const termine = estraiTerminiDocumento(qNorm);
     const parole = termine.split(" ").filter(Boolean);
     if (parole.length === 0) return [];
     if (parole.length === 1 && !/^(104|timecard|bullismo|disagio|chiavi|reclamo|elogio|mediazione)$/.test(parole[0])) {
@@ -3453,8 +3501,12 @@ function renderAllSchoolDocuments() {
 }
 
 function searchMatchingForms(searchTermClean) {
-    const termNorm = normalizeFormText(searchTermClean);
+    const termNorm = normalizeFormText(correggiRefusiTesto(searchTermClean));
     if (!termNorm) return [];
+
+    if (/\b(assemblea\s+di\s+classe|assemblea\s+classe)\b/.test(termNorm) && !/\b(form|modulo|digitale|richiesta|prenotare|fare)\b/.test(termNorm)) {
+        return [];
+    }
 
     const searchWords = termNorm.split(" ").filter(w => w.length > 2);
     const allForms = getAllFormFaqs();
@@ -3491,7 +3543,7 @@ function searchMatchingForms(searchTermClean) {
 }
 
 function findFormTitleWithoutPrefix(cleanQuery) {
-    const queryNorm = normalizeFormText(cleanQuery);
+    const queryNorm = normalizeFormText(correggiRefusiTesto(cleanQuery));
     if (queryNorm.length < 5) return null;
 
     const queryWords = queryNorm.split(" ").filter(w => w.length > 2);
@@ -3581,19 +3633,19 @@ function getFaqShortLabel(faq) {
 }
 
 function isBookingIntent(cleanQuery) {
-    const words = normalizeFormText(cleanQuery).split(" ");
+    const words = normalizeFormText(correggiRefusiTesto(cleanQuery)).split(" ");
     const bookingWords = ["prenota", "prenotare", "prenotazione", "prenotazioni", "appuntamento", "appuntamenti", "colloquio", "colloqui", "ricevimento"];
     return bookingWords.some(bw => words.includes(bw));
 }
 
 function isCollaboratoriTarget(cleanQuery) {
-    const q = normalizeFormText(cleanQuery);
+    const q = normalizeFormText(correggiRefusiTesto(cleanQuery));
     const targetWords = ["collaboratori", "collaboratore", "collaboratrice", "vicepreside", "vicepresidi", "vice preside", "vice presidi", "donato", "francesco", "frediani", "nella", "vicario", "vicaria"];
     return targetWords.some(tw => q.includes(tw));
 }
 
 function isM365ActivationIntent(cleanQuery) {
-    const q = normalizeFormText(cleanQuery);
+    const q = normalizeFormText(correggiRefusiTesto(cleanQuery));
     if (/\b(mlol|medialibrary|media\s*library)\b/.test(q)) return false;
 
     const hasAccountTarget = /\b(credenziali|account|microsoft|microsoft 365|microsoft365|m365|office|office 365|office365|teams|outlook|istitutochecchi)\b/.test(q);
@@ -3603,7 +3655,7 @@ function isM365ActivationIntent(cleanQuery) {
 }
 
 function isAffirmativeReply(cleanQuery) {
-    const q = normalizeFormText(cleanQuery);
+    const q = normalizeFormText(correggiRefusiTesto(cleanQuery));
     const yesPatterns = [
         "si", "s", "certo", "esatto", "affermativo", "confermo", "proprio cosi",
         "sono nuovo", "sono nuova", "sono neo", "neoimmesso", "neo immesso",
@@ -3616,7 +3668,7 @@ function isAffirmativeReply(cleanQuery) {
 }
 
 function isNegativeReply(cleanQuery) {
-    const q = normalizeFormText(cleanQuery);
+    const q = normalizeFormText(correggiRefusiTesto(cleanQuery));
     const noPatterns = [
         "no", "n", "negativo", "non sono", "ho gia", "ho gia l account",
         "ho gia le credenziali", "gia in possesso", "ce l ho gia", "non e questo", "2"
@@ -3631,7 +3683,7 @@ function resolveFromContextCandidates(cleanQuery, candidates) {
         return { item: candidates[chosenIdx] || null, outOfRangeNumber: !candidates[chosenIdx] };
     }
 
-    const queryNorm = normalizeFormText(cleanQuery);
+    const queryNorm = normalizeFormText(correggiRefusiTesto(cleanQuery));
     const tokens = queryNorm.split(" ").filter(w => w.length >= 2);
     if (tokens.length === 0) return { item: null, outOfRangeNumber: false };
 
@@ -3677,7 +3729,7 @@ function resolveVirtualFaqId(virtualId) {
 }
 
 function checkAmbiguousConcept(cleanQuery) {
-    const qNorm = normalizeFormText(cleanQuery);
+    const qNorm = normalizeFormText(correggiRefusiTesto(cleanQuery));
     const normalizedWords = qNorm.split(" ");
 
     if (/\b(cambio\s+numero|presa\s+di\s+servizio|presa\s+servizio)\b/.test(qNorm)) {
@@ -3696,6 +3748,9 @@ function checkAmbiguousConcept(cleanQuery) {
         );
 
         if (matchedOption) {
+            if (matchedOption.customHtml) {
+                return { resolvedText: matchedOption.customHtml };
+            }
             const virtualHtml = resolveVirtualFaqId(matchedOption.faqId);
             if (virtualHtml) {
                 return { resolvedText: virtualHtml };
@@ -3719,7 +3774,7 @@ function findNonFormFaqMatches(cleanQuery) {
     const nonFormFaqs = appConfig.faqs.filter(f => !f.id.startsWith("FORM_") && f.type !== "form" && f.id !== "MICROSOFT365");
     const corretta = correggiRefusiTesto(cleanQuery);
     const variantiQuery = Array.from(new Set([cleanQuery, corretta].filter(Boolean)));
-    const qTokensCount = cleanQuery.split(" ").filter(Boolean).length;
+    const qTokensCount = corretta.split(" ").filter(Boolean).length;
 
     let exactMatches = [];
     let partialMatches = [];
@@ -3727,7 +3782,7 @@ function findNonFormFaqMatches(cleanQuery) {
     const stopWords = new Set(["chi", "che", "cosa", "come", "dove", "quando", "quale", "quali", "quanti", "quante", "sono", "sei", "del", "della", "dello", "dei", "degli", "delle", "per", "con", "tra", "fra", "uno", "una", "gli", "loro", "mio", "mia", "tuo", "tua", "suo", "sua", "chiama", "chiamano", "chiami", "cerca", "cerco", "sapere", "vorrei", "puoi", "dirmi", "dimmi", "informazioni", "info", "sulla", "sullo", "sul", "sui", "sugli", "sulle", "al", "allo", "alla", "ai", "agli", "alle", "nel", "nella", "nello", "nei", "negli", "nelle", "istituto", "scuola", "checchi", "indirizzo", "indirizzi"]);
 
     for (let faq of nonFormFaqs) {
-        if (["CHI_SEI", "SALUTO"].includes(faq.id) && (qTokensCount > 3 || variantiQuery.every(vq => !isIdentityOrGreetingQuery(vq)))) {
+        if (["CHI_SEI", "SALUTO"].includes(faq.id) && (qTokensCount > 4 || variantiQuery.every(vq => !isIdentityOrGreetingQuery(vq)))) {
             continue;
         }
 
@@ -3787,25 +3842,27 @@ async function processUserQuery(query) {
     let cleanQuery = normalizeBasic(query);
     if (cleanQuery === "") return;
 
+    const cleanCorretta = correggiRefusiTesto(cleanQuery);
+
     const paroleChiusura = ["niente", "nulla", "grazie", "no grazie", "no va bene cosi", "va bene cosi", "ok", "addio"];
-    if (paroleChiusura.includes(cleanQuery)) {
+    if (paroleChiusura.includes(cleanCorretta)) {
         clearConversationMemory();
         rispondiBot("👋 Spero di esserti stato utile. Quando vuoi sono qui per aiutarti!");
         return;
     }
 
-    if (shouldResetContextForQuery(cleanQuery)) {
+    if (shouldResetContextForQuery(cleanCorretta)) {
         clearConversationMemory();
     }
 
-    const privacyWarning = checkPrivacyContactRequest(cleanQuery);
+    const privacyWarning = checkPrivacyContactRequest(cleanCorretta);
     if (privacyWarning) {
         rispondiBot(privacyWarning);
         return;
     }
 
     if (m365ActivationFlowState === "awaiting_new_hire") {
-        if (isAffirmativeReply(cleanQuery)) {
+        if (isAffirmativeReply(cleanCorretta)) {
             m365ActivationFlowState = null;
             const activationFaq = appConfig.faqs.find(f => f.id === "FORM_ATTIVAZIONE_M365");
             if (activationFaq) {
@@ -3813,7 +3870,7 @@ async function processUserQuery(query) {
             }
             return;
         }
-        if (isNegativeReply(cleanQuery)) {
+        if (isNegativeReply(cleanCorretta)) {
             m365ActivationFlowState = "awaiting_reset_confirm";
             rispondiBot(
                 "🔐 Ho capito! Il modulo di attivazione è riservato solo al personale neo-assunto che non possiede ancora un account <strong>@istitutochecchi.edu.it</strong>.<br><br>" +
@@ -3827,7 +3884,7 @@ async function processUserQuery(query) {
         rispondiNonConosco();
         return;
     } else if (m365ActivationFlowState === "awaiting_reset_confirm") {
-        if (isAffirmativeReply(cleanQuery)) {
+        if (isAffirmativeReply(cleanCorretta)) {
             m365ActivationFlowState = null;
             const resetFaq = appConfig.faqs.find(f => f.id === "FORM_CREDENZIALI_M365");
             if (resetFaq) {
@@ -3835,7 +3892,7 @@ async function processUserQuery(query) {
             }
             return;
         }
-        if (isNegativeReply(cleanQuery)) {
+        if (isNegativeReply(cleanCorretta)) {
             m365ActivationFlowState = null;
             rispondiNonConosco();
             return;
@@ -3845,7 +3902,7 @@ async function processUserQuery(query) {
         return;
     }
 
-    if (isM365ActivationIntent(cleanQuery)) {
+    if (isM365ActivationIntent(cleanCorretta)) {
         activeTopicContext = null;
         waitingForFormSelection = false;
         m365ActivationFlowState = "awaiting_new_hire";
@@ -3860,26 +3917,26 @@ async function processUserQuery(query) {
     const bookingFaq = appConfig.faqs.find(f => f.id === "FORM_PRENOTAZIONE_COLLABORATORI");
     const lastWasCollaboratori = lastMatchedFaq && ["COLLABORATORI_DIRIGENTE", "VICEPRESIDE_M", "VICEPRESIDE_F"].includes(lastMatchedFaq.id);
 
-    if (bookingFaq && isBookingIntent(cleanQuery) && isCollaboratoriTarget(cleanQuery)) {
+    if (bookingFaq && isBookingIntent(cleanCorretta) && isCollaboratoriTarget(cleanCorretta)) {
         activeTopicContext = null;
         rispondiBot(getFaqResponse(bookingFaq));
         return;
     }
 
-    if (bookingFaq && isBookingIntent(cleanQuery) && lastWasCollaboratori) {
+    if (bookingFaq && isBookingIntent(cleanCorretta) && lastWasCollaboratori) {
         activeTopicContext = null;
         rispondiBot(getFaqResponse(bookingFaq));
         return;
     }
 
-    const rispostaFiloLogico = gestisciFiloLogicoCoerente(cleanQuery);
+    const rispostaFiloLogico = gestisciFiloLogicoCoerente(cleanCorretta);
     if (rispostaFiloLogico) {
         rispondiBot(rispostaFiloLogico);
         return;
     }
 
     const comandiAncora = ["ancora", "un'altra", "un altra", "un altro", "altra", "altro", "di nuovo", "raccontane un'altra", "dimmene un'altra", "dimmene un altro"];
-    if (comandiAncora.includes(cleanQuery)) {
+    if (comandiAncora.includes(cleanCorretta)) {
         if (lastMatchedFaq && lastMatchedFaq.responses && lastMatchedFaq.responses.length > 1) {
             rispondiBot(getFaqResponse(lastMatchedFaq));
             return;
@@ -3891,13 +3948,13 @@ async function processUserQuery(query) {
 
     if (activeTopicContext && activeTopicContext.candidates && activeTopicContext.candidates.length > 0) {
         const negazioni = ["no", "nessuno", "nessuna", "tutt altro", "non e questo", "non e quello", "nessuna di queste"];
-        if (negazioni.some(neg => cleanQuery === neg || cleanQuery.startsWith(neg + " "))) {
+        if (negazioni.some(neg => cleanCorretta === neg || cleanCorretta.startsWith(neg + " "))) {
             activeTopicContext = null;
             rispondiNonConosco();
             return;
         }
 
-        const { item: selectedItem, outOfRangeNumber } = resolveFromContextCandidates(cleanQuery, activeTopicContext.candidates);
+        const { item: selectedItem, outOfRangeNumber } = resolveFromContextCandidates(cleanCorretta, activeTopicContext.candidates);
 
         if (outOfRangeNumber) {
             rispondiBot(`🔢 Scegli un numero compreso tra <strong>1</strong> e <strong>${activeTopicContext.candidates.length}</strong>, oppure riformula la domanda.`);
@@ -3907,6 +3964,10 @@ async function processUserQuery(query) {
         if (selectedItem) {
             activeTopicContext = null;
 
+            if (selectedItem.customHtml) {
+                rispondiBot(selectedItem.customHtml);
+                return;
+            }
             if (selectedItem.faqId) {
                 const virtualHtml = resolveVirtualFaqId(selectedItem.faqId);
                 if (virtualHtml) {
@@ -3933,7 +3994,7 @@ async function processUserQuery(query) {
 
     if (waitingForFormSelection) {
         waitingForFormSelection = false;
-        const termWithoutPrefix = cleanQuery.replace(/^(form|modulo|moduli)\s+/, "").trim();
+        const termWithoutPrefix = cleanCorretta.replace(/^(form|modulo|moduli)\s+/, "").trim();
         const matches = searchMatchingForms(termWithoutPrefix);
 
         if (matches.length === 1) {
@@ -3952,27 +4013,7 @@ async function processUserQuery(query) {
         }
     }
 
-    const rispostaPrenotazioneLab = gestisciPrenotazioneLaboratori(cleanQuery);
-    if (rispostaPrenotazioneLab) {
-        rispondiBot(rispostaPrenotazioneLab);
-        return;
-    }
-
-    const rispostaNuoviDocenti = gestisciNuoviDocentiESicurezza(cleanQuery);
-    if (rispostaNuoviDocenti) {
-        rispondiBot(rispostaNuoviDocenti);
-        return;
-    }
-
-    if (!argoGuideApi.awaitingRole) {
-        const rispostaParolaSingola = gestisciParolaSingola(cleanQuery, query);
-        if (rispostaParolaSingola) {
-            rispondiBot(rispostaParolaSingola);
-            return;
-        }
-    }
-
-    const conceptCheckEarly = checkAmbiguousConcept(cleanQuery);
+    const conceptCheckEarly = checkAmbiguousConcept(cleanCorretta);
     if (conceptCheckEarly) {
         if (conceptCheckEarly.resolvedText) {
             rispondiBot(conceptCheckEarly.resolvedText);
@@ -3982,7 +4023,7 @@ async function processUserQuery(query) {
             activeTopicContext = {
                 candidates: conceptCheckEarly.concept.options,
                 awaitingChoice: true,
-                topicLabel: cleanQuery
+                topicLabel: cleanCorretta
             };
             let promptHtml = `${conceptCheckEarly.concept.question}?<br><br>`;
             conceptCheckEarly.concept.options.forEach((opt, idx) => {
@@ -3994,13 +4035,33 @@ async function processUserQuery(query) {
         }
     }
 
-    const rispostaIndirizziStudio = gestisciIndirizziStudio(cleanQuery);
+    const rispostaPrenotazioneLab = gestisciPrenotazioneLaboratori(cleanCorretta);
+    if (rispostaPrenotazioneLab) {
+        rispondiBot(rispostaPrenotazioneLab);
+        return;
+    }
+
+    const rispostaNuoviDocenti = gestisciNuoviDocentiESicurezza(cleanCorretta);
+    if (rispostaNuoviDocenti) {
+        rispondiBot(rispostaNuoviDocenti);
+        return;
+    }
+
+    if (!argoGuideApi.awaitingRole) {
+        const rispostaParolaSingola = gestisciParolaSingola(cleanCorretta, query);
+        if (rispostaParolaSingola) {
+            rispondiBot(rispostaParolaSingola);
+            return;
+        }
+    }
+
+    const rispostaIndirizziStudio = gestisciIndirizziStudio(cleanCorretta);
     if (rispostaIndirizziStudio) {
         rispondiBot(rispostaIndirizziStudio);
         return;
     }
 
-    const rispostaGuidaArgo = argoGuideApi.handleQuery(cleanQuery);
+    const rispostaGuidaArgo = argoGuideApi.handleQuery(cleanCorretta);
     if (rispostaGuidaArgo) {
         rispondiBot(rispostaGuidaArgo);
         return;
@@ -4010,7 +4071,7 @@ async function processUserQuery(query) {
         "moduli", "i moduli", "modulistica", "la modulistica",
         "lista moduli", "elenco moduli", "tutti i moduli", "documenti", "documento"
     ];
-    if (richiesteGenericheModuli.includes(cleanQuery)) {
+    if (richiesteGenericheModuli.includes(cleanCorretta)) {
         rispondiBot(renderAllSchoolDocuments());
         return;
     }
@@ -4020,21 +4081,21 @@ async function processUserQuery(query) {
         "lista dei form", "elenco dei form", "quali form ci sono", "mostra form",
         "moduli digitali", "i moduli digitali"
     ];
-    if (comandiListaForm.includes(cleanQuery)) {
+    if (comandiListaForm.includes(cleanCorretta)) {
         waitingForFormSelection = true;
         rispondiBot(renderAllClickableForms());
         return;
     }
 
-    const matchedDocs = searchSchoolDocumentsIndex(cleanQuery);
+    const matchedDocs = searchSchoolDocumentsIndex(cleanCorretta);
     if (matchedDocs.length > 0) {
-        const termineDoc = estraiTerminiDocumento(cleanQuery);
+        const termineDoc = estraiTerminiDocumento(cleanCorretta);
         rispondiBot(formatSchoolDocumentsHtml(matchedDocs, termineDoc));
         return;
     }
 
-    if (/^form\s+/.test(cleanQuery)) {
-        const argomentoForm = cleanQuery.replace(/^form\s+/, "").trim();
+    if (/^form\s+/.test(cleanCorretta)) {
+        const argomentoForm = cleanCorretta.replace(/^form\s+/, "").trim();
         const matches = searchMatchingForms(argomentoForm);
 
         if (matches.length === 1) {
@@ -4056,121 +4117,45 @@ async function processUserQuery(query) {
         }
     }
 
-    const rispostaRicetta = await gestisciRicetta(cleanQuery);
+    const rispostaRicetta = await gestisciRicetta(cleanCorretta);
     if (rispostaRicetta) {
         rispondiBot(rispostaRicetta);
         return;
     }
 
-    const rispostaOrarioMondo = await gestisciOrarioMondo(cleanQuery);
+    const rispostaOrarioMondo = await gestisciOrarioMondo(cleanCorretta);
     if (rispostaOrarioMondo) {
         rispondiBot(rispostaOrarioMondo);
         return;
     }
 
-    if (cleanQuery.includes("che ora e") || cleanQuery.includes("che ore sono") || cleanQuery === "ora" || cleanQuery.includes("orario attuale")) {
+    if (cleanCorretta.includes("che ora e") || cleanCorretta.includes("che ore sono") || cleanCorretta === "ora" || cleanCorretta.includes("orario attuale")) {
         const now = new Date();
         rispondiBot(`⏰ Sono le ore **${now.toLocaleTimeString('it-IT')}** di ${now.toLocaleDateString('it-IT', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}.`);
         return;
     }
 
-    if (/\b(meteo|che tempo fa|previsioni|temperatura)\b/.test(cleanQuery)) {
-        const rispostaMeteo = await gestisciRichiestaMeteo(cleanQuery);
+    if (/\b(meteo|che tempo fa|previsioni|temperatura)\b/.test(cleanCorretta)) {
+        const rispostaMeteo = await gestisciRichiestaMeteo(cleanCorretta);
         if (rispostaMeteo) {
             rispondiBot(rispostaMeteo);
             return;
         }
     }
 
-    const rispostaUnita = gestisciConversioneUnita(cleanQuery);
+    const rispostaUnita = gestisciConversioneUnita(cleanCorretta);
     if (rispostaUnita) {
         rispondiBot(rispostaUnita);
         return;
     }
 
-    const rispostaValuta = await gestisciConversioneValuta(cleanQuery);
+    const rispostaValuta = await gestisciConversioneValuta(cleanCorretta);
     if (rispostaValuta) {
         rispondiBot(rispostaValuta);
         return;
     }
 
-    if (/^(converti|trasforma)\b/.test(cleanQuery)) {
-        rispondiNonConosco("Per le conversioni scrivimi ad esempio: <em>\"converti 10 gradi celsius in fahrenheit\"</em>, <em>\"converti 50 euro in dollari\"</em> oppure <em>\"converti 5 km in metri\"</em>.");
-        return;
-    }
-
-    let cercaSignificato = cleanQuery.includes("significa") || cleanQuery.includes("significhi") || cleanQuery.includes("cos e") || cleanQuery.includes("cose") || cleanQuery.includes("definizione") || cleanQuery.includes("significato");
-    if (cercaSignificato && !/\b(checchi|scuola|istituto|mlol|medialibrary)\b/.test(cleanQuery)) {
-        let trovatoDizionario = false;
-        for (const [term, def] of Object.entries(appConfig.dictionary)) {
-            const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            const termRegex = new RegExp(`(^|\\s)${escapedTerm}($|\\s|[.,!?'])`);
-            if (termRegex.test(cleanQuery)) {
-                rispondiBot(def);
-                trovatoDizionario = true;
-                break;
-            }
-        }
-        if (!trovatoDizionario) {
-            const lemmaRichiesto = estraiTermineDaDomanda(cleanQuery);
-            const defEsterna = await cercaDefinizioneWikizionario(lemmaRichiesto);
-            if (defEsterna) {
-                rispondiBot(defEsterna);
-            } else {
-                rispondiNonConosco();
-            }
-        }
-        return;
-    }
-
-    if (cleanQuery.includes("radice quadrata") || cleanQuery.includes("radice")) {
-        let num = parseFloat(cleanQuery.replace(",", ".").replace(/[^0-9.]/g, ""));
-        if (!isNaN(num)) {
-            let risultato = Math.sqrt(num);
-            rispondiBot(`📐 La radice quadrata di **${num}** è **${risultato.toFixed(2)}**!`);
-            return;
-        }
-    }
-
-    let exprCandidate = cleanQuery
-        .replace(/^(quanto\s+(fa|fanno|vale|valgono|e|sono)|calcola|risolvi|fai|quanto\s+fa\s+il\s+calcolo\s+di)\s+/i, "")
-        .replace(/\bper\b/gi, "*")
-        .replace(/\bdiviso\b/gi, "/")
-        .replace(/\b(piu|più)\b/gi, "+")
-        .replace(/\bmeno\b/gi, "-")
-        .replace(/(\d)\s*x\s*(\d)/gi, "$1 * $2")
-        .replace(/(\d)\s*:\s*(\d)/g, "$1 / $2")
-        .replace(/(\d),(\d)/g, "$1.$2")
-        .replace(/\s+/g, " ")
-        .trim();
-
-    if (/^[0-9+\-*/().\s]+$/.test(exprCandidate) && /[\+\-\*\/]/.test(exprCandidate)) {
-        try {
-            let result = Function('"use strict";return (' + exprCandidate + ')')();
-            if (!isNaN(result) && isFinite(result)) {
-                rispondiBot(`🧮 Il risultato del calcolo è: **${Number(result.toFixed(6))}**`);
-                return;
-            }
-        } catch (err) {}
-    }
-
-    const formMatchesDirect = searchMatchingForms(cleanQuery);
-    if (formMatchesDirect.length === 1) {
-        setConversationContextFromFaq(formMatchesDirect[0]);
-        rispondiBot(formMatchesDirect[0].responses[0]);
-        return;
-    } else if (formMatchesDirect.length > 1) {
-        let sceltaMultiplaHtml = `🔍 Ho trovato <strong>più moduli</strong> compatibili. Scegli quello giusto:<br><br>`;
-        formMatchesDirect.forEach((f) => {
-            const titoloRisposta = extractFormTitle(f);
-            const urlForm = extractFormUrl(f);
-            sceltaMultiplaHtml += `👉 <a href='${urlForm}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin: 6px 0; text-decoration: none; font-weight: bold;'>${titoloRisposta}</a><br>`;
-        });
-        rispondiBot(sceltaMultiplaHtml);
-        return;
-    }
-
-    const { exactMatches, partialMatches } = findNonFormFaqMatches(cleanQuery);
+    const { exactMatches, partialMatches } = findNonFormFaqMatches(cleanCorretta);
 
     if (exactMatches.length === 1) {
         rispondiBot(getFaqResponse(exactMatches[0]));
@@ -4181,7 +4166,7 @@ async function processUserQuery(query) {
         activeTopicContext = {
             candidates: exactMatches,
             awaitingChoice: true,
-            topicLabel: cleanQuery
+            topicLabel: cleanCorretta
         };
         rispondiBot(buildClarificationPrompt(exactMatches));
         return;
@@ -4196,112 +4181,153 @@ async function processUserQuery(query) {
         activeTopicContext = {
             candidates: partialMatches,
             awaitingChoice: true,
-            topicLabel: cleanQuery
+            topicLabel: cleanCorretta
         };
         rispondiBot(buildClarificationPrompt(partialMatches));
         return;
     }
 
-    const fuzzyFaq = trovaFaqConTolleranzaErrori(cleanQuery);
-    if (fuzzyFaq) {
-        rispondiBot(getFaqResponse(fuzzyFaq));
+    const faqTollerante = trovaFaqConTolleranzaErrori(cleanCorretta);
+    if (faqTollerante) {
+        rispondiBot(getFaqResponse(faqTollerante));
         return;
     }
 
-    const suggestedFormTitle = findFormTitleWithoutPrefix(cleanQuery);
-    if (suggestedFormTitle) {
-        rispondiNonConosco(
-            `Se cercavi un modulo digitale, prova a scrivere <strong>"form ${suggestedFormTitle}"</strong>.`
-        );
+    const formTitleSuggerito = findFormTitleWithoutPrefix(cleanCorretta);
+    if (formTitleSuggerito) {
+        const directFormMatches = searchMatchingForms(formTitleSuggerito);
+        if (directFormMatches.length === 1) {
+            setConversationContextFromFaq(directFormMatches[0]);
+            rispondiBot(directFormMatches[0].responses[0]);
+            return;
+        }
+        rispondiBot(`💡 Se stavi cercando quel modulo, prova a scrivere: **form ${formTitleSuggerito}**`);
         return;
+    }
+
+    const èRichiestaDefinizione = /\b(cosa\s+significa|che\s+cosa\s+significa|significato\s+di|definizione\s+di|vocabolario|che\s+vuol\s+dire|cosa\s+vuol\s+dire)\b/.test(cleanCorretta);
+    const termineDaCercare = èRichiestaDefinizione ? estraiTermineDaDomanda(cleanCorretta) : cleanCorretta;
+    const termineCorretto = correggiRefusiTesto(termineDaCercare);
+
+    if (appConfig.dictionary && appConfig.dictionary[termineCorretto]) {
+        activeConversationState = {
+            type: "dizionario",
+            id: "DIZIONARIO",
+            label: `Definizione: ${termineCorretto}`,
+            personName: null,
+            isSchoolStaff: false,
+            detailUrl: null
+        };
+        rispondiBot(appConfig.dictionary[termineCorretto]);
+        return;
+    }
+
+    if (èRichiestaDefinizione) {
+        const definizioneEsterna = await cercaDefinizioneWikizionario(termineCorretto);
+        if (definizioneEsterna) {
+            activeConversationState = {
+                type: "dizionario",
+                id: "DIZIONARIO",
+                label: `Definizione: ${termineCorretto}`,
+                personName: null,
+                isSchoolStaff: false,
+                detailUrl: null
+            };
+            rispondiBot(definizioneEsterna);
+            return;
+        }
     }
 
     rispondiNonConosco();
 }
 
-function quickAction(buttonId) {
-    clearConversationMemory();
-
-    if (buttonId === "MICROSOFT365") {
-        waitingForFormSelection = true;
-        appendMessage("Moduli Digitali (Form)", "user");
-        setTimeout(() => { rispondiBot(renderAllClickableForms()); }, 200);
-        return;
+function quickAction(actionId) {
+    let label = "";
+    const btn = appConfig.quickButtons.find(b => b.id === actionId);
+    if (btn) {
+        label = btn.label;
+    } else {
+        label = actionId;
     }
-
-    let btnObj = appConfig.quickButtons.find(b => b.id === buttonId);
-    let label = btnObj ? btnObj.label : buttonId;
     appendMessage(label, "user");
+
     setTimeout(() => {
-        let faq = appConfig.faqs.find(f => f.id === buttonId);
+        if (actionId === "MICROSOFT365") {
+            clearConversationMemory();
+            waitingForFormSelection = true;
+            rispondiBot(renderAllClickableForms());
+            return;
+        }
+
+        const faq = appConfig.faqs.find(f => f.id === actionId);
         if (faq) {
             rispondiBot(getFaqResponse(faq));
         } else {
             processUserQuery(label);
         }
-    }, 200);
-}
-
-function appendMessage(text, sender) {
-    const chatBox = document.getElementById("chat-box") || document.getElementById("chat-messages");
-    if (!chatBox) return;
-
-    const msgDiv = document.createElement("div");
-    msgDiv.className = "message " + (sender === "user" ? "user-message" : "bot-message");
-
-    const contentDiv = document.createElement("div");
-    contentDiv.className = "message-content";
-
-    let formattedText = text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
-    formattedText = formattedText.replace(/\n/g, "<br>");
-    formattedText = formatLinksInText(formattedText);
-
-    contentDiv.innerHTML = `<p>${formattedText}</p>`;
-    msgDiv.appendChild(contentDiv);
-    chatBox.appendChild(msgDiv);
-    chatBox.scrollTop = chatBox.scrollHeight;
+    }, 300);
 }
 
 function rispondiBot(text) {
     appendMessage(text, "bot");
 }
 
-function resetChat() {
-    const chatBox = document.getElementById("chat-box") || document.getElementById("chat-messages");
+function appendMessage(text, sender) {
+    const chatBox = document.getElementById("chat-box");
     if (!chatBox) return;
+    const msgDiv = document.createElement("div");
+    msgDiv.className = `message ${sender}-message`;
 
+    const avatarDiv = document.createElement("div");
+    avatarDiv.className = "avatar";
+    if (sender === "bot") {
+        avatarDiv.innerHTML = `<img src="avatar-arturo.png" alt="Arturo" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+    } else {
+        avatarDiv.innerHTML = `<i class="fa-solid fa-user"></i>`;
+    }
+
+    const contentDiv = document.createElement("div");
+    contentDiv.className = "content";
+
+    let formattedText = text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+    formattedText = formattedText.replace(/\n/g, "<br>");
+    formattedText = formatLinksInText(formattedText);
+
+    contentDiv.innerHTML = formattedText;
+
+    if (sender === "bot") {
+        msgDiv.appendChild(avatarDiv);
+        msgDiv.appendChild(contentDiv);
+    } else {
+        msgDiv.appendChild(contentDiv);
+        msgDiv.appendChild(avatarDiv);
+    }
+
+    chatBox.appendChild(msgDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function resetChat() {
     clearConversationMemory();
     lastMatchedFaq = null;
     lastResponseIndex = -1;
     usedRandomIndices = {};
-
-    chatBox.innerHTML = `
-        <div class="message bot-message">
-            <div class="message-content">
-                <p>👋 Ciao! Sono <strong>Arturo</strong>, il tuo assistente virtuale ufficiale dell'IIS "Arturo Checchi".</p>
-                <p style="margin-top: 6px;">Posso aiutarti con i termini del dizionario, informazioni scolastiche, calcoli matematici al volo o rispondere alle tue curiosità. Come posso aiutarti oggi?</p>
-            </div>
-        </div>
-    `;
+    const chatBox = document.getElementById("chat-box");
+    if (!chatBox) return;
+    chatBox.innerHTML = "";
+    appendMessage(
+        "👋 Ciao! Sono **Arturo**, l'assistente virtuale dell'Istituto \"Arturo Checchi\". Come posso aiutarti oggi?",
+        "bot"
+    );
 }
 
 function startClock() {
     const clockEl = document.getElementById("live-clock");
     if (!clockEl) return;
-    const updateTime = () => {
+    const updateClock = () => {
         const now = new Date();
-        const dataStr = now.toLocaleDateString("it-IT", {
-            weekday: "short",
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric"
-        });
-        const oraStr = now.toLocaleTimeString("it-IT", {
-            hour: "2-digit",
-            minute: "2-digit"
-        });
-        clockEl.innerHTML = `<i class="fa-regular fa-clock"></i> ${dataStr} - ${oraStr}`;
+        clockEl.textContent = now.toLocaleTimeString('it-IT');
     };
-    updateTime();
-    setInterval(updateTime, 1000);
+    updateClock();
+    setInterval(updateClock, 1000);
 }
