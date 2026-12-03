@@ -302,7 +302,7 @@ let appConfig = {
         "chi e arturo"
       ],
       "responses": [
-        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Cerco di rispondere alle domande relative all'istituto e anche a richieste di carattere generale.<br><br>Prova ad esempio a chiedermi informazioni su <strong>moduli e documenti scolastici, nuovi docenti e presa di servizio, salute e sicurezza, indirizzi di studio, guide Argo, guide Microsoft, MLOL Scuola</strong>, oppure su storia, numeri e contatti della scuola!"
+        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Cerco di rispondere alle domande relative all'istituto e anche a richieste di carattere generale.<br><br>Prova ad esempio a chiedermi informazioni su <strong>moduli e documenti scolastici, prenotazione laboratori e spazi, nuovi docenti e presa di servizio, salute e sicurezza, indirizzi di studio, guide Argo, guide Microsoft, MLOL Scuola</strong>, oppure su storia, numeri e contatti della scuola!"
       ]
     },
     {
@@ -1288,6 +1288,133 @@ let lastResponseIndex = -1;
 let usedRandomIndices = {};
 
 // =========================================================================
+// PRENOTAZIONE LABORATORI, BIBLIOTECA, AULA GREEN, AULA CONFERENZE E CUPOLA
+// (CIRCOLARE N. 57 DEL 09/10/2026 + GUIDE TEAMS E OUTLOOK + VIDEOTUTORIAL)
+// =========================================================================
+
+const URL_VT_PRENOTAZIONE_LAB = "https://fiis00300c-my.sharepoint.com/personal/lucavorraro_istitutochecchi_edu_it/_layouts/15/stream.aspx?id=%2Fpersonal%2Flucavorraro%5Fistitutochecchi%5Fedu%5Fit%2FDocuments%2FVideoTutorial%20Prenotazione%20Laboratori%2Emp4&referrer=StreamWebApp%2EWeb&referrerScenario=AddressBarCopied%2Eview%2E8dddecd3%2Da943%2D4fc1%2D883a%2De85e41b2dab3";
+const URL_VT_VISUALIZZA_LAB = "https://fiis00300c-my.sharepoint.com/:v:/r/personal/lucavorraro_istitutochecchi_edu_it/Documents/VideoTutorial%20Visualizza%20Prenotazioni%20Laboratori.mov?csf=1&web=1&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=qbPAcH";
+
+function buildLabTeamsGuideHtml() {
+  return (
+    `📲 <strong>Prima attivazione app "Prenota_Laboratori" da Microsoft Teams su PC (Circ. n. 57):</strong><br><br>` +
+    `<strong>1. Store:</strong> Apri lo Store in Microsoft Teams.<br>` +
+    `<strong>2. Ricerca:</strong> Cerca <em>Prenota_Laboratori</em>.<br>` +
+    `<strong>3. Installazione:</strong> Seleziona <em>Aggiungi</em>, <em>Installa</em> o <em>Apri</em>.<br>` +
+    `<strong>4. Consensi:</strong> Clicca su <em>Accetta</em> o <em>Consenti</em>.<br>` +
+    `<strong>5. Approvazione:</strong> Attendi l'autorizzazione dell'amministratore.<br>` +
+    `<strong>6. Utilizzo:</strong> Dopo l'approvazione l'App è pronta.<br><br>` +
+    `🛠️ <strong>Assistenza:</strong> contatta l'A.T. <strong>Luca Vorraro</strong> tramite chat Teams o all'indirizzo <strong>lucavorraro@istitutochecchi.edu.it</strong>.`
+  );
+}
+
+function buildLabOutlookGuideHtml() {
+  return (
+    `📧 <strong>Procedura prenotazione e annullamento da Outlook / Office 365 (Circ. n. 57):</strong><br><br>` +
+    `• Accedi a <strong>Microsoft 365 / Outlook</strong> (<a href="https://www.office.com/" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">www.office.com</a>) oppure utilizza l'app <strong>Outlook</strong> su <strong>smartphone</strong>.<br>` +
+    `• Compila la prenotazione online e attendi la mail di conferma su <strong>nomecognome@istitutochecchi.edu.it</strong>.<br>` +
+    `• <strong>Per annullare una prenotazione:</strong> apri l'evento/invito e usa <em>Annulla</em> / <em>Rimuovi</em>.<br><br>` +
+    `🎥 <strong>Videotutorial (accessibili solo con account istituzionale @istitutochecchi.edu.it):</strong><br>` +
+    `• <a href="${URL_VT_PRENOTAZIONE_LAB}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Video Tutorial - Prenotazione laboratori</a><br>` +
+    `• <a href="${URL_VT_VISUALIZZA_LAB}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Video Tutorial - Visualizza prenotazioni laboratori</a>`
+  );
+}
+
+function buildLabOverviewHtml() {
+  return (
+    `🏫 <strong>Modalità di prenotazione Laboratori e Spazi (Circolare n. 57 del 09/10/2026):</strong><br><br>` +
+    `La prenotazione dei seguenti spazi avviene <strong>esclusivamente in modalità digitale</strong> su piattaforma <strong>Microsoft 365</strong>:<br>` +
+    `• <strong>Laboratori:</strong> tutte le Sedi<br>` +
+    `• <strong>Biblioteca e Aula Green:</strong> Sede Centrale<br>` +
+    `• <strong>Aula Conferenze e Cupola Geodetica "Serra delle Idee":</strong> Sede Liceo<br><br>` +
+    `• <strong>Come prenotare:</strong> tramite app <strong>"Prenota Laboratori"</strong> da Teams o Outlook (previa attivazione obbligatoria da Teams su PC) oppure tramite procedura da <strong>Outlook / Office 365</strong> (<a href="https://www.office.com/" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">www.office.com</a>), anche da smartphone con app Outlook.<br>` +
+    `• <strong>Docenti di informatica:</strong> possono richiedere all'Assistente Tecnico la prenotazione dei laboratori di informatica anche per lunghi periodi.<br>` +
+    `• <strong>Assistenza:</strong> A.T. <strong>Luca Vorraro</strong> tramite chat Teams o all'indirizzo <strong>lucavorraro@istitutochecchi.edu.it</strong>.<br><br>` +
+    `🎥 <strong>Videotutorial (visualizzabili solo con account istituzionale):</strong><br>` +
+    `• <a href="${URL_VT_PRENOTAZIONE_LAB}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Video Tutorial - Prenotazione laboratori</a><br>` +
+    `• <a href="${URL_VT_VISUALIZZA_LAB}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Video Tutorial - Visualizza prenotazioni laboratori</a>`
+  );
+}
+
+function gestisciPrenotazioneLaboratori(cleanQuery) {
+  const q = normalizeFormText(cleanQuery);
+
+  // Escludi esplicitamente la prenotazione appuntamenti con i collaboratori del DS
+  if (/\b(collaborator\w*|vicepresid\w*|donato|frediani)\b/.test(q)) {
+    return null;
+  }
+
+  const mentionsLabOrSpaces = /\b(laboratori\w*|laboratorio|prenota\s*laboratori|biblioteca|aula\s+green|aula\s+conferenze|cupola\s+geodetica|serra\s+delle\s+idee|circolare\s*57|circ\s*57|videotutorial\s+laboratori|video\s+tutorial\s+laboratori|visualizza\s+prenotazion\w*)\b/.test(q);
+  const mentionsBookingOrHowTo = /\b(prenot\w*|come\s+si\s+prenot\w*|come\s+prenot\w*|guid\w*|procedur\w*|app|teams|outlook|annullar\w*|disdir\w*|rimuover\w*|lunghi\s+period\w*|informatic\w*|assistenz\w*|video|tutorial|visualizz\w*)\b/.test(q);
+
+  if (!mentionsLabOrSpaces && !(mentionsBookingOrHowTo && /\b(aule\s+speciali|aula\s+informatica)\b/.test(q))) {
+    return null;
+  }
+
+  // Risposta mirata: solo video visualizzazione prenotazioni
+  if (/\b(visualizz\w*)\b/.test(q) && /\b(prenotazion\w*|video|tutorial)\b/.test(q)) {
+    return (
+      `🎥 <strong>Video Tutorial — Visualizza Prenotazioni Laboratori</strong> <em>(visibile solo con account istituzionale)</em>:<br><br>` +
+      `👉 <a href="${URL_VT_VISUALIZZA_LAB}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri Video Tutorial - Visualizza Prenotazioni Laboratori</a>`
+    );
+  }
+
+  // Risposta mirata: solo video prenotazione laboratori
+  if (/\b(video\s*tutorial|videotutorial|video)\b/.test(q) && !/\b(visualizz\w*)\b/.test(q)) {
+    return (
+      `🎥 <strong>Video Tutorial — Prenotazione Laboratori</strong> <em>(visibile solo con account istituzionale)</em>:<br><br>` +
+      `👉 <a href="${URL_VT_PRENOTAZIONE_LAB}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri Video Tutorial - Prenotazione Laboratori</a>`
+    );
+  }
+
+  // Risposta mirata: attivazione/installazione da Teams
+  if (/\b(teams|store|install\w*|attiva\w*|consens\w*|approvazion\w*)\b/.test(q) && !/\b(outlook|annull\w*)\b/.test(q)) {
+    return buildLabTeamsGuideHtml();
+  }
+
+  // Risposta mirata: procedura da Outlook / annullamento / smartphone
+  if (/\b(outlook|office\s*365|annull\w*|disdir\w*|rimuover\w*|smartphone)\b/.test(q) && !/\b(teams|store)\b/.test(q)) {
+    return buildLabOutlookGuideHtml();
+  }
+
+  // Se la domanda è generica ("come si prenotano i laboratori", "prenotazione laboratori", "circolare 57"):
+  // CHIEDI PRIMA cosa serve con precisione oppure offri il quadro chiaro senza inventare nulla
+  if (/^(come\s+si\s+prenotano\s+i\s+laboratori|come\s+prenotare\s+i\s+laboratori|prenotazione\s+laboratori|prenota\s+laboratori|laboratori|circolare\s*57|circ\s*57)$/.test(q)) {
+    activeTopicContext = {
+      candidates: [
+        {
+          label: "Quadro completo (spazi inclusi, modalità digitale, lunghi periodi informatica e assistenza)",
+          matchWords: ["quadro", "completo", "spazi", "informatica", "assistenza", "1"],
+          responses: [buildLabOverviewHtml()]
+        },
+        {
+          label: "Guida attivazione app Prenota_Laboratori da Microsoft Teams (PC)",
+          matchWords: ["teams", "store", "attivazione", "pc", "2"],
+          responses: [buildLabTeamsGuideHtml()]
+        },
+        {
+          label: "Procedura da Outlook / Office 365, annullamento e videotutorial (solo account istituzionale)",
+          matchWords: ["outlook", "annullamento", "video", "videotutorial", "tutorial", "3"],
+          responses: [buildLabOutlookGuideHtml()]
+        }
+      ],
+      awaitingChoice: true,
+      topicLabel: "Prenotazione laboratori e spazi (Circ. n. 57)"
+    };
+
+    return (
+      `🏫 Per <strong>prenotare laboratori e spazi</strong> (Circolare n. 57) cosa ti serve con precisione?<br><br>` +
+      `<strong>1.</strong> Quadro generale (spazi inclusi, prenotazione lunghi periodi informatica e assistenza)<br>` +
+      `<strong>2.</strong> Guida per attivare l'app <em>Prenota_Laboratori</em> da Microsoft Teams su PC<br>` +
+      `<strong>3.</strong> Procedura da Outlook / Office 365, annullamento e videotutorial <em>(solo account istituzionale)</em><br><br>` +
+      `Scrivimi il numero oppure precisa cosa stai cercando.`
+    );
+  }
+
+  return buildLabOverviewHtml();
+}
+
+// =========================================================================
 // PERCORSO NUOVI DOCENTI / NEOASSUNTI, PRESA DI SERVIZIO, SICUREZZA E GUIDE
 // REGOLA PRINCIPALE: SE NON È UNIVOCO, CHIEDE PRIMA E NON AZZARDA MAI
 // =========================================================================
@@ -1324,10 +1451,8 @@ function isGenericNewHireQuery(q) {
 function gestisciNuoviDocentiESicurezza(cleanQuery) {
   const q = normalizeFormText(cleanQuery);
 
-  // 1. PRESA DI SERVIZIO (variazioni naturali: presa di servizio, prendere servizio, assunzione in servizio)
   const mentionsPresaServizio = /\b(presa\s+di\s+servizio|presa\s+servizio|presadiservizio|prender\w*\s+servizio|assunzione\s+in\s+servizio|prendo\s+servizio)\b/.test(q);
   if (mentionsPresaServizio) {
-    // Domande specifiche su invio, oggetto mail, formato digitale o chiavetta USB
     if (/\b(oggetto|mail|email|posta|indirizzo|dove\s+inviar\w*|a\s+chi\s+inviar\w*|come\s+inviar\w*|trasmetter\w*|chiavetta|usb|cartace\w*|a\s+mano|editabil\w*\s+come)\b/.test(q)) {
       return (
         `📧 <strong>Invio Presa di Servizio (A.S. 2026/27):</strong><br><br>` +
@@ -1338,7 +1463,6 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
       );
     }
 
-    // Domande specifiche sugli allegati richiesti
     if (/\b(allegat\w*|document\w*\s+da\s+allegar\w*|cosa\s+allegar\w*|che\s+document\w*\s+servono|carta\s+d\s+identita|codice\s+fiscale|tessera\s+sanitaria|titol\w*|cfu|individuazion\w*|ambito\s+territoriale)\b/.test(q)) {
       return (
         `📎 <strong>Documenti da allegare alla Presa di Servizio:</strong><br><br>` +
@@ -1352,7 +1476,6 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
       );
     }
 
-    // Domanda specifica solo sul download del modulo
     if (/\b(scaric\w*|modul\w*\s+pdf|editabil\w*)\b/.test(q) && !/\b(procedur\w*|invio|allegat\w*)\b/.test(q)) {
       return (
         `📄 <strong>Modulo di Presa di Servizio (PDF editabile):</strong><br><br>` +
@@ -1361,7 +1484,6 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
       );
     }
 
-    // Richiesta generica su "presa di servizio": CHIEDI PRIMA cosa serve con precisione
     activeTopicContext = {
       candidates: [
         {
@@ -1404,10 +1526,8 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
     );
   }
 
-  // 2. SALUTE E SICUREZZA SUL LAVORO (variazioni naturali)
   const mentionsSicurezza = /\b(sicurezza\s+sul\s+lavoro|salute\s+e\s+sicurezza|corso\s+sicurezza|formazione\s+sicurezza|formazione\s+generale|formazione\s+base|relazione\s+finale|relazione\s+sicurezza|moduli\s+sicurezza|ore\s+sicurezza|durata\s+sicurezza|piano\s+di\s+emergenza|piano\s+emergenza|primo\s+soccorso|evacuazion\w*|infortun\w*|maternit\w*|prepost\w*|rspp|aspp|rls)\b/.test(q) || /^sicurezza$/.test(q);
   if (mentionsSicurezza) {
-    // Domanda specifica su Relazione Finale
     if (/\b(relazione\s+finale|relazione\s+sicurezza|dove\s+inviar\w*|a\s+chi\s+inviar\w*|indirizzo|email|mail|stefano|rod)\b/.test(q) && !/\b(moduli|durata|ore|emergenza|primo\s+soccorso)\b/.test(q)) {
       return (
         `📝 <strong>Relazione Finale — Corso Formazione Base Sicurezza:</strong><br><br>` +
@@ -1418,7 +1538,6 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
       );
     }
 
-    // Domanda specifica sulle ore / durate
     if (/\b(durat\w*|quante\s+ore|ore)\b/.test(q)) {
       return (
         `⏱️ <strong>Principali durate dei percorsi formativi (Salute e Sicurezza):</strong><br><br>` +
@@ -1431,12 +1550,10 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
       );
     }
 
-    // Domanda specifica sui 10 moduli PDF
     if (/\b(modul\w*|10\s+moduli|corso\s+base|formazione\s+base)\b/.test(q)) {
       return buildSicurezzaModuliHtml();
     }
 
-    // Domanda specifica su emergenza, primo soccorso, evacuazione, infortuni o maternità
     if (/\b(piano\s+di\s+emergenza|piano\s+emergenza|emergenz\w*|primo\s+soccorso|evacuazion\w*|infortun\w*|maternit\w*|prevenzion\w*)\b/.test(q)) {
       return (
         `🚑 <strong>Informazioni di sicurezza dell'Istituto:</strong><br><br>` +
@@ -1445,15 +1562,12 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
       );
     }
 
-    // Richiesta generica su "sicurezza": CHIEDI PRIMA cosa serve con precisione
     activeTopicContext = {
       candidates: [
         {
           label: "Corso Formazione Base (10 moduli PDF) e Relazione Finale",
           matchWords: ["corso", "base", "moduli", "relazione", "finale", "1"],
-          responses: [
-            buildSicurezzaModuliHtml()
-          ]
+          responses: [buildSicurezzaModuliHtml()]
         },
         {
           label: "Durate dei percorsi formativi (ore)",
@@ -1506,7 +1620,6 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
     );
   }
 
-  // 3. GUIDE E RISORSE (Prime informazioni, Checklist, Vademecum)
   const mentionsGuideDocenti = /\b(prime\s+informazioni|checklist\s+docenti|check\s+list\s+docenti|vademecum|guide\s+e\s+risorse|guida\s+docenti|guide\s+docenti)\b/.test(q);
   if (mentionsGuideDocenti) {
     if (/\b(prime\s+informazioni)\b/.test(q) && !/\b(checklist|check\s+list|vademecum)\b/.test(q)) {
@@ -1540,7 +1653,6 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
     );
   }
 
-  // 4. RICHIESTA AMPIA / GENERICA SU NUOVI DOCENTI O NEOASSUNTI: CHIEDI PRIMA COSA SERVE CON PRECISIONE
   if (isGenericNewHireQuery(q)) {
     activeTopicContext = {
       candidates: [
@@ -1727,6 +1839,10 @@ function paroleSimili(w1, w2) {
   return distanzaLevenshtein(w1, w2) <= maxDist;
 }
 
+function isIdentityOrGreetingQuery(q) {
+  return /\b(chi\s+sei|come\s+ti\s+chiami|ti\s+chiami|presentati|ciao|salve|buongiorno|buonasera)\b/.test(q);
+}
+
 function trovaFaqConTolleranzaErrori(cleanQuery) {
   const corretta = correggiRefusiTesto(cleanQuery);
   const candidatiTesti = Array.from(new Set([cleanQuery, corretta].filter(Boolean)));
@@ -1740,6 +1856,10 @@ function trovaFaqConTolleranzaErrori(cleanQuery) {
     if (qTokens.length === 0) continue;
 
     for (const faq of candidates) {
+      if (["CHI_SEI", "SALUTO"].includes(faq.id) && (qTokens.length > 3 || !isIdentityOrGreetingQuery(testo))) {
+        continue;
+      }
+
       for (const kw of (faq.keywords || [])) {
         const kwClean = correggiRefusiTesto(normalizeBasic(kw));
         if (!kwClean) continue;
@@ -1916,9 +2036,9 @@ function gestisciParolaSingola(cleanQuery, rawQuery) {
   }
 
   const ambigueSingole = {
-    "biblioteca": "📚 Cerchi informazioni su <strong>MLOL Scuola (MediaLibraryOnLine)</strong>, la biblioteca digitale dell'IIS \"Arturo Checchi\"? Scrivimi ad esempio <em>\"mlol scuola\"</em> o <em>\"biblioteca digitale\"</em>.",
+    "biblioteca": "📚 Cerchi informazioni su <strong>MLOL Scuola (MediaLibraryOnLine)</strong> oppure sulla <strong>prenotazione della Biblioteca</strong> (Circolare n. 57)? Scrivimi cosa ti serve con precisione.",
     "ebook": "📚 Cerchi la piattaforma <strong>MLOL Scuola</strong> per leggere e prendere in prestito ebook e risorse digitali dell'istituto? Scrivimi ad esempio <em>\"mlol scuola\"</em>.",
-    "checchi": "🏫 Con <strong>\"Checchi\"</strong> cosa vorresti sapere sull'<strong>IIS \"Arturo Checchi\"</strong>? Puoi chiedermi ad esempio la <strong>presentazione</strong>, la <strong>storia</strong>, il <strong>contesto</strong>, gli <strong>indirizzi di studio</strong>, i <strong>numeri della scuola</strong> (alunni e classi), <strong>MLOL Scuola</strong>, l'<strong>orientamento</strong> o i <strong>contatti</strong>.",
+    "checchi": "🏫 Con <strong>\"Checchi\"</strong> cosa vorresti sapere sull'<strong>IIS \"Arturo Checchi\"</strong>? Puoi chiedermi ad esempio la <strong>presentazione</strong>, la <strong>storia</strong>, il <strong>contesto</strong>, gli <strong>indirizzi di studio</strong>, i <strong>numeri della scuola</strong> (alunni e classi), la <strong>prenotazione laboratori e spazi</strong>, <strong>MLOL Scuola</strong>, l'<strong>orientamento</strong> o i <strong>contatti</strong>.",
     "alunni": "🤔 Con <strong>\"alunni\"</strong> cosa cerchi? Puoi chiedermi <strong>quanti alunni ha il Checchi</strong> oppure informazioni su <strong>Argo Alunni</strong>.",
     "classi": "🤔 Con <strong>\"classi\"</strong> intendi sapere <strong>quante classi ci sono al Checchi</strong>?",
     "compiti": "🤔 Con <strong>\"compiti\"</strong> cosa intendi? Posso aiutarti con la <strong>guida Argo</strong> (specificando se sei Docente, Famiglia o Alunno) oppure cercare una definizione nel dizionario.",
@@ -1937,7 +2057,7 @@ function gestisciParolaSingola(cleanQuery, rawQuery) {
     "ricette": "🍝 Scrivimi anche il nome del piatto che vuoi preparare (es. <em>\"ricetta parmigiana\"</em> o <em>\"ricetta tiramisù\"</em>).",
     "indirizzo": "🤔 Con <strong>\"indirizzo\"</strong> intendi l'<strong>indirizzo civico della scuola</strong> oppure gli <strong>indirizzi di studio</strong> dell'istituto?",
     "indirizzi": "🤔 Intendi gli <strong>indirizzi di studio</strong> attivi all'IIS \"Arturo Checchi\"? Scrivimi ad esempio <em>\"indirizzi di studio\"</em>.",
-    "liceo": "🤔 Riguardo al <strong>Liceo</strong>, cerchi informazioni sugli <strong>indirizzi liceali</strong> (Scientifico, Scienze Applicate, Linguistico, Sportivo) oppure il <strong>Form Piano di Lavoro</strong>?",
+    "liceo": "🤔 Riguardo al <strong>Liceo</strong>, cerchi informazioni sugli <strong>indirizzi liceali</strong> (Scientifico, Scienze Applicate, Linguistico, Sportivo), sulla <strong>prenotazione di Aula Conferenze / Cupola Geodetica</strong> oppure sul <strong>Form Piano di Lavoro</strong>?",
     "moda": "🤔 Riguardo a <strong>Moda</strong>, cerchi informazioni sull'indirizzo <strong>Sistema moda articolazione calzaturiero</strong> oppure sul <strong>modulo credenziali M365</strong>?",
     "vademecum": "📖 Cerchi il <strong>Vademecum Docenti (a.s. 2026-27)</strong>? Scrivimi <em>\"vademecum docenti\"</em> per scaricarlo.",
     "checklist": "✅ Cerchi la <strong>Checklist Docenti (a.s. 2026-27)</strong>? Scrivimi <em>\"checklist docenti\"</em> per scaricarla.",
@@ -1951,7 +2071,7 @@ function gestisciParolaSingola(cleanQuery, rawQuery) {
   const testoUtente = (rawQuery || parola).replace(/</g, "&lt;").replace(/>/g, "&gt;");
   return (
     `🤖 Al momento non sono in grado di rispondere alla richiesta <strong>"${testoUtente}"</strong>, perché non ho un riscontro certo su ciò che stai cercando, ma conto di poterlo fare presto con i prossimi aggiornamenti.<br><br>` +
-    `Prova a formulare una domanda più completa (ad esempio indicando se cerchi un <strong>modulo</strong>, una <strong>guida Argo</strong>, <strong>MLOL Scuola</strong>, un <strong>indirizzo di studio</strong>, informazioni sull'<strong>istituto</strong> o il <strong>significato di una parola</strong>).`
+    `Prova a formulare una domanda più completa (ad esempio indicando se cerchi la <strong>prenotazione laboratori</strong>, un <strong>modulo</strong>, una <strong>guida Argo</strong>, <strong>MLOL Scuola</strong>, un <strong>indirizzo di studio</strong>, informazioni sull'<strong>istituto</strong> o il <strong>significato di una parola</strong>).`
   );
 }
 
@@ -2698,7 +2818,6 @@ function searchSchoolDocumentsIndex(cleanQuery) {
         return [];
     }
 
-    // Non azzardare mai un singolo documento PDF su query generiche/ambigue di profilo o stato
     if (isGenericNewHireQuery(qNorm) || /\b(neo\s*assunt\w*|neoassunt\w*|neo\s*immess\w*|neoimmess\w*|nuov\w*\s+assunt\w*|nuov\w*\s+docent\w*|nuov\w*\s+insegnant\w*|nuov\w*\s+ata)\b/.test(qNorm)) {
         return [];
     }
@@ -3446,6 +3565,7 @@ function findNonFormFaqMatches(cleanQuery) {
     const nonFormFaqs = appConfig.faqs.filter(f => !f.id.startsWith("FORM_") && f.type !== "form" && f.id !== "MICROSOFT365");
     const corretta = correggiRefusiTesto(cleanQuery);
     const variantiQuery = Array.from(new Set([cleanQuery, corretta].filter(Boolean)));
+    const qTokensCount = cleanQuery.split(" ").filter(Boolean).length;
 
     let exactMatches = [];
     let partialMatches = [];
@@ -3453,6 +3573,10 @@ function findNonFormFaqMatches(cleanQuery) {
     const stopWords = new Set(["chi", "che", "cosa", "come", "dove", "quando", "quale", "quali", "quanti", "quante", "sono", "sei", "del", "della", "dello", "dei", "degli", "delle", "per", "con", "tra", "fra", "uno", "una", "gli", "loro", "mio", "mia", "tuo", "tua", "suo", "sua", "chiama", "chiamano", "chiami", "cerca", "cerco", "sapere", "vorrei", "puoi", "dirmi", "dimmi", "informazioni", "info", "sulla", "sullo", "sul", "sui", "sugli", "sulle", "al", "allo", "alla", "ai", "agli", "alle", "nel", "nella", "nello", "nei", "negli", "nelle", "istituto", "scuola", "checchi", "indirizzo", "indirizzi"]);
 
     for (let faq of nonFormFaqs) {
+        if (["CHI_SEI", "SALUTO"].includes(faq.id) && (qTokensCount > 3 || variantiQuery.every(vq => !isIdentityOrGreetingQuery(vq)))) {
+            continue;
+        }
+
         let matchedExact = false;
 
         for (let kw of faq.keywords) {
@@ -3667,6 +3791,13 @@ async function processUserQuery(query) {
             rispondiBot(sceltaMultiplaHtml);
             return;
         }
+    }
+
+    // 1A-ZERO. PRENOTAZIONE LABORATORI, BIBLIOTECA, AULA GREEN, AULA CONFERENZE E CUPOLA (CIRC. 57)
+    const rispostaPrenotazioneLab = gestisciPrenotazioneLaboratori(cleanQuery);
+    if (rispostaPrenotazioneLab) {
+        rispondiBot(rispostaPrenotazioneLab);
+        return;
     }
 
     // 1A-BIS. NUOVI DOCENTI / NEOASSUNTI, PRESA DI SERVIZIO, SICUREZZA E GUIDE
