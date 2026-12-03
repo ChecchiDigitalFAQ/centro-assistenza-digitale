@@ -196,8 +196,8 @@ let appConfig = {
         "piano annuale liceo",
         "piano lavoro ite",
         "piano lavoro itt",
-        "liceo",
-        "ite"
+        "form piano lavoro liceo",
+        "form piano lavoro ite"
       ],
       "responses": [
         "📋 <strong>Piano di Lavoro Annuale Docenti Indirizzo Liceo, ITE e ITT:</strong><br><br>Puoi accedere e compilare il modulo al seguente link:<br>https://forms.cloud.microsoft/pages/responsepage.aspx?id=3-SZcscZ5EyOihqidSeYLj9vqf31MM9HsWOwwYY6x4tUMlpWOVQwWFpLWFZJVVNNV0ZaVzhMNzgyNi4u&route=shorturl"
@@ -211,7 +211,7 @@ let appConfig = {
         "piano annuale ipia",
         "classi prime ite",
         "classi prime itt",
-        "ipia"
+        "form piano lavoro ipia"
       ],
       "responses": [
         "📋 <strong>Piano di Lavoro Annuale Docenti IPIA e Classi Prime ITE/ITT:</strong><br><br>Puoi accedere e compilare il modulo al seguente link:<br>https://forms.cloud.microsoft/pages/responsepage.aspx?id=3-SZcscZ5EyOihqidSeYLj9vqf31MM9HsWOwwYY6x4tUQzZVMjRXUTZNVFdFR05ZSVJDWFdSMzUxMy4u&route=shorturl"
@@ -290,7 +290,7 @@ let appConfig = {
         "chi e arturo"
       ],
       "responses": [
-        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Posso aiutarti a trovare moduli e documenti, darti informazioni sulla scuola, consultare le guide Argo (docenti, famiglie e alunni), cercare ricette di cucina, fare calcoli, conversioni, controllare il meteo, guardare l'orario di tutto il mondo e cercare parole nel dizionario!"
+        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Posso aiutarti a trovare moduli e documenti, darti informazioni sulla scuola e sugli indirizzi di studio, consultare le guide Argo (docenti, famiglie e alunni), cercare ricette di cucina, fare calcoli, conversioni, controllare il meteo, guardare l'orario di tutto il mondo e cercare parole nel dizionario!"
       ]
     },
     {
@@ -364,8 +364,7 @@ let appConfig = {
         "plessi",
         "quanti plessi",
         "sedi",
-        "sede centrale",
-        "ite"
+        "sede centrale"
       ],
       "responses": [
         "🏫 La **Sede Centrale** dell'IIS \"Arturo Checchi\" si trova in Viale Gramsci 7 a Fucecchio (presidenza, segreteria e indirizzo **ITE**)."
@@ -379,7 +378,12 @@ let appConfig = {
         "telefono",
         "email",
         "pec",
-        "indirizzo"
+        "indirizzo della scuola",
+        "indirizzo dell istituto",
+        "indirizzo checchi",
+        "indirizzo viale",
+        "indirizzo sede",
+        "dove si trova"
       ],
       "responses": [
         "📍 **Sede Principale:** Viale Gramsci 7 - 50054 Fucecchio (FI)\n☎️ **Tel:** +39 0571 20889\n📧 **Email:** FIIS00300C@istruzione.it"
@@ -964,6 +968,131 @@ let lastResponseIndex = -1;
 let usedRandomIndices = {};
 
 // =========================================================================
+// INDIRIZZI DI STUDIO IIS "ARTURO CHECCHI" (SEPARATI DALL'INDIRIZZO CIVICO)
+// =========================================================================
+const indirizziStudioConfig = [
+  {
+    id: "INDIRIZZO_PRODUZIONI",
+    title: "Produzioni industriali ed artigianali",
+    shortDesc: "Indirizzo professionale dedicato alle lavorazioni industriali, artigianali e manifatturiere del territorio.",
+    url: "https://www.istitutochecchi.edu.it/indirizzo-di-studio/produzioni-industriali-ed-artigianali/",
+    matchPattern: /\b(produzioni\s+industriali|produzioni\s+artigianali|industriali\s+ed\s+artigianali|ipia|professionale)\b/
+  },
+  {
+    id: "INDIRIZZO_AFM",
+    title: "Amministrazione, Finanza e Marketing",
+    shortDesc: "Indirizzo tecnico economico (ITE) incentrato su economia aziendale, diritto, finanza e marketing.",
+    url: "https://www.istitutochecchi.edu.it/indirizzo-di-studio/amministrazione-finanza-e-marketing/",
+    matchPattern: /\b(amministrazione\s+finanza\s+e\s+marketing|amministrazione\s+finanza|finanza\s+e\s+marketing|afm|ragioneria|tecnico\s+economico)\b/
+  },
+  {
+    id: "INDIRIZZO_MODA",
+    title: "Sistema moda articolazione calzaturiero",
+    shortDesc: "Indirizzo tecnico dedicato alla progettazione, modellistica e produzione nel settore moda e calzaturiero.",
+    url: "https://www.istitutochecchi.edu.it/indirizzo-di-studio/sistema-moda-articolazione-calzaturiero/",
+    matchPattern: /\b(sistema\s+moda|calzaturiero|articolazione\s+calzaturiero|indirizzo\s+moda|corso\s+moda)\b/
+  },
+  {
+    id: "INDIRIZZO_SCIENTIFICO_SA",
+    title: "Liceo Scientifico Opzione Scienze Applicate",
+    shortDesc: "Percorso liceale scientifico con potenziamento di informatica, laboratorio e scienze sperimentali (senza latino).",
+    url: "https://www.istitutochecchi.edu.it/indirizzo-di-studio/liceo-scientifico-opzione-scienze-applicate/",
+    matchPattern: /\b(scienze\s+applicate|opzione\s+scienze\s+applicate)\b/
+  },
+  {
+    id: "INDIRIZZO_SCIENTIFICO_SPORTIVO",
+    title: "Liceo Scientifico Sportivo",
+    shortDesc: "Percorso liceale scientifico che integra la formazione scientifica con le discipline motorie e sportive.",
+    url: "https://www.istitutochecchi.edu.it/indirizzo-di-studio/liceo-scientifico-sportivo/",
+    matchPattern: /\b(liceo\s+sportivo|scientifico\s+sportivo|indirizzo\s+sportivo)\b/
+  },
+  {
+    id: "INDIRIZZO_LINGUISTICO",
+    title: "Liceo Linguistico",
+    shortDesc: "Percorso liceale dedicato allo studio approfondito delle lingue e culture straniere.",
+    url: "https://www.istitutochecchi.edu.it/indirizzo-di-studio/liceo-linguistico/",
+    matchPattern: /\b(liceo\s+linguistico|indirizzo\s+linguistico)\b/
+  },
+  {
+    id: "INDIRIZZO_SCIENTIFICO",
+    title: "Liceo scientifico",
+    shortDesc: "Percorso liceale di formazione culturale e scientifica completa.",
+    url: "https://www.istitutochecchi.edu.it/indirizzo-di-studio/liceo-scientifico/",
+    matchPattern: /\b(liceo\s+scientifico)\b/
+  }
+];
+
+function isCivicAddressQuery(q) {
+  const hasAddressWord = /\b(indirizzo|via|viale|piazza|ubicazione|civico)\b/.test(q);
+  const hasStudyContext = /\b(studi\w*|cors\w*|scolast\w*|offert\w*|formativ\w*|percors\w*|lice\w*|tecnic\w*|professional\w*|moda|calzaturier\w*|sportiv\w*|linguistic\w*|scientific\w*|marketing|finanza|industrial\w*)\b/.test(q);
+  if (hasStudyContext) return false;
+
+  return (
+    hasAddressWord &&
+    /\b(scuola|istituto|checchi|sede|segreteria|presidenza|dove|trova|trovate|strada|mappa|fucecchio)\b/.test(q)
+  ) || /^(indirizzo|qual e l indirizzo|quale e l indirizzo|indirizzo della scuola|indirizzo dell istituto)$/.test(q);
+}
+
+function gestisciIndirizziStudio(cleanQuery) {
+  const q = normalizeFormText(cleanQuery);
+
+  // Evita interferenze con moduli/form (es. "form piano lavoro liceo") o con l'indirizzo civico
+  if (/\b(form|modulo|moduli|piano\s+di\s+lavoro|piano\s+lavoro|piano\s+annuale)\b/.test(q)) {
+    return null;
+  }
+  if (isCivicAddressQuery(q)) {
+    return null;
+  }
+
+  // 1. Controlla se l'utente chiede informazioni su un singolo indirizzo specifico
+  // (controlliamo prima Scienze Applicate e Sportivo, poi Scientifico base)
+  for (const ind of indirizziStudioConfig) {
+    if (ind.matchPattern.test(q)) {
+      activeConversationState = {
+        type: "indirizzo_studio",
+        id: ind.id,
+        label: ind.title,
+        personName: null,
+        isSchoolStaff: false,
+        detailUrl: ind.url
+      };
+
+      return (
+        `🎓 <strong>${ind.title}</strong><br><br>` +
+        `${ind.shortDesc}<br><br>` +
+        `🔗 <a href="${ind.url}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Approfondisci l'indirizzo ${ind.title}</a>`
+      );
+    }
+  }
+
+  // 2. Controlla se l'utente chiede l'elenco generale degli indirizzi di studio / cosa si studia
+  const asksAllStudyTracks =
+    /\b(indirizzi\s+di\s+studio|indirizzo\s+di\s+studio|indirizzi\s+scolastici|indirizzi\s+formativi|offerta\s+formativa|percorsi\s+di\s+studio|corsi\s+di\s+studio|cosa\s+si\s+studia|che\s+cosa\s+si\s+studia|cosa\s+si\s+puo\s+studiare|che\s+scuola\s+e|che\s+tipo\s+di\s+scuola|quali\s+scuole|specializzazioni|articolazioni)\b/.test(q) ||
+    /\b(che|quali|quanti)\s+indirizzi\b/.test(q) ||
+    /\bindirizzi\s+(ci\s+sono|ci\s+socono|esistono|offre|ha|ci\s+offrite|del\s+checchi|al\s+checchi|nell\s+istituto|dell\s+istituto|della\s+scuola)\b/.test(q);
+
+  if (asksAllStudyTracks) {
+    activeConversationState = {
+      type: "indirizzi_studio_elenco",
+      id: "INDIRIZZI_STUDIO_ALL",
+      label: "Indirizzi di studio IIS Arturo Checchi",
+      personName: null,
+      isSchoolStaff: false,
+      detailUrl: "https://www.istitutochecchi.edu.it/"
+    };
+
+    let html = `🎓 All'<strong>IIS "Arturo Checchi"</strong> sono attivi i seguenti <strong>7 indirizzi di studio</strong>:<br><br>`;
+    indirizziStudioConfig.forEach((ind, idx) => {
+      html += `<strong>${idx + 1}. ${ind.title}</strong> — <a href="${ind.url}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Approfondisci</a><br>`;
+    });
+    html += `<br>Clicca sul link accanto a ciascun indirizzo per consultare il quadro orario e tutte le informazioni dettagliate.`;
+    return html;
+  }
+
+  return null;
+}
+
+// =========================================================================
 // API INTERNA DI GUIDE ARGO (DOCENTI, FAMIGLIE, ALUNNI - NO PERSONALE)
 // Risposta diretta alla domanda (inclusi accesso e ripristino password) + link di approfondimento
 // =========================================================================
@@ -1176,7 +1305,7 @@ function shouldResetContextForQuery(cleanQuery) {
     }
 
     const asksNamedContact = /\b(telefono|telefonico|cellulare|cell|recapito|recapiti|numero|contatto|contatti|email|e mail|mail|posta|pec|chiamare|scrivere|contattare)\s+(di|del|della|dello|dei|degli|delle|a|al|alla)\s+[a-z]{2,}/.test(cleanQuery);
-    const startsNewQuestion = /^(chi|cosa|che cosa|che|qual e|quale|dove|quando|come|quanto|quanti|meteo|che tempo fa|previsioni|converti|cambio|form|modulo|moduli|ricetta|ricette|ciao|salve|buongiorno|buonasera)\b/.test(cleanQuery);
+    const startsNewQuestion = /^(chi|cosa|che cosa|che|qual e|quale|quali|dove|quando|come|quanto|quanti|meteo|che tempo fa|previsioni|converti|cambio|form|modulo|moduli|ricetta|ricette|ciao|salve|buongiorno|buonasera)\b/.test(cleanQuery);
 
     return asksNamedContact || startsNewQuestion || cleanQuery.split(" ").length >= 4;
 }
@@ -1283,7 +1412,14 @@ function buildStudentPrivacyResponse() {
 }
 
 function checkPrivacyContactRequest(cleanQuery) {
-    const asksContact = /\b(telefono|telefonico|cellulare|cell|recapito|recapiti|numero|contatto|contatti|email|e mail|mail|posta|pec|indirizzo|whatsapp|chiamare|chiamarla|chiamarlo|scrivere|scriverle|scrivergli|contattare|contattarla|contattarlo)\b/.test(cleanQuery);
+    const qNorm = normalizeFormText(cleanQuery);
+
+    // Se l'utente sta chiedendo gli indirizzi di studio, non è una richiesta di contatto
+    if (!isCivicAddressQuery(qNorm) && /\b(indirizzi|indirizzo)\b/.test(qNorm)) {
+        return null;
+    }
+
+    const asksContact = /\b(telefono|telefonico|cellulare|cell|recapito|recapiti|numero|contatto|contatti|email|e mail|mail|posta|pec|whatsapp|chiamare|chiamarla|chiamarlo|scrivere|scriverle|scrivergli|contattare|contattarla|contattarlo)\b/.test(cleanQuery) || isCivicAddressQuery(qNorm);
     if (!asksContact) return null;
 
     const mentionsStudent = /\b(alunno|alunni|alunna|alunne|studente|studenti|studentessa|studentesse|ragazzo|ragazzi|ragazza|ragazze|classe|compagno|compagna)\b/.test(cleanQuery);
@@ -1291,7 +1427,7 @@ function checkPrivacyContactRequest(cleanQuery) {
         return buildStudentPrivacyResponse();
     }
 
-    const isGenericSchoolContact = /\b(scuola|istituto|checchi|segreteria|uffici|ufficio|centralino|sede)\b/.test(cleanQuery) &&
+    const isGenericSchoolContact = (/\b(scuola|istituto|checchi|segreteria|uffici|ufficio|centralino|sede)\b/.test(cleanQuery) || isCivicAddressQuery(qNorm)) &&
         !/\b(preside|dirigente|vicepreside|vice preside|collaboratore|collaboratrice|prof|professoressa|professore|docente|docenti|insegnante|ata|tecnico|personale|segretario|dsga|pellitteri|donato|frediani)\b/.test(cleanQuery);
     if (isGenericSchoolContact) {
         return null;
@@ -1415,7 +1551,7 @@ function estraiPiattoDaRicetta(cleanQuery) {
 
 async function gestisciRicetta(cleanQuery) {
     const isRecipeQuery = /\b(ricett\w*|cucinar\w*|preparar\w*|ingredient\w*)\b/.test(cleanQuery) &&
-        !/\b(modulo|moduli|form|argo|didup|password|credenziali|segreteria|preside|dirigente|ferie|assemblea)\b/.test(cleanQuery);
+        !/\b(modulo|moduli|form|argo|didup|password|credenziali|segreteria|preside|dirigente|ferie|assemblea|indirizz\w*|studi\w*)\b/.test(cleanQuery);
 
     if (!isRecipeQuery) return null;
 
@@ -2412,7 +2548,7 @@ function findNonFormFaqMatches(cleanQuery) {
     let exactMatches = [];
     let partialMatches = [];
 
-    const stopWords = new Set(["chi", "che", "cosa", "come", "dove", "quando", "quale", "quali", "quanti", "quante", "sono", "sei", "del", "della", "dello", "dei", "degli", "delle", "per", "con", "tra", "fra", "uno", "una", "gli", "loro", "mio", "mia", "tuo", "tua", "suo", "sua", "chiama", "chiamano", "chiami", "cerca", "cerco", "sapere", "vorrei", "puoi", "dirmi", "dimmi", "informazioni", "info", "sulla", "sullo", "sul", "sui", "sugli", "sulle", "al", "allo", "alla", "ai", "agli", "alle", "nel", "nella", "nello", "nei", "negli", "nelle", "istituto", "scuola", "checchi"]);
+    const stopWords = new Set(["chi", "che", "cosa", "come", "dove", "quando", "quale", "quali", "quanti", "quante", "sono", "sei", "del", "della", "dello", "dei", "degli", "delle", "per", "con", "tra", "fra", "uno", "una", "gli", "loro", "mio", "mia", "tuo", "tua", "suo", "sua", "chiama", "chiamano", "chiami", "cerca", "cerco", "sapere", "vorrei", "puoi", "dirmi", "dimmi", "informazioni", "info", "sulla", "sullo", "sul", "sui", "sugli", "sulle", "al", "allo", "alla", "ai", "agli", "alle", "nel", "nella", "nello", "nei", "negli", "nelle", "istituto", "scuola", "checchi", "indirizzo", "indirizzi"]);
 
     const queryTokens = normalizeFormText(cleanQuery)
         .split(" ")
@@ -2571,6 +2707,15 @@ async function processUserQuery(query) {
     const rispostaFiloLogico = gestisciFiloLogicoCoerente(cleanQuery);
     if (rispostaFiloLogico) {
         rispondiBot(rispostaFiloLogico);
+        return;
+    }
+
+    // =====================================================================
+    // INDIRIZZI DI STUDIO (SEPARATI DALL'INDIRIZZO CIVICO)
+    // =====================================================================
+    const rispostaIndirizziStudio = gestisciIndirizziStudio(cleanQuery);
+    if (rispostaIndirizziStudio) {
+        rispondiBot(rispostaIndirizziStudio);
         return;
     }
 
