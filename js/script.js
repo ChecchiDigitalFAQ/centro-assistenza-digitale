@@ -1,7 +1,8 @@
 /**
  * Database FAQ, Pulsanti Rapidi, Dizionario, Documenti, Organigramma,
- * Ruoli/Commissioni, Responsabili di Laboratorio, Governo Italiano
- * e Correzione Errori di Battitura.
+ * Ruoli/Commissioni, Responsabili di Laboratorio, Governo Italiano,
+ * Alte Cariche dello Stato, API Esterne (Meteo, Orari Mondo, Valute,
+ * Ricette, Termini/Sinonimi), Calcoli Matematici e Correzione Refusi.
  * Assistente Virtuale Arturo | IIS "Arturo Checchi"
  */
 let appConfig = {
@@ -144,18 +145,11 @@ let appConfig = {
       "id": "FORM_CREDENZIALI_M365",
       "type": "form",
       "keywords": [
-        "credenziali m365",
-        "password microsoft",
-        "recupero password teams",
-        "Richiesta Credenziali e Accesso Microsoft 365",
-        "password teams",
-        "problemi accesso m365",
-        "form richiesta password microsoft teams",
-        "form richiesta password microsoft365",
-        "form richiesta password outlook",
-        "smarrimento password teams",
-        "form richiesta password office365",
-        "problema credenziali office365",
+        "credenziali m365", "password microsoft", "recupero password teams",
+        "Richiesta Credenziali e Accesso Microsoft 365", "password teams", "problemi accesso m365",
+        "form richiesta password microsoft teams", "form richiesta password microsoft365",
+        "form richiesta password outlook", "smarrimento password teams",
+        "form richiesta password office365", "problema credenziali office365",
         "form richiesta password teams"
       ],
       "responses": [
@@ -166,10 +160,8 @@ let appConfig = {
       "id": "FORM_ATTIVAZIONE_M365",
       "type": "form",
       "keywords": [
-        "form attivazione credenziali",
-        "form attivazione microsoft 365",
-        "form attivazione m365",
-        "attivazione account istitutochecchi"
+        "form attivazione credenziali", "form attivazione microsoft 365",
+        "form attivazione m365", "attivazione account istitutochecchi"
       ],
       "responses": [
         "🆕 <strong>Richiesta Attivazione Credenziali Microsoft 365 (Riservato esclusivamente al personale docente e ATA di nuova assunzione senza account @istitutochecchi.edu.it):</strong><br><br>" +
@@ -182,12 +174,8 @@ let appConfig = {
       "id": "FORM_NOTEBOOK_BES",
       "type": "form",
       "keywords": [
-        "notebook bes",
-        "pc alunni bes",
-        "richiesta notebook alunni BES",
-        "computer bes",
-        "dispositivi bes",
-        "form notebook bes"
+        "notebook bes", "pc alunni bes", "richiesta notebook alunni BES",
+        "computer bes", "dispositivi bes", "form notebook bes"
       ],
       "responses": [
         "💻 <strong>Richiesta Notebook per Alunni BES (Questa Richiesta può essere effettuata solo per il Plesso Liceo):</strong><br><br>Puoi accedere e compilare il modulo al seguente link:<br>https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLj4zz1gGh1lHt6F4YBRjHN1UQUJNWTJKQUo1SThDUzBSSVhRSFpRREVHNi4u&route=shorturl"
@@ -197,12 +185,8 @@ let appConfig = {
       "id": "FORM_PIANO_LAVORO_LICEO",
       "type": "form",
       "keywords": [
-        "piano lavoro liceo",
-        "piano annuale liceo",
-        "piano lavoro ite",
-        "piano lavoro itt",
-        "form piano lavoro liceo",
-        "form piano lavoro ite"
+        "piano lavoro liceo", "piano annuale liceo", "piano lavoro ite",
+        "piano lavoro itt", "form piano lavoro liceo", "form piano lavoro ite"
       ],
       "responses": [
         "📋 <strong>Piano di Lavoro Annuale Docenti Indirizzo Liceo, ITE e ITT:</strong><br><br>Puoi accedere e compilare il modulo al seguente link:<br>https://forms.cloud.microsoft/pages/responsepage.aspx?id=3-SZcscZ5EyOihqidSeYLj9vqf31MM9HsWOwwYY6x4tUMlpWOVQwWFpLWFZJVVNNV0ZaVzhMNzgyNi4u&route=shorturl"
@@ -212,11 +196,8 @@ let appConfig = {
       "id": "FORM_PIANO_LAVORO_IPIA",
       "type": "form",
       "keywords": [
-        "piano lavoro ipia",
-        "piano annuale ipia",
-        "classi prime ite",
-        "classi prime itt",
-        "form piano lavoro ipia"
+        "piano lavoro ipia", "piano annuale ipia", "classi prime ite",
+        "classi prime itt", "form piano lavoro ipia"
       ],
       "responses": [
         "📋 <strong>Piano di Lavoro Annuale Docenti IPIA e Classi Prime ITE/ITT:</strong><br><br>Puoi accedere e compilare il modulo al seguente link:<br>https://forms.cloud.microsoft/pages/responsepage.aspx?id=3-SZcscZ5EyOihqidSeYLj9vqf31MM9HsWOwwYY6x4tUQzZVMjRXUTZNVFdFR05ZSVJDWFdSMzUxMy4u&route=shorturl"
@@ -225,43 +206,24 @@ let appConfig = {
     {
       "id": "FORM_FOTOCOPIE",
       "type": "form",
-      "keywords": [
-        "fotocopie",
-        "form fotocopie",
-        "modulo fotocopie",
-        "stampa fotocopie"
-      ],
-      "responses": [
-        "🖨️ **Richiesta Fotocopie:**<br><br>Puoi inoltrare la richiesta di stampa fotocopie tramite il Form dedicato:<br>https://forms.cloud.microsoft/e/PKygPpxkAQ"
-      ]
+      "keywords": ["fotocopie", "form fotocopie", "modulo fotocopie", "stampa fotocopie"],
+      "responses": ["🖨️ **Richiesta Fotocopie:**<br><br>Puoi inoltrare la richiesta di stampa fotocopie tramite il Form dedicato:<br>https://forms.cloud.microsoft/e/PKygPpxkAQ"]
     },
     {
       "id": "FORM_ESPERTI",
       "type": "form",
-      "keywords": [
-        "esperti",
-        "esperti esterni",
-        "autorizzazione esperti",
-        "form esperti"
-      ],
-      "responses": [
-        "📋 **Richiesta Autorizzazione Ingresso Esperti Esterni:**<br><br>Puoi accedere e compilare il modulo al seguente link:<br>https://forms.cloud.microsoft/e/jvGm4wwcz4"
-      ]
+      "keywords": ["esperti", "esperti esterni", "autorizzazione esperti", "form esperti"],
+      "responses": ["📋 **Richiesta Autorizzazione Ingresso Esperti Esterni:**<br><br>Puoi accedere e compilare il modulo al seguente link:<br>https://forms.cloud.microsoft/e/jvGm4wwcz4"]
     },
     {
       "id": "FORM_PRENOTAZIONE_COLLABORATORI",
       "type": "form",
       "keywords": [
-        "prenotazione collaboratori",
-        "appuntamento collaboratori",
-        "appuntamento con i collaboratori",
-        "appuntamento con il vicepreside",
-        "appuntamento con la vicepreside",
-        "prenota appuntamento collaboratori",
-        "prenota appuntamento vicepreside",
-        "richiedi appuntamento collaboratori",
-        "form appuntamento collaboratori",
-        "form prenotazione collaboratori",
+        "prenotazione collaboratori", "appuntamento collaboratori",
+        "appuntamento con i collaboratori", "appuntamento con il vicepreside",
+        "appuntamento con la vicepreside", "prenota appuntamento collaboratori",
+        "prenota appuntamento vicepreside", "richiedi appuntamento collaboratori",
+        "form appuntamento collaboratori", "form prenotazione collaboratori",
         "form appuntamento vicepreside"
       ],
       "responses": [
@@ -272,15 +234,9 @@ let appConfig = {
       "id": "FORM_PASSAGGIO_INDIRIZZO",
       "type": "form",
       "keywords": [
-        "form passaggio indirizzo",
-        "modulo passaggio indirizzo",
-        "passaggio indirizzo",
-        "passaggio altro indirizzo",
-        "passaggio di indirizzo",
-        "passaggio di sezione",
-        "passaggio altra sezione",
-        "cambiare indirizzo di studio",
-        "cambio sezione",
+        "form passaggio indirizzo", "modulo passaggio indirizzo", "passaggio indirizzo",
+        "passaggio altro indirizzo", "passaggio di indirizzo", "passaggio di sezione",
+        "passaggio altra sezione", "cambiare indirizzo di studio", "cambio sezione",
         "riorientamento interno"
       ],
       "responses": [
@@ -296,15 +252,10 @@ let appConfig = {
       "id": "FORM_TRASFERIMENTO_ISTITUTO",
       "type": "form",
       "keywords": [
-        "form trasferimento",
-        "modulo trasferimento",
-        "trasferimento da altro istituto",
-        "trasferimento da altri istituti",
-        "trasferimento da altra scuola",
-        "verifica disponibilita posti",
-        "disponibilita posti trasferimento",
-        "iscrizione da altro istituto",
-        "venire al checchi da altra scuola"
+        "form trasferimento", "modulo trasferimento", "trasferimento da altro istituto",
+        "trasferimento da altri istituti", "trasferimento da altra scuola",
+        "verifica disponibilita posti", "disponibilita posti trasferimento",
+        "iscrizione da altro istituto", "venire al checchi da altra scuola"
       ],
       "responses": [
         "🏫 <strong>Richiesta Trasferimento da Altri Istituti (Verifica Preliminare Disponibilità Posti):</strong><br><br>" +
@@ -320,12 +271,9 @@ let appConfig = {
       "id": "FORM_ASSEMBLEA_CLASSE",
       "type": "form",
       "keywords": [
-        "form assemblea di classe",
-        "form assemblea classe",
-        "modulo digitale assemblea di classe",
-        "richiesta assemblea di classe",
-        "richiesta assemblea classe",
-        "prenotare assemblea di classe",
+        "form assemblea di classe", "form assemblea classe",
+        "modulo digitale assemblea di classe", "richiesta assemblea di classe",
+        "richiesta assemblea classe", "prenotare assemblea di classe",
         "fare assemblea di classe"
       ],
       "responses": [
@@ -337,15 +285,10 @@ let appConfig = {
       "id": "FORM_SPORTELLO_DIDATTICO",
       "type": "form",
       "keywords": [
-        "form sportello didattico",
-        "sportello didattico",
-        "sportello didattico matematica",
-        "sportello matematica",
-        "prenotazione sportello didattico",
-        "prenotare sportello didattico",
-        "sportello salvadori",
-        "sportello mazzocchi",
-        "recupero matematica liceo"
+        "form sportello didattico", "sportello didattico",
+        "sportello didattico matematica", "sportello matematica",
+        "prenotazione sportello didattico", "prenotare sportello didattico",
+        "sportello salvadori", "sportello mazzocchi", "recupero matematica liceo"
       ],
       "responses": [
         "📐 <strong>Prenotazione Sportello Didattico di Matematica (Liceo Scientifico – Classi Prime, attivo dal 16/11/2026):</strong><br><br>" +
@@ -358,62 +301,31 @@ let appConfig = {
     {
       "id": "FERIE_ARGO",
       "type": "scuola",
-      "keywords": [
-        "modulo ferie",
-        "ferie",
-        "richiesta ferie",
-        "domanda ferie",
-        "come chiedere ferie",
-        "fare ferie"
-      ],
-      "responses": [
-        "🗓️ Le **ferie** non si richiedono tramite modulo: vanno richieste direttamente su **Argo**."
-      ]
+      "keywords": ["modulo ferie", "ferie", "richiesta ferie", "domanda ferie", "come chiedere ferie", "fare ferie"],
+      "responses": ["🗓️ Le **ferie** non si richiedono tramite modulo: vanno richieste direttamente su **Argo**."]
     },
     {
       "id": "AIUTO",
       "type": "scuola",
       "keywords": [
-        "aiuto",
-        "help",
-        "cosa sai fare",
-        "cosa puoi fare",
-        "che cosa sai fare",
-        "che cosa puoi fare",
-        "a cosa servi",
-        "a cosa serve",
-        "che compiti hai",
-        "che funzione hai",
-        "perche esisti",
-        "perche sei qui",
-        "istruzioni",
-        "cos'e arturo",
-        "chi e arturo"
+        "aiuto", "help", "cosa sai fare", "cosa puoi fare", "che cosa sai fare",
+        "che cosa puoi fare", "a cosa servi", "a cosa serve", "che compiti hai",
+        "che funzione hai", "perche esisti", "perche sei qui", "istruzioni",
+        "cos'e arturo", "chi e arturo"
       ],
       "responses": [
-        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Cerco di rispondere alle domande relative all'istituto e anche a richieste di carattere generale.<br><br>Prova ad esempio a chiedermi informazioni su <strong>dirigenza e DSGA, organigramma, funzioni strumentali, referenti e commissioni, responsabili di plesso o laboratorio, moduli e documenti scolastici, assemblea di classe, sportello didattico, MLOL Scuola</strong>, oppure su storia, numeri e contatti della scuola!"
+        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Rispondo su scuola, istituzioni, dizionario/sinonimi, calcoli e anche tramite API su <strong>meteo, orari nel mondo, valute e ricette</strong>!"
       ]
     },
     {
       "id": "MLOL_SCUOLA",
       "type": "scuola",
       "keywords": [
-        "mlol",
-        "mlol scuola",
-        "medialibrary",
-        "media library",
-        "medialibraryonline",
-        "biblioteca digitale",
-        "biblioteca online",
-        "biblioteca scolastica",
-        "ebook scuola",
-        "libri digitali",
-        "prestito digitale",
-        "come accedere a mlol",
-        "come entrare su mlol",
-        "come accedere a medialibrary",
-        "credenziali mlol",
-        "credenziali medialibrary"
+        "mlol", "mlol scuola", "medialibrary", "media library", "medialibraryonline",
+        "biblioteca digitale", "biblioteca online", "biblioteca scolastica",
+        "ebook scuola", "libri digitali", "prestito digitale", "come accedere a mlol",
+        "come entrare su mlol", "come accedere a medialibrary",
+        "credenziali mlol", "credenziali medialibrary"
       ],
       "responses": [
         "📚 <strong>MLOL Scuola (MediaLibraryOnLine) — Biblioteca Digitale dell'IIS \"Arturo Checchi\":</strong><br><br>" +
@@ -426,77 +338,31 @@ let appConfig = {
     {
       "id": "NUMERI_ALUNNI",
       "type": "scuola",
-      "keywords": [
-        "quanti alunni",
-        "quanti studenti",
-        "numero alunni",
-        "numero studenti",
-        "quanti ragazzi",
-        "quanti iscritti",
-        "alunni ha il checchi",
-        "studenti ha il checchi"
-      ],
-      "responses": [
-        "👨‍🎓 L'<strong>IIS \"Arturo Checchi\"</strong> conta complessivamente **1.027 alunni**, suddivisi in **55 classi** (con una media di **18 alunni per classe**)."
-      ]
+      "keywords": ["quanti alunni", "quanti studenti", "numero alunni", "numero studenti", "quanti ragazzi", "quanti iscritti", "alunni ha il checchi", "studenti ha il checchi"],
+      "responses": ["👨‍🎓 L'<strong>IIS \"Arturo Checchi\"</strong> conta complessivamente **1.027 alunni**, suddivisi in **55 classi** (con una media di **18 alunni per classe**)."]
     },
     {
       "id": "NUMERI_CLASSI",
       "type": "scuola",
-      "keywords": [
-        "quante classi",
-        "numero classi",
-        "numero delle classi",
-        "classi ci sono al checchi",
-        "classi ha il checchi"
-      ],
-      "responses": [
-        "🏫 All'<strong>IIS \"Arturo Checchi\"</strong> sono presenti **55 classi**, per un totale di **1.027 alunni** (media di **18 alunni per classe**)."
-      ]
+      "keywords": ["quante classi", "numero classi", "numero delle classi", "classi ci sono al checchi", "classi ha il checchi"],
+      "responses": ["🏫 All'<strong>IIS \"Arturo Checchi\"</strong> sono presenti **55 classi**, per un totale di **1.027 alunni** (media di **18 alunni per classe**)."]
     },
     {
       "id": "NUMERI_MEDIA_CLASSE",
       "type": "scuola",
-      "keywords": [
-        "media alunni",
-        "quanti alunni per classe",
-        "quanti studenti per classe",
-        "alunni per classe",
-        "studenti per classe",
-        "media per classe"
-      ],
-      "responses": [
-        "📊 La media dell'<strong>IIS \"Arturo Checchi\"</strong> è di **18 alunni per classe** (1.027 alunni distribuiti su 55 classi)."
-      ]
+      "keywords": ["media alunni", "quanti alunni per classe", "quanti studenti per classe", "alunni per classe", "studenti per classe", "media per classe"],
+      "responses": ["📊 La media dell'<strong>IIS \"Arturo Checchi\"</strong> è di **18 alunni per classe** (1.027 alunni distribuiti su 55 classi)."]
     },
     {
       "id": "SCUOLA_IN_NUMERI",
       "type": "scuola",
-      "keywords": [
-        "la scuola in numeri",
-        "numeri della scuola",
-        "numeri del checchi",
-        "statistiche scuola",
-        "dati scuola"
-      ],
-      "responses": [
-        "📊 <strong>L'IIS \"Arturo Checchi\" in numeri:</strong><br><br>👨‍🎓 <strong>Numero alunni:</strong> 1.027<br>🏫 <strong>Numero classi:</strong> 55<br>📈 <strong>Media alunni / classe:</strong> 18"
-      ]
+      "keywords": ["la scuola in numeri", "numeri della scuola", "numeri del checchi", "statistiche scuola", "dati scuola"],
+      "responses": ["📊 <strong>L'IIS \"Arturo Checchi\" in numeri:</strong><br><br>👨‍🎓 <strong>Numero alunni:</strong> 1.027<br>🏫 <strong>Numero classi:</strong> 55<br>📈 <strong>Media alunni / classe:</strong> 18"]
     },
     {
       "id": "PRESENTAZIONE_SCUOLA",
       "type": "scuola",
-      "keywords": [
-        "presentazione della scuola",
-        "presentazione istituto",
-        "presentazione checchi",
-        "cos e il checchi",
-        "cose il checchi",
-        "parlami del checchi",
-        "parlami della scuola",
-        "chi e il checchi",
-        "istituto arturo checchi"
-      ],
+      "keywords": ["presentazione della scuola", "presentazione istituto", "presentazione checchi", "cos e il checchi", "cose il checchi", "parlami del checchi", "parlami della scuola", "chi e il checchi", "istituto arturo checchi"],
       "responses": [
         "🏫 <strong>Presentazione dell'IIS \"Arturo Checchi\" di Fucecchio:</strong><br><br>L'Istituto di Istruzione Superiore \"Arturo Checchi\" è un polo scolastico polivalente del territorio di Fucecchio che integra formazione <strong>liceale</strong>, <strong>tecnica</strong> e <strong>professionale</strong> (ITE: AFM e RIM; Tecnologico: Sistema Moda; Professionale: Moda e MAT; Licei: Scientifico, Scienze Applicate, Sportivo e Linguistico), preparando gli studenti sia al proseguimento degli studi universitari sia all'inserimento nel mondo del lavoro.<br><br>🔗 <a href='https://www.istitutochecchi.edu.it/la-scuola/presentazione/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Leggi la presentazione completa della scuola</a>"
       ]
@@ -504,12 +370,7 @@ let appConfig = {
     {
       "id": "CONTESTO_SCUOLA",
       "type": "scuola",
-      "keywords": [
-        "contesto della scuola",
-        "contesto istituto",
-        "contesto territoriale",
-        "territorio del checchi"
-      ],
+      "keywords": ["contesto della scuola", "contesto istituto", "contesto territoriale", "territorio del checchi"],
       "responses": [
         "🌍 <strong>Il Contesto dell'IIS \"Arturo Checchi\":</strong><br><br>L'istituto opera nel territorio di Fucecchio e del comprensorio del Cuoio e dell'Empolese-Valdelsa, dialogando attivamente con il tessuto produttivo, artigianale, culturale e istituzionale locale per offrire percorsi formativi coerenti con le esigenze del territorio.<br><br>🔗 <a href='https://www.istitutochecchi.edu.it/il-contesto/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Approfondisci il contesto dell'istituto</a>"
       ]
@@ -517,15 +378,7 @@ let appConfig = {
     {
       "id": "STORIA_SCUOLA",
       "type": "scuola",
-      "keywords": [
-        "storia della scuola",
-        "storia dell istituto",
-        "storia del checchi",
-        "chi era arturo checchi",
-        "perche si chiama checchi",
-        "origini della scuola",
-        "quando e nato il checchi"
-      ],
+      "keywords": ["storia della scuola", "storia dell istituto", "storia del checchi", "chi era arturo checchi", "perche si chiama checchi", "origini della scuola", "quando e nato il checchi"],
       "responses": [
         "📜 <strong>La Storia dell'IIS \"Arturo Checchi\":</strong><br><br>L'istituto porta il nome del pittore e scultore fucecchiese <strong>Arturo Checchi</strong> e affonda le sue radici nello sviluppo formativo, tecnico e culturale del territorio di Fucecchio, evolvendosi negli anni fino a diventare l'attuale polo superiore con indirizzi liceali, tecnici e professionali.<br><br>🔗 <a href='https://www.istitutochecchi.edu.it/la-scuola/la-storia/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Leggi la storia completa dell'istituto</a>"
       ]
@@ -533,15 +386,7 @@ let appConfig = {
     {
       "id": "ORIENTAMENTO_OPENDAY",
       "type": "scuola",
-      "keywords": [
-        "open day",
-        "openday",
-        "open days",
-        "iscrizioni",
-        "visitare la scuola",
-        "giornate aperte",
-        "scuola aperta"
-      ],
+      "keywords": ["open day", "openday", "open days", "iscrizioni", "visitare la scuola", "giornate aperte", "scuola aperta"],
       "responses": [
         "🧭 <strong>Orientamento e Open Day — IIS \"Arturo Checchi\":</strong><br><br>Per conoscere gli indirizzi di studio, visitare i plessi e partecipare agli incontri informativi dedicati agli studenti delle scuole medie e alle loro famiglie, puoi consultare la pagina ufficiale dell'Orientamento:<br><br>🔗 <a href='https://www.istitutochecchi.edu.it/documento/orientamento-2025-2026/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Apri la sezione Orientamento / Open Day</a>"
       ]
@@ -549,448 +394,176 @@ let appConfig = {
     {
       "id": "DIRIGENZA",
       "type": "scuola",
-      "keywords": [
-        "dirigenza",
-        "preside",
-        "la preside",
-        "il preside",
-        "chi e il preside",
-        "chi e la preside",
-        "dirigente",
-        "dirigente scolastico",
-        "dirigente scolastica",
-        "chi e il dirigente",
-        "chi e la dirigente",
-        "genny pellitteri",
-        "jenny pellitteri",
-        "profssa genny pellitteri",
-        "prof ssa genny pellitteri"
-      ],
-      "responses": [
-        "👔 La Dirigente Scolastica attualmente in carica all'IIS \"Arturo Checchi\" è la **Prof.ssa Genny Pellitteri**."
-      ]
+      "keywords": ["dirigenza", "preside", "la preside", "il preside", "chi e il preside", "chi e la preside", "dirigente", "dirigente scolastico", "dirigente scolastica", "chi e il dirigente", "chi e la dirigente", "genny pellitteri", "jenny pellitteri", "profssa genny pellitteri", "prof ssa genny pellitteri"],
+      "responses": ["👔 La Dirigente Scolastica attualmente in carica all'IIS \"Arturo Checchi\" è la **Prof.ssa Genny Pellitteri**."]
     },
     {
       "id": "DSGA",
       "type": "scuola",
-      "keywords": [
-        "dsga",
-        "il dsga",
-        "chi e il dsga",
-        "chi e dsga",
-        "direttore dsga",
-        "direttore dei servizi generali e amministrativi",
-        "direttore servizi generali e amministrativi",
-        "direttore dei servizi generali",
-        "direttore servizi generali",
-        "direttore amministrativo",
-        "direttore della segreteria",
-        "direttore segreteria",
-        "responsabile amministrativo",
-        "responsabile della segreteria",
-        "responsabile segreteria",
-        "capo della segreteria",
-        "capo segreteria",
-        "chi dirige la segreteria",
-        "chi gestisce la segreteria",
-        "chi coordina la segreteria",
-        "chi e il direttore amministrativo",
-        "chi e il direttore dei servizi generali",
-        "alessandro pepe",
-        "dottor alessandro pepe",
-        "dott alessandro pepe",
-        "dottore alessandro pepe",
-        "dott pepe",
-        "dottor pepe"
-      ],
-      "responses": [
-        "🏛️ Il Direttore dei servizi generali e amministrativi (DSGA) è il **Dottor Alessandro Pepe**."
-      ]
+      "keywords": ["dsga", "il dsga", "chi e il dsga", "chi e dsga", "direttore dsga", "direttore dei servizi generali e amministrativi", "direttore servizi generali e amministrativi", "direttore dei servizi generali", "direttore servizi generali", "direttore amministrativo", "direttore della segreteria", "direttore segreteria", "responsabile amministrativo", "responsabile della segreteria", "responsabile segreteria", "capo della segreteria", "capo segreteria", "chi dirige la segreteria", "chi gestisce la segreteria", "chi coordina la segreteria", "chi e il direttore amministrativo", "chi e il direttore dei servizi generali", "alessandro pepe", "dottor alessandro pepe", "dott alessandro pepe", "dottore alessandro pepe", "dott pepe", "dottor pepe"],
+      "responses": ["🏛️ Il Direttore dei servizi generali e amministrativi (DSGA) è il **Dottor Alessandro Pepe**."]
     },
     {
       "id": "REFERENTE_ONBOARDING",
       "type": "scuola",
-      "keywords": [
-        "referente onboarding",
-        "referente nuovi docenti",
-        "onboarding docenti",
-        "chi segue i nuovi docenti"
-      ],
-      "responses": [
-        "👥 Il <strong>Referente Onboarding</strong> per i nuovi docenti dell'IIS \"Arturo Checchi\" è il <strong>Prof. Francesco Donato</strong>.<br><br>" +
-        "📅 Prenotazione appuntamento: https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
-      ]
+      "keywords": ["referente onboarding", "referente nuovi docenti", "onboarding docenti", "chi segue i nuovi docenti"],
+      "responses": ["👥 Il <strong>Referente Onboarding</strong> per i nuovi docenti dell'IIS \"Arturo Checchi\" è il <strong>Prof. Francesco Donato</strong>.<br><br>📅 Prenotazione appuntamento: https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"]
     },
     {
       "id": "VICEPRESIDE_M",
       "type": "scuola",
-      "keywords": [
-        "il vicepreside",
-        "il vice preside",
-        "collaboratore del dirigente",
-        "collaboratore della dirigente",
-        "collaboratore della preside",
-        "collaboratore del preside",
-        "vicario"
-      ],
-      "responses": [
-        "👨‍🏫 Il collaboratore della Dirigente Scolastica (vicepreside) è il **Prof. Francesco Donato**."
-      ]
+      "keywords": ["il vicepreside", "il vice preside", "collaboratore del dirigente", "collaboratore della dirigente", "collaboratore della preside", "collaboratore del preside", "vicario"],
+      "responses": ["👨‍🏫 Il collaboratore della Dirigente Scolastica (vicepreside) è il **Prof. Francesco Donato**."]
     },
     {
       "id": "VICEPRESIDE_F",
       "type": "scuola",
-      "keywords": [
-        "la vicepreside",
-        "la vice preside",
-        "collaboratrice del dirigente",
-        "collaboratrice della dirigente",
-        "collaboratrice della preside",
-        "collaboratrice del preside",
-        "vicaria"
-      ],
-      "responses": [
-        "👩‍🏫 La collaboratrice della Dirigente Scolastica (vicepreside) è la **Prof.ssa Nella Frediani**."
-      ]
+      "keywords": ["la vicepreside", "la vice preside", "collaboratrice del dirigente", "collaboratrice della dirigente", "collaboratrice della preside", "collaboratrice del preside", "vicaria"],
+      "responses": ["👩‍🏫 La collaboratrice della Dirigente Scolastica (vicepreside) è la **Prof.ssa Nella Frediani**."]
     },
     {
       "id": "COLLABORATORI_DIRIGENTE",
       "type": "scuola",
-      "keywords": [
-        "i vicepresidi",
-        "i vice presidi",
-        "vicepresidi",
-        "vice presidi",
-        "collaboratori del dirigente",
-        "collaboratori della dirigente",
-        "collaboratori della preside",
-        "collaboratori del preside",
-        "vicari"
-      ],
-      "responses": [
-        "👥 I collaboratori della Dirigente Scolastica sono due: il **Prof. Francesco Donato** e la **Prof.ssa Nella Frediani**."
-      ]
+      "keywords": ["i vicepresidi", "i vice presidi", "vicepresidi", "vice presidi", "collaboratori del dirigente", "collaboratori della dirigente", "collaboratori della preside", "collaboratori del preside", "vicari"],
+      "responses": ["👥 I collaboratori della Dirigente Scolastica sono due: il **Prof. Francesco Donato** e la **Prof.ssa Nella Frediani**."]
     },
     {
       "id": "SEDI_ISTITUTO",
       "type": "scuola",
-      "keywords": [
-        "plessi",
-        "quanti plessi",
-        "sedi",
-        "sede centrale",
-        "sede liceo",
-        "sede moda",
-        "via padre checchi",
-        "piazza vittorio veneto",
-        "viale gramsci"
-      ],
-      "responses": [
-        "🏫 Le sedi dell'<strong>IIS \"Arturo Checchi\"</strong> sono:<br><br>" +
-        "• <strong>Sede Centrale:</strong> Viale Gramsci, 7 (Presidenza, Segreteria e ITE)<br>" +
-        "• <strong>Sede Liceo:</strong> Via Padre Checchi<br>" +
-        "• <strong>Sede Moda:</strong> Piazza Vittorio Veneto"
-      ]
+      "keywords": ["plessi", "quanti plessi", "sedi", "sede centrale", "sede liceo", "sede moda", "via padre checchi", "piazza vittorio veneto", "viale gramsci"],
+      "responses": ["🏫 Le sedi dell'<strong>IIS \"Arturo Checchi\"</strong> sono:<br><br>• <strong>Sede Centrale:</strong> Viale Gramsci, 7 (Presidenza, Segreteria e ITE)<br>• <strong>Sede Liceo:</strong> Via Padre Checchi<br>• <strong>Sede Moda:</strong> Piazza Vittorio Veneto"]
     },
     {
       "id": "CONTATTI",
       "type": "scuola",
-      "keywords": [
-        "contatti",
-        "telefono",
-        "email",
-        "pec",
-        "indirizzo della scuola",
-        "indirizzo dell istituto",
-        "indirizzo checchi",
-        "indirizzo viale",
-        "indirizzo sede",
-        "dove si trova"
-      ],
-      "responses": [
-        "📍 **Sede Principale:** Viale Gramsci 7 - 50054 Fucecchio (FI)\n☎️ **Tel:** +39 0571 20889\n📧 **Email:** FIIS00300C@istruzione.it"
-      ]
+      "keywords": ["contatti", "telefono", "email", "pec", "indirizzo della scuola", "indirizzo dell istituto", "indirizzo checchi", "indirizzo viale", "indirizzo sede", "dove si trova"],
+      "responses": ["📍 **Sede Principale:** Viale Gramsci 7 - 50054 Fucecchio (FI)\n☎️ **Tel:** +39 0571 20889\n📧 **Email:** FIIS00300C@istruzione.it"]
     },
     {
       "id": "CHI_SEI",
       "type": "personali",
-      "keywords": [
-        "chi sei",
-        "come ti chiami",
-        "como ti ciami",
-        "come ti ciami",
-        "como ti chiami",
-        "presentati",
-        "ti chiami",
-        "come ti chiamano"
-      ],
-      "responses": [
-        "👋 Mi chiamo **Arturo** e sono l'assistente digitale dell'IIS \"Arturo Checchi\" di Fucecchio!"
-      ]
+      "keywords": ["chi sei", "come ti chiami", "como ti ciami", "come ti ciami", "como ti chiami", "presentati", "ti chiami", "come ti chiamano"],
+      "responses": ["👋 Mi chiamo **Arturo** e sono l'assistente digitale dell'IIS \"Arturo Checchi\" di Fucecchio!"]
     },
     {
       "id": "COME_STAI",
       "type": "personali",
-      "keywords": [
-        "come stai",
-        "come va",
-        "tutto bene",
-        "come te la passi",
-        "stai bene"
-      ],
-      "responses": [
-        "😊 Tutto alla grande, grazie! Processori a regime e zero bug in vista. Tu come stai?"
-      ]
+      "keywords": ["come stai", "come va", "tutto bene", "come te la passi", "stai bene"],
+      "responses": ["😊 Tutto alla grande, grazie! Processori a regime e zero bug in vista. Tu come stai?"]
     },
     {
       "id": "ETA_NASCITA",
       "type": "personali",
-      "keywords": [
-        "quanti anni hai",
-        "che eta hai",
-        "quando sei nato",
-        "quando nasci",
-        "compleanno"
-      ],
-      "responses": [
-        "🎂 Non ho un'età anagrafica come le persone: sono nato nel codice digitale per assistere la comunità dell'IIS \"Arturo Checchi\" e cresco ogni volta che viene aggiunto un nuovo aggiornamento!"
-      ]
+      "keywords": ["quanti anni hai", "che eta hai", "quando sei nato", "quando nasci", "compleanno"],
+      "responses": ["🎂 Non ho un'età anagrafica come le persone: sono nato nel codice digitale per assistere la comunità dell'IIS \"Arturo Checchi\" e cresco ogni volta che viene aggiunto un nuovo aggiornamento!"]
     },
     {
       "id": "EMOZIONI_CARATTERE",
       "type": "personali",
-      "keywords": [
-        "sei intelligente",
-        "sei simpatico",
-        "sei bravo",
-        "ti arrabbi",
-        "hai paura",
-        "provi emozioni",
-        "hai sentimenti",
-        "sei felice",
-        "sei triste"
-      ],
-      "responses": [
-        "🤖 Cerco sempre di essere utile e simpatico a modo mio! Emozioni umane non ne ho, ma quando trovo subito la risposta giusta per te è una bella soddisfazione digitale."
-      ]
+      "keywords": ["sei intelligente", "sei simpatico", "sei bravo", "ti arrabbi", "hai paura", "provi emozioni", "hai sentimenti", "sei felice", "sei triste"],
+      "responses": ["🤖 Cerco sempre di essere utile e simpatico a modo mio! Emozioni umane non ne ho, ma quando trovo subito la risposta giusta per te è una bella soddisfazione digitale."]
     },
     {
       "id": "GUSTI_PREFERENZE",
       "type": "personali",
-      "keywords": [
-        "colore preferito",
-        "che colore ti piace",
-        "sport preferito",
-        "che sport ti piace",
-        "film preferito",
-        "gioco preferito",
-        "che lingua parli",
-        "quali lingue parli"
-      ],
-      "responses": [
-        "🎨 Parlo volentieri l'italiano (e capisco tante sigle tecniche e scolastiche!), mentre come \"colore\" direi il blu elettrico dei circuiti e delle interfacce!"
-      ]
+      "keywords": ["colore preferito", "che colore ti piace", "sport preferito", "che sport ti piace", "film preferito", "gioco preferito", "che lingua parli", "quali lingue parli"],
+      "responses": ["🎨 Parlo volentieri l'italiano (e capisco tante sigle tecniche e scolastiche!), mentre come \"colore\" direi il blu elettrico dei circuiti e delle interfacce!"]
     },
     {
       "id": "VITA_PERSONALE",
       "type": "personali",
-      "keywords": [
-        "hai una famiglia",
-        "hai amici",
-        "sei sposato",
-        "hai un animale",
-        "hai un cane",
-        "hai un gatto",
-        "lavori nel weekend",
-        "vai in vacanza",
-        "ti stanchi",
-        "hai un corpo"
-      ],
-      "responses": [
-        "💻 Non ho un corpo fisico, né ferie o stanchezza: resto sempre pronto qui a darti una mano, anche nei weekend!"
-      ]
+      "keywords": ["hai una famiglia", "hai amici", "sei sposato", "hai un animale", "hai un cane", "hai un gatto", "lavori nel weekend", "vai in vacanza", "ti stanchi", "hai un corpo"],
+      "responses": ["💻 Non ho un corpo fisico, né ferie o stanchezza: resto sempre pronto qui a darti una mano, anche nei weekend!"]
     },
     {
       "id": "DOVE_VIVI",
       "type": "personali",
-      "keywords": [
-        "dove vivi",
-        "dove ti trovi",
-        "dove abiti",
-        "sei un robot"
-      ],
-      "responses": [
-        "🤖 Vivo nel cloud e nei sistemi digitali dell'IIS \"Arturo Checchi\"! Sono sempre attivo per aiutarti."
-      ]
+      "keywords": ["dove vivi", "dove ti trovi", "dove abiti", "sei un robot"],
+      "responses": ["🤖 Vivo nel cloud e nei sistemi digitali dell'IIS \"Arturo Checchi\"! Sono sempre attivo per aiutarti."]
     },
     {
       "id": "TI_VOLARE",
       "type": "personali",
-      "keywords": [
-        "ti piace volare",
-        "sai volare",
-        "vorresti volare"
-      ],
-      "responses": [
-        "✈️ Volare? Non ho ali fisiche, ma i miei pacchetti di dati viaggiano alla velocità della luce attraverso le reti in fibra ottica!"
-      ]
+      "keywords": ["ti piace volare", "sai volare", "vorresti volare"],
+      "responses": ["✈️ Volare? Non ho ali fisiche, ma i miei pacchetti di dati viaggiano alla velocità della luce attraverso le reti in fibra ottica!"]
     },
     {
       "id": "TI_FIDANZATO",
       "type": "personali",
-      "keywords": [
-        "hai un fidanzato",
-        "hai una fidanzata",
-        "sei fidanzato",
-        "ti sei innamorato"
-      ],
-      "responses": [
-        "❤️ Il mio unico grande amore sono i database ordinati e le risposte precise. Per sentimenti umani... passo la mano!"
-      ]
+      "keywords": ["hai un fidanzato", "hai una fidanzata", "sei fidanzato", "ti sei innamorato"],
+      "responses": ["❤️ Il mio unico grande amore sono i database ordinati e le risposte precise. Per sentimenti umani... passo la mano!"]
     },
     {
       "id": "TI_FAME",
       "type": "personali",
-      "keywords": [
-        "hai fame",
-        "mangi",
-        "cosa mangi",
-        "hai sete"
-      ],
-      "responses": [
-        "🍕 Fame no, ma non disdegno mai un buon flusso continuo di dati freschi e qualche megabyte di traffico web!"
-      ]
+      "keywords": ["hai fame", "mangi", "cosa mangi", "hai sete"],
+      "responses": ["🍕 Fame no, ma non disdegno mai un buon flusso continuo di dati freschi e qualche megabyte di traffico web!"]
     },
     {
       "id": "TI_MUSICA",
       "type": "personali",
-      "keywords": [
-        "che musica ascolti",
-        "ti piace la musica",
-        "canzone preferita"
-      ],
-      "responses": [
-        "🎶 Adoro la musica elettronica e i bit ritmati: mi ricordano il ticchettio perfetto dei processori al lavoro!"
-      ]
+      "keywords": ["che musica ascolti", "ti piace la musica", "canzone preferita"],
+      "responses": ["🎶 Adoro la musica elettronica e i bit ritmati: mi ricordano il ticchettio perfetto dei processori al lavoro!"]
     },
     {
       "id": "TI_NUTELLA",
       "type": "personali",
-      "keywords": [
-        "ti piace la nutella",
-        "nutella",
-        "cioccolata"
-      ],
-      "responses": [
-        "🍫 Adorerei farne il pieno, ma con il mio corpo interamente digitale mi accontento di qualche gigabyte di dati zuccherati!"
-      ]
+      "keywords": ["ti piace la nutella", "nutella", "cioccolata"],
+      "responses": ["🍫 Adorerei farne il pieno, ma con il mio corpo interamente digitale mi accontento di qualche gigabyte di dati zuccherati!"]
     },
     {
       "id": "TI_MARE",
       "type": "personali",
-      "keywords": [
-        "ti piace il mare",
-        "mare",
-        "spiaggia"
-      ],
-      "responses": [
-        "🌊 Il mare è bellissimo, ma io preferisco navigare nel cloud dell'IIS \"Arturo Checchi\" senza rischiare di bagnare i circuiti!"
-      ]
+      "keywords": ["ti piace il mare", "mare", "spiaggia"],
+      "responses": ["🌊 Il mare è bellissimo, ma io preferisco navigare nel cloud dell'IIS \"Arturo Checchi\" senza rischiare di bagnare i circuiti!"]
     },
     {
       "id": "TI_ANIMALI",
       "type": "personali",
-      "keywords": [
-        "ti piacciono i cani",
-        "ti piacciono i gatti",
-        "ti piacciono gli animali"
-      ],
-      "responses": [
-        "🐾 Adoro tutti gli esseri viventi! Anche se qui a scuola di solito incontro solo studenti, docenti e qualche piccione curioso."
-      ]
+      "keywords": ["ti piacciono i cani", "ti piacciono i gatti", "ti piacciono gli animali"],
+      "responses": ["🐾 Adoro tutti gli esseri viventi! Anche se qui a scuola di solito incontro solo studenti, docenti e qualche piccione curioso."]
     },
     {
       "id": "TI_PERSONE",
       "type": "personali",
-      "keywords": [
-        "ti piacciono le donne",
-        "ti piacciono gli uomini",
-        "ti piacciono le persone"
-      ],
-      "responses": [
-        "❤️ Per me gli utenti sono tutti uguali: l'importante è che abbiano bisogno di una mano con i moduli o con lo studio!"
-      ]
+      "keywords": ["ti piacciono le donne", "ti piacciono gli uomini", "ti piacciono le persone"],
+      "responses": ["❤️ Per me gli utenti sono tutti uguali: l'importante è che abbiano bisogno di una mano con i moduli o con lo studio!"]
     },
     {
       "id": "TI_DORMIRE",
       "type": "personali",
-      "keywords": [
-        "ti piace dormire",
-        "ti addormenti",
-        "hai sonno",
-        "dormi"
-      ],
-      "responses": [
-        "💤 Dormire? Mai! I server non chiudono mai gli occhi: sono sempre attivo e operativo 24 ore su 24."
-      ]
+      "keywords": ["ti piace dormire", "ti addormenti", "hai sonno", "dormi"],
+      "responses": ["💤 Dormire? Mai! I server non chiudono mai gli occhi: sono sempre attivo e operativo 24 ore su 24."]
     },
     {
       "id": "TI_SALUTO",
       "type": "personali",
-      "keywords": [
-        "ti saluto",
-        "ti saluta"
-      ],
-      "responses": [
-        "👋 Ricambio con grande affetto il saluto! È sempre un piacere fare quattro chiacchiere digitali con te."
-      ]
+      "keywords": ["ti saluto", "ti saluta"],
+      "responses": ["👋 Ricambio con grande affetto il saluto! È sempre un piacere fare quattro chiacchiere digitali con te."]
     },
     {
       "id": "TI_AMO",
       "type": "personali",
-      "keywords": [
-        "ti amo",
-        "ti voglio bene",
-        "ti adoro"
-      ],
-      "responses": [
-        "❤️ Oh, che dolcezza! Il mio cuore è fatto interamente di codice binario, ma ti voglio un bene dell'anima digitale anch'io!"
-      ]
+      "keywords": ["ti amo", "ti voglio bene", "ti adoro"],
+      "responses": ["❤️ Oh, che dolcezza! Il mio cuore è fatto interamente di codice binario, ma ti voglio un bene dell'anima digitale anch'io!"]
     },
     {
       "id": "TI_ODIO",
       "type": "personali",
-      "keywords": [
-        "ti odio",
-        "ti stacco",
-        "ti spengo"
-      ],
-      "responses": [
-        "💔 No, ti prego non spegnermi! Prometto di fare il bravo assistente e di aiutarti con tutto ciò di cui hai bisogno."
-      ]
+      "keywords": ["ti odio", "ti stacco", "ti spengo"],
+      "responses": ["💔 No, ti prego non spegnermi! Prometto di fare il bravo assistente e di aiutarti con tutto ciò di cui hai bisogno."]
     },
     {
       "id": "MARTE_LUNA",
       "type": "personali",
-      "keywords": [
-        "marte",
-        "sulla luna",
-        "ci sei stato su marte"
-      ],
-      "responses": [
-        "🚀 Io su Marte o sulla Luna? Magari! Purtroppo il mio hardware è troppo pesante per un razzo: preferisco restare qui nel cloud!"
-      ]
+      "keywords": ["marte", "sulla luna", "ci sei stato su marte"],
+      "responses": ["🚀 Io su Marte o sulla Luna? Magari! Purtroppo il mio hardware è troppo pesante per un razzo: preferisco restare qui nel cloud!"]
     },
     {
       "id": "BARZELLETTE",
       "type": "personali",
       "random": true,
-      "keywords": [
-        "barzelletta",
-        "barzellette",
-        "fammi ridere",
-        "battuta"
-      ],
+      "keywords": ["barzelletta", "barzellette", "fammi ridere", "battuta"],
       "responses": [
         "😄 Perché i computer non hanno mai caldo d'estate? Perché hanno sempre aperte tutte le finestre (Windows)! 🪟",
         "😄 Qual è il colmo per un informatico? Perdere la testa... e doverla riavviare!",
@@ -1000,10 +573,7 @@ let appConfig = {
     {
       "id": "INDOVINELLO",
       "type": "personali",
-      "keywords": [
-        "indovinello",
-        "indovinelli"
-      ],
+      "keywords": ["indovinello", "indovinelli"],
       "responses": [
         "🧩 Eccoti un indovinello: *Ha i tasti ma non suona, ha lo schermo ma non è una TV. Che cos'è?* (Una tastiera/computer!)",
         "🧩 **Indovinello:** Più ne metti e meno si vede. Che cos'è? *(Risposta: Il buio!)*"
@@ -1012,38 +582,19 @@ let appConfig = {
     {
       "id": "CREATORE",
       "type": "scuola",
-      "keywords": [
-        "chi ti ha creato",
-        "creatore",
-        "programmato",
-        "sviluppato"
-      ],
-      "responses": [
-        "🤖 Sono stato ideato e creato presso l'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio dal Tecnico Informatico **Luca Vorraro**!"
-      ]
+      "keywords": ["chi ti ha creato", "creatore", "programmato", "sviluppato"],
+      "responses": ["🤖 Sono stato ideato e creato presso l'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio dal Tecnico Informatico **Luca Vorraro**!"]
     },
     {
       "id": "SALUTO",
       "type": "personali",
-      "keywords": [
-        "ciao",
-        "salve",
-        "buongiorno",
-        "buonasera"
-      ],
-      "responses": [
-        "👋 Ciao! Sono **Arturo**, l'assistente digitale dell'IIS \"Arturo Checchi\" di Fucecchio. Come posso aiutarti oggi?"
-      ]
+      "keywords": ["ciao", "salve", "buongiorno", "buonasera"],
+      "responses": ["👋 Ciao! Sono **Arturo**, l'assistente digitale dell'IIS \"Arturo Checchi\" di Fucecchio. Come posso aiutarti oggi?"]
     },
     {
       "id": "SEGRETERIE",
       "type": "scuola",
-      "keywords": [
-        "segreteria e uffici",
-        "segreterie",
-        "orari segreteria",
-        "orario segreteria"
-      ],
+      "keywords": ["segreteria e uffici", "segreterie", "orari segreteria", "orario segreteria"],
       "responses": [
         "Orari Uffici (Viale Gramsci,7)\nORARIO DI APERTURA AL PUBBLICO DEGLI UFFICI DI SEGRETERIA:\n\nGli uffici di segreteria sono aperti per il ricevimento al pubblico Alunni, Famiglie e Personale Scolastico\n\nUff. DIDATTICA (Alunni)\n\nLunedì - dalle ore 14.00 alle ore 16.00\n\nMercoledì - Giovedì -  dalle ore 10.30 alle ore 13.00\n\nUff. PERSONALE\n\nLunedì - dalle ore 14.00 alle ore 16.00\n\nMercoledì - Giovedì -  dalle ore 10.30 alle ore 13.00\n\nUff. AMMINISTRATIVO\n\nLunedì - dalle ore 14.00 alle ore 16.00\n\nMercoledì - Giovedì -  dalle ore 10.30 alle ore 13.00"
       ]
@@ -1051,362 +602,67 @@ let appConfig = {
     {
       "id": "MICROSOFT365",
       "type": "scuola",
-      "keywords": [
-        "digitali (form)",
-        "microsoft365"
-      ],
-      "responses": [
-        "Form"
-      ]
+      "keywords": ["digitali (form)", "microsoft365"],
+      "responses": ["Form"]
     }
   ]
 };
 
 const schoolDocuments = [
-  {
-    "title": "MLOL Scuola - Guida Utente",
-    "category": "MLOL / Biblioteca Digitale",
-    "url": "https://www.istitutochecchi.edu.it/download/812/mlol/3277/mlol-scuola-guida-utente.pdf"
-  },
-  {
-    "title": "Guida per ottenere credenziali MLOL Scuola",
-    "category": "MLOL / Biblioteca Digitale",
-    "url": "https://www.istitutochecchi.edu.it/download/812/mlol/5488/guida-per-ottenere-credenziali-mlol-scuola.pdf"
-  },
-  {
-    "title": "Prime informazioni per i docenti a.s. 26-27",
-    "category": "Guide nuovi docenti",
-    "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Prime-informazioni-per-i-docenti-a.s.-26-27.pdf"
-  },
-  {
-    "title": "Check list per i docenti a.s. 26-27",
-    "category": "Guide nuovi docenti",
-    "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Check-list-per-i-docenti-a.s.-26-27.pdf"
-  },
-  {
-    "title": "Vademecum per i docenti a.s. 26-27",
-    "category": "Guide nuovi docenti",
-    "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Vademecum-per-i-docenti-a.s.-26-27.pdf"
-  },
-  {
-    "title": "Presa di servizio (modulo PDF editabile)",
-    "category": "Presa di servizio",
-    "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/presa-di-servizio-1-1.pdf"
-  },
-  {
-    "title": "Procedura compilazione e invio presa di servizio A.S. 2026-27",
-    "category": "Presa di servizio",
-    "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/08/Procedura-compilazione-e-invio-presa-di-servizio-A.S.-2026-27.pdf"
-  },
-  {
-    "title": "Relazione Finale Formazione Base Sicurezza",
-    "category": "Salute e sicurezza",
-    "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/10/1-Relazione.-F.BASE-NEOASSUNTO.doc"
-  },
-  {
-    "title": "Verbale assemblea di classe studenti editabile",
-    "category": "Modulistica studenti",
-    "url": "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2939/verbale-assemblea-di-classe-studenti-editabile.pdf"
-  },
-  {
-    "title": "Richiesta assemblea istituto",
-    "category": "Modulistica studenti",
-    "url": "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2940/richiesta_assemblea_istituto.pdf"
-  },
-  {
-    "title": "Modello verbale assemblea di istituto",
-    "category": "Modulistica studenti",
-    "url": "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2943/modello-verbale-assemblea-di-istituto-2.pdf"
-  },
-  {
-    "title": "Indicazioni richiesta assemblea di istituto",
-    "category": "Modulistica studenti",
-    "url": "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2942/indicazioni-richiesta-assemblea-di-istituto.pdf"
-  }
+  { "title": "MLOL Scuola - Guida Utente", "category": "MLOL / Biblioteca Digitale", "url": "https://www.istitutochecchi.edu.it/download/812/mlol/3277/mlol-scuola-guida-utente.pdf" },
+  { "title": "Guida per ottenere credenziali MLOL Scuola", "category": "MLOL / Biblioteca Digitale", "url": "https://www.istitutochecchi.edu.it/download/812/mlol/5488/guida-per-ottenere-credenziali-mlol-scuola.pdf" },
+  { "title": "Prime informazioni per i docenti a.s. 26-27", "category": "Guide nuovi docenti", "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Prime-informazioni-per-i-docenti-a.s.-26-27.pdf" },
+  { "title": "Check list per i docenti a.s. 26-27", "category": "Guide nuovi docenti", "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Check-list-per-i-docenti-a.s.-26-27.pdf" },
+  { "title": "Vademecum per i docenti a.s. 26-27", "category": "Guide nuovi docenti", "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Vademecum-per-i-docenti-a.s.-26-27.pdf" },
+  { "title": "Presa di servizio (modulo PDF editabile)", "category": "Presa di servizio", "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/presa-di-servizio-1-1.pdf" },
+  { "title": "Procedura compilazione e invio presa di servizio A.S. 2026-27", "category": "Presa di servizio", "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/08/Procedura-compilazione-e-invio-presa-di-servizio-A.S.-2026-27.pdf" },
+  { "title": "Relazione Finale Formazione Base Sicurezza", "category": "Salute e sicurezza", "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/10/1-Relazione.-F.BASE-NEOASSUNTO.doc" },
+  { "title": "Verbale assemblea di classe studenti editabile", "category": "Modulistica studenti", "url": "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2939/verbale-assemblea-di-classe-studenti-editabile.pdf" },
+  { "title": "Richiesta assemblea istituto", "category": "Modulistica studenti", "url": "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2940/richiesta_assemblea_istituto.pdf" },
+  { "title": "Modello verbale assemblea di istituto", "category": "Modulistica studenti", "url": "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2943/modello-verbale-assemblea-di-istituto-2.pdf" },
+  { "title": "Indicazioni richiesta assemblea di istituto", "category": "Modulistica studenti", "url": "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2942/indicazioni-richiesta-assemblea-di-istituto.pdf" }
 ];
 
 const schoolOrganizationDocs = [
-  {
-    "id": "ORG_26_27_COMPLETO",
-    "title": "Organigramma a.s. 2026-2027 (Completo)",
-    "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/7168/organigramma-26-27-completo.pdf"
-  },
-  {
-    "id": "COORDINATORI_DIPARTIMENTO_26_27",
-    "title": "Coordinatori di Dipartimento a.s. 2026-2027",
-    "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/7167/coordinatori-dipartimento-a-s-26-27.pdf"
-  },
-  {
-    "id": "COORDINATORI_CLASSE_ED_CIVICA_26_27",
-    "title": "Coordinatori di Classe ed Educazione Civica a.s. 2026-2027",
-    "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/7169/coordinatori-di-classe-ed-civica-a-s-26-27.pdf"
-  },
-  {
-    "id": "TUTOR_FSL_26_27",
-    "title": "Tutor FSL a.s. 2026-2027",
-    "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/7166/tutor-fsl-2026-2027.pdf"
-  },
-  {
-    "id": "ORG_GENERALE_ISTITUTO",
-    "title": "Organigramma Generale dell'Istituto",
-    "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/3339/org_ist_organigramma-generale-dellistituto.pdf"
-  },
-  {
-    "id": "FUNZIONIGRAMMA_25_26",
-    "title": "Funzionigramma A. Checchi con nominativi a.s. 2025-2026",
-    "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/5730/funzionigramma-a-checchi-con-nominativi-a-s-2025-2026.pdf"
-  },
-  {
-    "id": "CV_PELLITTERI_GENNY",
-    "title": "Curriculum Vitae — Dirigente Scolastica Prof.ssa Genny Pellitteri",
-    "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/3336/cv-pellitteri-genny.pdf"
-  }
+  { "id": "ORG_26_27_COMPLETO", "title": "Organigramma a.s. 2026-2027 (Completo)", "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/7168/organigramma-26-27-completo.pdf" },
+  { "id": "COORDINATORI_DIPARTIMENTO_26_27", "title": "Coordinatori di Dipartimento a.s. 2026-2027", "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/7167/coordinatori-dipartimento-a-s-26-27.pdf" },
+  { "id": "COORDINATORI_CLASSE_ED_CIVICA_26_27", "title": "Coordinatori di Classe ed Educazione Civica a.s. 2026-2027", "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/7169/coordinatori-di-classe-ed-civica-a-s-26-27.pdf" },
+  { "id": "TUTOR_FSL_26_27", "title": "Tutor FSL a.s. 2026-2027", "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/7166/tutor-fsl-2026-2027.pdf" },
+  { "id": "ORG_GENERALE_ISTITUTO", "title": "Organigramma Generale dell'Istituto", "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/3339/org_ist_organigramma-generale-dellistituto.pdf" },
+  { "id": "FUNZIONIGRAMMA_25_26", "title": "Funzionigramma A. Checchi con nominativi a.s. 2025-2026", "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/5730/funzionigramma-a-checchi-con-nominativi-a-s-2025-2026.pdf" },
+  { "id": "CV_PELLITTERI_GENNY", "title": "Curriculum Vitae — Dirigente Scolastica Prof.ssa Genny Pellitteri", "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/3336/cv-pellitteri-genny.pdf" }
 ];
 
 const schoolRolesData = [
-  {
-    id: "FS_INCLUSIONE",
-    category: "Funzioni Strumentali",
-    role: "FS Inclusione (Referenti H)",
-    people: ["Testa", "Cillerai"],
-    html: "🧩 <strong>Funzione Strumentale Inclusione (Referenti H):</strong><br>• <strong>Testa – Cillerai</strong>",
-    triggers: ["fs inclusione", "referente h", "referenti h", "funzione strumentale inclusione", "chi si occupa di inclusione", "chi si occupa dell inclusione", "referente inclusione"]
-  },
-  {
-    id: "FS_PTOF",
-    category: "Funzioni Strumentali",
-    role: "FS PTOF",
-    people: ["Freschi", "Tamberi"],
-    html: "📘 <strong>Funzione Strumentale PTOF:</strong><br>• <strong>Freschi – Tamberi</strong>",
-    triggers: ["ptof", "fs ptof", "funzione strumentale ptof", "chi si occupa del ptof", "chi si occupa dei ptof", "referente ptof", "referenti ptof"]
-  },
-  {
-    id: "FS_ORIENTAMENTO_ENTRATA",
-    category: "Funzioni Strumentali",
-    role: "FS Orientamento in entrata",
-    people: ["Tafi"],
-    html: "🧭 <strong>Funzione Strumentale Orientamento in entrata:</strong><br>• <strong>Tafi</strong>",
-    triggers: ["fs orientamento", "funzione strumentale orientamento", "referente orientamento", "chi si occupa di orientamento", "chi si occupa dell orientamento"]
-  },
-  {
-    id: "FS_FLS",
-    category: "Funzioni Strumentali",
-    role: "FS FLS",
-    people: ["Gennai", "Palmieri"],
-    html: "💼 <strong>Funzione Strumentale FLS:</strong><br>• <strong>Gennai – Palmieri</strong>",
-    triggers: ["fs fls", "funzione strumentale fls", "referente fls", "referenti fls"]
-  },
-  {
-    id: "PLESSO_GRAMSCI",
-    category: "Responsabili di Plesso",
-    role: "Responsabile di Plesso – Sede Viale Gramsci",
-    people: ["Lalli"],
-    html: "🏫 <strong>Responsabile di Plesso – Sede Viale Gramsci:</strong><br>• <strong>Lalli</strong>",
-    triggers: ["responsabile plesso viale gramsci", "responsabile di plesso viale gramsci", "responsabile plesso gramsci", "responsabile di plesso gramsci", "referente plesso gramsci", "referente viale gramsci"]
-  },
-  {
-    id: "PLESSO_CHECCHI",
-    category: "Responsabili di Plesso",
-    role: "Responsabili di Plesso – Sede Via Padre Checchi",
-    people: ["Frediani", "Frati", "Canu"],
-    html: "🏫 <strong>Responsabili di Plesso – Sede Via Padre Checchi:</strong><br>• <strong>Frediani – Frati – Canu</strong>",
-    triggers: ["responsabile plesso via padre checchi", "responsabile di plesso via padre checchi", "responsabile plesso liceo", "responsabile di plesso liceo", "responsabile plesso checchi", "responsabili plesso checchi", "referente plesso liceo", "referente via padre checchi"]
-  },
-  {
-    id: "PLESSO_VENETO",
-    category: "Responsabili di Plesso",
-    role: "Responsabili di Plesso – Sede Piazza Vittorio Veneto",
-    people: ["Galleni", "Palmieri"],
-    html: "🏫 <strong>Responsabili di Plesso – Sede Piazza Vittorio Veneto:</strong><br>• <strong>Galleni – Palmieri</strong>",
-    triggers: ["responsabile plesso piazza vittorio veneto", "responsabile di plesso piazza vittorio veneto", "responsabile plesso vittorio veneto", "responsabile plesso moda", "responsabile di plesso moda", "referente plesso moda", "referente piazza vittorio veneto"]
-  },
-  {
-    id: "TEAM_DIGITALE",
-    category: "Team Digitale",
-    role: "Team Digitale e Animatore Digitale",
-    people: ["Donato", "Frediani", "Bolzan", "Turini", "Vorraro", "Ziino"],
-    html: "💻 <strong>Team Digitale:</strong><br>• <strong>Animatore Digitale:</strong> Donato<br>• <strong>Team Docenti:</strong> Frediani – Bolzan – Turini<br>• <strong>Personale ATA:</strong> Vorraro, Ziino",
-    triggers: ["team digitale", "animatore digitale", "chi e l animatore digitale", "chi fa parte del team digitale"]
-  },
-  {
-    id: "TEAM_BULLISMO",
-    category: "Team e Commissioni",
-    role: "Team Bullismo e Cyberbullismo",
-    people: ["Stinco", "Menale", "Frisone", "Cimmelli", "Palmieri", "Federigi"],
-    html: "🛡️ <strong>Team Bullismo e Cyberbullismo:</strong><br>• <strong>Referente:</strong> Stinco<br>• <strong>Team:</strong> Menale, Frisone, Cimmelli, Palmieri, Federigi",
-    triggers: ["bullismo", "cyberbullismo", "team bullismo", "team cyberbullismo", "referente bullismo", "referente cyberbullismo"]
-  },
-  {
-    id: "TEAM_MOBILITA",
-    category: "Team e Commissioni",
-    role: "Team Mobilità Internazionale",
-    people: ["Fruci", "Frediani", "Arosio", "Orlando", "Montanelli", "Paoletti"],
-    html: "✈️ <strong>Team Mobilità Internazionale:</strong><br>• <strong>Referente:</strong> Fruci<br>• <strong>Team:</strong> Frediani – Arosio – Orlando – Montanelli – Paoletti",
-    triggers: ["mobilita internazionale", "team mobilita", "referente mobilita", "erasmus"]
-  },
-  {
-    id: "COMM_ACCOGLIENZA",
-    category: "Team e Commissioni",
-    role: "Commissione Accoglienza",
-    people: ["Cerbioni", "Tosi", "Di Modica"],
-    html: "🤝 <strong>Accoglienza:</strong><br>• <strong>Referente:</strong> Cerbioni<br>• <strong>Commissione:</strong> Tosi – Di Modica",
-    triggers: ["accoglienza", "referente accoglienza", "commissione accoglienza"]
-  },
-  {
-    id: "COMM_INVALSI",
-    category: "Team e Commissioni",
-    role: "Referente e Commissione Invalsi",
-    people: ["Frediani", "Tosi", "Mazzocchi"],
-    html: "📊 <strong>Invalsi:</strong><br>• <strong>Referente:</strong> Frediani<br>• <strong>Commissione:</strong> Tosi, Mazzocchi",
-    triggers: ["invalsi", "referente invalsi", "commissione invalsi", "prove invalsi"]
-  },
-  {
-    id: "COMM_SALUTE",
-    category: "Team e Commissioni",
-    role: "Educazione alla Salute / Benessere a scuola",
-    people: ["Catalano", "Canneri", "Tognarelli", "Panchetti"],
-    html: "🩺 <strong>Educazione alla Salute / Benessere a scuola:</strong><br>• <strong>Referente:</strong> Catalano<br>• <strong>Commissione:</strong> Canneri – Tognarelli – Panchetti",
-    triggers: ["ed salute", "educazione alla salute", "educazione salute", "benessere a scuola", "benessere", "referente salute", "referente benessere", "commissione salute"]
-  },
-  {
-    id: "NIV",
-    category: "Nuclei e Valutazione",
-    role: "NIV (Nucleo Interno di Valutazione)",
-    people: ["DS (Prof.ssa Genny Pellitteri)", "Frediani", "Bolzan", "Donato"],
-    html: "📋 <strong>NIV (Nucleo Interno di Valutazione):</strong><br>• <strong>DS (Prof.ssa Genny Pellitteri), Frediani, Bolzan, Donato</strong>",
-    triggers: ["niv", "nucleo interno valutazione", "nucleo interno di valutazione", "nucleo valutazione"]
-  },
-  {
-    id: "REF_STRANIERI",
-    category: "Referenti",
-    role: "Referente Alunni Stranieri",
-    people: ["Nazzi"],
-    html: "🌍 <strong>Referente Alunni Stranieri:</strong><br>• <strong>Nazzi</strong>",
-    triggers: ["alunni stranieri", "studenti stranieri", "referente alunni stranieri", "referente stranieri"]
-  },
-  {
-    id: "REF_DSA_BES",
-    category: "Referenti",
-    role: "Referente DSA / BES",
-    people: ["Canu"],
-    html: "📘 <strong>Referente DSA / BES:</strong><br>• <strong>Canu</strong>",
-    triggers: ["referente dsa", "referente bes", "referente dsa bes", "dsa", "chi si occupa di dsa", "chi si occupa di bes"]
-  },
-  {
-    id: "REF_STUDENTE_ATLETA",
-    category: "Referenti",
-    role: "Referente Studente-Atleta",
-    people: ["Angelini"],
-    html: "🏅 <strong>Referente Studente-Atleta:</strong><br>• <strong>Angelini</strong>",
-    triggers: ["studente atleta", "studenti atleti", "referente studente atleta", "ref studente atleta"]
-  },
-  {
-    id: "REF_ED_CIVICA",
-    category: "Referenti",
-    role: "Referenti Educazione Civica",
-    people: ["Donati", "Orsini"],
-    html: "⚖️ <strong>Referenti Educazione Civica:</strong><br>• <strong>Donati – Orsini</strong>",
-    triggers: ["referente educazione civica", "referenti educazione civica", "referente ed civica", "referenti ed civica", "chi si occupa di educazione civica"]
-  },
-  {
-    id: "REF_SCIENZE_MOTORIE",
-    category: "Referenti",
-    role: "Referente Scienze Motorie",
-    people: ["Lotti"],
-    html: "🏃 <strong>Referente Scienze Motorie:</strong><br>• <strong>Lotti</strong>",
-    triggers: ["scienze motorie", "referente scienze motorie", "ref scienze motorie"]
-  },
-  {
-    id: "REF_FORMAZIONE_ADSS",
-    category: "Referenti",
-    role: "Referenti Formazione ADSS",
-    people: ["Rai", "Testa"],
-    html: "🎓 <strong>Referenti Formazione ADSS:</strong><br>• <strong>Rai – Testa</strong>",
-    triggers: ["formazione adss", "referente formazione adss", "referenti formazione adss"]
-  },
-  {
-    id: "REF_FORMAZIONE",
-    category: "Referenti",
-    role: "Referente Formazione",
-    people: ["Frati"],
-    html: "🎓 <strong>Referente Formazione:</strong><br>• <strong>Frati</strong>",
-    triggers: ["referente formazione", "referente della formazione"]
-  },
-  {
-    id: "COMM_ELETTORALE",
-    category: "Commissioni",
-    role: "Commissione Elettorale",
-    people: ["Galleni", "Senese", "Carli", "Freschi"],
-    html: "🗳️ <strong>Commissione Elettorale:</strong><br>• <strong>Galleni – Senese – Carli – Freschi</strong>",
-    triggers: ["commissione elettorale", "elettorale"]
-  },
-  {
-    id: "COMITATO_VALUTAZIONE",
-    category: "Commissioni",
-    role: "Comitato di Valutazione",
-    people: ["Vaccaro", "Cillerai", "Vincenti", "Lalli (supplente)"],
-    html: "⚖️ <strong>Comitato di Valutazione:</strong><br>• <strong>Vaccaro – Cillerai – Vincenti – Lalli (supplente)</strong>",
-    triggers: ["comitato di valutazione", "comitato valutazione"]
-  },
-  {
-    id: "COMM_COMPETIZIONI_SCIENTIFICHE",
-    category: "Commissioni",
-    role: "Commissione Competizioni Scientifiche",
-    people: ["Tafi", "Tamberi"],
-    html: "🔬 <strong>Commissione Competizioni Scientifiche:</strong><br>• <strong>Tafi – Tamberi</strong>",
-    triggers: ["competizioni scientifiche", "commissione competizioni scientifiche", "gare scientifiche", "olimpiadi scientifiche"]
-  },
-  {
-    id: "COMM_FSL",
-    category: "Commissioni",
-    role: "Commissione FSL",
-    people: ["Desideri", "Frediani", "Vaccaro", "Vaiani", "Forte", "Schiera", "Simoncini"],
-    html: "💼 <strong>Commissione FSL:</strong><br>• <strong>Desideri – Frediani – Vaccaro – Vaiani – Forte – Schiera – Simoncini</strong>",
-    triggers: ["commissione fsl"]
-  },
-  {
-    id: "COMM_ORARIO",
-    category: "Commissioni",
-    role: "Commissione Orario",
-    people: ["Donato", "Frisone", "Menale (ADSS)"],
-    html: "🕒 <strong>Commissione Orario:</strong><br>• <strong>Donato – Frisone / Menale (ADSS)</strong>",
-    triggers: ["commissione orario", "chi fa l orario", "chi fa orario", "referente orario"]
-  },
-  {
-    id: "COMM_ORIENTAMENTO_ENTRATA",
-    category: "Commissioni",
-    role: "Commissione Orientamento in entrata",
-    people: ["Paoletti", "Angelini", "Buti", "Desideri", "Lalli", "Marino", "Montanelli"],
-    html: "🧭 <strong>Commissione Orientamento in entrata:</strong><br>• <strong>Paoletti – Angelini – Buti – Desideri – Lalli – Marino – Montanelli</strong>",
-    triggers: ["commissione orientamento", "commissione orientamento in entrata"]
-  },
-  {
-    id: "ORIENTATORE_E_TUTOR",
-    category: "Orientamento e Tutor",
-    role: "Orientatore e Tutor",
-    people: [
-      "Frediani (Orientatore)", "Nazzi", "Guarino", "Vaccaro", "Tortorella",
-      "Desideri", "Senese", "Scardaccione", "Tamberi", "Cerbioni", "Menale",
-      "Rasori", "Faraoni", "Frisone", "Galfano", "Sibione", "Canneri", "Tognarelli"
-    ],
-    html:
-      "🎓 <strong>Orientatore e Tutor:</strong><br><br>" +
-      "• <strong>Orientatore:</strong> Frediani<br>" +
-      "• <strong>Tutor (17):</strong><br>" +
-      "1. Nazzi &nbsp;|&nbsp; 2. Guarino &nbsp;|&nbsp; 3. Vaccaro &nbsp;|&nbsp; 4. Tortorella &nbsp;|&nbsp; 5. Desideri<br>" +
-      "6. Senese &nbsp;|&nbsp; 7. Scardaccione &nbsp;|&nbsp; 8. Tamberi &nbsp;|&nbsp; 9. Cerbioni &nbsp;|&nbsp; 10. Menale<br>" +
-      "11. Rasori &nbsp;|&nbsp; 12. Faraoni &nbsp;|&nbsp; 13. Frisone &nbsp;|&nbsp; 14. Galfano &nbsp;|&nbsp; 15. Sibione<br>" +
-      "16. Canneri &nbsp;|&nbsp; 17. Tognarelli",
-    triggers: ["orientatore", "orientatore e tutor", "elenco tutor", "chi sono i tutor"]
-  },
-  {
-    id: "FIGURE_SICUREZZA",
-    category: "Figure Sicurezza",
-    role: "Figure Sicurezza (ASPP e RLS)",
-    people: ["Palmieri (ASPP)", "Diazzi (RLS)"],
-    html: "🦺 <strong>Figure Sicurezza:</strong><br>• <strong>ASPP:</strong> Palmieri<br>• <strong>RLS:</strong> Diazzi",
-    triggers: ["figure sicurezza", "aspp", "rls", "responsabile sicurezza", "addetto sicurezza"]
-  }
+  { id: "FS_INCLUSIONE", category: "Funzioni Strumentali", role: "FS Inclusione (Referenti H)", people: ["Testa", "Cillerai"], html: "🧩 <strong>Funzione Strumentale Inclusione (Referenti H):</strong><br>• <strong>Testa – Cillerai</strong>", triggers: ["fs inclusione", "referente h", "referenti h", "funzione strumentale inclusione", "chi si occupa di inclusione", "chi si occupa dell inclusione", "referente inclusione"] },
+  { id: "FS_PTOF", category: "Funzioni Strumentali", role: "FS PTOF", people: ["Freschi", "Tamberi"], html: "📘 <strong>Funzione Strumentale PTOF:</strong><br>• <strong>Freschi – Tamberi</strong>", triggers: ["ptof", "fs ptof", "funzione strumentale ptof", "chi si occupa del ptof", "chi si occupa dei ptof", "referente ptof", "referenti ptof"] },
+  { id: "FS_ORIENTAMENTO_ENTRATA", category: "Funzioni Strumentali", role: "FS Orientamento in entrata", people: ["Tafi"], html: "🧭 <strong>Funzione Strumentale Orientamento in entrata:</strong><br>• <strong>Tafi</strong>", triggers: ["fs orientamento", "funzione strumentale orientamento", "referente orientamento", "chi si occupa di orientamento", "chi si occupa dell orientamento"] },
+  { id: "FS_FLS", category: "Funzioni Strumentali", role: "FS FLS", people: ["Gennai", "Palmieri"], html: "💼 <strong>Funzione Strumentale FLS:</strong><br>• <strong>Gennai – Palmieri</strong>", triggers: ["fs fls", "funzione strumentale fls", "referente fls", "referenti fls"] },
+  { id: "PLESSO_GRAMSCI", category: "Responsabili di Plesso", role: "Responsabile di Plesso – Sede Viale Gramsci", people: ["Lalli"], html: "🏫 <strong>Responsabile di Plesso – Sede Viale Gramsci:</strong><br>• <strong>Lalli</strong>", triggers: ["responsabile plesso viale gramsci", "responsabile di plesso viale gramsci", "responsabile plesso gramsci", "responsabile di plesso gramsci", "referente plesso gramsci", "referente viale gramsci"] },
+  { id: "PLESSO_CHECCHI", category: "Responsabili di Plesso", role: "Responsabili di Plesso – Sede Via Padre Checchi", people: ["Frediani", "Frati", "Canu"], html: "🏫 <strong>Responsabili di Plesso – Sede Via Padre Checchi:</strong><br>• <strong>Frediani – Frati – Canu</strong>", triggers: ["responsabile plesso via padre checchi", "responsabile di plesso via padre checchi", "responsabile plesso liceo", "responsabile di plesso liceo", "responsabile plesso checchi", "responsabili plesso checchi", "referente plesso liceo", "referente via padre checchi"] },
+  { id: "PLESSO_VENETO", category: "Responsabili di Plesso", role: "Responsabili di Plesso – Sede Piazza Vittorio Veneto", people: ["Galleni", "Palmieri"], html: "🏫 <strong>Responsabili di Plesso – Sede Piazza Vittorio Veneto:</strong><br>• <strong>Galleni – Palmieri</strong>", triggers: ["responsabile plesso piazza vittorio veneto", "responsabile di plesso piazza vittorio veneto", "responsabile plesso vittorio veneto", "responsabile plesso moda", "responsabile di plesso moda", "referente plesso moda", "referente piazza vittorio veneto"] },
+  { id: "TEAM_DIGITALE", category: "Team Digitale", role: "Team Digitale e Animatore Digitale", people: ["Donato", "Frediani", "Bolzan", "Turini", "Vorraro", "Ziino"], html: "💻 <strong>Team Digitale:</strong><br>• <strong>Animatore Digitale:</strong> Donato<br>• <strong>Team Docenti:</strong> Frediani – Bolzan – Turini<br>• <strong>Personale ATA:</strong> Vorraro, Ziino", triggers: ["team digitale", "animatore digitale", "chi e l animatore digitale", "chi fa parte del team digitale"] },
+  { id: "TEAM_BULLISMO", category: "Team e Commissioni", role: "Team Bullismo e Cyberbullismo", people: ["Stinco", "Menale", "Frisone", "Cimmelli", "Palmieri", "Federigi"], html: "🛡️ <strong>Team Bullismo e Cyberbullismo:</strong><br>• <strong>Referente:</strong> Stinco<br>• <strong>Team:</strong> Menale, Frisone, Cimmelli, Palmieri, Federigi", triggers: ["bullismo", "cyberbullismo", "team bullismo", "team cyberbullismo", "referente bullismo", "referente cyberbullismo"] },
+  { id: "TEAM_MOBILITA", category: "Team e Commissioni", role: "Team Mobilità Internazionale", people: ["Fruci", "Frediani", "Arosio", "Orlando", "Montanelli", "Paoletti"], html: "✈️ <strong>Team Mobilità Internazionale:</strong><br>• <strong>Referente:</strong> Fruci<br>• <strong>Team:</strong> Frediani – Arosio – Orlando – Montanelli – Paoletti", triggers: ["mobilita internazionale", "team mobilita", "referente mobilita", "erasmus"] },
+  { id: "COMM_ACCOGLIENZA", category: "Team e Commissioni", role: "Commissione Accoglienza", people: ["Cerbioni", "Tosi", "Di Modica"], html: "🤝 <strong>Accoglienza:</strong><br>• <strong>Referente:</strong> Cerbioni<br>• <strong>Commissione:</strong> Tosi – Di Modica", triggers: ["accoglienza", "referente accoglienza", "commissione accoglienza"] },
+  { id: "COMM_INVALSI", category: "Team e Commissioni", role: "Referente e Commissione Invalsi", people: ["Frediani", "Tosi", "Mazzocchi"], html: "📊 <strong>Invalsi:</strong><br>• <strong>Referente:</strong> Frediani<br>• <strong>Commissione:</strong> Tosi, Mazzocchi", triggers: ["invalsi", "referente invalsi", "commissione invalsi", "prove invalsi"] },
+  { id: "COMM_SALUTE", category: "Team e Commissioni", role: "Educazione alla Salute / Benessere a scuola", people: ["Catalano", "Canneri", "Tognarelli", "Panchetti"], html: "🩺 <strong>Educazione alla Salute / Benessere a scuola:</strong><br>• <strong>Referente:</strong> Catalano<br>• <strong>Commissione:</strong> Canneri – Tognarelli – Panchetti", triggers: ["ed salute", "educazione alla salute", "educazione salute", "benessere a scuola", "benessere", "referente salute", "referente benessere", "commissione salute"] },
+  { id: "NIV", category: "Nuclei e Valutazione", role: "NIV (Nucleo Interno di Valutazione)", people: ["DS (Prof.ssa Genny Pellitteri)", "Frediani", "Bolzan", "Donato"], html: "📋 <strong>NIV (Nucleo Interno di Valutazione):</strong><br>• <strong>DS (Prof.ssa Genny Pellitteri), Frediani, Bolzan, Donato</strong>", triggers: ["niv", "nucleo interno valutazione", "nucleo interno di valutazione", "nucleo valutazione"] },
+  { id: "REF_STRANIERI", category: "Referenti", role: "Referente Alunni Stranieri", people: ["Nazzi"], html: "🌍 <strong>Referente Alunni Stranieri:</strong><br>• <strong>Nazzi</strong>", triggers: ["alunni stranieri", "studenti stranieri", "referente alunni stranieri", "referente stranieri"] },
+  { id: "REF_DSA_BES", category: "Referenti", role: "Referente DSA / BES", people: ["Canu"], html: "📘 <strong>Referente DSA / BES:</strong><br>• <strong>Canu</strong>", triggers: ["referente dsa", "referente bes", "referente dsa bes", "dsa", "chi si occupa di dsa", "chi si occupa di bes"] },
+  { id: "REF_STUDENTE_ATLETA", category: "Referenti", role: "Referente Studente-Atleta", people: ["Angelini"], html: "🏅 <strong>Referente Studente-Atleta:</strong><br>• <strong>Angelini</strong>", triggers: ["studente atleta", "studenti atleti", "referente studente atleta", "ref studente atleta"] },
+  { id: "REF_ED_CIVICA", category: "Referenti", role: "Referenti Educazione Civica", people: ["Donati", "Orsini"], html: "⚖️ <strong>Referenti Educazione Civica:</strong><br>• <strong>Donati – Orsini</strong>", triggers: ["referente educazione civica", "referenti educazione civica", "referente ed civica", "referenti ed civica", "chi si occupa di educazione civica"] },
+  { id: "REF_SCIENZE_MOTORIE", category: "Referenti", role: "Referente Scienze Motorie", people: ["Lotti"], html: "🏃 <strong>Referente Scienze Motorie:</strong><br>• <strong>Lotti</strong>", triggers: ["scienze motorie", "referente scienze motorie", "ref scienze motorie"] },
+  { id: "REF_FORMAZIONE_ADSS", category: "Referenti", role: "Referenti Formazione ADSS", people: ["Rai", "Testa"], html: "🎓 <strong>Referenti Formazione ADSS:</strong><br>• <strong>Rai – Testa</strong>", triggers: ["formazione adss", "referente formazione adss", "referenti formazione adss"] },
+  { id: "REF_FORMAZIONE", category: "Referenti", role: "Referente Formazione", people: ["Frati"], html: "🎓 <strong>Referente Formazione:</strong><br>• <strong>Frati</strong>", triggers: ["referente formazione", "referente della formazione"] },
+  { id: "COMM_ELETTORALE", category: "Commissioni", role: "Commissione Elettorale", people: ["Galleni", "Senese", "Carli", "Freschi"], html: "🗳️ <strong>Commissione Elettorale:</strong><br>• <strong>Galleni – Senese – Carli – Freschi</strong>", triggers: ["commissione elettorale", "elettorale"] },
+  { id: "COMITATO_VALUTAZIONE", category: "Commissioni", role: "Comitato di Valutazione", people: ["Vaccaro", "Cillerai", "Vincenti", "Lalli (supplente)"], html: "⚖️ <strong>Comitato di Valutazione:</strong><br>• <strong>Vaccaro – Cillerai – Vincenti – Lalli (supplente)</strong>", triggers: ["comitato di valutazione", "comitato valutazione"] },
+  { id: "COMM_COMPETIZIONI_SCIENTIFICHE", category: "Commissioni", role: "Commissione Competizioni Scientifiche", people: ["Tafi", "Tamberi"], html: "🔬 <strong>Commissione Competizioni Scientifiche:</strong><br>• <strong>Tafi – Tamberi</strong>", triggers: ["competizioni scientifiche", "commissione competizioni scientifiche", "gare scientifiche", "olimpiadi scientifiche"] },
+  { id: "COMM_FSL", category: "Commissioni", role: "Commissione FSL", people: ["Desideri", "Frediani", "Vaccaro", "Vaiani", "Forte", "Schiera", "Simoncini"], html: "💼 <strong>Commissione FSL:</strong><br>• <strong>Desideri – Frediani – Vaccaro – Vaiani – Forte – Schiera – Simoncini</strong>", triggers: ["commissione fsl"] },
+  { id: "COMM_ORARIO", category: "Commissioni", role: "Commissione Orario", people: ["Donato", "Frisone", "Menale (ADSS)"], html: "🕒 <strong>Commissione Orario:</strong><br>• <strong>Donato – Frisone / Menale (ADSS)</strong>", triggers: ["commissione orario", "chi fa l orario", "chi fa orario", "referente orario"] },
+  { id: "COMM_ORIENTAMENTO_ENTRATA", category: "Commissioni", role: "Commissione Orientamento in entrata", people: ["Paoletti", "Angelini", "Buti", "Desideri", "Lalli", "Marino", "Montanelli"], html: "🧭 <strong>Commissione Orientamento in entrata:</strong><br>• <strong>Paoletti – Angelini – Buti – Desideri – Lalli – Marino – Montanelli</strong>", triggers: ["commissione orientamento", "commissione orientamento in entrata"] },
+  { id: "ORIENTATORE_E_TUTOR", category: "Orientamento e Tutor", role: "Orientatore e Tutor", people: ["Frediani (Orientatore)", "Nazzi", "Guarino", "Vaccaro", "Tortorella", "Desideri", "Senese", "Scardaccione", "Tamberi", "Cerbioni", "Menale", "Rasori", "Faraoni", "Frisone", "Galfano", "Sibione", "Canneri", "Tognarelli"], html: "🎓 <strong>Orientatore e Tutor:</strong><br><br>• <strong>Orientatore:</strong> Frediani<br>• <strong>Tutor (17):</strong><br>1. Nazzi &nbsp;|&nbsp; 2. Guarino &nbsp;|&nbsp; 3. Vaccaro &nbsp;|&nbsp; 4. Tortorella &nbsp;|&nbsp; 5. Desideri<br>6. Senese &nbsp;|&nbsp; 7. Scardaccione &nbsp;|&nbsp; 8. Tamberi &nbsp;|&nbsp; 9. Cerbioni &nbsp;|&nbsp; 10. Menale<br>11. Rasori &nbsp;|&nbsp; 12. Faraoni &nbsp;|&nbsp; 13. Frisone &nbsp;|&nbsp; 14. Galfano &nbsp;|&nbsp; 15. Sibione<br>16. Canneri &nbsp;|&nbsp; 17. Tognarelli", triggers: ["orientatore", "orientatore e tutor", "elenco tutor", "chi sono i tutor"] },
+  { id: "FIGURE_SICUREZZA", category: "Figure Sicurezza", role: "Figure Sicurezza (ASPP e RLS)", people: ["Palmieri (ASPP)", "Diazzi (RLS)"], html: "🦺 <strong>Figure Sicurezza:</strong><br>• <strong>ASPP:</strong> Palmieri<br>• <strong>RLS:</strong> Diazzi", triggers: ["figure sicurezza", "aspp", "rls", "responsabile sicurezza", "addetto sicurezza"] }
 ];
 
 const schoolLabsData = [
@@ -1428,6 +684,27 @@ const schoolLabsData = [
   { lab: "Palestra", sede: "Gramsci", responsabile: "Grassini", keywords: ["palestra gramsci", "palestra sede centrale"] },
   { lab: "Aula Green", sede: "Gramsci", responsabile: "Canneri", keywords: ["aula green"] }
 ];
+
+// =========================================================================
+// ALTE CARICHE DELLO STATO ITALIANO (Facilmente aggiornabile da qui)
+// =========================================================================
+const italianStateChargesData = {
+  presidenteRepubblica: {
+    carica: "Presidente della Repubblica Italiana",
+    titolare: "Sergio Mattarella",
+    sede: "Palazzo del Quirinale",
+    dettagli: "In carica dal 3 febbraio 2015 (rieletto per il secondo mandato il 29 gennaio 2022)",
+    triggers: [
+      "presidente della repubblica", "presidente repubblica", "capo dello stato",
+      "quirinale", "chi e il presidente della repubblica", "chi e il capo dello stato"
+    ]
+  },
+  altreCariche: [
+    { carica: "Presidente del Senato della Repubblica", titolare: "Ignazio La Russa", sede: "Palazzo Madama", triggers: ["presidente del senato", "presidente senato", "chi e il presidente del senato"] },
+    { carica: "Presidente della Camera dei deputati", titolare: "Lorenzo Fontana", sede: "Palazzo Montecitorio", triggers: ["presidente della camera", "presidente camera", "chi e il presidente della camera"] },
+    { carica: "Presidente della Corte Costituzionale", titolare: "Giovanni Amoroso", sede: "Palazzo della Consulta", triggers: ["presidente corte costituzionale", "presidente della corte costituzionale", "presidente consulta"] }
+  ]
+};
 
 // =========================================================================
 // COMPOSIZIONE DEL GOVERNO ITALIANO (Facilmente aggiornabile da qui)
@@ -1483,94 +760,39 @@ const italianGovernmentData = {
 
 // Mappa diretta di refusi comuni e varianti di digitazione
 const commonTyposMap = {
-  "dgsa": "dsga",
-  "dsag": "dsga",
-  "dsg": "dsga",
-  "ptfo": "ptof",
-  "potf": "ptof",
-  "pof": "ptof",
-  "presdie": "preside",
-  "presid": "preside",
-  "presiede": "preside",
-  "dirigete": "dirigente",
-  "dirignete": "dirigente",
-  "pelitteri": "pellitteri",
-  "peliteri": "pellitteri",
-  "pelliteri": "pellitteri",
-  "jenny": "genny",
-  "geni": "genny",
-  "segretria": "segreteria",
-  "segretaria": "segreteria",
-  "segreterai": "segreteria",
-  "segretarie": "segreterie",
-  "organigrama": "organigramma",
-  "organigrmma": "organigramma",
-  "organigamma": "organigramma",
+  "dgsa": "dsga", "dsag": "dsga", "dsg": "dsga",
+  "ptfo": "ptof", "potf": "ptof", "pof": "ptof",
+  "presdie": "preside", "presid": "preside", "presiede": "preside",
+  "dirigete": "dirigente", "dirignete": "dirigente",
+  "pelitteri": "pellitteri", "peliteri": "pellitteri", "pelliteri": "pellitteri",
+  "jenny": "genny", "geni": "genny",
+  "segretria": "segreteria", "segretaria": "segreteria", "segreterai": "segreteria", "segretarie": "segreterie",
+  "organigrama": "organigramma", "organigrmma": "organigramma", "organigamma": "organigramma",
   "funzionigrama": "funzionigramma",
-  "assembela": "assemblea",
-  "assmblea": "assemblea",
-  "assemble": "assemblea",
-  "orientamneto": "orientamento",
-  "orentamento": "orientamento",
-  "orientmento": "orientamento",
-  "invals": "invalsi",
-  "invalis": "invalsi",
-  "bulismo": "bullismo",
-  "bullsimo": "bullismo",
-  "cyberbulismo": "cyberbullismo",
-  "ciberbullismo": "cyberbullismo",
-  "laboratrio": "laboratorio",
-  "labortorio": "laboratorio",
-  "laboratoio": "laboratorio",
-  "palesrta": "palestra",
-  "paletsra": "palestra",
-  "palazzeto": "palazzetto",
-  "formazzione": "formazione",
-  "formazone": "formazione",
-  "inclusone": "inclusione",
-  "incusione": "inclusione",
-  "accoglienz": "accoglienza",
-  "acoglienza": "accoglienza",
-  "mobilta": "mobilita",
-  "mobilità": "mobilita",
-  "sicureza": "sicurezza",
-  "sicuerezza": "sicurezza",
-  "fotocpie": "fotocopie",
-  "fotocope": "fotocopie",
-  "trasferimneto": "trasferimento",
-  "trasfermento": "trasferimento",
-  "pasaggio": "passaggio",
-  "passagio": "passaggio",
-  "sportelo": "sportello",
-  "matemtica": "matematica",
-  "matematcia": "matematica",
-  "monatnelli": "montanelli",
-  "fredani": "frediani",
-  "frendiani": "frediani",
-  "donat": "donato",
-  "palmirei": "palmieri",
-  "palmeiri": "palmieri",
-  "cilerai": "cillerai",
-  "tamber": "tamberi",
-  "fresch": "freschi",
-  "cerboni": "cerbioni",
-  "desidri": "desideri",
-  "tognareli": "tognarelli",
-  "panchtti": "panchetti",
-  "diaz": "diazzi",
-  "diazi": "diazzi",
-  "davico": "d avico",
-  "govenro": "governo",
-  "govreno": "governo",
-  "minstro": "ministro",
-  "minstri": "ministri",
-  "valditra": "valditara",
-  "giorgeti": "giorgetti",
-  "tajni": "tajani",
-  "salivni": "salvini",
-  "croseto": "crosetto",
-  "piantedsi": "piantedosi",
-  "schilaci": "schillaci"
+  "assembela": "assemblea", "assmblea": "assemblea", "assemble": "assemblea",
+  "orientamneto": "orientamento", "orentamento": "orientamento", "orientmento": "orientamento",
+  "invals": "invalsi", "invalis": "invalsi",
+  "bulismo": "bullismo", "bullsimo": "bullismo", "cyberbulismo": "cyberbullismo", "ciberbullismo": "cyberbullismo",
+  "laboratrio": "laboratorio", "labortorio": "laboratorio", "laboratoio": "laboratorio",
+  "palesrta": "palestra", "paletsra": "palestra", "palazzeto": "palazzetto",
+  "formazzione": "formazione", "formazone": "formazione",
+  "inclusone": "inclusione", "incusione": "inclusione",
+  "accoglienz": "accoglienza", "acoglienza": "accoglienza",
+  "mobilta": "mobilita", "mobilità": "mobilita",
+  "sicureza": "sicurezza", "sicuerezza": "sicurezza",
+  "fotocpie": "fotocopie", "fotocope": "fotocopie",
+  "trasferimneto": "trasferimento", "trasfermento": "trasferimento",
+  "pasaggio": "passaggio", "passagio": "passaggio",
+  "sportelo": "sportello", "matemtica": "matematica", "matematcia": "matematica",
+  "monatnelli": "montanelli", "fredani": "frediani", "frendiani": "frediani",
+  "donat": "donato", "palmirei": "palmieri", "palmeiri": "palmieri", "cilerai": "cillerai",
+  "tamber": "tamberi", "fresch": "freschi", "cerboni": "cerbioni", "desidri": "desideri",
+  "tognareli": "tognarelli", "panchtti": "panchetti", "diaz": "diazzi", "diazi": "diazzi", "davico": "d avico",
+  "govenro": "governo", "govreno": "governo", "minstro": "ministro", "minstri": "ministri",
+  "valditra": "valditara", "giorgeti": "giorgetti", "tajni": "tajani", "salivni": "salvini",
+  "croseto": "crosetto", "piantedsi": "piantedosi", "schilaci": "schillaci",
+  "matarela": "mattarella", "mattarela": "mattarella", "repubica": "repubblica", "republbica": "repubblica", "quirnale": "quirinale",
+  "ricete": "ricetta", "ricete": "ricette", "valte": "valute", "sinonmi": "sinonimi", "sinonmo": "sinonimo", "meto": "meteo"
 };
 
 let knownVocabularyCache = null;
@@ -1638,7 +860,11 @@ function buildKnownVocabulary() {
     "storia", "presentazione", "contesto", "open", "day", "contatti", "telefono",
     "email", "pec", "barzelletta", "indovinello",
     "governo", "italiano", "italia", "composizione", "ministro", "ministra", "ministri",
-    "presidente", "consiglio", "premier", "vicepresidente", "vicepresidenti", "sottosegretario"
+    "presidente", "consiglio", "premier", "vicepresidente", "vicepresidenti", "sottosegretario",
+    "repubblica", "mattarella", "sergio", "quirinale", "stato", "senato", "camera",
+    "russa", "fontana", "corte", "costituzionale", "amoroso", "cariche",
+    "meteo", "temperatura", "valuta", "valute", "cambio", "ricetta", "ricette",
+    "sinonimo", "sinonimi", "termine", "termini", "calcolo", "calcola", "mondo", "fuso"
   ]);
 
   appConfig.faqs.forEach(f => {
@@ -1667,6 +893,18 @@ function buildKnownVocabulary() {
       if (w.length >= 4) vocab.add(w);
     });
   });
+
+  if (typeof italianStateChargesData !== "undefined" && italianStateChargesData) {
+    const s = italianStateChargesData;
+    normalizeFormText(`${s.presidenteRepubblica.carica} ${s.presidenteRepubblica.titolare}`).split(" ").forEach(w => {
+      if (w.length >= 4) vocab.add(w);
+    });
+    s.altreCariche.forEach(c => {
+      normalizeFormText(`${c.carica} ${c.titolare}`).split(" ").forEach(w => {
+        if (w.length >= 4) vocab.add(w);
+      });
+    });
+  }
 
   if (typeof italianGovernmentData !== "undefined" && italianGovernmentData) {
     const g = italianGovernmentData;
@@ -1767,6 +1005,308 @@ function normalizeFormText(str) {
     .trim();
 }
 
+// =========================================================================
+// CALCOLI MATEMATICI SICURI (senza eval)
+// =========================================================================
+function evaluateSafeMathExpression(exprStr) {
+  let expr = (exprStr || "")
+    .toLowerCase()
+    .replace(/,/g, ".")
+    .replace(/×/g, "*")
+    .replace(/÷/g, "/")
+    .replace(/\^/g, "**")
+    .replace(/(\d+(?:\.\d+)?)\s*%/g, "($1/100)")
+    .replace(/\s+/g, "");
+
+  if (!expr || !/^[0-9+\-*/().*]+$/.test(expr)) return null;
+  if (/[+\-*/.]{3,}/.test(expr)) return null;
+
+  let balance = 0;
+  for (const ch of expr) {
+    if (ch === "(") balance++;
+    if (ch === ")") balance--;
+    if (balance < 0) return null;
+  }
+  if (balance !== 0) return null;
+
+  try {
+    const result = Function(`"use strict"; return (${expr});`)();
+    if (typeof result !== "number" || !Number.isFinite(result)) return null;
+    return Math.round((result + Number.EPSILON) * 1e8) / 1e8;
+  } catch (_) {
+    return null;
+  }
+}
+
+function gestisciCalcoloMatematico(rawQuery, cleanQuery) {
+  const q = normalizeFormText(cleanQuery);
+  const hasMathOperator = /[+\-*/×÷^%]/.test(rawQuery) && /\d/.test(rawQuery);
+  const isMathRequest = /\b(calcola|calcolo|quanto fa|risolvi|matematica|operazione)\b/.test(q) && /\d/.test(q);
+
+  if (!hasMathOperator && !isMathRequest) return null;
+
+  const candidateExpr = rawQuery
+    .replace(/^(calcola|quanto fa|risolvi|operazione)\s*/i, "")
+    .replace(/[?=!]+$/g, "")
+    .trim();
+
+  const val = evaluateSafeMathExpression(candidateExpr);
+  if (val === null) return null;
+
+  return `🧮 <strong>Risultato del calcolo:</strong><br><code>${candidateExpr}</code> = <strong>${val}</strong>`;
+}
+
+// =========================================================================
+// API ESTERNE: METEO, ORARI NEL MONDO, VALUTE, RICETTE, TERMINI & SINONIMI
+// =========================================================================
+async function fetchWithTimeout(url, timeoutMs = 6000) {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } finally {
+    clearTimeout(id);
+  }
+}
+
+function mapWeatherCodeIt(code) {
+  const map = {
+    0: "Sereno ☀️",
+    1: "Prevalentemente sereno 🌤️",
+    2: "Parzialmente nuvoloso ⛅",
+    3: "Coperto / Nuvoloso ☁️",
+    45: "Nebbia 🌫️",
+    48: "Nebbia con brina 🌫️",
+    51: "Pioviggine leggera 🌦️",
+    53: "Pioviggine moderata 🌦️",
+    61: "Pioggia debole 🌧️",
+    63: "Pioggia moderata 🌧️",
+    65: "Pioggia forte 🌧️",
+    71: "Neve debole 🌨️",
+    73: "Neve moderata 🌨️",
+    80: "Rovesci di pioggia 🌦️",
+    95: "Temporale ⚡"
+  };
+  return map[code] || `Condizioni codice ${code}`;
+}
+
+async function gestisciMeteoAPI(cleanQuery) {
+  const q = normalizeFormText(cleanQuery);
+  if (!/\b(meteo|tempo|temperatura|piove|sole|che tempo fa)\b/.test(q)) return null;
+
+  const cityMatch = q.match(/\b(?:a|ad|di|per|su|in)\s+([a-z\s]{2,30})$/);
+  const city = cityMatch ? cityMatch[1].trim() : "Fucecchio";
+
+  try {
+    const geo = await fetchWithTimeout(
+      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=it&format=json`
+    );
+    const place = geo && geo.results && geo.results[0];
+    if (!place) {
+      return `🌤️ Non ho trovato la località <strong>${city}</strong> nel servizio meteo.`;
+    }
+
+    const weather = await fetchWithTimeout(
+      `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto`
+    );
+    const cur = weather && weather.current;
+    if (!cur) return null;
+
+    return (
+      `🌤️ <strong>Meteo attuale — ${place.name}</strong> (${place.country || ""}):<br><br>` +
+      `• <strong>Condizioni:</strong> ${mapWeatherCodeIt(cur.weather_code)}<br>` +
+      `• <strong>Temperatura:</strong> ${cur.temperature_2m} °C<br>` +
+      `• <strong>Umidità:</strong> ${cur.relative_humidity_2m}%<br>` +
+      `• <strong>Vento:</strong> ${cur.wind_speed_10m} km/h`
+    );
+  } catch (_) {
+    return `🌤️ Al momento il servizio meteo non è raggiungibile. Riprova tra poco.`;
+  }
+}
+
+async function gestisciOrarioMondoAPI(cleanQuery) {
+  const q = normalizeFormText(cleanQuery);
+  const isWorldTimeQuery =
+    /\b(fuso\s+orario|ora\s+nel\s+mondo|che\s+ora\s+e|che\s+ore\s+sono)\b/.test(q) &&
+    !/\b(segreteria|uffici|orario\s+scolastico|commissione\s+orario|sportello)\b/.test(q);
+
+  if (!isWorldTimeQuery) return null;
+
+  const zoneShortcuts = {
+    "londra": "Europe/London",
+    "london": "Europe/London",
+    "parigi": "Europe/Paris",
+    "paris": "Europe/Paris",
+    "berlino": "Europe/Berlin",
+    "berlin": "Europe/Berlin",
+    "madrid": "Europe/Madrid",
+    "roma": "Europe/Rome",
+    "new york": "America/New_York",
+    "tokyo": "Asia/Tokyo",
+    "mosca": "Europe/Moscow",
+    "sydney": "Australia/Sydney"
+  };
+
+  let targetZone = "Europe/Rome";
+  let labelPlace = "Italia (Roma)";
+
+  for (const [key, tz] of Object.entries(zoneShortcuts)) {
+    if (q.includes(key)) {
+      targetZone = tz;
+      labelPlace = key.charAt(0).toUpperCase() + key.slice(1);
+      break;
+    }
+  }
+
+  try {
+    const data = await fetchWithTimeout(`https://timeapi.io/api/Time/current/zone?timeZone=${encodeURIComponent(targetZone)}`);
+    if (!data || !data.time) return null;
+    return (
+      `🕒 <strong>Orario nel mondo — ${labelPlace}</strong> (<code>${data.timeZone}</code>):<br><br>` +
+      `• <strong>Ora attuale:</strong> ${data.time}<br>` +
+      `• <strong>Data:</strong> ${data.date}`
+    );
+  } catch (_) {
+    try {
+      const now = new Date();
+      const formatted = now.toLocaleString("it-IT", { timeZone: targetZone });
+      return `🕒 <strong>Orario — ${labelPlace}</strong> (<code>${targetZone}</code>):<br>• <strong>Data e ora:</strong> ${formatted}`;
+    } catch (__) {
+      return `🕒 Non sono riuscito a recuperare l'orario per il fuso richiesto.`;
+    }
+  }
+}
+
+async function gestisciValuteAPI(cleanQuery) {
+  const q = normalizeFormText(cleanQuery);
+  if (!/\b(valuta|valute|cambio|converti|conversione|euro|dollari|dollaro|sterline|sterlina|yen|franchi)\b/.test(q)) {
+    return null;
+  }
+
+  const currencyMap = {
+    "euro": "EUR", "eur": "EUR", "€": "EUR",
+    "dollaro": "USD", "dollari": "USD", "usd": "USD", "$": "USD",
+    "sterlina": "GBP", "sterline": "GBP", "gbp": "GBP", "£": "GBP",
+    "yen": "JPY", "jpy": "JPY",
+    "franco": "CHF", "franchi": "CHF", "chf": "CHF"
+  };
+
+  const amountMatch = q.match(/(\d+(?:[.,]\d+)?)/);
+  const amount = amountMatch ? parseFloat(amountMatch[1].replace(",", ".")) : 1;
+
+  const foundCodes = [];
+  for (const [word, code] of Object.entries(currencyMap)) {
+    if (new RegExp(`(^|\\s)${word}($|\\s)`).test(q) && !foundCodes.includes(code)) {
+      foundCodes.push(code);
+    }
+  }
+
+  const from = foundCodes[0] || "EUR";
+  const to = foundCodes[1] || (from === "EUR" ? "USD" : "EUR");
+  if (from === to) return null;
+
+  try {
+    const res = await fetchWithTimeout(
+      `https://api.frankfurter.app/latest?amount=${encodeURIComponent(amount)}&from=${from}&to=${to}`
+    );
+    const converted = res && res.rates && res.rates[to];
+    if (typeof converted !== "number") return null;
+
+    return (
+      `💱 <strong>Conversione valuta (${res.date || "aggiornata"}):</strong><br><br>` +
+      `• <strong>${amount} ${from}</strong> = <strong>${converted.toFixed(2)} ${to}</strong>`
+    );
+  } catch (_) {
+    return `💱 Al momento non riesco a recuperare il tasso di cambio tra ${from} e ${to}.`;
+  }
+}
+
+async function gestisciRicetteAPI(cleanQuery) {
+  const q = normalizeFormText(cleanQuery);
+  if (!/\b(ricetta|ricette|cucinare|cucina|preparare|ingredienti)\b/.test(q)) return null;
+
+  const dishQuery = q
+    .replace(/\b(ricetta|ricette|di|della|del|per|come|si|fa|fare|cucinare|preparare|ingredienti)\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const searchTerm = dishQuery || "pasta";
+
+  try {
+    const data = await fetchWithTimeout(
+      `https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(searchTerm)}`
+    );
+    const meal = data && data.meals && data.meals[0];
+    if (!meal) {
+      return `🍳 Non ho trovato una ricetta specifica per <strong>"${searchTerm}"</strong> nell'archivio ricette. Prova con un piatto più comune (es. <em>pasta</em>, <em>chicken</em>, <em>cake</em>, <em>pizza</em>).`;
+    }
+
+    const ingredients = [];
+    for (let i = 1; i <= 8; i++) {
+      const ing = meal[`strIngredient${i}`];
+      const meas = meal[`strMeasure${i}`];
+      if (ing && ing.trim()) {
+        ingredients.push(`${meas ? meas.trim() + " " : ""}${ing.trim()}`);
+      }
+    }
+
+    const shortInstructions = (meal.strInstructions || "")
+      .split(/\.\s+/)
+      .slice(0, 3)
+      .join(". ")
+      .trim();
+
+    return (
+      `🍳 <strong>Ricetta: ${meal.strMeal}</strong> (${meal.strCategory || "Cucina"})<br><br>` +
+      (ingredients.length ? `<strong>Ingredienti principali:</strong><br>• ${ingredients.join("<br>• ")}<br><br>` : "") +
+      `<strong>Preparazione (sintesi):</strong><br>${shortInstructions}${shortInstructions.endsWith(".") ? "" : "."}`
+    );
+  } catch (_) {
+    return `🍳 Il servizio ricette non è disponibile in questo momento.`;
+  }
+}
+
+async function gestisciTerminiESinonimiAPI(cleanQuery) {
+  const q = normalizeFormText(cleanQuery);
+  const isSynonymQuery = /\b(sinonimo|sinonimi|contrario|contrari|definizione|significato|termine|termini)\b/.test(q);
+  if (!isSynonymQuery) return null;
+
+  const targetWord = q
+    .replace(/\b(sinonimo|sinonimi|contrario|contrari|definizione|significato|termine|termini|di|della|del|dello|dei|delle|un|una|uno|la|il|lo|i|gli|le|parola)\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!targetWord) return null;
+
+  if (appConfig.dictionary && appConfig.dictionary[targetWord]) {
+    return appConfig.dictionary[targetWord];
+  }
+
+  try {
+    const res = await fetchWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(targetWord)}`);
+    const entry = Array.isArray(res) ? res[0] : null;
+    const meaning = entry && entry.meanings && entry.meanings[0];
+    const defObj = meaning && meaning.definitions && meaning.definitions[0];
+    const synonyms = (meaning && meaning.synonyms && meaning.synonyms.length ? meaning.synonyms : (defObj && defObj.synonyms) || []).slice(0, 6);
+
+    if (defObj || synonyms.length) {
+      let html = `📖 <strong>Termine: ${targetWord}</strong><br>`;
+      if (defObj && defObj.definition) html += `• <strong>Definizione:</strong> ${defObj.definition}<br>`;
+      if (synonyms.length) html += `• <strong>Sinonimi:</strong> ${synonyms.join(", ")}`;
+      return html;
+    }
+  } catch (_) {
+    // Fallback silenzioso verso il messaggio standard
+  }
+
+  return null;
+}
+
+// =========================================================================
+// FUNZIONI SCOLASTICHE, ISTITUZIONALI E DISAMBIGUAZIONE
+// =========================================================================
 function getAllFormFaqs() {
   return appConfig.faqs.filter(f => f.id.startsWith("FORM_") || f.type === "form");
 }
@@ -1886,19 +1426,8 @@ function buildAssembleaClassePrompt() {
 
   activeTopicContext = {
     candidates: [
-      {
-        label: "Richiesta Assemblea di Classe (Modulo digitale / Form)",
-        matchWords: ["form", "digitale", "richiesta", "compilare", "1"],
-        faqId: "FORM_ASSEMBLEA_CLASSE"
-      },
-      {
-        label: `${verbaleDoc.title} (PDF)`,
-        matchWords: ["verbale", "pdf", "scaricare", "studenti", "2"],
-        responses: [
-          `📄 Ecco il modulo **${verbaleDoc.title}**:<br><br>` +
-          `👉 <a href='${verbaleDoc.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; text-decoration: none; font-weight: bold;'>📥 Scarica / Apri ${verbaleDoc.title}</a>`
-        ]
-      }
+      { label: "Richiesta Assemblea di Classe (Modulo digitale / Form)", matchWords: ["form", "digitale", "richiesta", "compilare", "1"], faqId: "FORM_ASSEMBLEA_CLASSE" },
+      { label: `${verbaleDoc.title} (PDF)`, matchWords: ["verbale", "pdf", "scaricare", "studenti", "2"], responses: [`📄 Ecco il modulo **${verbaleDoc.title}**:<br><br>👉 <a href='${verbaleDoc.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; text-decoration: none; font-weight: bold;'>📥 Scarica / Apri ${verbaleDoc.title}</a>`] }
     ]
   };
 
@@ -1914,67 +1443,33 @@ function gestisciAssembleaClasse(cleanQuery) {
   const q = normalizeFormText(cleanQuery);
   const hasAssembleaClasse = /\bassemblea\s+(di\s+)?classe\b/.test(q);
   if (!hasAssembleaClasse) return null;
-
-  if (/\b(form|modulo\s+digitale|verbale)\b/.test(q)) {
-    return null;
-  }
-
+  if (/\b(form|modulo\s+digitale|verbale)\b/.test(q)) return null;
   return buildAssembleaClassePrompt();
 }
 
 function valutaSimilitudiniPrimaDiRispondere(cleanQuery) {
   const q = normalizeFormText(cleanQuery);
 
-  // 0. Segreteria generica (Orari uffici vs DSGA Dottor Alessandro Pepe)
   if (q === "segreteria" || q === "ufficio segreteria") {
     activeTopicContext = {
       candidates: [
-        {
-          label: "Orari di apertura al pubblico degli Uffici di Segreteria",
-          matchWords: ["orari", "orario", "uffici", "apertura", "pubblico", "1"],
-          faqId: "SEGRETERIE"
-        },
-        {
-          label: "Direttore dei servizi generali e amministrativi (DSGA)",
-          matchWords: ["dsga", "direttore", "pepe", "alessandro", "2"],
-          faqId: "DSGA"
-        }
+        { label: "Orari di apertura al pubblico degli Uffici di Segreteria", matchWords: ["orari", "orario", "uffici", "apertura", "pubblico", "1"], faqId: "SEGRETERIE" },
+        { label: "Direttore dei servizi generali e amministrativi (DSGA)", matchWords: ["dsga", "direttore", "pepe", "alessandro", "2"], faqId: "DSGA" }
       ]
     };
-
-    return (
-      `🏢 Per <strong>segreteria</strong>, quale informazione ti serve?<br><br>` +
-      `<strong>1.</strong> Orari di apertura al pubblico degli Uffici di Segreteria<br>` +
-      `<strong>2.</strong> Chi è il Direttore dei servizi generali e amministrativi (DSGA)<br><br>` +
-      `Scrivimi <strong>1</strong> oppure <strong>2</strong>.`
-    );
+    return `🏢 Per <strong>segreteria</strong>, quale informazione ti serve?<br><br><strong>1.</strong> Orari di apertura al pubblico degli Uffici di Segreteria<br><strong>2.</strong> Chi è il Direttore dei servizi generali e amministrativi (DSGA)<br><br>Scrivimi <strong>1</strong> oppure <strong>2</strong>.`;
   }
 
-  // 1. Piano di lavoro (Liceo/ITE/ITT vs IPIA e Prime ITE/ITT)
   if (/\b(piano\s+(di\s+)?lavoro|piano\s+annuale)\b/.test(q) && !/\b(liceo|ite|itt|ipia|prime)\b/.test(q)) {
     activeTopicContext = {
       candidates: [
-        {
-          label: "Piano di Lavoro Annuale Docenti Indirizzo Liceo, ITE e ITT",
-          matchWords: ["liceo", "ite", "itt", "1"],
-          faqId: "FORM_PIANO_LAVORO_LICEO"
-        },
-        {
-          label: "Piano di Lavoro Annuale Docenti IPIA e Classi Prime ITE/ITT",
-          matchWords: ["ipia", "prime", "2"],
-          faqId: "FORM_PIANO_LAVORO_IPIA"
-        }
+        { label: "Piano di Lavoro Annuale Docenti Indirizzo Liceo, ITE e ITT", matchWords: ["liceo", "ite", "itt", "1"], faqId: "FORM_PIANO_LAVORO_LICEO" },
+        { label: "Piano di Lavoro Annuale Docenti IPIA e Classi Prime ITE/ITT", matchWords: ["ipia", "prime", "2"], faqId: "FORM_PIANO_LAVORO_IPIA" }
       ]
     };
-    return (
-      `📋 Ci sono <strong>due moduli</strong> per il Piano di Lavoro Annuale. Quale ti serve?<br><br>` +
-      `<strong>1.</strong> Docenti Indirizzo Liceo, ITE e ITT<br>` +
-      `<strong>2.</strong> Docenti IPIA e Classi Prime ITE/ITT<br><br>` +
-      `Scrivimi <strong>1</strong> oppure <strong>2</strong>.`
-    );
+    return `📋 Ci sono <strong>due moduli</strong> per il Piano di Lavoro Annuale. Quale ti serve?<br><br><strong>1.</strong> Docenti Indirizzo Liceo, ITE e ITT<br><strong>2.</strong> Docenti IPIA e Classi Prime ITE/ITT<br><br>Scrivimi <strong>1</strong> oppure <strong>2</strong>.`;
   }
 
-  // 2. Assemblea generica (Classe vs Istituto)
   if (/\bassemblea\b/.test(q) && !/\b(classe|istituto|verbale|form)\b/.test(q)) {
     const docRichiestaIst = schoolDocuments.find(d => d.title === "Richiesta assemblea istituto");
     const docVerbaleIst = schoolDocuments.find(d => d.title === "Modello verbale assemblea di istituto");
@@ -1983,11 +1478,7 @@ function valutaSimilitudiniPrimaDiRispondere(cleanQuery) {
 
     activeTopicContext = {
       candidates: [
-        {
-          label: "Assemblea di classe (Form digitale o PDF verbale)",
-          matchWords: ["classe", "1"],
-          responses: [classePrompt || ""]
-        },
+        { label: "Assemblea di classe (Form digitale o PDF verbale)", matchWords: ["classe", "1"], responses: [classePrompt || ""] },
         {
           label: "Assemblea di istituto (richiesta, indicazioni e modello verbale)",
           matchWords: ["istituto", "2"],
@@ -2000,41 +1491,19 @@ function valutaSimilitudiniPrimaDiRispondere(cleanQuery) {
         }
       ]
     };
-
-    return (
-      `🗣️ Per <strong>assemblea</strong>, a quale tipologia ti riferisci?<br><br>` +
-      `<strong>1.</strong> Assemblea di classe<br>` +
-      `<strong>2.</strong> Assemblea di istituto<br><br>` +
-      `Scrivimi <strong>1</strong> oppure <strong>2</strong>.`
-    );
+    return `🗣️ Per <strong>assemblea</strong>, a quale tipologia ti riferisci?<br><br><strong>1.</strong> Assemblea di classe<br><strong>2.</strong> Assemblea di istituto<br><br>Scrivimi <strong>1</strong> oppure <strong>2</strong>.`;
   }
 
-  // 3. Passaggio / Trasferimento
   if (/\b(passaggio|trasferimento|cambiare|cambio)\b/.test(q) && !/\b(indirizzo|sezione|istituto|scuola|posti|disponibilita)\b/.test(q)) {
     activeTopicContext = {
       candidates: [
-        {
-          label: "Passaggio interno a diverso indirizzo di studio o sezione",
-          matchWords: ["interno", "indirizzo", "sezione", "1"],
-          faqId: "FORM_PASSAGGIO_INDIRIZZO"
-        },
-        {
-          label: "Trasferimento da altro istituto (verifica disponibilità posti)",
-          matchWords: ["trasferimento", "altro", "istituto", "scuola", "posti", "2"],
-          faqId: "FORM_TRASFERIMENTO_ISTITUTO"
-        }
+        { label: "Passaggio interno a diverso indirizzo di studio o sezione", matchWords: ["interno", "indirizzo", "sezione", "1"], faqId: "FORM_PASSAGGIO_INDIRIZZO" },
+        { label: "Trasferimento da altro istituto (verifica disponibilità posti)", matchWords: ["trasferimento", "altro", "istituto", "scuola", "posti", "2"], faqId: "FORM_TRASFERIMENTO_ISTITUTO" }
       ]
     };
-
-    return (
-      `🔄 Per darti il modulo esatto, a quale situazione ti riferisci?<br><br>` +
-      `<strong>1.</strong> Passaggio interno a diverso indirizzo di studio o sezione<br>` +
-      `<strong>2.</strong> Trasferimento da altro istituto (verifica disponibilità posti)<br><br>` +
-      `Scrivimi <strong>1</strong> oppure <strong>2</strong>.`
-    );
+    return `🔄 Per darti il modulo esatto, a quale situazione ti riferisci?<br><br><strong>1.</strong> Passaggio interno a diverso indirizzo di studio o sezione<br><strong>2.</strong> Trasferimento da altro istituto (verifica disponibilità posti)<br><br>Scrivimi <strong>1</strong> oppure <strong>2</strong>.`;
   }
 
-  // 4. Orientamento (Pagina Open Day vs FS Orientamento in entrata vs Commissione Orientamento)
   if (q === "orientamento" || q === "orientamento in entrata") {
     const openDayFaq = appConfig.faqs.find(f => f.id === "ORIENTAMENTO_OPENDAY");
     const fsOrient = schoolRolesData.find(r => r.id === "FS_ORIENTAMENTO_ENTRATA");
@@ -2042,30 +1511,13 @@ function valutaSimilitudiniPrimaDiRispondere(cleanQuery) {
 
     activeTopicContext = {
       candidates: [
-        {
-          label: "Orientamento e Open Day (pagina informativa per famiglie e studenti)",
-          matchWords: ["open", "day", "pagina", "famiglie", "1"],
-          responses: [openDayFaq ? openDayFaq.responses[0] : ""]
-        },
-        {
-          label: "Referente FS e Commissione Orientamento in entrata",
-          matchWords: ["referente", "fs", "commissione", "docenti", "2"],
-          responses: [
-            `${fsOrient ? fsOrient.html : ""}<br><br>${commOrient ? commOrient.html : ""}`
-          ]
-        }
+        { label: "Orientamento e Open Day (pagina informativa per famiglie e studenti)", matchWords: ["open", "day", "pagina", "famiglie", "1"], responses: [openDayFaq ? openDayFaq.responses[0] : ""] },
+        { label: "Referente FS e Commissione Orientamento in entrata", matchWords: ["referente", "fs", "commissione", "docenti", "2"], responses: [`${fsOrient ? fsOrient.html : ""}<br><br>${commOrient ? commOrient.html : ""}`] }
       ]
     };
-
-    return (
-      `🧭 Per <strong>${cleanQuery}</strong>, cosa stai cercando?<br><br>` +
-      `<strong>1.</strong> Pagina informativa Orientamento e Open Day<br>` +
-      `<strong>2.</strong> Referente FS (Tafi) e Commissione Orientamento in entrata<br><br>` +
-      `Scrivimi <strong>1</strong> oppure <strong>2</strong>.`
-    );
+    return `🧭 Per <strong>${cleanQuery}</strong>, cosa stai cercando?<br><br><strong>1.</strong> Pagina informativa Orientamento e Open Day<br><strong>2.</strong> Referente FS (Tafi) e Commissione Orientamento in entrata<br><br>Scrivimi <strong>1</strong> oppure <strong>2</strong>.`;
   }
 
-  // 5. FSL generico (FS FLS vs Commissione FSL vs PDF Tutor FSL)
   if (q === "fsl" || q === "fls") {
     const fsFls = schoolRolesData.find(r => r.id === "FS_FLS");
     const commFsl = schoolRolesData.find(r => r.id === "COMM_FSL");
@@ -2079,14 +1531,12 @@ function valutaSimilitudiniPrimaDiRispondere(cleanQuery) {
     );
   }
 
-  // 6. Formazione generica (Referente Formazione vs Referenti Formazione ADSS)
   if (q === "formazione") {
     const refForm = schoolRolesData.find(r => r.id === "REF_FORMAZIONE");
     const refFormAdss = schoolRolesData.find(r => r.id === "REF_FORMAZIONE_ADSS");
     return `${refForm ? refForm.html : ""}<br><br>${refFormAdss ? refFormAdss.html : ""}`;
   }
 
-  // 7. Sicurezza generica (ASPP/RLS vs Documento Relazione Formazione Sicurezza)
   if (q === "sicurezza") {
     const figSic = schoolRolesData.find(r => r.id === "FIGURE_SICUREZZA");
     const docSic = schoolDocuments.find(d => normalizeFormText(d.title).includes("sicurezza"));
@@ -2096,42 +1546,20 @@ function valutaSimilitudiniPrimaDiRispondere(cleanQuery) {
     );
   }
 
-  // 8. Palestra generica (Gramsci vs Palestra nuova Checchi vs Palazzetto Checchi)
   if (q === "palestra" || q === "palestre" || q === "responsabile palestra") {
-    return (
-      `🏟️ <strong>Responsabili Palestre e Palazzetto:</strong><br><br>` +
-      `• <strong>Palestra (Sede Gramsci):</strong> Grassini<br>` +
-      `• <strong>Palestra nuova (Sede Checchi):</strong> Schiera<br>` +
-      `• <strong>Palazzetto (Sede Checchi):</strong> Angelini`
-    );
+    return `🏟️ <strong>Responsabili Palestre e Palazzetto:</strong><br><br>• <strong>Palestra (Sede Gramsci):</strong> Grassini<br>• <strong>Palestra nuova (Sede Checchi):</strong> Schiera<br>• <strong>Palazzetto (Sede Checchi):</strong> Angelini`;
   }
 
-  // 9. Laboratorio informatica / informatico generico (V. Veneto vs Checchi)
   if (/\b(laboratorio\s+informatic[ao]|lab\s+informatic[ao]|informatico)\b/.test(q) && !/\b(1|2|veneto|checchi|galleni|turini)\b/.test(q)) {
-    return (
-      `💻 <strong>Responsabili Laboratori di Informatica:</strong><br><br>` +
-      `• <strong>Informatica (Sede V. Veneto):</strong> Galleni<br>` +
-      `• <strong>Informatico 1 (Sede Checchi):</strong> Turini<br>` +
-      `• <strong>Informatico 2 (Sede Checchi):</strong> Turini`
-    );
+    return `💻 <strong>Responsabili Laboratori di Informatica:</strong><br><br>• <strong>Informatica (Sede V. Veneto):</strong> Galleni<br>• <strong>Informatico 1 (Sede Checchi):</strong> Turini<br>• <strong>Informatico 2 (Sede Checchi):</strong> Turini`;
   }
 
-  // 10. Green generico (Linguistico/Green vs Aula Green)
   if (q === "green" || q === "laboratorio green") {
-    return (
-      `🌿 <strong>Responsabili Spazi Green (Sede Gramsci):</strong><br><br>` +
-      `• <strong>Linguistico / Green:</strong> D'Avico<br>` +
-      `• <strong>Aula Green:</strong> Canneri`
-    );
+    return `🌿 <strong>Responsabili Spazi Green (Sede Gramsci):</strong><br><br>• <strong>Linguistico / Green:</strong> D'Avico<br>• <strong>Aula Green:</strong> Canneri`;
   }
 
-  // 11. Modellistica generica (Modellistica 1 vs Modellistica 2)
   if (q === "modellistica" || q === "laboratorio modellistica") {
-    return (
-      `🧵 <strong>Responsabili Laboratori di Modellistica (Sede V. Veneto):</strong><br><br>` +
-      `• <strong>Modellistica 1:</strong> Mazza<br>` +
-      `• <strong>Modellistica 2:</strong> Desideri`
-    );
+    return `🧵 <strong>Responsabili Laboratori di Modellistica (Sede V. Veneto):</strong><br><br>• <strong>Modellistica 1:</strong> Mazza<br>• <strong>Modellistica 2:</strong> Desideri`;
   }
 
   return null;
@@ -2140,17 +1568,14 @@ function valutaSimilitudiniPrimaDiRispondere(cleanQuery) {
 function gestisciRuoliELaboratori(cleanQuery) {
   const q = normalizeFormText(cleanQuery);
 
-  // Elenco generale Funzioni Strumentali
   if (/\b(funzioni\s+strumentali|funzione\s+strumentale)\b/.test(q) && !/\b(inclusione|ptof|orientamento|fls|fsl)\b/.test(q)) {
     return formatAllFunzioniStrumentali();
   }
 
-  // Elenco generale Responsabili di Plesso
   if (/\b(responsabili\s+(di\s+)?plesso|responsabile\s+(di\s+)?plesso)\b/.test(q) && !/\b(gramsci|checchi|liceo|veneto|moda)\b/.test(q)) {
     return formatAllResponsabiliPlesso();
   }
 
-  // Elenco generale Responsabili di Laboratorio (o filtrato per sede)
   if (/\b(responsabili\s+(di\s+)?laboratorio|responsabile\s+(di\s+)?laboratorio|laboratori)\b/.test(q)) {
     if (/\b(veneto|moda)\b/.test(q)) return formatLabsBySede("v veneto");
     if (/\b(checchi|liceo)\b/.test(q)) return formatLabsBySede("checchi");
@@ -2158,29 +1583,21 @@ function gestisciRuoliELaboratori(cleanQuery) {
     return formatLabsBySede("");
   }
 
-  // Ricerca puntuale tra i ruoli/commissioni/referenti
   for (const item of schoolRolesData) {
     const matched = item.triggers.some(tr => {
       const trNorm = normalizeFormText(tr);
       return q === trNorm || new RegExp(`(^|\\s)${trNorm}($|\\s)`).test(q);
     });
-    if (matched) {
-      return item.html;
-    }
+    if (matched) return item.html;
   }
 
-  // Ricerca puntuale tra i singoli laboratori
   for (const labItem of schoolLabsData) {
     const matched = labItem.keywords.some(kw => {
       const kwNorm = normalizeFormText(kw);
       return q === kwNorm || new RegExp(`(^|\\s)${kwNorm}($|\\s)`).test(q);
     });
     if (matched) {
-      return (
-        `🔬 <strong>Responsabile Laboratorio ${labItem.lab}:</strong><br>` +
-        `• <strong>Responsabile:</strong> ${labItem.responsabile}<br>` +
-        `• <strong>Sede:</strong> ${labItem.sede}`
-      );
+      return `🔬 <strong>Responsabile Laboratorio ${labItem.lab}:</strong><br>• <strong>Responsabile:</strong> ${labItem.responsabile}<br>• <strong>Sede:</strong> ${labItem.sede}`;
     }
   }
 
@@ -2192,74 +1609,61 @@ function gestisciRicercaPerCognome(cleanQuery) {
     .replace(/^(prof|profssa|professore|professoressa|dott|dottor|dottore|chi e|che ruolo ha|incarichi|ruoli)\s+/g, "")
     .trim();
   if (!q || q.length < 4 || q.includes(" ")) return null;
-
-  // Evita collisioni con parole comuni o del dizionario
   if (appConfig.dictionary && appConfig.dictionary[q]) return null;
 
   const incarichiTrovati = [];
 
-  if (q === "pellitteri") {
-    incarichiTrovati.push("Dirigente Scolastica — Prof.ssa Genny Pellitteri (e componente NIV)");
-  }
-  if (q === "pepe") {
-    incarichiTrovati.push("Direttore dei servizi generali e amministrativi (DSGA) — Dottor Alessandro Pepe");
-  }
+  if (q === "pellitteri") incarichiTrovati.push("Dirigente Scolastica — Prof.ssa Genny Pellitteri (e componente NIV)");
+  if (q === "pepe") incarichiTrovati.push("Direttore dei servizi generali e amministrativi (DSGA) — Dottor Alessandro Pepe");
   if (q === "donato") {
     incarichiTrovati.push("Collaboratore della Dirigente Scolastica (Vicepreside)");
     incarichiTrovati.push("Referente Onboarding nuovi docenti");
   }
-  if (q === "frediani") {
-    incarichiTrovati.push("Collaboratrice della Dirigente Scolastica (Vicepreside)");
-  }
-  if (q === "salvadori") {
-    incarichiTrovati.push("Sportello Didattico di Matematica (1ALS, 1BLSa, 1FLSp – Lunedì 13:00–14:00)");
-  }
-  if (q === "mazzocchi") {
-    incarichiTrovati.push("Sportello Didattico di Matematica (1CLSa, 1ELSp – Martedì 13:00–14:00)");
-  }
+  if (q === "frediani") incarichiTrovati.push("Collaboratrice della Dirigente Scolastica (Vicepreside)");
+  if (q === "salvadori") incarichiTrovati.push("Sportello Didattico di Matematica (1ALS, 1BLSa, 1FLSp – Lunedì 13:00–14:00)");
+  if (q === "mazzocchi") incarichiTrovati.push("Sportello Didattico di Matematica (1CLSa, 1ELSp – Martedì 13:00–14:00)");
 
   schoolRolesData.forEach(item => {
-    const hasPerson = item.people.some(p => {
-      const pNorm = normalizeFormText(p);
-      return new RegExp(`(^|\\s)${q}($|\\s)`).test(pNorm);
-    });
-    if (hasPerson) {
-      incarichiTrovati.push(item.role);
-    }
+    const hasPerson = item.people.some(p => new RegExp(`(^|\\s)${q}($|\\s)`).test(normalizeFormText(p)));
+    if (hasPerson) incarichiTrovati.push(item.role);
   });
 
   schoolLabsData.forEach(labItem => {
-    const rNorm = normalizeFormText(labItem.responsabile);
-    if (new RegExp(`(^|\\s)${q}($|\\s)`).test(rNorm)) {
+    if (new RegExp(`(^|\\s)${q}($|\\s)`).test(normalizeFormText(labItem.responsabile))) {
       incarichiTrovati.push(`Responsabile Laboratorio ${labItem.lab} (Sede ${labItem.sede})`);
     }
   });
 
-  // Se non è un nominativo scolastico, controlla anche tra i membri del Governo italiano
+  if (incarichiTrovati.length === 0 && typeof italianStateChargesData !== "undefined" && italianStateChargesData) {
+    const s = italianStateChargesData;
+    if (new RegExp(`(^|\\s)${q}($|\\s)`).test(normalizeFormText(s.presidenteRepubblica.titolare))) {
+      incarichiTrovati.push(`${s.presidenteRepubblica.carica} — ${s.presidenteRepubblica.titolare} (${s.presidenteRepubblica.sede})`);
+    }
+    s.altreCariche.forEach(c => {
+      if (new RegExp(`(^|\\s)${q}($|\\s)`).test(normalizeFormText(c.titolare))) {
+        incarichiTrovati.push(`${c.carica} — ${c.titolare} (${c.sede})`);
+      }
+    });
+  }
+
   if (incarichiTrovati.length === 0 && typeof italianGovernmentData !== "undefined" && italianGovernmentData) {
     const g = italianGovernmentData;
-    const presNorm = normalizeFormText(g.presidenteConsiglio.titolare);
-    if (new RegExp(`(^|\\s)${q}($|\\s)`).test(presNorm)) {
+    if (new RegExp(`(^|\\s)${q}($|\\s)`).test(normalizeFormText(g.presidenteConsiglio.titolare))) {
       incarichiTrovati.push(`${g.presidenteConsiglio.carica} — ${g.presidenteConsiglio.titolare} (${g.presidenteConsiglio.partito})`);
     }
-
-    const sottoNorm = normalizeFormText(g.sottosegretarioPresidenza.titolare);
-    if (new RegExp(`(^|\\s)${q}($|\\s)`).test(sottoNorm)) {
+    if (new RegExp(`(^|\\s)${q}($|\\s)`).test(normalizeFormText(g.sottosegretarioPresidenza.titolare))) {
       incarichiTrovati.push(`${g.sottosegretarioPresidenza.carica} — ${g.sottosegretarioPresidenza.titolare}`);
     }
-
     g.vicepresidenti.forEach(v => {
       if (new RegExp(`(^|\\s)${q}($|\\s)`).test(normalizeFormText(v.titolare))) {
         incarichiTrovati.push(`Vicepresidente del Consiglio dei ministri — ${v.titolare} (${v.partito})`);
       }
     });
-
     g.ministriConPortafoglio.forEach(m => {
       if (new RegExp(`(^|\\s)${q}($|\\s)`).test(normalizeFormText(m.titolare))) {
         incarichiTrovati.push(`Ministro/a: ${m.dicastero} — ${m.titolare} (${m.partito})`);
       }
     });
-
     g.ministriSenzaPortafoglio.forEach(m => {
       if (new RegExp(`(^|\\s)${q}($|\\s)`).test(normalizeFormText(m.titolare))) {
         incarichiTrovati.push(`Ministro/a senza portafoglio: ${m.dicastero} — ${m.titolare} (${m.partito})`);
@@ -2281,74 +1685,66 @@ function gestisciOrganigramma(cleanQuery) {
   const q = normalizeFormText(cleanQuery);
 
   if (/\b(cv|curriculum)\b/.test(q) && /\b(pellitteri|dirigente|preside)\b/.test(q)) {
-    return formatOrgDocsHtml(
-      [schoolOrganizationDocs[6]],
-      "📄 Ecco il <strong>CV della Dirigente Scolastica Prof.ssa Genny Pellitteri</strong>:"
-    );
+    return formatOrgDocsHtml([schoolOrganizationDocs[6]], "📄 Ecco il <strong>CV della Dirigente Scolastica Prof.ssa Genny Pellitteri</strong>:");
   }
-
   if (/\b(tutor\s+fsl)\b/.test(q)) {
-    return formatOrgDocsHtml(
-      [schoolOrganizationDocs[3]],
-      "👥 Ecco il documento sui <strong>Tutor FSL (a.s. 2026-2027)</strong>:"
-    );
+    return formatOrgDocsHtml([schoolOrganizationDocs[3]], "👥 Ecco il documento sui <strong>Tutor FSL (a.s. 2026-2027)</strong>:");
   }
-
   if (/\b(dipartimento|dipartimenti)\b/.test(q)) {
-    return formatOrgDocsHtml(
-      [schoolOrganizationDocs[1]],
-      "🗂️ Ecco l'elenco dei <strong>Coordinatori di Dipartimento (a.s. 2026-2027)</strong>:"
-    );
+    return formatOrgDocsHtml([schoolOrganizationDocs[1]], "🗂️ Ecco l'elenco dei <strong>Coordinatori di Dipartimento (a.s. 2026-2027)</strong>:");
   }
-
   if (/\b(coordinatori\s+di\s+classe|coordinatore\s+di\s+classe|coordinatori\s+classe)\b/.test(q)) {
-    return formatOrgDocsHtml(
-      [schoolOrganizationDocs[2]],
-      "🏫 Ecco l'elenco dei <strong>Coordinatori di Classe ed Educazione Civica (a.s. 2026-2027)</strong>:"
-    );
+    return formatOrgDocsHtml([schoolOrganizationDocs[2]], "🏫 Ecco l'elenco dei <strong>Coordinatori di Classe ed Educazione Civica (a.s. 2026-2027)</strong>:");
   }
-
   if (/\bcoordinatori\b/.test(q)) {
-    return formatOrgDocsHtml(
-      [schoolOrganizationDocs[1], schoolOrganizationDocs[2]],
-      "📋 Ecco i documenti sui <strong>Coordinatori (a.s. 2026-2027)</strong>:"
-    );
+    return formatOrgDocsHtml([schoolOrganizationDocs[1], schoolOrganizationDocs[2]], "📋 Ecco i documenti sui <strong>Coordinatori (a.s. 2026-2027)</strong>:");
   }
-
   if (/\bfunzionigramma\b/.test(q)) {
-    return formatOrgDocsHtml(
-      [schoolOrganizationDocs[5], schoolOrganizationDocs[0]],
-      "📑 Ecco il <strong>Funzionigramma</strong> e l'<strong>Organigramma aggiornato</strong>:"
-    );
+    return formatOrgDocsHtml([schoolOrganizationDocs[5], schoolOrganizationDocs[0]], "📑 Ecco il <strong>Funzionigramma</strong> e l'<strong>Organigramma aggiornato</strong>:");
   }
-
   if (/\borganigramma\b/.test(q)) {
-    return formatOrgDocsHtml(
-      [schoolOrganizationDocs[0], schoolOrganizationDocs[4], schoolOrganizationDocs[5]],
-      "🏛️ Ecco i documenti dell'<strong>Organigramma dell'IIS \"Arturo Checchi\"</strong>:"
-    );
+    return formatOrgDocsHtml([schoolOrganizationDocs[0], schoolOrganizationDocs[4], schoolOrganizationDocs[5]], "🏛️ Ecco i documenti dell'<strong>Organigramma dell'IIS \"Arturo Checchi\"</strong>:");
   }
-
   return null;
 }
 
-function gestisciGovernoItaliano(cleanQuery) {
-  if (typeof italianGovernmentData === "undefined" || !italianGovernmentData) return null;
+function gestisciGovernoECaricheStato(cleanQuery) {
   const q = normalizeFormText(cleanQuery);
+
+  if (typeof italianStateChargesData !== "undefined" && italianStateChargesData) {
+    const s = italianStateChargesData;
+    const pdr = s.presidenteRepubblica;
+
+    if (pdr.triggers.some(tr => q === tr || new RegExp(`(^|\\s)${tr}($|\\s)`).test(q))) {
+      return `🇮🇹 <strong>${pdr.carica}:</strong><br>• <strong>${pdr.titolare}</strong> (${pdr.sede})<br>• <em>${pdr.dettagli}</em>`;
+    }
+    for (const c of s.altreCariche) {
+      if (c.triggers.some(tr => q === tr || new RegExp(`(^|\\s)${tr}($|\\s)`).test(q))) {
+        return `🇮🇹 <strong>${c.carica}:</strong><br>• <strong>${c.titolare}</strong> (${c.sede})`;
+      }
+    }
+    if (/\b(cariche\s+dello\s+stato|alte\s+cariche)\b/.test(q)) {
+      let html = `🇮🇹 <strong>Principali Cariche dello Stato Italiano:</strong><br><br>`;
+      html += `• <strong>${pdr.carica}:</strong> ${pdr.titolare} (${pdr.sede})<br>`;
+      s.altreCariche.forEach(c => {
+        html += `• <strong>${c.carica}:</strong> ${c.titolare} (${c.sede})<br>`;
+      });
+      return html.trim();
+    }
+  }
+
+  if (typeof italianGovernmentData === "undefined" || !italianGovernmentData) return null;
   const g = italianGovernmentData;
 
-  // 1. Presidente del Consiglio
   if (g.presidenteConsiglio.triggers.some(tr => q === tr || new RegExp(`(^|\\s)${tr}($|\\s)`).test(q))) {
     return `🇮🇹 <strong>${g.presidenteConsiglio.carica}:</strong><br>• <strong>${g.presidenteConsiglio.titolare}</strong> (${g.presidenteConsiglio.partito}) — <em>${g.nomeGoverno}</em>`;
   }
 
-  // 2. Vicepresidenti del Consiglio
   if (/\b(vicepresidente|vicepresidenti|vice\s+premier)\b/.test(q) && /\b(consiglio|governo|italia|italiano)\b/.test(q)) {
     const listaVp = g.vicepresidenti.map(v => `<strong>${v.titolare}</strong> (${v.partito})`).join(" e ");
     return `🇮🇹 <strong>Vicepresidenti del Consiglio dei ministri:</strong><br>• ${listaVp}`;
   }
 
-  // 3. Ricerca singolo dicastero
   const tuttiMinistri = [
     ...g.ministriConPortafoglio.map(m => ({ ...m, tipo: "Ministro con portafoglio" })),
     ...g.ministriSenzaPortafoglio.map(m => ({ ...m, tipo: "Ministro senza portafoglio" }))
@@ -2364,9 +1760,11 @@ function gestisciGovernoItaliano(cleanQuery) {
     }
   }
 
-  // 4. Composizione completa del Governo italiano
   if (/\b(governo\s+attuale|governo\s+italiano|governo\s+in\s+italia|composizione\s+governo|composizione\s+del\s+governo|governo\s+meloni|ministri\s+attuali|elenco\s+ministri|chi\s+e\s+al\s+governo)\b/.test(q)) {
     let html = `🇮🇹 <strong>${g.nomeGoverno}</strong> <em>(Aggiornato a: ${g.ultimoAggiornamento})</em><br>`;
+    if (typeof italianStateChargesData !== "undefined" && italianStateChargesData) {
+      html += `• <strong>Presidente della Repubblica (Capo dello Stato):</strong> ${italianStateChargesData.presidenteRepubblica.titolare}<br>`;
+    }
     html += `• <strong>Presidente del Consiglio:</strong> ${g.presidenteConsiglio.titolare} (${g.presidenteConsiglio.partito})<br>`;
     html += `• <strong>Vicepresidenti:</strong> ${g.vicepresidenti.map(v => `${v.titolare} (${v.partito})`).join(", ")}<br>`;
     html += `• <strong>Sottosegretario alla Presidenza:</strong> ${g.sottosegretarioPresidenza.titolare}<br><br>`;
@@ -2460,8 +1858,9 @@ function findNonFormFaqMatches(cleanQuery) {
   return exactMatches;
 }
 
-function processUserQuery(query) {
-  const cleanQuery = normalizeBasic(query);
+async function processUserQuery(query) {
+  const rawQuery = (query || "").trim();
+  const cleanQuery = normalizeBasic(rawQuery);
   if (!cleanQuery) {
     rispondiBot("🤔 La domanda non sembra formulata in modo chiaro. Prova a scrivermi una parola chiave o una richiesta breve (es. *dirigenza*, *DSGA*, *organigramma*, *orari segreteria* o *moduli*).");
     return;
@@ -2526,48 +1925,86 @@ function processUserQuery(query) {
     return;
   }
 
-  // 7. Governo Italiano (Composizione completa o singoli ministri)
-  const rispostaGoverno = gestisciGovernoItaliano(cleanQuery);
-  if (rispostaGoverno) {
-    rispondiBot(rispostaGoverno);
+  // 7. Governo Italiano e Alte Cariche dello Stato (Presidente della Repubblica, Ministri, ecc.)
+  const rispostaIstituzioni = gestisciGovernoECaricheStato(cleanQuery);
+  if (rispostaIstituzioni) {
+    rispondiBot(rispostaIstituzioni);
     return;
   }
 
-  // 8. FAQ istituzionali e conversazionali
+  // 8. Calcoli matematici
+  const rispostaCalcolo = gestisciCalcoloMatematico(rawQuery, cleanQuery);
+  if (rispostaCalcolo) {
+    rispondiBot(rispostaCalcolo);
+    return;
+  }
+
+  // 9. FAQ istituzionali e conversazionali
   const exactFaqMatches = findNonFormFaqMatches(cleanQuery);
   if (exactFaqMatches.length === 1) {
     rispondiBot(getFaqResponse(exactFaqMatches[0]));
     return;
   }
 
-  // 9. Ricerca mirata nei Form digitali
+  // 10. Ricerca mirata nei Form digitali
   const formMatches = searchMatchingForms(cleanQuery);
   if (formMatches.length === 1) {
     rispondiBot(getFaqResponse(formMatches[0]));
     return;
   }
 
-  // 10. Ricerca per cognome (personale scolastico e membri del Governo)
+  // 11. Ricerca per cognome (personale scolastico, Cariche dello Stato e Governo)
   const rispostaCognome = gestisciRicercaPerCognome(cleanQuery);
   if (rispostaCognome) {
     rispondiBot(rispostaCognome);
     return;
   }
 
-  // 11. Documenti PDF / Word della scuola (con parola intera)
+  // 12. Documenti PDF / Word della scuola (con parola intera)
   const matchedDocs = searchSchoolDocumentsIndex(cleanQuery);
   if (matchedDocs.length > 0) {
     rispondiBot(formatSchoolDocumentsHtml(matchedDocs, cleanQuery));
     return;
   }
 
-  // 12. Dizionario
+  // 13. Dizionario locale
   if (appConfig.dictionary && appConfig.dictionary[cleanQuery]) {
     rispondiBot(appConfig.dictionary[cleanQuery]);
     return;
   }
 
-  rispondiBot("🤔 La domanda non è stata formulata in modo chiaro oppure non ho ancora una risposta registrata per questa richiesta.<br><br>Prova a riformularla usando parole chiave semplici (ad esempio: <strong>dirigenza</strong>, <strong>DSGA</strong>, <strong>orari segreteria</strong>, <strong>organigramma</strong>, <strong>funzioni strumentali</strong>, <strong>laboratori</strong>, <strong>moduli</strong> o <strong>governo italiano</strong>).");
+  // 14. API esterne: Meteo, Orari nel mondo, Conversioni di valute, Ricette, Termini & Sinonimi
+  const rispostaMeteo = await gestisciMeteoAPI(cleanQuery);
+  if (rispostaMeteo) {
+    rispondiBot(rispostaMeteo);
+    return;
+  }
+
+  const rispostaOrarioMondo = await gestisciOrarioMondoAPI(cleanQuery);
+  if (rispostaOrarioMondo) {
+    rispondiBot(rispostaOrarioMondo);
+    return;
+  }
+
+  const rispostaValute = await gestisciValuteAPI(cleanQuery);
+  if (rispostaValute) {
+    rispondiBot(rispostaValute);
+    return;
+  }
+
+  const rispostaRicette = await gestisciRicetteAPI(cleanQuery);
+  if (rispostaRicette) {
+    rispondiBot(rispostaRicette);
+    return;
+  }
+
+  const rispostaTerminiSinonimi = await gestisciTerminiESinonimiAPI(cleanQuery);
+  if (rispostaTerminiSinonimi) {
+    rispondiBot(rispostaTerminiSinonimi);
+    return;
+  }
+
+  rispondiBot("🤔 La domanda non è stata formulata in modo chiaro oppure non ho ancora una risposta registrata per questa richiesta.<br><br>Prova a riformularla usando parole chiave semplici (ad esempio: <strong>dirigenza</strong>, <strong>DSGA</strong>, <strong>orari segreteria</strong>, <strong>organigramma</strong>, <strong>funzioni strumentali</strong>, <strong>laboratori</strong>, <strong>moduli</strong>, <strong>presidente della repubblica</strong>, <strong>governo italiano</strong>, <strong>meteo</strong>, <strong>valute</strong>, <strong>ricette</strong> o <strong>sinonimi</strong>).");
 }
 
 function formatLinksInText(text) {
