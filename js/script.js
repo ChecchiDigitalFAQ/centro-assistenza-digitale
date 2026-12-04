@@ -1,307 +1,2371 @@
-<!DOCTYPE html>
-<html lang="it">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pannello Amministrazione - Arturo</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        :root {
-            --primary: #1e3a8a;
-            --secondary: #3b82f6;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-            --bg: #f8fafc;
-            --card-bg: #ffffff;
-            --text: #1e293b;
-            --border: #e2e8f0;
+/**
+ * Database FAQ, Pulsanti Rapidi e Dizionario per Arturo | IIS "Arturo Checchi"
+ * Aggiornato automaticamente dal pannello di amministrazione
+ */
+let appConfig = {
+  "quickButtons": [
+    {
+      "id": "AIUTO",
+      "label": "❓ Cos'è Arturo?",
+      "icon": "fa-solid fa-circle-question"
+    },
+    {
+      "id": "CONTATTI",
+      "label": "📞 Contatti",
+      "icon": "fa-solid fa-address-book"
+    },
+    {
+      "id": "DIRIGENZA",
+      "label": "👔 Dirigenza",
+      "icon": "fa-solid fa-user-tie"
+    },
+    {
+      "id": "SEGRETERIE",
+      "label": "🏢 Segreteria e Uffici",
+      "icon": "fa-solid fa-building-columns"
+    },
+    {
+      "id": "MICROSOFT365",
+      "label": "Moduli Digitali (Form)",
+      "icon": "fa-solid fa-clipboard-list"
+    }
+  ],
+  "dictionary": {
+    "abaco": "📖 **Abaco:** Antico strumento di calcolo manuale costituito da una cornice con guide parallele su cui scorrono palline.",
+    "account": "📖 **Account:** Insieme di credenziali (username e password) che identificano in modo univoco un utente su un sistema informatico.",
+    "addendo": "📖 **Addendo:** Ciascuno dei numeri che vengono sommati in un'operazione di addizione.",
+    "algoritmo": "📖 **Algoritmo:** Sequenza ordinata e finita di istruzioni elementari per risolvere un problema.",
+    "antivirus": "📖 **Antivirus:** Software progettato per identificare, bloccare ed eliminare virus e malware dai sistemi informatici.",
+    "backup": "📖 **Backup:** Copia di sicurezza di file e dati creata per prevenire la perdita involontaria delle informazioni.",
+    "browser": "📖 **Browser:** Programma applicativo utilizzato per navigare, visualizzare e interagire con le pagine web.",
+    "bug": "📖 **Bug:** Errore o anomalia nel codice sorgente di un software che ne causa un funzionamento anomalo.",
+    "cloud": "📖 **Cloud:** Modello di erogazione di servizi informatici tramite Internet da server remoti.",
+    "cpu": "📖 **CPU:** Central Processing Unit. Unità centrale di elaborazione, il 'cervello' del computer.",
+    "database": "📖 **Database:** Banca dati strutturata e organizzata di dati digitali consultabile.",
+    "dizionario": "📖 **Dizionario:** Opera che raccoglie e spiega le parole di una lingua.",
+    "dna": "📖 **DNA:** Acido desossiribonucleico. Macromolecola che contiene le informazioni genetiche.",
+    "hardware": "📖 **Hardware:** La parte fisica, tangibile e meccanica di un computer.",
+    "internet": "📖 **Internet:** Rete globale di telecomunicazioni che connette computer in tutto il mondo.",
+    "lim": "📖 **LIM:** Lavagna Interattiva Multimediale utilizzata nelle classi per la didattica visiva.",
+    "memoria": "📖 **Memoria RAM:** Dispositivo elettronico che memorizza temporaneamente i dati in elaborazione.",
+    "illuminismo": "📖 **Illuminismo:** Movimento culturale e filosofico del XVIII secolo che esaltava la ragione umana contro l'ignoranza e i dogmi.",
+    "rinascimento": "📖 **Rinascimento:** Straordinaria fioritura artistica, letteraria e scientifica avvenuta in Italia tra il XV e il XVI secolo.",
+    "globalizzazione": "📖 **Globalizzazione:** Processo economico, culturale e sociale che riduce le distanze nel mondo, favorendo gli scambi globali.",
+    "democrazia": "📖 **Democrazia:** Forma di governo in cui la sovranità appartiene al popolo, esercitata direttamente o tramite rappresentanti.",
+    "fotosintesi": "📖 **Fotosintesi clorofilliana:** Processo chimico con cui le piante verdi usano la luce solare per sintetizzare nutrienti da acqua e anidride carbonica.",
+    "biodiversita": "📖 **Biodiversità:** Varietà di organismi viventi nelle loro diverse forme, specie ed ecosistemi presenti sul pianeta.",
+    "costituzione": "📖 **Costituzione:** Legge fondamentale di uno Stato che stabilisce i principi generali dell'ordinamento e i diritti dei cittadini.",
+    "metodo scientifico": "📖 **Metodo scientifico:** Procedimento sistematico basato sull'osservazione empirica, formulazione di ipotesi e verifica sperimentale.",
+    "umanesimo": "📖 **Umanesimo:** Movimento culturale del XIV e XV secolo che pose al centro dei suoi studi l'uomo e le discipline letterarie.",
+    "atomo": "📖 **Atomo:** La più piccola unità costitutiva della materia, composta da un nucleo centrale e da elettroni periferici.",
+    "ecosistema": "📖 **Ecosistema:** Comunità di organismi viventi e fattori non viventi che interagiscono tra loro in un determinato ambiente.",
+    "barocco": "📖 **Barocco:** Stile artistico, letterario e musicale fiorito in Europa nel XVII secolo, caratterizzato da grande esuberanza e teatralità.",
+    "intelligenza artificiale": "📖 **Intelligenza Artificiale (IA):** Ramo dell'informatica che sviluppa sistemi capaci di simulare funzioni e ragionamenti umani.",
+    "accademia": "📖 **Accademia:** Scuola filosofica fondata da Platone ad Atene, oggi indicata come istituzione di alta cultura.",
+    "acropoli": "📖 **Acropoli:** Nella Grecia antica, la parte alta della città fortificata, sede dei principali edifici di culto e politici.",
+    "agora": "📖 **Agorà:** Nella Grecia antica, la piazza principale della città, centro della vita pubblica, commerciale e politica.",
+    "anarchia": "📖 **Anarchia:** Teoria politica e sociale che propugna l'abolizione di ogni forma di Stato e di autorità costituita.",
+    "antropologia": "📖 **Antropologia:** Scienza che studia l'uomo dal punto di vista biologico, culturale, sociale e storico.",
+    "archeologia": "📖 **Archeologia:** Scienza che studia le civiltà e le culture del passato attraverso i resti materiali.",
+    "aristocrazia": "📖 **Aristocrazia:** Forma di governo in cui il potere politico è esercitato da una classe privilegiata di nobili.",
+    "autocrazia": "📖 **Autocrazia:** Sistema di governo in cui il potere sovrano risiede in una sola persona che lo esercita senza limiti.",
+    "borghesia": "📖 **Borghesia:** Classe sociale nata nel Medioevo nei borghi, composta originariamente da mercanti, artigiani e professionisti.",
+    "capitalismo": "📖 **Capitalismo:** Sistema economico basato sulla proprietà privata dei mezzi di produzione e sulla libera concorrenza.",
+    "civilta": "📖 **Civiltà:** Complesso delle manifestazioni materiali, spirituali, artistiche e sociali di un popolo in una data epoca.",
+    "colonialismo": "📖 **Colonialismo:** Politica di conquista e sfruttamento economico di territori esterni da parte di una potenza.",
+    "comunismo": "📖 **Comunismo:** Teoria e movimento politico-sociale che auspica l'abolizione della proprietà privata e la gestione collettiva.",
+    "crociata": "📖 **Crociata:** Spedizione militare e religiosa promossa dalla Chiesa medievale per liberare la Terra Santa.",
+    "dittatura": "📖 **Dittatura:** Regime politico in cui il potere è concentrato nelle mani di un solo individuo o gruppo senza limiti.",
+    "feudalesimo": "📖 **Feudalesimo:** Sistema politico ed economico medievale basato sul feudo e sul rapporto di vassallaggio.",
+    "accelerazione": "📖 **Accelerazione:** Grandezza fisica che misura la variazione della velocità di un corpo nell'unità di tempo.",
+    "amminoacido": "📖 **Amminoacido:** Composto organico che costituisce il mattone fondamentale per la costruzione delle proteine.",
+    "antibiotico": "📖 **Antibiotico:** Sostanza naturale o sintetica capace di inibire la crescita o distruggere i batteri.",
+    "asteroide": "📖 **Asteroidi:** Corpi celesti rocciosi o metallici di piccole dimensioni che orbitano attorno al Sole.",
+    "atmosfera": "📖 **Atmosfera:** Involucro di gas che circonda un corpo celeste trattenuto dalla forza di gravità.",
+    "batterio": "📖 **Batterio:** Organismo unicellulare procariote, tra le forme di vita più antiche e diffuse sul pianeta.",
+    "big bang": "📖 **Big Bang:** Modello cosmologico che descrive l'origine e l'evoluzione iniziale dell'universo.",
+    "biosfera": "📖 **Biosfera:** Insieme delle zone della Terra in cui sono presenti le condizioni favorevoli alla vita.",
+    "cellula": "📖 **Cellula:** Unità morfologica e funzionale fondamentale di tutti gli organismi viventi.",
+    "cromosoma": "📖 **Cromosoma:** Struttura nucleare composta da DNA e proteine che custodisce l'informazione genetica.",
+    "allegoria": "📖 **Allegoria:** Figura retorica per cui un concetto o un'idea viene espresso attraverso un'immagine figurata.",
+    "allitterazione": "📖 **Allitterazione:** Figura retorica consistente nella ripetizione degli stessi suoni consonantici all'inizio o dentro parole vicine.",
+    "chiaroscuro": "📖 **Chiaroscuro:** Tecnica pittorica basata sull'uso contrastato di luci e ombre per dare volume e profondità.",
+    "commedia": "📖 **Commedia:** Genere teatrale e letterario a lieto fine, nato per rappresentare vizi e difetti umani in chiave ironica.",
+    "epica": "📖 **Epica:** Genere letterario in versi che narra le gesta eroiche, mitiche o storiche di un popolo.",
+    "futurismo": "📖 **Futurismo:** Avanguardia artistica e letteraria del Novecento che esaltava la velocità, la modernità e la tecnologia.",
+    "gotico": "📖 **Gotico:** Stile architettonico e artistico medievale europeo caratterizzato da alte volte e slancio verticale.",
+    "iperbole": "📖 **Iperbole:** Figura retorica basata sull'esagerazione per eccesso o per difetto di un concetto.",
+    "metonimia": "📖 **Metonimia:** Figura retorica che consiste nel sostituire un termine con un altro legato da un rapporto di vicinanza logica.",
+    "ossimoro": "📖 **Ossimoro:** Figura retorica che accosta due termini di significato opposto (es. silenzio eloquente).",
+    "software": "📖 **Software:** Insieme dei programmi e delle istruzioni che permettono a un computer di funzionare.",
+    "stampante": "📖 **Stampante:** Dispositivo hardware che trasferisce dati digitali su carta.",
+    "istruito": "📖 **Istruito:** Che ha ricevuto istruzione, colto, dotato di preparazione culturale o di indicazioni precise su come comportarsi.",
+    "istruzione": "📖 **Istruzione:** Insieme delle conoscenze e competenze acquisite attraverso l'educazione scolastica o formativa; oppure indicazione operativa.",
+    "tollerare": "📖 **Tollerare:** Accettare o sopportare con pazienza e rispetto idee, comportamenti o situazioni diverse dalle proprie o non gradite.",
+    "tolleranza": "📖 **Tolleranza:** Atteggiamento di apertura, pazienza e rispetto verso opinioni, culture o comportamenti altrui; in tecnica, margine ammesso di variazione.",
+    "dittongo": "📖 **Dittongo:** In fonetica, l'unione di due vocali all'interno della stessa sillaba pronunciate con un'unica emissione di voce (es. *piede*, *causa*).",
+    "onomatopea": "📖 **Onomatopea:** Parola o espressione che imita o richiama un suono, un rumore o un verso naturale (es. *tic tac*, *ronzio*, *bau*).",
+    "empatia": "📖 **Empatia:** Capacità di comprendere e condividere i sentimenti e il punto di vista di un'altra persona.",
+    "coerenza": "📖 **Coerenza:** Conformità logica e continuità tra pensieri, parole, azioni o dati senza contraddizioni.",
+    "obiettivita": "📖 **Obiettività:** Imparzialità e aderenza ai fatti concreti, senza farsi condizionare da pregiudizi o emozioni personali.",
+    "sintesi": "📖 **Sintesi:** Riassunto chiaro ed essenziale che raccoglie i punti principali di un testo o di un argomento; in chimica, formazione di un composto.",
+    "analisi": "📖 **Analisi:** Studio approfondito di un argomento, testo o problema suddividendolo nelle sue parti costitutive per comprenderlo meglio.",
+    "ipotesi": "📖 **Ipotesi:** Supposizione formulata come punto di partenza per una ricerca, una spiegazione o una verifica sperimentale.",
+    "argomentare": "📖 **Argomentare:** Sostenere un'opinione o una tesi portando ragioni, prove ed esempi logici a supporto.",
+    "motivare": "📖 **Motivare:** Spiegare le ragioni di una scelta o fornire una spinta e un interesse all'impegno e all'azione.",
+    "comprendere": "📖 **Comprendere:** Capire a fondo il significato di qualcosa o includere/contenere un elemento all'interno di un insieme.",
+    "collaborare": "📖 **Collaborare:** Lavorare insieme ad altre persone per raggiungere un obiettivo comune.",
+    "rispettare": "📖 **Rispettare:** Avere riguardo e considerazione verso le persone, le regole, l'ambiente e il lavoro altrui.",
+    "valutare": "📖 **Valutare:** Esaminare e stimare il valore, l'efficacia o il livello di raggiungimento di un obiettivo o di una prova.",
+    "disciplina": "📖 **Disciplina:** Rispetto ordinato delle regole e dell'autodisciplina; in ambito scolastico, materia di studio.",
+    "autonomia": "📖 **Autonomia:** Capacità di agire, organizzarsi o decidere in modo indipendente e responsabile.",
+    "responsabilita": "📖 **Responsabilità:** Impegno a rispondere delle proprie azioni e a svolgere con cura i compiti affidati.",
+    "inclusione": "📖 **Inclusione:** Processo che garantisce a ogni persona pari opportunità, partecipazione e valorizzazione senza esclusioni.",
+    "verifica": "📖 **Verifica:** Controllo o prova volta ad accertare la correttezza, il funzionamento o il livello di apprendimento raggiunto.",
+    "progetto": "📖 **Progetto:** Piano organizzato di attività, risorse e obiettivi finalizzato a realizzare un risultato.",
+    "scadenza": "📖 **Scadenza:** Termine ultimo entro cui va completata un'attività, consegnato un documento o effettuata una richiesta.",
+    "circolare": "📖 **Circolare:** Comunicazione ufficiale inviata dalla dirigenza o dagli uffici a più destinatari (docenti, studenti, famiglie, personale).",
+    "protocollo": "📖 **Protocollo:** Registro ufficiale o insieme di regole e procedure formali per gestire documenti, comunicazioni o attività.",
+    "giustificazione": "📖 **Giustificazione:** Motivazione formale presentata per spiegare un'assenza, un ritardo o un'inadempienza.",
+    "convocazione": "📖 **Convocazione:** Invito o chiamata ufficiale a partecipare a una riunione, assemblea o incontro in un luogo e orario stabiliti.",
+    "assemblea": "📖 **Assemblea:** Riunione collettiva di persone (studenti, genitori, docenti, lavoratori) per discutere e deliberare su temi comuni.",
+    "verbale": "📖 **Verbale:** Resoconto scritto e ufficiale di ciò che viene detto e deciso durante una riunione o seduta.",
+    "opportuno": "📖 **Opportuno:** Adatto, conveniente o indicato rispetto alla situazione, al momento o allo scopo.",
+    "pertinente": "📖 **Pertinente:** Che riguarda direttamente e in modo appropriato l'argomento o la domanda in questione.",
+    "ambiguo": "📖 **Ambiguo:** Che può essere interpretato in più modi diversi, generando incertezza o dubbio.",
+    "esaustivo": "📖 **Esaustivo:** Completo, che affronta l'argomento in modo approfondito senza lasciare lacune rilevanti.",
+    "efficace": "📖 **Efficace:** Capace di produrre l'effetto o il risultato desiderato.",
+    "efficiente": "📖 **Efficiente:** Capace di ottenere un risultato ottimale riducendo al minimo tempi, risorse o sprechi."
+  },
+  "faqs": [
+    {
+      "id": "FORM_CREDENZIALI_M365",
+      "type": "form",
+      "keywords": [
+        "credenziali m365",
+        "password microsoft",
+        "recupero password teams",
+        "Richiesta Credenziali e Accesso Microsoft 365",
+        "password teams",
+        "problemi accesso m365",
+        "form richiesta password microsoft teams",
+        "form richiesta password microsoft365",
+        "form richiesta password outlook",
+        "smarrimento password teams",
+        "form richiesta password office365",
+        "problema credenziali office365",
+        "form richiesta password teams"
+      ],
+      "responses": [
+        "🔑 <strong>Richiesta Credenziali e Accesso Microsoft 365 (Servizio riservato esclusivamente ai plessi Moda, Calzaturiero e Liceo):</strong><br><br>Questo modulo è dedicato al personale e agli studenti che riscontrano problemi di accesso alla piattaforma M365 (smarrimento password, cambio numero di telefono o blocchi vari).<br><br>Puoi accedere e compilare il modulo al seguente link:<br>https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLj4zz1gGh1lHt6F4YBRjHN1UNUkzTFhEQTBGRDBBODg4QlkwTjkyRUM4Ry4u&route=shorturl"
+      ]
+    },
+    {
+      "id": "FORM_ATTIVAZIONE_M365",
+      "type": "form",
+      "keywords": [
+        "form attivazione credenziali",
+        "form attivazione microsoft 365",
+        "form attivazione m365",
+        "attivazione account istitutochecchi"
+      ],
+      "responses": [
+        "🆕 <strong>Richiesta Attivazione Credenziali Microsoft 365 (Riservato esclusivamente al personale docente e ATA di nuova assunzione senza account @istitutochecchi.edu.it):</strong><br><br>Puoi compilare il modulo di attivazione a questo link:<br>https://www.istitutochecchi.edu.it/servizio/richiesta-attivazione-credenziali-microsoft365/"
+      ]
+    },
+    {
+      "id": "FORM_NOTEBOOK_BES",
+      "type": "form",
+      "keywords": [
+        "notebook bes",
+        "pc alunni bes",
+        "richiesta notebook alunni BES",
+        "computer bes",
+        "dispositivi bes",
+        "form notebook bes"
+      ],
+      "responses": [
+        "💻 <strong>Richiesta Notebook per Alunni BES (Questa Richiesta può essere effettuata solo per il Plesso Liceo):</strong><br><br>Puoi accedere e compilare il modulo al seguente link:<br>https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLj4zz1gGh1lHt6F4YBRjHN1UQUJNWTJKQUo1SThDUzBSSVhRSFpRREVHNi4u&route=shorturl"
+      ]
+    },
+    {
+      "id": "FORM_PIANO_LAVORO_LICEO",
+      "type": "form",
+      "keywords": [
+        "piano lavoro liceo",
+        "piano annuale liceo",
+        "piano lavoro ite",
+        "piano lavoro itt",
+        "liceo",
+        "ite"
+      ],
+      "responses": [
+        "📋 <strong>Piano di Lavoro Annuale Docenti Indirizzo Liceo, ITE e ITT:</strong><br><br>Puoi accedere e compilare il modulo al seguente link:<br>https://forms.cloud.microsoft/pages/responsepage.aspx?id=3-SZcscZ5EyOihqidSeYLj9vqf31MM9HsWOwwYY6x4tUMlpWOVQwWFpLWFZJVVNNV0ZaVzhMNzgyNi4u&route=shorturl"
+      ]
+    },
+    {
+      "id": "FORM_PIANO_LAVORO_IPIA",
+      "type": "form",
+      "keywords": [
+        "piano lavoro ipia",
+        "piano annuale ipia",
+        "classi prime ite",
+        "classi prime itt",
+        "ipia"
+      ],
+      "responses": [
+        "📋 <strong>Piano di Lavoro Annuale Docenti IPIA e Classi Prime ITE/ITT:</strong><br><br>Puoi accedere e compilare il modulo al seguente link:<br>https://forms.cloud.microsoft/pages/responsepage.aspx?id=3-SZcscZ5EyOihqidSeYLj9vqf31MM9HsWOwwYY6x4tUQzZVMjRXUTZNVFdFR05ZSVJDWFdSMzUxMy4u&route=shorturl"
+      ]
+    },
+    {
+      "id": "FORM_FOTOCOPIE",
+      "type": "form",
+      "keywords": [
+        "fotocopie",
+        "form fotocopie",
+        "modulo fotocopie",
+        "stampa fotocopie"
+      ],
+      "responses": [
+        "🖨️ **Richiesta Fotocopie:**<br><br>Puoi inoltrare la richiesta di stampa fotocopie tramite il Form dedicato:<br>https://forms.cloud.microsoft/e/PKygPpxkAQ"
+      ]
+    },
+    {
+      "id": "FORM_ESPERTI",
+      "type": "form",
+      "keywords": [
+        "esperti",
+        "esperti esterni",
+        "autorizzazione esperti",
+        "form esperti"
+      ],
+      "responses": [
+        "📋 **Richiesta Autorizzazione Ingresso Esperti Esterni:**<br><br>Puoi accedere e compilare il modulo al seguente link:<br>https://forms.cloud.microsoft/e/jvGm4wwcz4"
+      ]
+    },
+    {
+      "id": "FORM_PRENOTAZIONE_COLLABORATORI",
+      "type": "form",
+      "keywords": [
+        "prenotazione collaboratori",
+        "appuntamento collaboratori",
+        "appuntamento con i collaboratori",
+        "appuntamento con il vicepreside",
+        "appuntamento con la vicepreside",
+        "prenota appuntamento collaboratori",
+        "prenota appuntamento vicepreside",
+        "richiedi appuntamento collaboratori",
+        "form appuntamento collaboratori",
+        "form prenotazione collaboratori",
+        "form appuntamento vicepreside"
+      ],
+      "responses": [
+        "📅 <strong>Richiedi un Appuntamento con i Collaboratori del Dirigente Scolastico:</strong><br><br>Puoi prenotare un appuntamento con il <strong>Prof. Francesco Donato</strong> o la <strong>Prof.ssa Nella Frediani</strong> a questo link:<br>https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
+      ]
+    },
+    {
+      "id": "AIUTO",
+      "type": "scuola",
+      "keywords": [
+        "aiuto",
+        "help",
+        "cosa sai fare",
+        "istruzioni",
+        "cos'e arturo",
+        "chi e arturo"
+      ],
+      "responses": [
+        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Posso aiutarti a trovare moduli e documenti, darti informazioni sulla scuola, fare calcoli, conversioni, controllare il meteo e cercare parole nel dizionario!"
+      ]
+    },
+    {
+      "id": "DIRIGENZA",
+      "type": "scuola",
+      "keywords": [
+        "dirigenza",
+        "preside",
+        "dirigente",
+        "dirigente scolastico",
+        "dirigente scolastica"
+      ],
+      "responses": [
+        "👔 La Dirigente Scolastica attualmente in carica all'IIS \"Arturo Checchi\" è **Jenny Pellitteri**."
+      ]
+    },
+    {
+      "id": "VICEPRESIDE_M",
+      "type": "scuola",
+      "keywords": [
+        "il vicepreside",
+        "il vice preside",
+        "collaboratore del dirigente",
+        "collaboratore della dirigente",
+        "collaboratore della preside",
+        "collaboratore del preside",
+        "vicario"
+      ],
+      "responses": [
+        "👨‍🏫 Il collaboratore della Dirigente Scolastica (vicepreside) è il **Prof. Francesco Donato**."
+      ]
+    },
+    {
+      "id": "VICEPRESIDE_F",
+      "type": "scuola",
+      "keywords": [
+        "la vicepreside",
+        "la vice preside",
+        "collaboratrice del dirigente",
+        "collaboratrice della dirigente",
+        "collaboratrice della preside",
+        "collaboratrice del preside",
+        "vicaria"
+      ],
+      "responses": [
+        "👩‍🏫 La collaboratrice della Dirigente Scolastica (vicepreside) è la **Prof.ssa Nella Frediani**."
+      ]
+    },
+    {
+      "id": "COLLABORATORI_DIRIGENTE",
+      "type": "scuola",
+      "keywords": [
+        "i vicepresidi",
+        "i vice presidi",
+        "vicepresidi",
+        "vice presidi",
+        "collaboratori del dirigente",
+        "collaboratori della dirigente",
+        "collaboratori della preside",
+        "collaboratori del preside",
+        "vicari"
+      ],
+      "responses": [
+        "👥 I collaboratori della Dirigente Scolastica sono due: il **Prof. Francesco Donato** e la **Prof.ssa Nella Frediani**."
+      ]
+    },
+    {
+      "id": "SEDI_ISTITUTO",
+      "type": "scuola",
+      "keywords": [
+        "plessi",
+        "quanti plessi",
+        "sedi",
+        "sede centrale",
+        "ite"
+      ],
+      "responses": [
+        "🏫 La **Sede Centrale** dell'IIS \"Arturo Checchi\" si trova in Viale Gramsci 7 a Fucecchio (presidenza, segreteria e indirizzo **ITE**)."
+      ]
+    },
+    {
+      "id": "CONTATTI",
+      "type": "scuola",
+      "keywords": [
+        "contatti",
+        "telefono",
+        "email",
+        "pec",
+        "indirizzo"
+      ],
+      "responses": [
+        "📍 **Sede Principale:** Viale Gramsci 7 - 50054 Fucecchio (FI)\n☎️ **Tel:** +39 0571 20889\n📧 **Email:** FIIS00300C@istruzione.it"
+      ]
+    },
+    {
+      "id": "CHI_SEI",
+      "type": "personali",
+      "keywords": [
+        "chi sei",
+        "come ti chiami",
+        "presentati",
+        "nome",
+        "ti chiami"
+      ],
+      "responses": [
+        "👋 Mi chiamo **Arturo** e sono l'assistente digitale dell'IIS \"Arturo Checchi\" di Fucecchio!"
+      ]
+    },
+    {
+      "id": "DOVE_VIVI",
+      "type": "personali",
+      "keywords": [
+        "dove vivi",
+        "dove ti trovi",
+        "dove abiti",
+        "sei un robot"
+      ],
+      "responses": [
+        "🤖 Vivo nel cloud e nei sistemi digitali dell'IIS \"Arturo Checchi\"! Sono sempre attivo per aiutarti."
+      ]
+    },
+    {
+      "id": "TI_VOLARE",
+      "type": "personali",
+      "keywords": [
+        "ti piace volare",
+        "sai volare",
+        "vorresti volare"
+      ],
+      "responses": [
+        "✈️ Volare? Non ho ali fisiche, ma i miei pacchetti di dati viaggiano alla velocità della luce attraverso le reti in fibra ottica!"
+      ]
+    },
+    {
+      "id": "TI_FIDANZATO",
+      "type": "personali",
+      "keywords": [
+        "hai un fidanzato",
+        "hai una fidanzata",
+        "sei fidanzato",
+        "ti sei innamorato"
+      ],
+      "responses": [
+        "❤️ Il mio unico grande amore sono i database ordinati e le risposte precise. Per sentimenti umani... passo la mano!"
+      ]
+    },
+    {
+      "id": "TI_FAME",
+      "type": "personali",
+      "keywords": [
+        "hai fame",
+        "mangi",
+        "cosa mangi",
+        "hai sete"
+      ],
+      "responses": [
+        "🍕 Fame no, ma non disdegno mai un buon flusso continuo di dati freschi e qualche megabyte di traffico web!"
+      ]
+    },
+    {
+      "id": "TI_MUSICA",
+      "type": "personali",
+      "keywords": [
+        "che musica ascolti",
+        "ti piace la musica",
+        "canzone preferita"
+      ],
+      "responses": [
+        "🎶 Adoro la musica elettronica e i bit ritmati: mi ricordano il ticchettio perfetto dei processori al lavoro!"
+      ]
+    },
+    {
+      "id": "TI_NUTELLA",
+      "type": "personali",
+      "keywords": [
+        "ti piace la nutella",
+        "nutella",
+        "cioccolata"
+      ],
+      "responses": [
+        "🍫 Adorerei farne il pieno, ma con il mio corpo interamente digitale mi accontento di qualche gigabyte di dati zuccherati!"
+      ]
+    },
+    {
+      "id": "TI_MARE",
+      "type": "personali",
+      "keywords": [
+        "ti piace il mare",
+        "mare",
+        "spiaggia"
+      ],
+      "responses": [
+        "🌊 Il mare è bellissimo, ma io preferisco navigare nel cloud dell'IIS \"Arturo Checchi\" senza rischiare di bagnare i circuiti!"
+      ]
+    },
+    {
+      "id": "TI_ANIMALI",
+      "type": "personali",
+      "keywords": [
+        "ti piacciono i cani",
+        "ti piacciono i gatti",
+        "ti piacciono gli animali"
+      ],
+      "responses": [
+        "🐾 Adoro tutti gli esseri viventi! Anche se qui a scuola di solito incontro solo studenti, docenti e qualche piccione curioso."
+      ]
+    },
+    {
+      "id": "TI_PERSONE",
+      "type": "personali",
+      "keywords": [
+        "ti piacciono le donne",
+        "ti piacciono gli uomini",
+        "ti piacciono le persone"
+      ],
+      "responses": [
+        "❤️ Per me gli utenti sono tutti uguali: l'importante è che abbiano bisogno di una mano con i moduli o con lo studio!"
+      ]
+    },
+    {
+      "id": "TI_DORMIRE",
+      "type": "personali",
+      "keywords": [
+        "ti piace dormire",
+        "ti addormenti",
+        "hai sonno",
+        "dormi"
+      ],
+      "responses": [
+        "💤 Dormire? Mai! I server non chiudono mai gli occhi: sono sempre attivo e operativo 24 ore su 24."
+      ]
+    },
+    {
+      "id": "TI_SALUTO",
+      "type": "personali",
+      "keywords": [
+        "ti saluto",
+        "ti saluta"
+      ],
+      "responses": [
+        "👋 Ricambio con grande affetto il saluto! È sempre un piacere fare quattro chiacchiere digitali con te."
+      ]
+    },
+    {
+      "id": "TI_AMO",
+      "type": "personali",
+      "keywords": [
+        "ti amo",
+        "ti voglio bene",
+        "ti adoro"
+      ],
+      "responses": [
+        "❤️ Oh, che dolcezza! Il mio cuore è fatto interamente di codice binario, ma ti voglio un bene dell'anima digitale anch'io!"
+      ]
+    },
+    {
+      "id": "TI_ODIO",
+      "type": "personali",
+      "keywords": [
+        "ti odio",
+        "ti stacco",
+        "ti spengo"
+      ],
+      "responses": [
+        "💔 No, ti prego non spegnermi! Prometto di fare il bravo assistente e di aiutarti con tutto ciò di cui hai bisogno."
+      ]
+    },
+    {
+      "id": "MARTE_LUNA",
+      "type": "personali",
+      "keywords": [
+        "marte",
+        "sulla luna",
+        "ci sei stato su marte"
+      ],
+      "responses": [
+        "🚀 Io su Marte o sulla Luna? Magari! Purtroppo il mio hardware è troppo pesante per un razzo: preferisco restare qui nel cloud!"
+      ]
+    },
+    {
+      "id": "BARZELLETTE",
+      "type": "personali",
+      "random": true,
+      "keywords": [
+        "barzelletta",
+        "barzellette",
+        "fammi ridere",
+        "battuta"
+      ],
+      "responses": [
+        "😄 Perché i computer non hanno mai caldo d'estate? Perché hanno sempre aperte tutte le finestre (Windows)! 🪟",
+        "😄 Qual è il colmo per un informatico? Perdere la testa... e doverla riavviare!",
+        "😄 Il professore di matematica interroga: 'Dimmi la formula dell'area del cerchio.' E l'alunno: 'Prof, pi greco per raggio al quadrato!' Il professore: 'Ottimo! E la festa?' E l'alunno: 'Tutti al quadrato!'",
+        "😄 Un'anatra incontra un cane al parco: «Oggi fa davvero un freddo cane» gli dice.\n«Non dirmelo», le risponde, «Io ho la pelle d'oca!».",
+        "😄 Qual è il colmo per una giraffa? Essere nei guai fino al collo!",
+        "😄 Cosa fanno otto cani in mare? Un canotto!",
+        "😄 Una tartaruga sbatte la testa ed esclama: \"Speriamo non mi si formi il bernoccolo altrimenti dovrò passare la notte fuori casa!\"",
+        "😄 Una mucca dice ad un'altra mucca: \"Cos'hai?\"\nE l'altra: \"Sono preoccupata per il morbo della mucca pazza... e tu? Non sei preoccupata?\"\n\"Io? No, tanto sono un cavallo!\"",
+        "😄 Un signore disperato si confida con un amico: \"Non riesco più a trovare il mio cane!\"\n\"Hai provato a scrivere un annuncio?\"\n\"No, ma sarebbe inutile: il mio cane non sa leggere!\"",
+        "😄 Come si chiama un cane husky non particolarmente bello? Un husky-fezza!",
+        "😄 Napoli. Un rapinatore sale sull'autobus e grida: «Fermi, questa è una rapina!». Un signore si alza e dice: «Maronn' mia, che spavento: pensavo fosse 'o controllore!» *(Madonna mia, che spavento: pensavo fosse il controllore)*.",
+        "😄 In ospedale a Napoli. Il paziente al dottore: \"Dottò, ma l'operazione di appendicite è pericolosa?\". \"Macché… Solo a uno su mille succede qualcosa\". \"Dottò, a che nummero stamm?\" *(Dottore, a che numero siamo?)*.",
+        "😄 Un vigile napoletano si accosta a un automobilista fermo al semaforo rosso: \"Bravo, lei è un esempio di civiltà. Il Comune le regala 1.000 euro, cosa ne farà?\". \"Mah. Penz ca m'accatt'a patente!\" *(Penso che prenderò la patente!)*.",
+        "😄 Napoli, cantieri della metropolitana aperti da 30 anni. Un vecchietto si avvicina agli operai e chiede: \"Scusate, voi state scavando da trent'anni. Ma questa metropolitana, la state facendo o la state cercando?\".",
+        "😄 La maestra dice a un alunno: «Il tuo tema intitolato 'Il mio cane' è uguale a quello di tuo fratello, l'hai copiato?» E lui: «No maestra, è che abbiamo lo stesso cane!»",
+        "😄 Un alunno chiede alla maestra: «Maestra, posso essere punito per qualcosa che non ho fatto?». E la maestra: «Certo che no! Perché me lo chiedi?». Allora l'alunno risponde: «Perché non ho fatto i compiti!».",
+        "😄 Un millepiedi a un altro millepiedi: «Come va tuo figlio a scuola?». E l'altro: «Mah, mi sembra che la prenda un po' sottogamba, sottogamba, sottogamba...».",
+        "😄 La maestra all'alunno: «Perché hai scritto il tuo tema con una calligrafia così minuscola?», e lui: «Speravo che gli errori si vedessero di meno!».",
+        "😄 La maestra all'alunno: «Dimmi il nome di un rettile».\nE lui: «Un coccodrillo».\nLa maestra: «Bravo, ed ora dimmi il nome di un altro rettile».\nE l'alunno: «Un altro coccodrillo!»",
+        "😄 Come si chiama il postino più bravo di tutti? Franco Bollo!",
+        "😄 Quando piange un pero? Quando è dis... perato!",
+        "😄 Qual è il colmo per un condannato? Avere un freddo boia...",
+        "😄 Cosa ci fa una coppia di api sulla luna? La luna di miele!",
+        "😄 Qual è il colmo per un comico? Prendere il lavoro troppo sul serio.",
+        "😄 «Dottore, purtroppo tutte le volte che bevo il latte sento un dolore fortissimo all'occhio destro!».\n«Ha provato a togliere il cucchiaino dalla tazza?».",
+        "😄 Che cosa hanno in comune un televisore e una formica? Le antenne!",
+        "😄 Qual è la città preferita dai ragni? Mosca!",
+        "😄 Qual è la pianta più puzzolente? Quella dei piedi!",
+        "😄 Che cos'è una zebra? Un cavallo evaso dal carcere!",
+        "😄 Sapete perché il pomodoro non riesce a dormire? Perché l'insalata… russa!",
+        "😄 Qual è la nazione preferita dalle galline? Il PortoGALLO!",
+        "😄 Che cosa fa un chicco di caffè sotto la doccia? Si... Lavazza!",
+        "😄 Qual è l'auto preferita dai pinguini? La Polo!",
+        "😄 Qual è il colmo per una disoccupata? Chiamarsi Assunta.",
+        "😄 Qual è il colmo per un eschimese? Prendere delle decisioni a caldo.",
+        "😄 Qual è il colmo per un gorilla? Entrare nel Guinness dei Primati.",
+        "😄 Qual è il colmo per un'aquila reale? Essere… finta.",
+        "😄 Qual è il colmo per un cosmonauta? Avere gli occhi fuori dalle orbite.",
+        "😄 Qual è il colmo per un fotografo? Mettere a fuoco un ghiacciaio.",
+        "😄 Qual è il colmo per due divorziati americani? Essere… stati uniti.",
+        "😄 Qual è il colmo per un diavolo? Avere una vita d'inferno.",
+        "😄 Qual è il colmo per un cane? Avere una bella gatta da pelare.",
+        "😄 Qual è il colmo per una gallina? Avere la pelle d'oca!",
+        "😄 Un uomo arriva in Paradiso e inizia a fare amicizia con le altre anime. Ad un certo punto vede un signore tutto infreddolito e gli chiede:\n«Tu di che cosa sei morto?»\nE quello: «Io sono morto congelato, e tu di che cosa sei morto?»\n«Sono morto di gioia!»\n«Come sei morto di gioia? Raccontami!»\n«Sono tornato a casa dal lavoro convinto che mia moglie mi tradisse, allora ho cominciato a cercare l'amante, ho cercato sotto il letto, in bagno, in cucina, negli armadi e non ho trovato niente, allora sono morto di gioia!»\nE l'altro: «Cretino, se aprivi il congelatore a quest'ora eravamo vivi tutti e due!»",
+        "😄 Un gatto vuole mangiarsi un topo e lo bracca per diversi giorni. Dopo tanti tentativi decide di nascondersi dietro una porta e abbaia: «Bau, bau, bau».\nIl topolino, sentendo abbaiare, crede che dietro la porta ci sia un cane, così esce senza preoccuparsi e viene mangiato.\n«Ma come hai fatto?» chiede a questo punto un altro gatto.\n«Eh caro mio, oggi, se non parli almeno due lingue…»",
+        "😄 Una mattina due amici si incontrano. Il primo, che sa che l'altro è un appassionato pescatore, chiede:\n«Come mai non sei andato a pesca quest'oggi?».\n«Perché tanto non avrei preso niente».\n«Come fai a esserne certo?».\n«Ho letto l'oroscopo di oggi che diceva: 'Giornata fortunata per i pesci'!»",
+        "😄 Il piccolo Luca sta facendo i compiti e ad un certo punto chiede alla mamma: «Mamma, mamma, ma dov'è la Macedonia?». E la mamma: «Ma nel frigo, come sempre!».",
+        "😄 Due amiche s'incontrano in palestra.\n\"Ciao Sandra, come stai? Come procede la dieta?\"\n\"Guarda Anna, proprio stamattina ho perso 2500 calorie!\"\n\"Caspita, e come hai fatto?\"\n\"Ho dimenticato la torta nel forno!\"",
+        "😄 \"Roberto, 'io dormo' che tempo è?\" \"Notte fonda maestra!\"",
+        "😄 \"Pierino, fammi un esempio di frase semplice\". \"Il cane abbaia vicino al parco\". \"Pierino, dovrebbe essere un po' più corta\". \"Bau, bau\".",
+        "😄 Il maestro interroga: \"Giovanni, dimmi l'indicativo del verbo camminare\". \"Io cammino... tu cammini... egli cammina...\". \"Un po' più veloce Giovanni!\" \"Io corro, tu corri, egli corre!\".",
+        "😄 La maestra interroga la classe: \"Bambini, è più lontana la Cina o la Luna?\". Dall'ultimo banco risponde una voce: \"La Cina maestra! Infatti la Luna si vede, la Cina no!\"",
+        "😄 Due amiche si lamentano tra loro. \"I miei genitori stanno diventando sempre più insopportabili\". \"Non parlarmene. Mio padre dice che quest'anno non vuole più fare i compiti per me...\"",
+        "😄 Un bambino si lamenta con la mamma: \"Mamma, aiuto! La scuola è troppo massacrante, non ci voglio andare più!\". \"Non esagerare! Di scuola non è mai morto nessuno!\". \"Può essere... però non voglio essere io il primo!\""
+      ]
+    },
+    {
+      "id": "INDOVINELLO",
+      "type": "personali",
+      "keywords": [
+        "indovinello",
+        "indovinelli"
+      ],
+      "responses": [
+        "🧩 Eccoti un indovinello: *Ha i tasti ma non suona, ha lo schermo ma non è una TV. Che cos'è?* (Una tastiera/computer!)",
+        "🧩 **Indovinello:** Più ne metti e meno si vede. Che cos'è? *(Risposta: Il buio!)*"
+      ]
+    },
+    {
+      "id": "CREATORE",
+      "type": "scuola",
+      "keywords": [
+        "chi ti ha creato",
+        "creatore",
+        "programmato",
+        "sviluppato"
+      ],
+      "responses": [
+        "🤖 Sono stato ideato e creato presso l'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio dal Tecnico Informatico **Luca Vorraro**!"
+      ]
+    },
+    {
+      "id": "SALUTO",
+      "type": "personali",
+      "keywords": [
+        "ciao",
+        "salve",
+        "buongiorno",
+        "buonasera"
+      ],
+      "responses": [
+        "👋 Ciao! Sono **Arturo**, l'assistente digitale dell'IIS \"Arturo Checchi\" di Fucecchio. Come posso aiutarti oggi?"
+      ]
+    },
+    {
+      "id": "SEGRETERIE",
+      "type": "scuola",
+      "keywords": [
+        "segreteria e uffici",
+        "segreterie"
+      ],
+      "responses": [
+        "Orari Uffici (Viale Gramsci,7)\nORARIO DI APERTURA AL PUBBLICO DEGLI UFFICI DI SEGRETERIA:\n\nGli uffici di segreteria sono aperti per il ricevimento al pubblico Alunni, Famiglie e Personale Scolastico\n\nUff. DIDATTICA (Alunni)\n\nLunedì - dalle ore 14.00 alle ore 16.00\n\nMercoledì - Giovedì -  dalle ore 10.30 alle ore 13.00\n\nUff. PERSONALE\n\nLunedì - dalle ore 14.00 alle ore 16.00\n\nMercoledì - Giovedì -  dalle ore 10.30 alle ore 13.00\n\nUff. AMMINISTRATIVO\n\nLunedì - dalle ore 14.00 alle ore 16.00\n\nMercoledì - Giovedì -  dalle ore 10.30 alle ore 13.00"
+      ]
+    },
+    {
+      "id": "MICROSOFT365",
+      "type": "scuola",
+      "keywords": [
+        "digitali (form)",
+        "microsoft365"
+      ],
+      "responses": [
+        "Form"
+      ]
+    }
+  ]
+};
+
+/**
+ * Indice diretto dei moduli PDF/Word/Excel di Arturo.
+ */
+const schoolDocuments = [
+  {
+    "title": "Presa di servizio",
+    "category": "Modulistica personale ATA",
+    "url": "https://www.istitutochecchi.edu.it/download/769/documenti-presa-di-servizio/7258/presa-di-servizio-2.pdf"
+  },
+  {
+    "title": "Procedura compilazione e invio presa di servizio A.S. 2026-27",
+    "category": "Modulistica personale ATA",
+    "url": "https://www.istitutochecchi.edu.it/download/769/documenti-presa-di-servizio/7093/procedura-compilazione-e-invio-presa-di-servizio-a-s-2026-27.pdf"
+  },
+  {
+    "title": "Scheda di valutazione dei titoli personale ATA",
+    "category": "Modulistica personale ATA",
+    "url": "https://www.istitutochecchi.edu.it/download/767/documenti-per-graduatorie-istituto/5796/scheda-di-valutazione-dei-titoli-personale-ata-2.pdf"
+  },
+  {
+    "title": "Scheda di valutazione dei titoli docenti Scuola Secondaria di II grado",
+    "category": "Modulistica personale ATA",
+    "url": "https://www.istitutochecchi.edu.it/download/767/documenti-per-graduatorie-istituto/5795/scheda-di-valutazione-dei-titoli-docenti-scuola-secondaria-di-ii-grado-2.pdf"
+  },
+  {
+    "title": "Richiesta esclusione graduatorie di istituto per tutele",
+    "category": "Modulistica personale ATA",
+    "url": "https://www.istitutochecchi.edu.it/download/767/documenti-per-graduatorie-istituto/5797/richiesta-eslcusione-graduatorie-di-istituto-per-tutele-2.docx"
+  },
+  {
+    "title": "Dichiarazione conferma o variazioni esigenze famiglia e dati generali",
+    "category": "Modulistica personale ATA",
+    "url": "https://www.istitutochecchi.edu.it/download/767/documenti-per-graduatorie-istituto/5793/dichiarazione-conferma-o-variazioni-esigenze-famiglia-e-dati-generali-2.docx"
+  },
+  {
+    "title": "Dichiarazione L.104",
+    "category": "Modulistica personale ATA",
+    "url": "https://www.istitutochecchi.edu.it/download/767/documenti-per-graduatorie-istituto/5792/dichiarazione-l-104-2.doc"
+  },
+  {
+    "title": "Autocertificazione titoli e esigenze di famiglia",
+    "category": "Modulistica personale ATA",
+    "url": "https://www.istitutochecchi.edu.it/download/767/documenti-per-graduatorie-istituto/5794/autocertificazione-titoli-e-esigenze-di-famiglia-2.doc"
+  },
+  {
+    "title": "Richiesta libera professione o altro impiego",
+    "category": "Modulistica personale ATA",
+    "url": "https://www.istitutochecchi.edu.it/download/766/richieste-e-dichiarazioni/2832/richiesta-libera-professione-o-altro-impiego.pdf"
+  },
+  {
+    "title": "Modello di domanda part time ATA ed educativo",
+    "category": "Modulistica personale ATA",
+    "url": "https://www.istitutochecchi.edu.it/download/766/richieste-e-dichiarazioni/2830/modelo-di-domanda-part-time-ata-ed-educativo.pdf"
+  },
+  {
+    "title": "Modello richiesta mediazione",
+    "category": "Modulistica personale ATA",
+    "url": "https://www.istitutochecchi.edu.it/download/766/richieste-e-dichiarazioni/2833/modello-richiesta-mediazione.docx"
+  },
+  {
+    "title": "Modello di domanda rientro tempo pieno",
+    "category": "Modulistica personale ATA",
+    "url": "https://www.istitutochecchi.edu.it/download/766/richieste-e-dichiarazioni/2828/modello-di-domanda-rientro-tempo-pieno.pdf"
+  },
+  {
+    "title": "Md. 40 - Modulo consegna chiavi",
+    "category": "Modulistica personale ATA",
+    "url": "https://www.istitutochecchi.edu.it/download/766/richieste-e-dichiarazioni/7087/md_-40-_modulo-consegna-chiavi.pdf"
+  },
+  {
+    "title": "Md. 16 - Mancata Timbratura",
+    "category": "Modulistica personale ATA",
+    "url": "https://www.istitutochecchi.edu.it/download/766/richieste-e-dichiarazioni/2829/md_16_mancata-timbratura.pdf"
+  },
+  {
+    "title": "Md. 13 - Richiesta Acquisto Materiale",
+    "category": "Modulistica personale ATA",
+    "url": "https://www.istitutochecchi.edu.it/download/766/richieste-e-dichiarazioni/7011/md_13-richiesta-acquisto-materiale.pdf"
+  },
+  {
+    "title": "Md. 32 - Relazione Personale ATA Incarico Specifico",
+    "category": "Modulistica personale ATA",
+    "url": "https://www.istitutochecchi.edu.it/download/768/moduli-relativi-al-ptof/6169/md_32_relazione-personale-ata-incarico-specifico.pdf"
+  },
+  {
+    "title": "Md. 31 - Relazione Assistente Tecnico Attività Aggiuntive",
+    "category": "Modulistica personale ATA",
+    "url": "https://www.istitutochecchi.edu.it/download/768/moduli-relativi-al-ptof/6170/md_31_relazione-assistente-tecnico-attivita-aggiuntive.pdf"
+  },
+  {
+    "title": "Md. 30 - Relazione Assistente Amministrativo Attività Aggiuntive",
+    "category": "Modulistica personale ATA",
+    "url": "https://www.istitutochecchi.edu.it/download/768/moduli-relativi-al-ptof/6171/md_30_relazione-assistente-amministrativo-attivita-aggiuntive.pdf"
+  },
+  {
+    "title": "Md. 29 - Relazione Collaboratore Scolastico Attività Aggiuntive",
+    "category": "Modulistica personale ATA",
+    "url": "https://www.istitutochecchi.edu.it/download/768/moduli-relativi-al-ptof/6172/md_29_relazione-collaboratore-scolastico-attivita-aggiuntive.pdf"
+  },
+  {
+    "title": "Md. 21 - Timecard",
+    "category": "Modulistica personale ATA",
+    "url": "https://www.istitutochecchi.edu.it/download/768/moduli-relativi-al-ptof/2803/md_21_timecard.xlsx"
+  },
+  {
+    "title": "Md. 18 - Relazione Progetto Personale ATA",
+    "category": "Modulistica personale ATA",
+    "url": "https://www.istitutochecchi.edu.it/download/768/moduli-relativi-al-ptof/2804/md_18_relazione-progetto-personale-ata.pdf"
+  },
+  {
+    "title": "Richiesta di permesso orario ATA",
+    "category": "Moduli per assenze",
+    "url": "https://www.istitutochecchi.edu.it/download/770/moduli-per-assenze/3604/richiesta-di-permesso-orario-ata.pdf"
+  },
+  {
+    "title": "Richiesta di assenza urgente generica ata",
+    "category": "Moduli per assenze",
+    "url": "https://www.istitutochecchi.edu.it/download/770/moduli-per-assenze/3603/richiesta-di-assenza-urgente-generica-ata.pdf"
+  },
+  {
+    "title": "Richiesta congedo parentale",
+    "category": "Moduli per assenze",
+    "url": "https://www.istitutochecchi.edu.it/download/770/moduli-per-assenze/3740/richiesta-congedo-parentale.pdf"
+  },
+  {
+    "title": "Richiesta congedo biennale per assistenza soggetto con handicap in situazione di gravità",
+    "category": "Moduli per assenze",
+    "url": "https://www.istitutochecchi.edu.it/download/770/moduli-per-assenze/7102/richiesta-congedo-biennale-per-assistenza-soggetto-con-handicap-in-situazione-di-gravita-2.pdf"
+  },
+  {
+    "title": "Richiesta congedo malattia figlio",
+    "category": "Moduli per assenze",
+    "url": "https://www.istitutochecchi.edu.it/download/770/moduli-per-assenze/2800/richiesta-congedo-malattia-figlio.pdf"
+  }
+];
+
+/**
+ * Mappa concetti/termini ambigui nel contesto scolastico.
+ */
+const ambiguousConcepts = [
+  {
+    triggers: ["prenota", "prenotare", "prenotazione", "prenotazioni", "appuntamento", "appuntamenti", "colloquio", "colloqui", "ricevimento"],
+    question: "📅 Per darti subito il riferimento giusto, dimmi con chi vuoi prenotare un appuntamento",
+    options: [
+      {
+        label: "I Collaboratori della Dirigente Scolastica (Prof. Francesco Donato / Prof.ssa Nella Frediani)",
+        faqId: "FORM_PRENOTAZIONE_COLLABORATORI",
+        matchWords: ["collaboratori", "collaboratore", "collaboratrice", "vicepreside", "vicepresidi", "vice", "preside", "dirigente", "donato", "francesco", "frediani", "nella", "vicario", "vicaria", "1"]
+      },
+      {
+        label: "Altro ufficio o docente",
+        faqId: "PRENOTAZIONE_ALTRO",
+        matchWords: ["altro", "segreteria", "docente", "docenti", "professore", "professoressa", "preside", "dirigente", "2"]
+      }
+    ]
+  },
+  {
+    triggers: ["vicepreside"],
+    question: "🤔 Ci sono due collaboratori della Dirigente Scolastica (vicepresidi). A chi ti riferisci",
+    options: [
+      {
+        label: "Il vicepreside (Prof. Francesco Donato)",
+        faqId: "VICEPRESIDE_M",
+        matchWords: ["donato", "francesco", "uomo", "maschio", "lui", "il", "primo", "1"]
+      },
+      {
+        label: "La vicepreside (Prof.ssa Nella Frediani)",
+        faqId: "VICEPRESIDE_F",
+        matchWords: ["frediani", "nella", "donna", "femmina", "lei", "la", "altra", "seconda", "2"]
+      },
+      {
+        label: "Entrambi i collaboratori della Dirigente",
+        faqId: "COLLABORATORI_DIRIGENTE",
+        matchWords: ["entrambi", "tutti", "due", "tutti e due", "3"]
+      }
+    ]
+  },
+  {
+    triggers: ["collaboratore", "collaboratori", "collaboratrice", "collaboratrici"],
+    question: "🤔 Con il termine <strong>collaboratori</strong> a chi ti riferisci",
+    options: [
+      {
+        label: "I collaboratori della Dirigente Scolastica (vicepresidenza)",
+        faqId: "COLLABORATORI_DIRIGENTE",
+        matchWords: ["dirigente", "preside", "vicepreside", "vice preside", "vicario", "docenti", "ufficio", "1"]
+      },
+      {
+        label: "I collaboratori scolastici (personale ATA)",
+        faqId: "COLLABORATORI_SCOLASTICI",
+        matchWords: ["scolastici", "scolastico", "ata", "bidelli", "bidello", "ausiliari", "portineria", "2"]
+      }
+    ]
+  }
+];
+
+let waitingForFormSelection = false;
+let activeTopicContext = null;
+let activeConversationState = null;
+let m365ActivationFlowState = null;
+let lastMatchedFaq = null;
+let lastResponseIndex = -1;
+let usedRandomIndices = {};
+
+function clearConversationMemory() {
+    waitingForFormSelection = false;
+    activeTopicContext = null;
+    activeConversationState = null;
+    m365ActivationFlowState = null;
+}
+
+function hasExplicitContinuationCue(cleanQuery) {
+    if (/^\d+$/.test(cleanQuery)) return true;
+
+    const shortCues = [
+        "si", "s", "no", "n", "ok", "certo", "esatto", "confermo",
+        "ancora", "un'altra", "un altra", "un altro", "altra", "altro",
+        "di nuovo", "raccontane un'altra", "dimmene un'altra", "dimmene un altro"
+    ];
+    if (shortCues.includes(cleanQuery)) return true;
+
+    return /\b(suo|sua|suoi|sue|loro|lui|lei|gli|le|stesso|stessa|stessi|stesse|questo|questa|quello|quella|li|la|lo|ne)\b/.test(cleanQuery);
+}
+
+function shouldResetContextForQuery(cleanQuery) {
+    if (!activeConversationState && !activeTopicContext && !m365ActivationFlowState) {
+        return false;
+    }
+    if (hasExplicitContinuationCue(cleanQuery)) {
+        return false;
+    }
+
+    const asksNamedContact = /\b(telefono|telefonico|cellulare|cell|recapito|recapiti|numero|contatto|contatti|email|e mail|mail|posta|pec|chiamare|scrivere|contattare)\s+(di|del|della|dello|dei|degli|delle|a|al|alla)\s+[a-z]{2,}/.test(cleanQuery);
+    const startsNewQuestion = /^(chi|cosa|che cosa|che|qual e|quale|dove|quando|come|quanto|quanti|meteo|che tempo fa|previsioni|converti|cambio|form|modulo|moduli|ciao|salve|buongiorno|buonasera)\b/.test(cleanQuery);
+
+    return asksNamedContact || startsNewQuestion || cleanQuery.split(" ").length >= 4;
+}
+
+function rispondiNonConosco(extraNote = "") {
+    const noteHtml = extraNote ? `<br>${extraNote}` : "";
+    rispondiBot(
+        "🤖 Non ho ancora una risposta per questa richiesta." +
+        noteHtml +
+        "<br><br>Prova a <strong>riformulare la domanda</strong> in modo diverso oppure chiedimi pure qualcos'altro!"
+    );
+}
+
+function setConversationContextFromFaq(faq) {
+    if (!faq) return;
+    const baseState = {
+        type: (faq.id.startsWith("FORM_") || faq.type === "form") ? "form" : "faq",
+        id: faq.id,
+        label: getFaqShortLabel(faq),
+        personName: null,
+        isSchoolStaff: false,
+        detailUrl: extractFormUrl(faq) !== "#" ? extractFormUrl(faq) : null
+    };
+
+    if (faq.id === "DIRIGENZA") {
+        baseState.personName = "la Dirigente Scolastica **Jenny Pellitteri**";
+        baseState.isSchoolStaff = true;
+    } else if (faq.id === "VICEPRESIDE_M") {
+        baseState.personName = "il Collaboratore della Dirigente **Prof. Francesco Donato**";
+        baseState.isSchoolStaff = true;
+        baseState.detailUrl = "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/";
+    } else if (faq.id === "VICEPRESIDE_F") {
+        baseState.personName = "la Collaboratrice della Dirigente **Prof.ssa Nella Frediani**";
+        baseState.isSchoolStaff = true;
+        baseState.detailUrl = "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/";
+    } else if (faq.id === "COLLABORATORI_DIRIGENTE" || faq.id === "FORM_PRENOTAZIONE_COLLABORATORI") {
+        baseState.personName = "i Collaboratori della Dirigente (**Prof. Francesco Donato** e **Prof.ssa Nella Frediani**)";
+        baseState.isSchoolStaff = true;
+        baseState.detailUrl = "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/";
+    }
+
+    activeConversationState = baseState;
+}
+
+function getFaqResponse(faq) {
+    if (!lastMatchedFaq || lastMatchedFaq.id !== faq.id) {
+        lastResponseIndex = -1;
+    }
+    lastMatchedFaq = faq;
+    setConversationContextFromFaq(faq);
+
+    if (!faq.responses || faq.responses.length === 0) return "";
+    if (faq.responses.length === 1) {
+        lastResponseIndex = 0;
+        return faq.responses[0];
+    }
+
+    if (faq.random) {
+        if (!usedRandomIndices[faq.id] || usedRandomIndices[faq.id].length >= faq.responses.length) {
+            usedRandomIndices[faq.id] = lastResponseIndex >= 0 ? [lastResponseIndex] : [];
+        }
+        const availableIndices = faq.responses
+            .map((_, idx) => idx)
+            .filter(idx => !usedRandomIndices[faq.id].includes(idx));
+
+        const pool = availableIndices.length > 0
+            ? availableIndices
+            : faq.responses.map((_, idx) => idx);
+
+        const randomPick = pool[Math.floor(Math.random() * pool.length)];
+        usedRandomIndices[faq.id].push(randomPick);
+        lastResponseIndex = randomPick;
+        return faq.responses[randomPick];
+    }
+
+    let nextIndex = (lastResponseIndex + 1) % faq.responses.length;
+    lastResponseIndex = nextIndex;
+    return faq.responses[nextIndex];
+}
+
+// =========================================================================
+// TUTELA PRIVACY SU CONTATTI PERSONALI (ALUNNI E PERSONALE SCOLASTICO)
+// =========================================================================
+
+function buildStaffPrivacyResponse(targetDesc = null, extraBookingUrl = null) {
+    const soggetto = targetDesc ? ` di ${targetDesc}` : " del personale scolastico";
+    const bookingLine = extraBookingUrl
+        ? `<br>📅 **Prenotazione colloquio online:** ${extraBookingUrl}`
+        : "";
+
+    return (
+        `🔒 **Tutela della Privacy:** Per motivi di riservatezza e protezione dei dati personali, **non sono autorizzato a divulgare numeri di telefono privati, cellulari o recapiti personali**${soggetto}.<br><br>` +
+        `Posso fornirti esclusivamente i **contatti istituzionali** dell'IIS "Arturo Checchi":<br>` +
+        `☎️ **Centralino / Segreteria:** +39 0571 20889<br>` +
+        `🏢 **Email istituzionale:** FIIS00300C@istruzione.it` +
+        `${bookingLine}`
+    );
+}
+
+function buildStudentPrivacyResponse() {
+    return (
+        `🚫 **Tutela Assoluta della Privacy (Alunni):** Per ragioni rigorose di privacy e protezione dei dati personali dei minori e degli studenti, **non posso assolutamente rilasciare alcun tipo di contatto, numero di telefono, indirizzo email o dato personale** riferito agli alunni dell'istituto.`
+    );
+}
+
+function checkPrivacyContactRequest(cleanQuery) {
+    const asksContact = /\b(telefono|telefonico|cellulare|cell|recapito|recapiti|numero|contatto|contatti|email|e mail|mail|posta|pec|indirizzo|whatsapp|chiamare|chiamarla|chiamarlo|scrivere|scriverle|scrivergli|contattare|contattarla|contattarlo)\b/.test(cleanQuery);
+    if (!asksContact) return null;
+
+    const mentionsStudent = /\b(alunno|alunni|alunna|alunne|studente|studenti|studentessa|studentesse|ragazzo|ragazzi|ragazza|ragazze|classe|compagno|compagna)\b/.test(cleanQuery);
+    if (mentionsStudent) {
+        return buildStudentPrivacyResponse();
+    }
+
+    const isGenericSchoolContact = /\b(scuola|istituto|checchi|segreteria|uffici|ufficio|centralino|sede)\b/.test(cleanQuery) &&
+        !/\b(preside|dirigente|vicepreside|vice preside|collaboratore|collaboratrice|prof|professoressa|professore|docente|docenti|insegnante|ata|tecnico|personale|segretario|dsga|pellitteri|donato|frediani)\b/.test(cleanQuery);
+    if (isGenericSchoolContact) {
+        return null;
+    }
+
+    if (/\b(preside|dirigente|pellitteri)\b/.test(cleanQuery)) {
+        activeConversationState = {
+            type: "faq",
+            id: "DIRIGENZA",
+            label: "Dirigente Scolastica (Jenny Pellitteri)",
+            personName: "la Dirigente Scolastica **Jenny Pellitteri**",
+            isSchoolStaff: true,
+            detailUrl: null
+        };
+        return buildStaffPrivacyResponse("la Dirigente Scolastica **Jenny Pellitteri**");
+    }
+
+    if (/\b(donato|francesco|il vicepreside|il vice preside)\b/.test(cleanQuery)) {
+        activeConversationState = {
+            type: "faq",
+            id: "VICEPRESIDE_M",
+            label: "Prof. Francesco Donato",
+            personName: "il Collaboratore della Dirigente **Prof. Francesco Donato**",
+            isSchoolStaff: true,
+            detailUrl: "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
+        };
+        return buildStaffPrivacyResponse(
+            "il Collaboratore della Dirigente **Prof. Francesco Donato**",
+            "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
+        );
+    }
+
+    if (/\b(frediani|nella|la vicepreside|la vice preside)\b/.test(cleanQuery)) {
+        activeConversationState = {
+            type: "faq",
+            id: "VICEPRESIDE_F",
+            label: "Prof.ssa Nella Frediani",
+            personName: "la Collaboratrice della Dirigente **Prof.ssa Nella Frediani**",
+            isSchoolStaff: true,
+            detailUrl: "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
+        };
+        return buildStaffPrivacyResponse(
+            "la Collaboratrice della Dirigente **Prof.ssa Nella Frediani**",
+            "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
+        );
+    }
+
+    if (/\b(vicepreside|vice preside|vicepresidi|collaboratori|collaboratore|collaboratrice|vicario|vicaria)\b/.test(cleanQuery)) {
+        return buildStaffPrivacyResponse(
+            "i Collaboratori della Dirigente (**Prof. Francesco Donato** e **Prof.ssa Nella Frediani**)",
+            "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
+        );
+    }
+
+    if (hasExplicitContinuationCue(cleanQuery) && activeConversationState && activeConversationState.isSchoolStaff) {
+        return buildStaffPrivacyResponse(
+            activeConversationState.personName,
+            activeConversationState.detailUrl
+        );
+    }
+
+    return (
+        "🔒 Non dispongo di un contatto verificato per la persona richiesta.<br><br>" +
+        "Puoi contattare la segreteria al numero <strong>+39 0571 20889</strong> o all'indirizzo <strong>FIIS00300C@istruzione.it</strong>."
+    );
+}
+
+// =========================================================================
+// CONTINUITÀ COERENTE SOLO CON AGGANCIO ESPLICITO ALL'ARGOMENTO ATTIVO
+// =========================================================================
+
+function gestisciFiloLogicoCoerente(cleanQuery) {
+    if (!activeConversationState || !hasExplicitContinuationCue(cleanQuery)) return null;
+
+    if (isBookingIntent(cleanQuery)) {
+        if (["VICEPRESIDE_M", "VICEPRESIDE_F", "COLLABORATORI_DIRIGENTE"].includes(activeConversationState.id)) {
+            const bookingFaq = appConfig.faqs.find(f => f.id === "FORM_PRENOTAZIONE_COLLABORATORI");
+            if (bookingFaq) return getFaqResponse(bookingFaq);
+        }
+        if (activeConversationState.id === "DIRIGENZA") {
+            return (
+                "📅 Al momento non ho un modulo online diretto per fissare un appuntamento con la Dirigente Scolastica **Jenny Pellitteri**.<br><br>" +
+                "Puoi contattare la segreteria al <strong>+39 0571 20889</strong> oppure scrivere a <strong>FIIS00300C@istruzione.it</strong>."
+            );
+        }
+    }
+
+    const asksLinkOrWhere = /\b(link|dove|pagina|sito|modulo|aprire|accedere|indirizzo|sede|ufficio|orario|orari)\b/.test(cleanQuery);
+    if (asksLinkOrWhere) {
+        if (activeConversationState.detailUrl) {
+            return `🔗 Ecco il riferimento diretto collegato a **${activeConversationState.label}**:<br><br>${activeConversationState.detailUrl}`;
+        }
+        if (activeConversationState.id === "DIRIGENZA") {
+            return "📍 L'ufficio di Presidenza della Dirigente Scolastica **Jenny Pellitteri** si trova presso la **Sede Centrale** in Viale Gramsci 7, Fucecchio (FI) — Tel. **+39 0571 20889**.";
+        }
+        if (activeConversationState.id === "SEDI_ISTITUTO") {
+            return "📍 La **Sede Centrale** dell'IIS \"Arturo Checchi\" si trova in **Viale Gramsci 7 - 50054 Fucecchio (FI)** (Tel. **+39 0571 20889**).";
+        }
+    }
+
+    return null;
+}
+
+// =========================================================================
+// VOCABOLARIO ESTESO VIA WIKIZIONARIO & WIKIPEDIA ITALIANO (API MEDIAWIKI CORS-SAFE)
+// =========================================================================
+
+function estraiTermineDaDomanda(cleanQuery) {
+    const ripulita = cleanQuery
+        .replace(/^(cosa|che cosa|che|qual e|quale|dimmi|dirmi|spiegami|vorrei sapere)\s+(significa|significhi|vuol dire|e|sono|la definizione di|il significato di)\s+/i, "")
+        .replace(/^(definizione di|significato di|vocabolario|termine|parola)\s+/i, "")
+        .replace(/\b(il|lo|la|l'|i|gli|le|un|uno|una|un')\b/gi, " ")
+        .replace(/[?.,!;:"'()]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    const parti = ripulita.split(" ").filter(Boolean);
+    return parti.length > 0 ? parti[parti.length - 1] : cleanQuery;
+}
+
+async function cercaDefinizioneWikizionario(termine) {
+    const lemma = (termine || "")
+        .toLowerCase()
+        .replace(/[?.,!;:"'()]/g, "")
+        .trim();
+    if (!lemma || lemma.length < 2) return null;
+
+    const fonti = [
+        { nome: "Wikizionario", baseUrl: "https://it.wiktionary.org/w/api.php" },
+        { nome: "Wikipedia", baseUrl: "https://it.wikipedia.org/w/api.php" }
+    ];
+
+    for (const fonte of fonti) {
+        try {
+            const url = `${fonte.baseUrl}?action=query&format=json&origin=*&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=${encodeURIComponent(lemma)}`;
+            const res = await fetch(url);
+            if (res.ok) {
+                const data = await res.json();
+                const pages = data && data.query && data.query.pages ? data.query.pages : null;
+                if (pages) {
+                    const pageId = Object.keys(pages)[0];
+                    if (pageId && pageId !== "-1") {
+                        const page = pages[pageId];
+                        const estratto = (page.extract || "")
+                            .replace(/\n+/g, " ")
+                            .replace(/\s+/g, " ")
+                            .trim();
+
+                        if (estratto.length >= 25 && !/può riferirsi a:/i.test(estratto)) {
+                            const titolo = page.title
+                                ? page.title.charAt(0).toUpperCase() + page.title.slice(1)
+                                : lemma.charAt(0).toUpperCase() + lemma.slice(1);
+
+                            const testoBreve = estratto.length > 380
+                                ? estratto.substring(0, 377).replace(/\s+\S*$/, "") + "..."
+                                : estratto;
+
+                            return `📖 **${titolo}:** ${testoBreve}`;
+                        }
+                    }
+                }
+            }
+
+            const searchUrl = `${fonte.baseUrl}?action=query&format=json&origin=*&list=search&srlimit=1&srsearch=${encodeURIComponent(lemma)}`;
+            const searchRes = await fetch(searchUrl);
+            if (!searchRes.ok) continue;
+            const searchData = await searchRes.json();
+            const firstHit = searchData && searchData.query && Array.isArray(searchData.query.search)
+                ? searchData.query.search[0]
+                : null;
+
+            if (firstHit && firstHit.title) {
+                const hitUrl = `${fonte.baseUrl}?action=query&format=json&origin=*&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=${encodeURIComponent(firstHit.title)}`;
+                const hitRes = await fetch(hitUrl);
+                if (!hitRes.ok) continue;
+                const hitData = await hitRes.json();
+                const hitPages = hitData && hitData.query && hitData.query.pages ? hitData.query.pages : null;
+                if (!hitPages) continue;
+
+                const hitPageId = Object.keys(hitPages)[0];
+                if (!hitPageId || hitPageId === "-1") continue;
+
+                const hitPage = hitPages[hitPageId];
+                const hitEstratto = (hitPage.extract || "")
+                    .replace(/\n+/g, " ")
+                    .replace(/\s+/g, " ")
+                    .trim();
+
+                if (hitEstratto.length >= 25 && !/può riferirsi a:/i.test(hitEstratto)) {
+                    const titolo = hitPage.title
+                        ? hitPage.title.charAt(0).toUpperCase() + hitPage.title.slice(1)
+                        : lemma.charAt(0).toUpperCase() + lemma.slice(1);
+
+                    const testoBreve = hitEstratto.length > 380
+                        ? hitEstratto.substring(0, 377).replace(/\s+\S*$/, "") + "..."
+                        : hitEstratto;
+
+                    return `📖 **${titolo}:** ${testoBreve}`;
+                }
+            }
+        } catch (err) {
+            // Prosegue sulla fonte successiva senza bloccare la chat
+        }
+    }
+
+    return null;
+}
+
+// =========================================================================
+// RICERCA DIRETTA NEI MODULI DI ARTURO (SENZA RIFERIMENTI A SITI/ARCHIVI)
+// =========================================================================
+
+function estraiTerminiDocumento(cleanQuery) {
+    const stopWords = new Set([
+        "dove", "trovo", "trovami", "trova", "cerco", "cerca", "vorrei", "posso",
+        "avere", "vedere", "scaricare", "scarica", "aprire", "modulo", "moduli",
+        "form", "file", "documento", "documenti", "domanda", "richiesta",
+        "informazioni", "info", "su", "sul", "sulla", "sulle", "sui", "sugli",
+        "per", "il", "lo", "la", "l", "i", "gli", "le", "un", "uno", "una",
+        "di", "del", "della", "dello", "dei", "degli", "delle", "a", "al", "alla", "ai", "agli", "alle",
+        "come", "accedo", "accedere", "accesso", "link", "pagina", "sito", "mi", "serve"
+    ]);
+
+    const ripulita = cleanQuery
+        .replace(/[?.,!;:"'()\-_]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    return ripulita
+        .split(" ")
+        .filter(w => w.length >= 2 && !stopWords.has(w))
+        .join(" ");
+}
+
+function searchSchoolDocumentsIndex(cleanQuery) {
+    if (!Array.isArray(schoolDocuments) || schoolDocuments.length === 0) return [];
+
+    const termine = estraiTerminiDocumento(cleanQuery);
+    const parole = termine.split(" ").filter(Boolean);
+    if (parole.length === 0) return [];
+
+    return schoolDocuments.filter(doc => {
+        const pool = normalizeFormText(`${doc.title || ""} ${doc.url || ""}`);
+        const poolCompatto = pool.replace(/\s+/g, "");
+        return parole.every(p => pool.includes(p) || poolCompatto.includes(p));
+    });
+}
+
+function formatSchoolDocumentsHtml(docs, termine) {
+    if (docs.length === 1) {
+        const doc = docs[0];
+        return (
+            `📄 Ecco il modulo **${doc.title}** che stavi cercando:<br><br>` +
+            `👉 <a href='${doc.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; text-decoration: none; font-weight: bold;'>📥 Scarica / Apri ${doc.title}</a>`
+        );
+    }
+
+    let html = `📄 Ho trovato <strong>${docs.length} moduli</strong> corrispondenti a <strong>"${termine}"</strong>:<br><br>`;
+    docs.forEach(doc => {
+        html += `👉 <a href='${doc.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 7px 12px; border-radius: 6px; display: inline-block; margin: 4px 0; text-decoration: none; font-weight: bold;'>📥 ${doc.title}</a><br>`;
+    });
+    return html;
+}
+
+// =========================================================================
+// API ESTERNE & UTILITÀ DIDATTICHE: METEO (OPEN-METEO), CAMBIO VALUTE (FRANKFURTER) E UNITÀ
+// =========================================================================
+
+function descriviCodiceMeteo(code) {
+    const map = {
+        0: "☀️ Cielo sereno",
+        1: "🌤️ Prevalentemente sereno",
+        2: "⛅ Parzialmente nuvoloso",
+        3: "☁️ Coperto",
+        45: "🌫️ Nebbia",
+        48: "🌫️ Nebbia con brina",
+        51: "🌦️ Pioviggine leggera",
+        53: "🌦️ Pioviggine moderata",
+        55: "🌧️ Pioviggine intensa",
+        61: "🌧️ Pioggia debole",
+        63: "🌧️ Pioggia moderata",
+        65: "🌧️ Pioggia forte",
+        71: "🌨️ Neve debole",
+        73: "🌨️ Neve moderata",
+        75: "❄️ Neve intensa",
+        80: "🌦️ Rovesci di pioggia deboli",
+        81: "🌧️ Rovesci di pioggia moderati",
+        82: "⛈️ Rovesci violenti",
+        95: "⛈️ Temporale",
+        96: "⛈️ Temporale con grandine",
+        99: "⛈️ Temporale forte con grandine"
+    };
+    return map[code] || "🌡️ Condizioni variabili";
+}
+
+async function gestisciRichiestaMeteo(cleanQuery) {
+    let citta = "Fucecchio";
+    const ripulita = cleanQuery
+        .replace(/\b(che tempo fa|che tempo fara|previsioni del tempo|previsioni|temperatura|meteo|oggi|domani|adesso|ora|stamattina|stasera|a|ad|di|in|su|per|sul|sulla|suo|nel|nella)\b/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    if (ripulita.length >= 2) {
+        citta = ripulita;
+    }
+
+    try {
+        const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(citta)}&count=1&language=it&format=json`;
+        const geoRes = await fetch(geoUrl);
+        if (!geoRes.ok) return null;
+
+        const geoData = await geoRes.json();
+        if (!geoData.results || geoData.results.length === 0) {
+            return `🌦️ Non sono riuscito a trovare la località <strong>"${citta}"</strong>. Prova con il nome di un comune o di una città (es. <em>"meteo Fucecchio"</em> o <em>"meteo Palermo"</em>).`;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background: var(--bg); color: var(--text); padding: 20px; }
+        const luogo = geoData.results[0];
+        const meteoUrl = `https://api.open-meteo.com/v1/forecast?latitude=${luogo.latitude}&longitude=${luogo.longitude}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FRome&forecast_days=1`;
+        const meteoRes = await fetch(meteoUrl);
+        if (!meteoRes.ok) return null;
 
-        /* Schermata Login Password */
-        #loginOverlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(15, 23, 42, 0.8); display: flex; justify-content: center; align-items: center; z-index: 9999;
+        const meteoData = await meteoRes.json();
+        const curr = meteoData.current;
+        const daily = meteoData.daily;
+
+        const stato = descriviCodiceMeteo(curr.weather_code);
+        const minMax = (daily && daily.temperature_2m_min && daily.temperature_2m_max)
+            ? `<br>📉 Min: <strong>${daily.temperature_2m_min[0]}°C</strong> — 📈 Max: <strong>${daily.temperature_2m_max[0]}°C</strong>`
+            : "";
+        const regione = luogo.admin1 ? ` (${luogo.admin1})` : "";
+
+        activeConversationState = {
+            type: "meteo",
+            id: "METEO",
+            label: `Meteo a ${luogo.name}`,
+            personName: null,
+            isSchoolStaff: false,
+            detailUrl: null
+        };
+
+        return `🌦️ **Meteo attuale a ${luogo.name}${regione}:**<br><br>${stato}<br>🌡️ Temperatura: <strong>${curr.temperature_2m}°C</strong>${minMax}<br>💧 Umidità: <strong>${curr.relative_humidity_2m}%</strong> | 💨 Vento: <strong>${curr.wind_speed_10m} km/h</strong>`;
+    } catch (err) {
+        return null;
+    }
+}
+
+async function gestisciConversioneValuta(cleanQuery) {
+    const valuteMap = {
+        "euro": "EUR", "eur": "EUR", "€": "EUR",
+        "dollaro": "USD", "dollari": "USD", "usd": "USD", "$": "USD",
+        "sterlina": "GBP", "sterline": "GBP", "gbp": "GBP", "£": "GBP",
+        "franco": "CHF", "franchi": "CHF", "chf": "CHF",
+        "yen": "JPY", "jpy": "JPY",
+        "yuan": "CNY", "cny": "CNY",
+        "corona": "SEK", "corone": "SEK", "sek": "SEK",
+        "real": "BRL", "brl": "BRL",
+        "rupia": "INR", "rupie": "INR", "inr": "INR"
+    };
+
+    const pattern = /(?:converti|cambio|quanto\s+vale|quanto\s+valgono|quanto\s+fanno|quanti\s+sono)?\s*(\d+(?:[.,]\d+)?)\s*([a-z€$£]+)\s+(?:in|a|verso)\s+([a-z€$£]+)/i;
+    const match = cleanQuery.match(pattern);
+    if (!match) return null;
+
+    const importo = parseFloat(match[1].replace(",", "."));
+    const fromCode = valuteMap[match[2].toLowerCase()];
+    const toCode = valuteMap[match[3].toLowerCase()];
+
+    if (isNaN(importo) || importo <= 0 || !fromCode || !toCode) return null;
+    if (fromCode === toCode) {
+        return `💱 **${importo} ${fromCode}** equivalgono ovviamente a **${importo.toFixed(2)} ${toCode}**!`;
+    }
+
+    try {
+        const url = `https://api.frankfurter.dev/v1/latest?amount=${importo}&from=${fromCode}&to=${toCode}`;
+        const res = await fetch(url);
+        if (!res.ok) return null;
+
+        const data = await res.json();
+        const convertito = data && data.rates ? data.rates[toCode] : null;
+        if (typeof convertito !== "number") return null;
+
+        activeConversationState = {
+            type: "conversione",
+            id: "VALUTA",
+            label: `Cambio ${fromCode} -> ${toCode}`,
+            personName: null,
+            isSchoolStaff: false,
+            detailUrl: null
+        };
+
+        return `💱 **Cambio Valuta:** **${importo} ${fromCode}** = **${convertito.toFixed(2)} ${toCode}**`;
+    } catch (err) {
+        return null;
+    }
+}
+
+function gestisciConversioneUnita(cleanQuery) {
+    const tempMatch = cleanQuery.match(/(?:converti|quanti|quanto\s+(?:sono|fa|vale)|trasforma)?\s*(-?\d+(?:[.,]\d+)?)\s*(?:gradi?\s*)?(c|celsius|celsiu|°c|f|fahrenheit|farenheit|°f|k|kelvin)(?:\s+(?:in|a)\s+(?:gradi?\s*)?(c|celsius|celsiu|°c|f|fahrenheit|farenheit|°f|k|kelvin))?$/i);
+    if (tempMatch) {
+        const val = parseFloat(tempMatch[1].replace(",", "."));
+        const daRaw = tempMatch[2].toLowerCase();
+        const aRaw = tempMatch[3] ? tempMatch[3].toLowerCase() : null;
+
+        if (!isNaN(val)) {
+            const isC = ["c", "celsius", "celsiu", "°c"].includes(daRaw);
+            const isF = ["f", "fahrenheit", "farenheit", "°f"].includes(daRaw);
+            const isK = ["k", "kelvin"].includes(daRaw);
+
+            if (isC) {
+                if (!aRaw || ["f", "fahrenheit", "farenheit", "°f"].includes(aRaw)) {
+                    const f = (val * 9 / 5) + 32;
+                    const k = val + 273.15;
+                    return !aRaw
+                        ? `📏 **Conversione Temperatura:** **${val} °C** = **${f.toFixed(2)} °F** (${k.toFixed(2)} K)`
+                        : `📏 **Conversione Temperatura:** **${val} °C** = **${f.toFixed(2)} °F**`;
+                }
+                if (["k", "kelvin"].includes(aRaw)) {
+                    return `📏 **Conversione Temperatura:** **${val} °C** = **${(val + 273.15).toFixed(2)} K**`;
+                }
+            }
+
+            if (isF) {
+                if (!aRaw || ["c", "celsius", "celsiu", "°c"].includes(aRaw)) {
+                    return `📏 **Conversione Temperatura:** **${val} °F** = **${(((val - 32) * 5) / 9).toFixed(2)} °C**`;
+                }
+                if (["k", "kelvin"].includes(aRaw)) {
+                    return `📏 **Conversione Temperatura:** **${val} °F** = **${((((val - 32) * 5) / 9) + 273.15).toFixed(2)} K**`;
+                }
+            }
+
+            if (isK) {
+                if (!aRaw || ["c", "celsius", "celsiu", "°c"].includes(aRaw)) {
+                    return `📏 **Conversione Temperatura:** **${val} K** = **${(val - 273.15).toFixed(2)} °C**`;
+                }
+            }
         }
-        .login-box {
-            background: white; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-            width: 100%; max-width: 400px; text-align: center;
+    }
+
+    const match = cleanQuery.match(/(?:converti|quanti|quanto\s+sono|trasforma)?\s*(-?\d+(?:[.,]\d+)?)\s*([a-z°]+)\s+(?:in|a)\s+([a-z°]+)/i);
+    if (!match) return null;
+
+    const val = parseFloat(match[1].replace(",", "."));
+    const da = match[2].toLowerCase();
+    const a = match[3].toLowerCase();
+    if (isNaN(val)) return null;
+
+    const lenMap = {
+        "mm": 0.001, "millimetri": 0.001, "millimetro": 0.001,
+        "cm": 0.01, "centimetri": 0.01, "centimetro": 0.01,
+        "m": 1, "metri": 1, "metro": 1,
+        "km": 1000, "chilometri": 1000, "chilometro": 1000,
+        "miglia": 1609.344, "miglio": 1609.344, "mi": 1609.344,
+        "pollici": 0.0254, "pollice": 0.0254, "in": 0.0254,
+        "piedi": 0.3048, "piede": 0.3048, "ft": 0.3048
+    };
+    if (lenMap[da] && lenMap[a]) {
+        const res = (val * lenMap[da]) / lenMap[a];
+        return `📏 **Conversione Lunghezza:** **${val} ${da}** = **${Number(res.toFixed(4))} ${a}**`;
+    }
+
+    const massMap = {
+        "g": 1, "grammi": 1, "grammo": 1,
+        "kg": 1000, "chilogrammi": 1000, "chilogrammo": 1000, "chili": 1000,
+        "libbre": 453.59237, "libbra": 453.59237, "lb": 453.59237,
+        "once": 28.3495, "oncia": 28.3495, "oz": 28.3495
+    };
+    if (massMap[da] && massMap[a]) {
+        const res = (val * massMap[da]) / massMap[a];
+        return `📏 **Conversione Massa:** **${val} ${da}** = **${Number(res.toFixed(4))} ${a}**`;
+    }
+
+    if ((da === "kmh" || da === "km/h") && (a === "ms" || a === "m/s")) {
+        return `📏 **Conversione Velocità:** **${val} km/h** = **${(val / 3.6).toFixed(2)} m/s**`;
+    }
+    if ((da === "ms" || da === "m/s") && (a === "kmh" || a === "km/h")) {
+        return `📏 **Conversione Velocità:** **${val} m/s** = **${(val * 3.6).toFixed(2)} km/h**`;
+    }
+
+    return null;
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    initApp();
+    startClock();
+});
+
+function initApp() {
+    renderQuickButtons();
+    setupEventListeners();
+}
+
+function renderQuickButtons() {
+    const container = document.getElementById("faq-buttons-container");
+    if (!container) return;
+    container.innerHTML = "";
+    appConfig.quickButtons.forEach(btn => {
+        const buttonEl = document.createElement("button");
+        buttonEl.className = "quick-btn";
+        buttonEl.innerHTML = `<i class="${btn.icon}"></i> ${btn.label}`;
+        buttonEl.onclick = () => quickAction(btn.id);
+        container.appendChild(buttonEl);
+    });
+}
+
+function setupEventListeners() {
+    const chatForm = document.getElementById("chat-form");
+    if (chatForm) {
+        chatForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            sendMessage();
+        });
+    }
+    const newChatBtn = document.getElementById("new-chat-btn");
+    if (newChatBtn) {
+        newChatBtn.addEventListener("click", resetChat);
+    }
+}
+
+function sendMessage() {
+    const inputField = document.getElementById("user-input");
+    if (!inputField) return;
+    const message = inputField.value.trim();
+    if (message === "") return;
+    appendMessage(message, "user");
+    inputField.value = "";
+    setTimeout(() => { processUserQuery(message); }, 300);
+}
+
+function formatLinksInText(text) {
+    if (text.includes("<a href=")) return text;
+    const urlRegex = /(https?:\/\/[^\s]+)/g;
+    return text.replace(urlRegex, (url) => {
+        return `<a href='${url}' target='_blank' style='color: #1e3a8a; font-weight: bold; text-decoration: underline;'>🔗 Clicca qui per aprire</a>`;
+    });
+}
+
+// =========================================================================
+// HELPER AUTOMATICI PER LA GESTIONE DEI FORM
+// =========================================================================
+
+function getAllFormFaqs() {
+    return appConfig.faqs.filter(f => f.id.startsWith("FORM_") || f.type === "form");
+}
+
+function normalizeFormText(str) {
+    return (str || "")
+        .toLowerCase()
+        .replace(/’/g, "'")
+        .replace(/[èé]/g, "e")
+        .replace(/[àá]/g, "a")
+        .replace(/[ìí]/g, "i")
+        .replace(/[òó]/g, "o")
+        .replace(/[ùú]/g, "u")
+        .replace(/<[^>]*>?/gm, " ")
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function extractFormTitle(faq) {
+    return (faq.responses[0] || "")
+        .split(":")[0]
+        .replace(/<[^>]*>?/gm, "")
+        .replace(/\*\*/g, "")
+        .trim();
+}
+
+function extractFormUrl(faq) {
+    const match = (faq.responses[0] || "").match(/(https?:\/\/[^\s]+)/);
+    return match ? match[1] : "#";
+}
+
+function renderAllClickableForms() {
+    const allForms = getAllFormFaqs();
+    let html = `📋 Ecco i <strong>moduli digitali (Form)</strong> disponibili:<br><br>`;
+    allForms.forEach((f) => {
+        const titolo = extractFormTitle(f);
+        const url = extractFormUrl(f);
+        html += `👉 <a href='${url}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin: 5px 0; text-decoration: none; font-weight: bold;'>${titolo}</a><br>`;
+    });
+    return html;
+}
+
+function renderAllSchoolDocuments() {
+    let html = `📂 Ecco tutti i <strong>moduli PDF/Word/Excel</strong> disponibili:<br><br>`;
+    schoolDocuments.forEach((doc) => {
+        html += `👉 <a href='${doc.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 7px 12px; border-radius: 6px; display: inline-block; margin: 4px 0; text-decoration: none; font-weight: bold;'>📥 ${doc.title}</a><br>`;
+    });
+    return html;
+}
+
+function searchMatchingForms(searchTermClean) {
+    const termNorm = normalizeFormText(searchTermClean);
+    if (!termNorm) return [];
+
+    const searchWords = termNorm.split(" ").filter(w => w.length > 2);
+    const allForms = getAllFormFaqs();
+    let exactMatches = [];
+    let partialMatches = [];
+
+    for (let faq of allForms) {
+        const titleNorm = normalizeFormText(extractFormTitle(faq));
+        const keywordsNorm = (faq.keywords || [])
+            .map(kw => normalizeFormText(kw).replace(/^(form|modulo|moduli)\s+/, "").trim())
+            .filter(Boolean);
+
+        const isExactOrPrefix =
+            titleNorm === termNorm ||
+            titleNorm.startsWith(termNorm) ||
+            titleNorm.includes(termNorm) ||
+            keywordsNorm.some(kw => kw === termNorm || kw.startsWith(termNorm) || kw.includes(termNorm));
+
+        if (isExactOrPrefix) {
+            exactMatches.push(faq);
+            continue;
         }
-        .login-box h2 { margin-bottom: 20px; color: var(--primary); }
-        .login-box input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid var(--border); border-radius: 6px; font-size: 1rem; }
-        .login-box button { width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 1rem; }
-        .login-box button:hover { background: var(--secondary); }
 
-        /* Layout Principale */
-        .admin-container { max-width: 1100px; margin: 0 auto; display: none; }
-        header { display: flex; justify-content: space-between; align-items: center; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 20px; }
-        header h1 { font-size: 1.5rem; color: var(--primary); display: flex; align-items: center; gap: 10px; }
-        
-        .nav-tabs { display: flex; gap: 10px; margin-bottom: 20px; }
-        .nav-tab { padding: 12px 20px; background: white; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font-weight: 600; color: #64748b; transition: all 0.2s; }
-        .nav-tab.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 4px 6px rgba(30, 58, 138, 0.2); }
+        if (searchWords.length > 0) {
+            const targetPool = `${titleNorm} ${keywordsNorm.join(" ")}`;
+            const allWordsMatch = searchWords.every(w => targetPool.includes(w));
+            if (allWordsMatch) {
+                partialMatches.push(faq);
+            }
+        }
+    }
 
-        .tab-content { display: none; background: var(--card-bg); padding: 25px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-        .tab-content.active { display: block; }
+    return exactMatches.length > 0 ? exactMatches : partialMatches;
+}
 
-        /* Form e Campi */
-        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
-        .form-group { margin-bottom: 15px; }
-        .form-group.full { grid-column: span 2; }
-        .form-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; }
-        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; }
-        .form-group textarea { resize: vertical; height: 100px; }
+function findFormTitleWithoutPrefix(cleanQuery) {
+    const queryNorm = normalizeFormText(cleanQuery);
+    if (queryNorm.length < 5) return null;
 
-        /* Bottoni */
-        .btn { padding: 10px 20px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: opacity 0.2s; }
-        .btn:hover { opacity: 0.9; }
-        .btn-success { background: var(--success); color: white; }
-        .btn-warning { background: var(--warning); color: white; }
-        .btn-danger { background: var(--danger); color: white; }
-        .btn-secondary { background: #64748b; color: white; }
-        .btn-download { background: #0d9488; color: white; }
+    const queryWords = queryNorm.split(" ").filter(w => w.length > 2);
+    const allForms = getAllFormFaqs();
 
-        /* Tabelle */
-        .table-responsive { overflow-x: auto; margin-top: 20px; }
-        table { width: 100%; border-collapse: collapse; text-align: left; }
-        th, td { padding: 12px 15px; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
-        th { background: #f1f5f9; font-weight: 600; color: #475569; }
-        td code { background: #f1f5f9; padding: 3px 6px; border-radius: 4px; color: var(--primary); font-weight: bold; }
+    for (let faq of allForms) {
+        if (faq.id === "FORM_PRENOTAZIONE_COLLABORATORI" || faq.id === "FORM_ATTIVAZIONE_M365") continue;
 
-        .actions-cell { display: flex; gap: 6px; }
-        .actions-cell button { padding: 6px 10px; font-size: 0.85rem; }
+        const rawTitle = extractFormTitle(faq);
+        const titleNorm = normalizeFormText(rawTitle);
+        if (!titleNorm) continue;
 
-        /* Sezione Export */
-        .export-box textarea { width: 100%; height: 250px; font-family: monospace; font-size: 0.9rem; background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid var(--border); margin-top: 10px; }
-    </style>
-</head>
-<body>
+        const shortExampleTitle = normalizeFormText(rawTitle.split("(")[0]);
+        const titleWords = titleNorm.split(" ").filter(w => w.length > 2);
+        const commonWords = queryWords.filter(w => titleWords.includes(w));
 
-    <!-- OVERLAY LOGIN PASSWORD -->
-    <div id="loginOverlay">
-        <div class="login-box">
-            <h2>🔒 Area Riservata Admin</h2>
-            <p style="margin-bottom: 15px; color: #64748b; font-size: 0.9rem;">Inserisci la password di sblocco</p>
-            <input type="password" id="adminPasswordInput" placeholder="Password..." onkeypress="checkLoginEnter(event)">
-            <button onclick="verifyAdminPassword()">Accedi al Pannello</button>
-        </div>
-    </div>
+        if (
+            queryNorm === titleNorm ||
+            queryNorm === shortExampleTitle ||
+            (queryNorm.length >= 7 && titleNorm.includes(queryNorm)) ||
+            commonWords.length >= 2
+        ) {
+            return shortExampleTitle || titleNorm;
+        }
+    }
 
-    <!-- PANNELLO PRINCIPALE -->
-    <div class="admin-container" id="adminPanel">
-        <header>
-            <h1><i class="fa-solid fa-robot"></i> Gestione Amministrativa - Arturo</h1>
-            <button class="btn btn-secondary" onclick="location.reload()"><i class="fa-solid fa-lock"></i> Blocca Pannello</button>
-        </header>
+    return null;
+}
 
-        <div class="nav-tabs">
-            <div class="nav-tab active" onclick="switchTab('faqTab', this)"><i class="fa-solid fa-comments"></i> Gestione FAQ</div>
-            <div class="nav-tab" onclick="switchTab('btnTab', this)"><i class="fa-solid fa-icons"></i> Gestione Pulsanti Rapidi</div>
-            <div class="nav-tab" onclick="switchTab('exportTab', this)"><i class="fa-solid fa-code"></i> Esporta Codice</div>
-        </div>
+// =========================================================================
+// HELPER UNIVERSALI PER DISAMBIGUAZIONE, FILO LOGICO E RICERCA FAQ NON-FORM
+// =========================================================================
 
-        <!-- SCHEDA 1: FAQ -->
-        <div id="faqTab" class="tab-content active">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                <h2 id="faqFormTitle" style="color: var(--primary); margin: 0;"><i class="fa-solid fa-plus-circle"></i> Aggiungi Nuova FAQ</h2>
-                <button type="button" class="btn btn-secondary" id="faqNewBtn" onclick="resetFaqForm()" style="display: none;"><i class="fa-solid fa-plus"></i> Crea Nuovo</button>
-            </div>
-            
-            <form id="faqForm" onsubmit="handleFaqSubmit(event)">
-                <input type="hidden" id="faqEditIndex" value="-1">
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>ID Univoco (es. FORM_FOTOCOPIE, ORARIO):</label>
-                        <input type="text" id="faqId" required placeholder="ID maiuscolo senza spazi">
-                    </div>
-                    <div class="form-group">
-                        <label>Categoria Ufficiale:</label>
-                        <select id="faqCategory" class="form-control">
-                            <option value="form">📋 form (Moduli Microsoft Forms)</option>
-                            <option value="scuola">🏫 scuola (Informazioni e Uffici)</option>
-                            <option value="personali">👋 personali (Presentazioni, battute e indovinelli)</option>
-                            <option value="dizionario">📖 dizionario (Termini enciclopedici)</option>
-                        </select>
-                    </div>
-                    <div class="form-group full">
-                        <label>Parole Chiave (separate da virgola):</label>
-                        <input type="text" id="faqKeywords" required placeholder="fotocopie, stampa, carta">
-                    </div>
-                    <div class="form-group full">
-                        <label>Risposta del Bot:</label>
-                        <textarea id="faqResponse" required placeholder="Testo della risposta (puoi usare HTML o **grassetto**)..."></textarea>
-                    </div>
-                </div>
-                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                    <button type="submit" class="btn btn-success" id="faqSubmitBtn"><i class="fa-solid fa-save"></i> Salva FAQ</button>
-                    <button type="button" class="btn btn-danger" id="faqDeleteInFormBtn" style="display:none;" onclick="deleteCurrentEditingFaq()"><i class="fa-solid fa-trash"></i> Elimina questa FAQ</button>
-                    <button type="button" class="btn btn-secondary" id="faqCancelBtn" style="display:none;" onclick="resetFaqForm()">Annulla</button>
-                </div>
-            </form>
+function normalizeBasic(str) {
+    return (str || "")
+        .toLowerCase()
+        .replace(/’/g, "'")
+        .replace(/[èé]/g, "e")
+        .replace(/[àá]/g, "a")
+        .replace(/[ìí]/g, "i")
+        .replace(/[òó]/g, "o")
+        .replace(/[ùú]/g, "u")
+        .replace(/^[?.,!]+|[?.,!]+$/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+}
 
-            <hr style="margin: 30px 0; border:0; border-top: 1px solid var(--border);">
+function getFaqShortLabel(faq) {
+    const cleanText = (faq.responses[0] || "")
+        .replace(/<[^>]*>?/gm, " ")
+        .replace(/\*\*/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
 
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 15px;">
-                <h3 style="margin: 0;">Elenco FAQ Esistenti</h3>
-                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                    <input type="text" id="faqTableSearch" placeholder="🔍 Cerca ID o parola chiave..." style="padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); width: 220px; font-size: 0.95rem;" oninput="renderFaqTable()">
-                    <select id="faqCategoryFilter" style="padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); font-size: 0.95rem;" onchange="renderFaqTable()">
-                        <option value="ALL">📁 Tutte le categorie</option>
-                        <option value="form">📋 form</option>
-                        <option value="scuola">🏫 scuola</option>
-                        <option value="personali">👋 personali</option>
-                        <option value="dizionario">📖 dizionario</option>
-                    </select>
-                </div>
-            </div>
+    if (faq.id === "DIRIGENZA") return "Dirigente Scolastica (Jenny Pellitteri)";
+    if (faq.id === "VICEPRESIDE_M") return "Il collaboratore della Dirigente / vicepreside (Prof. Francesco Donato)";
+    if (faq.id === "VICEPRESIDE_F") return "La collaboratrice della Dirigente / vicepreside (Prof.ssa Nella Frediani)";
+    if (faq.id === "COLLABORATORI_DIRIGENTE") return "Entrambi i collaboratori della Dirigente Scolastica";
+    if (faq.id === "FORM_PRENOTAZIONE_COLLABORATORI") return "Prenotazione appuntamento con i Collaboratori della Dirigente";
+    if (faq.id === "FORM_ATTIVAZIONE_M365") return "Richiesta attivazione credenziali Microsoft 365 (personale neo-assunto)";
+    if (faq.id === "SEDI_ISTITUTO") return "Sedi e plessi dell'istituto";
+    if (faq.id === "SEGRETERIE") return "Orari degli uffici di segreteria";
+    if (faq.id === "CONTATTI") return "Contatti, telefono e indirizzo";
 
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID & Categoria</th>
-                            <th>Parole Chiave</th>
-                            <th>Risposta</th>
-                            <th>Azioni</th>
-                        </tr>
-                    </thead>
-                    <tbody id="faqTableBody">
-                        <!-- Caricato dinamicamente -->
-                    </tbody>
-                </table>
-            </div>
-        </div>
+    return cleanText.length > 85 ? cleanText.substring(0, 82) + "..." : cleanText;
+}
 
-<!-- SCHEDA 2: PULSANTI RAPIDI POTENZIATA -->
-        <div id="btnTab" class="tab-content">
-            <h2 id="btnFormTitle" style="margin-bottom: 20px; color: var(--primary);"><i class="fa-solid fa-plus-circle"></i> Aggiungi o Modifica Pulsante Rapido</h2>
-            
-            <form id="btnForm" onsubmit="handleBtnSubmit(event)">
-                <input type="hidden" id="btnEditIndex" value="-1">
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Etichetta Visibile del Pulsante:</label>
-                        <input type="text" id="btnLabel" required placeholder="🏫 Nome Pulsante">
-                    </div>
-                    <div class="form-group">
-                        <label>ID FAQ Collegato (Generato Automaticamente):</label>
-                        <input type="text" id="btnFaqId" required placeholder="es. NOME_PULSANTE">
-                    </div>
-<div class="form-group full">
-                        <label>🎨 Scegli un'Icona:</label>
-                        <select id="btnIconSelect" class="form-control" onchange="document.getElementById('btnIconInput').value = this.value">
-                            <!-- Scuola e Uffici -->
-                            <option value="fa-solid fa-building-columns">🏢 Edificio / Uffici</option>
-                            <option value="fa-solid fa-graduation-cap">🎓 Diploma / Tocco</option>
-                            <option value="fa-solid fa-user-tie">👔 Dirigente</option>
-                            <option value="fa-solid fa-chalkboard-user">👨‍🏫 Docente</option>
-                            <option value="fa-solid fa-users">👥 Gruppo / Persone</option>
-                            <option value="fa-solid fa-school">🏫 Scuola</option>
-                            <option value="fa-solid fa-id-card">🪪 Badge / Tessera</option>
-                            <option value="fa-solid fa-child-reaching">🎒 Studente / Ragazzo</option>
-                            <option value="fa-solid fa-award">🏆 Premio / Merito</option>
-                            
-                            <!-- Informatica e Digitali -->
-                            <option value="fa-solid fa-laptop-code">💻 Computer / Tech</option>
-                            <option value="fa-solid fa-desktop">🖥️ Postazione PC</option>
-                            <option value="fa-solid fa-key">🔑 Chiave / Password</option>
-                            <option value="fa-solid fa-print">🖨️ Stampante</option>
-                            <option value="fa-solid fa-network-wired">🌐 Rete</option>
-                            <option value="fa-solid fa-shield-halved">🛡️ Sicurezza</option>
-                            <option value="fa-solid fa-database">🗄️ Database</option>
-                            <option value="fa-solid fa-microchip">🛜 Hardware / Chip</option>
-                            <option value="fa-solid fa-server">🖧 Server</option>
-                            <option value="fa-solid fa-wifi">📶 Wi-Fi / Connessione</option>
-                            <option value="fa-solid fa-bug">🐛 Bug / Errore</option>
+function isBookingIntent(cleanQuery) {
+    const words = normalizeFormText(cleanQuery).split(" ");
+    const bookingWords = ["prenota", "prenotare", "prenotazione", "prenotazioni", "appuntamento", "appuntamenti", "colloquio", "colloqui", "ricevimento"];
+    return bookingWords.some(bw => words.includes(bw));
+}
 
-                            <!-- Modulistica e Documenti -->
-                            <option value="fa-solid fa-file-lines">📄 Documento</option>
-                            <option value="fa-solid fa-file-pdf">📑 PDF</option>
-                            <option value="fa-solid fa-clipboard-list">📋 Modulo / Lista</option>
-                            <option value="fa-solid fa-folder-open">📂 Cartella</option>
-                            <option value="fa-solid fa-pen-nib">✒️ Penna / Firma</option>
-                            <option value="fa-solid fa-file-circle-check">✅ Modulo Approvato</option>
-                            <option value="fa-solid fa-file-signature">✍️ Firma digitale</option>
+function isCollaboratoriTarget(cleanQuery) {
+    const q = normalizeFormText(cleanQuery);
+    const targetWords = ["collaboratori", "collaboratore", "collaboratrice", "vicepreside", "vicepresidi", "vice preside", "vice presidi", "donato", "francesco", "frediani", "nella", "vicario", "vicaria"];
+    return targetWords.some(tw => q.includes(tw));
+}
 
-                            <!-- Cultura e Utilità -->
-                            <option value="fa-solid fa-book">📖 Libro / Dizionario</option>
-                            <option value="fa-solid fa-circle-question">❓ Domanda</option>
-                            <option value="fa-solid fa-address-book">📞 Contatti</option>
-                            <option value="fa-solid fa-calendar-days">📅 Calendario</option>
-                            <option value="fa-solid fa-clock">⏰ Orologio</option>
-                            <option value="fa-solid fa-bullhorn">📢 Avviso</option>
-                            <option value="fa-solid fa-map-location-dot">📍 Posizione</option>
-                            <option value="fa-solid fa-book-open">📖 Libro aperto</option>
-                            <option value="fa-solid fa-pen-to-square">📝 Modifica / Scrivi</option>
-                            <option value="fa-solid fa-phone">📞 Telefono</option>
-                            <option value="fa-solid fa-envelope">✉️ Email</option>
+function isM365ActivationIntent(cleanQuery) {
+    const q = normalizeFormText(cleanQuery);
+    const hasActivationVerb = /\b(attivazione|attivazioni|attivare|attiva|attivo|creare|creazione|nuovo|nuove|nuovi|primo accesso|non ho ancora|non possiedo)\b/.test(q);
+    const hasAccountTarget = /\b(credenziali|account|microsoft|microsoft 365|microsoft365|m365|office|office 365|office365|teams|istitutochecchi)\b/.test(q);
+    return hasActivationVerb && hasAccountTarget;
+}
 
-                            <!-- Strumenti, Laboratorio e Varie -->
-                            <option value="fa-solid fa-screwdriver-wrench">🛠️ Strumenti / Manutenzione</option>
-                            <option value="fa-solid fa-flask">🧪 Laboratorio / Chimica</option>
-                            <option value="fa-solid fa-atom">⚛️ Scienza / Atomo</option>
-                            <option value="fa-solid fa-gears">⚙️ Impostazioni / Ingranaggi</option>
-                            <option value="fa-solid fa-toolbox">🧰 Valigetta attrezzi</option>
-                            <option value="fa-solid fa-lightbulb">💡 Idea / Soluzione</option>
-                            <option value="fa-solid fa-star">⭐ Preferito / Importante</option>
-                            <option value="fa-solid fa-heart">❤️ Cuore / Mi piace</option>
-                            <option value="fa-solid fa-circle-info">ℹ️ Informazioni</option>
-                            <option value="fa-solid fa-triangle-exclamation">⚠️ Attenzione / Avviso</option>
-                        </select>
-                    </div>
-                    <div class="form-group full">
-                        <label>Classe Icona CSS (Generata in automatico):</label>
-                        <input type="text" id="btnIconInput" required readonly value="fa-solid fa-building-columns" style="background: #f1f5f9; color: #64748b; cursor: not-allowed;">
-                    </div>
-                    <div class="form-group full">
-                        <label>💬 Risposta del Bot associata al Pulsante:</label>
-                        <textarea id="btnResponseText" required placeholder="Scrivi qui cosa deve rispondere Arturo quando l'utente clicca questo pulsante..."></textarea>
-                    </div>
-                </div>
-                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                    <button type="submit" class="btn btn-success" id="btnSubmitBtn"><i class="fa-solid fa-save"></i> Salva Pulsante e Risposta</button>
-                    <button type="button" class="btn btn-secondary" id="btnCancelBtn" style="display:none;" onclick="resetBtnForm()">Annulla</button>
-                </div>
-            </form>
+function isAffirmativeReply(cleanQuery) {
+    const q = normalizeFormText(cleanQuery);
+    const yesPatterns = [
+        "si", "s", "certo", "esatto", "affermativo", "confermo", "proprio cosi",
+        "sono nuovo", "sono nuova", "sono neo", "neoimmesso", "neo immesso",
+        "neoassunto", "neo assunto", "nuova assunzione", "nuovo docente", "nuovo ata",
+        "non ho ancora", "non ho ancora l account", "non possiedo",
+        "dimenticato", "dimenticata", "ho dimenticato la password", "smarrito", "smarrita",
+        "ripristinare", "ripristino", "recuperare", "recupero", "bloccato", "bloccata", "1"
+    ];
+    return yesPatterns.some(p => q === p || q.startsWith(p + " ") || q.includes(p));
+}
 
-            <hr style="margin: 30px 0; border:0; border-top: 1px solid var(--border);">
+function isNegativeReply(cleanQuery) {
+    const q = normalizeFormText(cleanQuery);
+    const noPatterns = [
+        "no", "n", "negativo", "non sono", "ho gia", "ho gia l account",
+        "ho gia le credenziali", "gia in possesso", "ce l ho gia", "non e questo", "2"
+    ];
+    return noPatterns.some(p => q === p || q.startsWith(p + " ") || q.includes(p));
+}
 
-            <h3 style="margin-bottom: 15px;">Pulsanti Rapidi Attivi</h3>
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Etichetta & Icona</th>
-                            <th>Risposta Collegata</th>
-                            <th>Azioni</th>
-                        </tr>
-                    </thead>
-                    <tbody id="btnTableBody">
-                        <!-- Caricato dinamicamente -->
-                    </tbody>
-                </table>
-            </div>
-        </div>
+function resolveFromContextCandidates(cleanQuery, candidates) {
+    const numMatch = cleanQuery.match(/^(\d+)$/);
+    if (numMatch) {
+        const chosenIdx = parseInt(numMatch[1], 10) - 1;
+        return { item: candidates[chosenIdx] || null, outOfRangeNumber: !candidates[chosenIdx] };
+    }
 
-        <!-- SCHEDA 3: ESPORTA -->
-        <div id="exportTab" class="tab-content export-box">
-            <h2 style="margin-bottom: 10px; color: var(--primary);"><i class="fa-solid fa-file-code"></i> Codice Pronto per `script.js`</h2>
-            <p style="color: #64748b; margin-bottom: 15px;">Usa i pulsanti sottostanti per copiare il codice negli appunti o scaricare direttamente il file aggiornato per GitHub[cite: 2].</p>
-            
-            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
-                <button class="btn btn-success" onclick="copyExportCode()"><i class="fa-solid fa-copy"></i> Copia Negli Appunti</button>
-                <button class="btn btn-download" onclick="downloadScriptFile()"><i class="fa-solid fa-download"></i> Scarica script.js</button>
-            </div>
+    const queryNorm = normalizeFormText(cleanQuery);
+    const tokens = queryNorm.split(" ").filter(w => w.length >= 2);
+    if (tokens.length === 0) return { item: null, outOfRangeNumber: false };
 
-            <textarea id="exportArea" readonly></textarea>
-        </div>
-    </div>
+    const narrowed = candidates.filter(item => {
+        if (item.label) {
+            const pool = normalizeFormText(`${item.label} ${(item.matchWords || []).join(" ")}`);
+            return tokens.some(t => {
+                const rx = new RegExp(`(^|\\s)${t}($|\\s)`);
+                return rx.test(pool);
+            });
+        } else {
+            const pool = normalizeFormText(item.keywords.join(" "));
+            return tokens.some(t => pool.includes(t));
+        }
+    });
 
-    <!-- Collegamento ai file script necessari -->
-    <script src="js/script.js"></script>
-    <script src="js/admin.js"></script>
-</body>
-</html>
+    if (narrowed.length === 1) {
+        return { item: narrowed[0], outOfRangeNumber: false };
+    }
+
+    return { item: null, outOfRangeNumber: false };
+}
+
+function checkAmbiguousConcept(cleanQuery) {
+    const normalizedWords = normalizeFormText(cleanQuery).split(" ");
+    for (let concept of ambiguousConcepts) {
+        const hasTrigger = concept.triggers.some(t => normalizedWords.includes(t));
+        if (!hasTrigger) continue;
+
+        const matchedOption = concept.options.find(opt =>
+            opt.matchWords.some(mw => {
+                const rx = new RegExp(`(^|\\s)${mw}($|\\s)`);
+                return rx.test(normalizeFormText(cleanQuery));
+            })
+        );
+
+        if (matchedOption) {
+            const targetFaq = appConfig.faqs.find(f => f.id === matchedOption.faqId);
+            if (targetFaq) {
+                return { resolvedText: getFaqResponse(targetFaq) };
+            } else {
+                return {
+                    resolvedText: `🤖 Non ho ancora informazioni su: <strong>${matchedOption.label}</strong>. Prova a riformulare la domanda.`
+                };
+            }
+        }
+
+        return { concept };
+    }
+    return null;
+}
+
+function findNonFormFaqMatches(cleanQuery) {
+    const nonFormFaqs = appConfig.faqs.filter(f => !f.id.startsWith("FORM_") && f.type !== "form" && f.id !== "MICROSOFT365");
+    let exactMatches = [];
+    let partialMatches = [];
+
+    const stopWords = new Set(["chi", "che", "cosa", "come", "dove", "quando", "quale", "quali", "quanti", "quante", "sono", "sei", "del", "della", "dello", "dei", "degli", "delle", "per", "con", "tra", "fra", "uno", "una", "gli", "loro", "mio", "mia", "tuo", "tua", "suo", "sua", "chiama", "chiamano", "chiami", "cerca", "cerco", "sapere", "vorrei", "puoi", "dirmi", "dimmi", "informazioni", "info", "sulla", "sullo", "sul", "sui", "sugli", "sulle", "al", "allo", "alla", "ai", "agli", "alle", "nel", "nella", "nello", "nei", "negli", "nelle", "istituto", "scuola", "checchi"]);
+
+    const queryTokens = normalizeFormText(cleanQuery)
+        .split(" ")
+        .filter(w => w.length > 2 && !stopWords.has(w));
+
+    for (let faq of nonFormFaqs) {
+        let matchedExact = false;
+
+        for (let kw of faq.keywords) {
+            const kwClean = normalizeBasic(kw);
+            if (!kwClean) continue;
+
+            const escapedKw = kwClean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const wordBoundaryRegex = new RegExp(`(^|\\s|')${escapedKw}($|\\s|[.,!?'])`);
+
+            if (cleanQuery === kwClean || wordBoundaryRegex.test(cleanQuery)) {
+                matchedExact = true;
+                break;
+            }
+        }
+
+        if (matchedExact) {
+            exactMatches.push(faq);
+            continue;
+        }
+
+        if (queryTokens.length > 0) {
+            const faqPool = normalizeFormText(faq.keywords.join(" "));
+            const matchingTokens = queryTokens.filter(t => {
+                const tokenRegex = new RegExp(`(^|\\s)${t}($|\\s)`);
+                return tokenRegex.test(faqPool);
+            });
+
+            if (matchingTokens.length >= 2 || (queryTokens.length === 1 && matchingTokens.length === 1 && queryTokens[0].length >= 6)) {
+                partialMatches.push(faq);
+            }
+        }
+    }
+
+    return { exactMatches, partialMatches };
+}
+
+function buildClarificationPrompt(candidates) {
+    let msg = `🤔 Aiutami a capire meglio cosa stai cercando. Ti riferisci a una di queste opzioni?<br><br>`;
+    candidates.forEach((item, idx) => {
+        const label = item.label ? item.label : getFaqShortLabel(item);
+        msg += `<strong>${idx + 1}.</strong> ${label}<br>`;
+    });
+    msg += `<br>Scrivimi il numero oppure riformula la domanda.`;
+    return msg;
+}
+
+// =========================================================================
+
+async function processUserQuery(query) {
+    let cleanQuery = normalizeBasic(query);
+    if (cleanQuery === "") return;
+
+    const paroleChiusura = ["niente", "nulla", "grazie", "no grazie", "no va bene cosi", "va bene cosi", "ok", "addio"];
+    if (paroleChiusura.includes(cleanQuery)) {
+        clearConversationMemory();
+        rispondiBot("👋 Spero di esserti stato utile. Quando vuoi sono qui per aiutarti!");
+        return;
+    }
+
+    if (shouldResetContextForQuery(cleanQuery)) {
+        clearConversationMemory();
+    }
+
+    // =====================================================================
+    // CONTROLLO PRIORITARIO PRIVACY SU CONTATTI PERSONALI (ALUNNI & PERSONALE)
+    // =====================================================================
+    const privacyWarning = checkPrivacyContactRequest(cleanQuery);
+    if (privacyWarning) {
+        rispondiBot(privacyWarning);
+        return;
+    }
+
+    // =====================================================================
+    // FLUSSO GUIDATO ATTIVAZIONE / RIPRISTINO CREDENZIALI MICROSOFT 365
+    // =====================================================================
+    if (m365ActivationFlowState === "awaiting_new_hire") {
+        if (isAffirmativeReply(cleanQuery)) {
+            m365ActivationFlowState = null;
+            const activationFaq = appConfig.faqs.find(f => f.id === "FORM_ATTIVAZIONE_M365");
+            if (activationFaq) {
+                rispondiBot(getFaqResponse(activationFaq));
+            }
+            return;
+        }
+        if (isNegativeReply(cleanQuery)) {
+            m365ActivationFlowState = "awaiting_reset_confirm";
+            rispondiBot(
+                "🔐 Ho capito! Il modulo di attivazione è riservato solo al personale neo-assunto che non possiede ancora un account <strong>@istitutochecchi.edu.it</strong>.<br><br>" +
+                "Visto che possiedi già le credenziali, hai bisogno di <strong>ripristinarle</strong> (password dimenticata, cambio numero o account bloccato)?<br><br>" +
+                "• Scrivi <strong>1</strong> oppure <strong>Sì</strong><br>" +
+                "• Scrivi <strong>2</strong> oppure <strong>No</strong>"
+            );
+            return;
+        }
+        m365ActivationFlowState = null;
+        rispondiNonConosco();
+        return;
+    } else if (m365ActivationFlowState === "awaiting_reset_confirm") {
+        if (isAffirmativeReply(cleanQuery)) {
+            m365ActivationFlowState = null;
+            const resetFaq = appConfig.faqs.find(f => f.id === "FORM_CREDENZIALI_M365");
+            if (resetFaq) {
+                rispondiBot(getFaqResponse(resetFaq));
+            }
+            return;
+        }
+        if (isNegativeReply(cleanQuery)) {
+            m365ActivationFlowState = null;
+            rispondiNonConosco();
+            return;
+        }
+        m365ActivationFlowState = null;
+        rispondiNonConosco();
+        return;
+    }
+
+    if (isM365ActivationIntent(cleanQuery)) {
+        activeTopicContext = null;
+        waitingForFormSelection = false;
+        m365ActivationFlowState = "awaiting_new_hire";
+        rispondiBot(
+            "🆕 Sei personale <strong>docente o ATA di nuova assunzione</strong> e <strong>non possiedi ancora</strong> un account <strong>@istitutochecchi.edu.it</strong>?<br><br>" +
+            "• Scrivi <strong>1</strong> oppure <strong>Sì</strong><br>" +
+            "• Scrivi <strong>2</strong> oppure <strong>No</strong>"
+        );
+        return;
+    }
+
+    // =====================================================================
+    // CONTINUITÀ DEL FILO LOGICO PER PRENOTAZIONE COLLABORATORI / VICEPRESIDI
+    // =====================================================================
+    const bookingFaq = appConfig.faqs.find(f => f.id === "FORM_PRENOTAZIONE_COLLABORATORI");
+    const lastWasCollaboratori = lastMatchedFaq && ["COLLABORATORI_DIRIGENTE", "VICEPRESIDE_M", "VICEPRESIDE_F"].includes(lastMatchedFaq.id);
+
+    if (bookingFaq && isBookingIntent(cleanQuery) && isCollaboratoriTarget(cleanQuery)) {
+        activeTopicContext = null;
+        rispondiBot(getFaqResponse(bookingFaq));
+        return;
+    }
+
+    if (bookingFaq && isBookingIntent(cleanQuery) && lastWasCollaboratori) {
+        activeTopicContext = null;
+        rispondiBot(getFaqResponse(bookingFaq));
+        return;
+    }
+
+    // =====================================================================
+    // CONTINUITÀ COERENTE SOLO CON AGGANCIO ESPLICITO
+    // =====================================================================
+    const rispostaFiloLogico = gestisciFiloLogicoCoerente(cleanQuery);
+    if (rispostaFiloLogico) {
+        rispondiBot(rispostaFiloLogico);
+        return;
+    }
+
+    // =====================================================================
+    // MEMORIA CONTESTUALE ("ancora", "un'altra", "un altro", "di nuovo")
+    // =====================================================================
+    const comandiAncora = ["ancora", "un'altra", "un altra", "un altro", "altra", "altro", "di nuovo", "raccontane un'altra", "dimmene un'altra", "dimmene un altro"];
+    if (comandiAncora.includes(cleanQuery)) {
+        if (lastMatchedFaq && lastMatchedFaq.responses && lastMatchedFaq.responses.length > 1) {
+            rispondiBot(getFaqResponse(lastMatchedFaq));
+            return;
+        } else if (lastMatchedFaq) {
+            rispondiNonConosco("Per questo argomento ti ho già detto tutto ciò che so.");
+            return;
+        }
+    }
+
+    // =====================================================================
+    // 0. GESTIONE SCELTA SU DISAMBIGUAZIONE IN CORSO
+    // =====================================================================
+    if (activeTopicContext && activeTopicContext.candidates && activeTopicContext.candidates.length > 0) {
+        const negazioni = ["no", "nessuno", "nessuna", "tutt altro", "non e questo", "non e quello", "nessuna di queste"];
+        if (negazioni.some(neg => cleanQuery === neg || cleanQuery.startsWith(neg + " "))) {
+            activeTopicContext = null;
+            rispondiNonConosco();
+            return;
+        }
+
+        const { item: selectedItem, outOfRangeNumber } = resolveFromContextCandidates(cleanQuery, activeTopicContext.candidates);
+
+        if (outOfRangeNumber) {
+            rispondiBot(`🔢 Scegli un numero compreso tra <strong>1</strong> e <strong>${activeTopicContext.candidates.length}</strong>, oppure riformula la domanda.`);
+            return;
+        }
+
+        if (selectedItem) {
+            activeTopicContext.awaitingChoice = false;
+
+            if (selectedItem.faqId) {
+                const foundFaq = appConfig.faqs.find(f => f.id === selectedItem.faqId);
+                if (foundFaq) {
+                    rispondiBot(getFaqResponse(foundFaq));
+                } else {
+                    rispondiNonConosco();
+                }
+                return;
+            } else if (selectedItem.responses) {
+                rispondiBot(getFaqResponse(selectedItem));
+                return;
+            }
+        }
+
+        activeTopicContext = null;
+        rispondiNonConosco();
+        return;
+    }
+
+    // =====================================================================
+    // 1. GESTIONE RISPOSTA DOPO ELENCO COMPLETO DEI FORM
+    // =====================================================================
+    if (waitingForFormSelection) {
+        waitingForFormSelection = false;
+        const termWithoutPrefix = cleanQuery.replace(/^(form|modulo|moduli)\s+/, "").trim();
+        const matches = searchMatchingForms(termWithoutPrefix);
+
+        if (matches.length === 1) {
+            setConversationContextFromFaq(matches[0]);
+            rispondiBot(matches[0].responses[0]);
+            return;
+        } else if (matches.length > 1) {
+            let sceltaMultiplaHtml = `🔍 Ho trovato <strong>più moduli</strong> compatibili. Scegli quello giusto:<br><br>`;
+            matches.forEach((f) => {
+                const titoloRisposta = extractFormTitle(f);
+                const urlForm = extractFormUrl(f);
+                sceltaMultiplaHtml += `👉 <a href='${urlForm}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin: 6px 0; text-decoration: none; font-weight: bold;'>${titoloRisposta}</a><br>`;
+            });
+            rispondiBot(sceltaMultiplaHtml);
+            return;
+        }
+    }
+
+    // =====================================================================
+    // 2. RICERCA DIRETTA NEI MODULI DI ARTURO (PRIMA DI TUTTO!)
+    // =====================================================================
+    const richiesteGenericheModuli = [
+        "moduli", "i moduli", "modulistica", "la modulistica",
+        "lista moduli", "elenco moduli", "tutti i moduli", "documenti", "documento"
+    ];
+    if (richiesteGenericheModuli.includes(cleanQuery)) {
+        rispondiBot(renderAllSchoolDocuments());
+        return;
+    }
+
+    const comandiListaForm = [
+        "form", "i form", "tutti i form", "lista form", "elenco form",
+        "lista dei form", "elenco dei form", "quali form ci sono", "mostra form",
+        "moduli digitali", "i moduli digitali"
+    ];
+    if (comandiListaForm.includes(cleanQuery)) {
+        waitingForFormSelection = true;
+        rispondiBot(renderAllClickableForms());
+        return;
+    }
+
+    const matchedDocs = searchSchoolDocumentsIndex(cleanQuery);
+    if (matchedDocs.length > 0) {
+        const termineDoc = estraiTerminiDocumento(cleanQuery);
+        rispondiBot(formatSchoolDocumentsHtml(matchedDocs, termineDoc));
+        return;
+    }
+
+    if (/^form\s+/.test(cleanQuery)) {
+        const argomentoForm = cleanQuery.replace(/^form\s+/, "").trim();
+        const matches = searchMatchingForms(argomentoForm);
+
+        if (matches.length === 1) {
+            setConversationContextFromFaq(matches[0]);
+            rispondiBot(matches[0].responses[0]);
+            return;
+        } else if (matches.length > 1) {
+            let sceltaMultiplaHtml = `🔍 Ho trovato <strong>più moduli</strong> compatibili. Scegli quale aprire:<br><br>`;
+            matches.forEach((f) => {
+                const titoloRisposta = extractFormTitle(f);
+                const urlForm = extractFormUrl(f);
+                sceltaMultiplaHtml += `👉 <a href='${urlForm}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin: 6px 0; text-decoration: none; font-weight: bold;'>${titoloRisposta}</a><br>`;
+            });
+            rispondiBot(sceltaMultiplaHtml);
+            return;
+        }
+    }
+
+    // =====================================================================
+    // 3. OROLOGIO, METEO, CONVERSIONI (VALUTE & UNITÀ), DIZIONARIO E CALCOLI
+    // =====================================================================
+    if (cleanQuery.includes("che ora e") || cleanQuery === "ora" || cleanQuery.includes("orario attuale")) {
+        const now = new Date();
+        rispondiBot(`⏰ Sono le ore **${now.toLocaleTimeString('it-IT')}** di ${now.toLocaleDateString('it-IT', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}.`);
+        return;
+    }
+
+    if (/\b(meteo|che tempo fa|previsioni|temperatura)\b/.test(cleanQuery)) {
+        const rispostaMeteo = await gestisciRichiestaMeteo(cleanQuery);
+        if (rispostaMeteo) {
+            rispondiBot(rispostaMeteo);
+            return;
+        }
+    }
+
+    const rispostaUnita = gestisciConversioneUnita(cleanQuery);
+    if (rispostaUnita) {
+        rispondiBot(rispostaUnita);
+        return;
+    }
+
+    const rispostaValuta = await gestisciConversioneValuta(cleanQuery);
+    if (rispostaValuta) {
+        rispondiBot(rispostaValuta);
+        return;
+    }
+
+    if (/^(converti|trasforma)\b/.test(cleanQuery)) {
+        rispondiNonConosco("Per le conversioni scrivimi ad esempio: <em>\"converti 10 gradi celsius in fahrenheit\"</em>, <em>\"converti 50 euro in dollari\"</em> oppure <em>\"converti 5 km in metri\"</em>.");
+        return;
+    }
+
+    let cercaSignificato = cleanQuery.includes("significa") || cleanQuery.includes("significhi") || cleanQuery.includes("cos e") || cleanQuery.includes("cose") || cleanQuery.includes("definizione") || cleanQuery.includes("significato");
+    if (cercaSignificato) {
+        let trovatoDizionario = false;
+        for (const [term, def] of Object.entries(appConfig.dictionary)) {
+            const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const termRegex = new RegExp(`(^|\\s)${escapedTerm}($|\\s|[.,!?'])`);
+            if (termRegex.test(cleanQuery)) {
+                rispondiBot(def);
+                trovatoDizionario = true;
+                break;
+            }
+        }
+        if (!trovatoDizionario) {
+            const lemmaRichiesto = estraiTermineDaDomanda(cleanQuery);
+            const defEsterna = await cercaDefinizioneWikizionario(lemmaRichiesto);
+            if (defEsterna) {
+                rispondiBot(defEsterna);
+            } else {
+                rispondiNonConosco();
+            }
+        }
+        return;
+    }
+
+    // ==================== CALCOLI MATEMATICI ====================
+    if (cleanQuery.includes("radice quadrata") || cleanQuery.includes("radice")) {
+        let num = parseFloat(cleanQuery.replace(",", ".").replace(/[^0-9.]/g, ""));
+        if (!isNaN(num)) {
+            let risultato = Math.sqrt(num);
+            rispondiBot(`📐 La radice quadrata di **${num}** è **${risultato.toFixed(2)}**!`);
+            return;
+        }
+    }
+
+    let exprCandidate = cleanQuery
+        .replace(/^(quanto\s+(fa|fanno|vale|valgono|e|sono)|calcola|risolvi|fai|quanto\s+fa\s+il\s+calcolo\s+di)\s+/i, "")
+        .replace(/\bper\b/gi, "*")
+        .replace(/\bdiviso\b/gi, "/")
+        .replace(/\b(piu|più)\b/gi, "+")
+        .replace(/\bmeno\b/gi, "-")
+        .replace(/(\d)\s*x\s*(\d)/gi, "$1 * $2")
+        .replace(/(\d)\s*:\s*(\d)/g, "$1 / $2")
+        .replace(/(\d),(\d)/g, "$1.$2")
+        .trim();
+
+    let mathRegex = /^[\d\s\+\-\*\/\(\)\.]+$/;
+    const hasMathOperator = /[\+\-\*\/\(\)]/.test(exprCandidate);
+    if (hasMathOperator && mathRegex.test(exprCandidate) && /\d/.test(exprCandidate)) {
+        try {
+            let calcoloRisultato = Function('"use strict";return (' + exprCandidate + ')')();
+            if (!isNaN(calcoloRisultato) && isFinite(calcoloRisultato)) {
+                rispondiBot(`🧮 Il risultato di **${exprCandidate}** è **${calcoloRisultato}**!`);
+                return;
+            }
+        } catch (e) {
+            // Prosegue con la normale ricerca
+        }
+    }
+    // ======================================================================
+
+    const parole = cleanQuery.split(" ");
+    if (parole.length === 1 && appConfig.dictionary[cleanQuery]) {
+        rispondiBot(appConfig.dictionary[cleanQuery]);
+        return;
+    }
+
+    // =====================================================================
+    // 4. TITOLO FORM SCRITTO SENZA ANTEPORRE LA PAROLA "FORM"
+    // =====================================================================
+    const matchedFormWithoutPrefix = findFormTitleWithoutPrefix(cleanQuery);
+    if (matchedFormWithoutPrefix) {
+        rispondiBot(
+            `📋 Per questo modulo digitale anteponi la parola <strong>form</strong>: ad esempio <em>form ${matchedFormWithoutPrefix}</em>.`
+        );
+        return;
+    }
+
+    // =====================================================================
+    // 5. RICERCA FAQ NON-FORM
+    // =====================================================================
+    const { exactMatches, partialMatches } = findNonFormFaqMatches(cleanQuery);
+
+    if (exactMatches.length === 1) {
+        rispondiBot(getFaqResponse(exactMatches[0]));
+        return;
+    }
+
+    if (exactMatches.length > 1) {
+        activeTopicContext = {
+            candidates: exactMatches,
+            awaitingChoice: true,
+            topicLabel: cleanQuery
+        };
+        rispondiBot(buildClarificationPrompt(exactMatches));
+        return;
+    }
+
+    const conceptCheck = checkAmbiguousConcept(cleanQuery);
+    if (conceptCheck) {
+        if (conceptCheck.resolvedText) {
+            rispondiBot(conceptCheck.resolvedText);
+            return;
+        }
+        if (conceptCheck.concept) {
+            activeTopicContext = {
+                candidates: conceptCheck.concept.options,
+                awaitingChoice: true,
+                topicLabel: cleanQuery
+            };
+            let promptHtml = `${conceptCheck.concept.question}:<br><br>`;
+            conceptCheck.concept.options.forEach((opt, idx) => {
+                promptHtml += `<strong>${idx + 1}.</strong> ${opt.label}<br>`;
+            });
+            promptHtml += `<br>Scrivimi il numero oppure riformula la domanda.`;
+            rispondiBot(promptHtml);
+            return;
+        }
+    }
+
+    if (partialMatches.length > 1) {
+        activeTopicContext = {
+            candidates: partialMatches.slice(0, 4),
+            awaitingChoice: true,
+            topicLabel: cleanQuery
+        };
+        rispondiBot(buildClarificationPrompt(partialMatches.slice(0, 4)));
+        return;
+    }
+
+    if (/^\d+$/.test(cleanQuery)) {
+        rispondiNonConosco(`Hai digitato il numero <strong>${query}</strong>, ma non ci sono scelte attive in questo momento.`);
+        return;
+    }
+
+    if (parole.length === 1) {
+        const defSingolaEsterna = await cercaDefinizioneWikizionario(cleanQuery);
+        if (defSingolaEsterna) {
+            rispondiBot(defSingolaEsterna);
+            return;
+        }
+    }
+
+    // Risposta predefinita quando Arturo non ha la risposta
+    rispondiNonConosco();
+}
+
+function rispondiBot(testo) {
+    let testoFormattato = formatLinksInText(testo);
+    appendMessage(testoFormattato, "bot");
+}
+
+function quickAction(id) {
+    clearConversationMemory();
+    if (id === "MICROSOFT365") {
+        waitingForFormSelection = true;
+        rispondiBot(renderAllClickableForms());
+        return;
+    }
+    let found = appConfig.faqs.find(f => f.id === id);
+    if (found) { rispondiBot(getFaqResponse(found)); }
+}
+
+function appendMessage(text, sender) {
+    const chatBox = document.getElementById("chat-messages");
+    if (!chatBox) return;
+    const messageDiv = document.createElement("div");
+    const isBot = (sender === "bot");
+    messageDiv.classList.add("message", isBot ? "bot-message" : "user-message");
+    const avatarDiv = document.createElement("div");
+    avatarDiv.classList.add("message-avatar");
+    avatarDiv.innerHTML = `<i class="${isBot ? "fa-solid fa-robot" : "fa-solid fa-user"}"></i>`;
+    const bubble = document.createElement("div");
+    bubble.classList.add("message-content");
+    bubble.innerHTML = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, "<br>");
+    if (isBot) {
+        messageDiv.appendChild(avatarDiv);
+        messageDiv.appendChild(bubble);
+    } else {
+        messageDiv.appendChild(bubble);
+        messageDiv.appendChild(avatarDiv);
+    }
+    chatBox.appendChild(messageDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function resetChat() {
+    const chatBox = document.getElementById("chat-messages");
+    if (!chatBox) return;
+    clearConversationMemory();
+    lastMatchedFaq = null;
+    lastResponseIndex = -1;
+    usedRandomIndices = {};
+    chatBox.innerHTML = `<div class="message bot-message"><div class="message-avatar"><i class="fa-solid fa-robot"></i></div><div class="message-content">👋 Ciao! Sono <strong>Arturo</strong>, il tuo assistente virtuale.<br><br>Conversazione riavviata! Come posso aiutarti oggi?</div></div>`;
+}
+
+function startClock() {
+    const clockEl = document.getElementById("live-clock");
+    if (!clockEl) return;
+    function updateDateTime() {
+        const now = new Date();
+        const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+        const dataFormattata = now.toLocaleDateString('it-IT', options);
+        const oraFormattata = now.toLocaleTimeString('it-IT');
+        if (clockEl) { clockEl.innerHTML = `<i class="fa-regular fa-clock"></i> ${dataFormattata} - ${oraFormattata}`; }
+    }
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+}
