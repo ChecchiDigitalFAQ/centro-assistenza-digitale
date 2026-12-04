@@ -1,5 +1,6 @@
 /**
- * Database FAQ, Pulsanti Rapidi, Dizionario, Documenti e Organigramma
+ * Database FAQ, Pulsanti Rapidi, Dizionario, Documenti, Organigramma,
+ * Ruoli/Commissioni e Responsabili di Laboratorio.
  * Assistente Virtuale Arturo | IIS "Arturo Checchi"
  */
 let appConfig = {
@@ -42,7 +43,7 @@ let appConfig = {
     "cloud": "📖 **Cloud:** Modello di erogazione di servizi informatici tramite Internet da server remoti.",
     "cpu": "📖 **CPU:** Central Processing Unit. Unità centrale di elaborazione, il 'cervello' del computer.",
     "database": "📖 **Database:** Banca dati strutturata e organizzata di dati digitali consultabile.",
-    "dizionario": "📖 **Dizionario:** Opera che raccoglie e spiega le parole di una lingua.",
+    "dizionario": "📖 **Dizionario:** Opera che raccoglie e spiega le parole di un lingua.",
     "dna": "📖 **DNA:** Acido desossiribonucleico. Macromolecola che contiene le informazioni genetiche.",
     "hardware": "📖 **Hardware:** La parte fisica, tangibile e meccanica di un computer.",
     "internet": "📖 **Internet:** Rete globale di telecomunicazioni che connette computer in tutto il mondo.",
@@ -389,7 +390,7 @@ let appConfig = {
         "chi e arturo"
       ],
       "responses": [
-        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Cerco di rispondere alle domande relative all'istituto e anche a richieste di carattere generale.<br><br>Prova ad esempio a chiedermi informazioni su <strong>organigramma e coordinatori, moduli e documenti scolastici, assemblea di classe, sportello didattico, passaggio di indirizzo o trasferimento, piani di lavoro, MLOL Scuola</strong>, oppure su storia, numeri e contatti della scuola!"
+        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Cerco di rispondere alle domande relative all'istituto e anche a richieste di carattere generale.<br><br>Prova ad esempio a chiedermi informazioni su <strong>organigramma, funzioni strumentali, referenti e commissioni, responsabili di plesso o laboratorio, moduli e documenti scolastici, assemblea di classe, sportello didattico, MLOL Scuola</strong>, oppure su storia, numeri e contatti della scuola!"
       ]
     },
     {
@@ -532,7 +533,6 @@ let appConfig = {
       "id": "ORIENTAMENTO_OPENDAY",
       "type": "scuola",
       "keywords": [
-        "orientamento",
         "open day",
         "openday",
         "open days",
@@ -1093,7 +1093,7 @@ const schoolOrganizationDocs = [
   {
     "id": "COORDINATORI_CLASSE_ED_CIVICA_26_27",
     "title": "Coordinatori di Classe ed Educazione Civica a.s. 2026-2027",
-    "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/7169/coordinatori-di-classe-ed-civica-a-s-2026-2027.pdf"
+    "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/7169/coordinatori-di-classe-ed-civica-a-s-2026-27.pdf"
   },
   {
     "id": "TUTOR_FSL_26_27",
@@ -1115,6 +1115,272 @@ const schoolOrganizationDocs = [
     "title": "Curriculum Vitae — Dirigente Scolastica Prof.ssa Genny Pellitteri",
     "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/3336/cv-pellitteri-genny.pdf"
   }
+];
+
+const schoolRolesData = [
+  {
+    id: "FS_INCLUSIONE",
+    category: "Funzioni Strumentali",
+    role: "FS Inclusione (Referenti H)",
+    people: ["Testa", "Cillerai"],
+    html: "🧩 <strong>Funzione Strumentale Inclusione (Referenti H):</strong><br>• <strong>Testa – Cillerai</strong>",
+    triggers: ["fs inclusione", "referente h", "referenti h", "funzione strumentale inclusione", "chi si occupa di inclusione", "chi si occupa dell inclusione", "referente inclusione"]
+  },
+  {
+    id: "FS_PTOF",
+    category: "Funzioni Strumentali",
+    role: "FS PTOF",
+    people: ["Freschi", "Tamberi"],
+    html: "📘 <strong>Funzione Strumentale PTOF:</strong><br>• <strong>Freschi – Tamberi</strong>",
+    triggers: ["ptof", "fs ptof", "funzione strumentale ptof", "chi si occupa del ptof", "chi si occupa dei ptof", "referente ptof", "referenti ptof"]
+  },
+  {
+    id: "FS_ORIENTAMENTO_ENTRATA",
+    category: "Funzioni Strumentali",
+    role: "FS Orientamento in entrata",
+    people: ["Tafi"],
+    html: "🧭 <strong>Funzione Strumentale Orientamento in entrata:</strong><br>• <strong>Tafi</strong>",
+    triggers: ["fs orientamento", "funzione strumentale orientamento", "referente orientamento", "chi si occupa di orientamento", "chi si occupa dell orientamento"]
+  },
+  {
+    id: "FS_FLS",
+    category: "Funzioni Strumentali",
+    role: "FS FLS",
+    people: ["Gennai", "Palmieri"],
+    html: "💼 <strong>Funzione Strumentale FLS:</strong><br>• <strong>Gennai – Palmieri</strong>",
+    triggers: ["fs fls", "funzione strumentale fls", "referente fls", "referenti fls"]
+  },
+  {
+    id: "PLESSO_GRAMSCI",
+    category: "Responsabili di Plesso",
+    role: "Responsabile di Plesso – Sede Viale Gramsci",
+    people: ["Lalli"],
+    html: "🏫 <strong>Responsabile di Plesso – Sede Viale Gramsci:</strong><br>• <strong>Lalli</strong>",
+    triggers: ["responsabile plesso viale gramsci", "responsabile di plesso viale gramsci", "responsabile plesso gramsci", "responsabile di plesso gramsci", "referente plesso gramsci", "referente viale gramsci"]
+  },
+  {
+    id: "PLESSO_CHECCHI",
+    category: "Responsabili di Plesso",
+    role: "Responsabili di Plesso – Sede Via Padre Checchi",
+    people: ["Frediani", "Frati", "Canu"],
+    html: "🏫 <strong>Responsabili di Plesso – Sede Via Padre Checchi:</strong><br>• <strong>Frediani – Frati – Canu</strong>",
+    triggers: ["responsabile plesso via padre checchi", "responsabile di plesso via padre checchi", "responsabile plesso liceo", "responsabile di plesso liceo", "responsabile plesso checchi", "responsabili plesso checchi", "referente plesso liceo", "referente via padre checchi"]
+  },
+  {
+    id: "PLESSO_VENETO",
+    category: "Responsabili di Plesso",
+    role: "Responsabili di Plesso – Sede Piazza Vittorio Veneto",
+    people: ["Galleni", "Palmieri"],
+    html: "🏫 <strong>Responsabili di Plesso – Sede Piazza Vittorio Veneto:</strong><br>• <strong>Galleni – Palmieri</strong>",
+    triggers: ["responsabile plesso piazza vittorio veneto", "responsabile di plesso piazza vittorio veneto", "responsabile plesso vittorio veneto", "responsabile plesso moda", "responsabile di plesso moda", "referente plesso moda", "referente piazza vittorio veneto"]
+  },
+  {
+    id: "TEAM_DIGITALE",
+    category: "Team Digitale",
+    role: "Team Digitale e Animatore Digitale",
+    people: ["Donato", "Frediani", "Bolzan", "Turini", "Vorraro", "Ziino"],
+    html: "💻 <strong>Team Digitale:</strong><br>• <strong>Animatore Digitale:</strong> Donato<br>• <strong>Team Docenti:</strong> Frediani – Bolzan – Turini<br>• <strong>Personale ATA:</strong> Vorraro, Ziino",
+    triggers: ["team digitale", "animatore digitale", "chi e l animatore digitale", "chi fa parte del team digitale"]
+  },
+  {
+    id: "TEAM_BULLISMO",
+    category: "Team e Commissioni",
+    role: "Team Bullismo e Cyberbullismo",
+    people: ["Stinco", "Menale", "Frisone", "Cimmelli", "Palmieri", "Federigi"],
+    html: "🛡️ <strong>Team Bullismo e Cyberbullismo:</strong><br>• <strong>Referente:</strong> Stinco<br>• <strong>Team:</strong> Menale, Frisone, Cimmelli, Palmieri, Federigi",
+    triggers: ["bullismo", "cyberbullismo", "team bullismo", "team cyberbullismo", "referente bullismo", "referente cyberbullismo"]
+  },
+  {
+    id: "TEAM_MOBILITA",
+    category: "Team e Commissioni",
+    role: "Team Mobilità Internazionale",
+    people: ["Fruci", "Frediani", "Arosio", "Orlando", "Montanelli", "Paoletti"],
+    html: "✈️ <strong>Team Mobilità Internazionale:</strong><br>• <strong>Referente:</strong> Fruci<br>• <strong>Team:</strong> Frediani – Arosio – Orlando – Montanelli – Paoletti",
+    triggers: ["mobilita internazionale", "team mobilita", "referente mobilita", "erasmus"]
+  },
+  {
+    id: "COMM_ACCOGLIENZA",
+    category: "Team e Commissioni",
+    role: "Commissione Accoglienza",
+    people: ["Cerbioni", "Tosi", "Di Modica"],
+    html: "🤝 <strong>Accoglienza:</strong><br>• <strong>Referente:</strong> Cerbioni<br>• <strong>Commissione:</strong> Tosi – Di Modica",
+    triggers: ["accoglienza", "referente accoglienza", "commissione accoglienza"]
+  },
+  {
+    id: "COMM_INVALSI",
+    category: "Team e Commissioni",
+    role: "Referente e Commissione Invalsi",
+    people: ["Frediani", "Tosi", "Mazzocchi"],
+    html: "📊 <strong>Invalsi:</strong><br>• <strong>Referente:</strong> Frediani<br>• <strong>Commissione:</strong> Tosi, Mazzocchi",
+    triggers: ["invalsi", "referente invalsi", "commissione invalsi", "prove invalsi"]
+  },
+  {
+    id: "COMM_SALUTE",
+    category: "Team e Commissioni",
+    role: "Educazione alla Salute / Benessere a scuola",
+    people: ["Catalano", "Canneri", "Tognarelli", "Panchetti"],
+    html: "🩺 <strong>Educazione alla Salute / Benessere a scuola:</strong><br>• <strong>Referente:</strong> Catalano<br>• <strong>Commissione:</strong> Canneri – Tognarelli – Panchetti",
+    triggers: ["ed salute", "educazione alla salute", "educazione salute", "benessere a scuola", "benessere", "referente salute", "referente benessere", "commissione salute"]
+  },
+  {
+    id: "NIV",
+    category: "Nuclei e Valutazione",
+    role: "NIV (Nucleo Interno di Valutazione)",
+    people: ["DS (Genny Pellitteri)", "Frediani", "Bolzan", "Donato"],
+    html: "📋 <strong>NIV (Nucleo Interno di Valutazione):</strong><br>• <strong>DS, Frediani, Bolzan, Donato</strong>",
+    triggers: ["niv", "nucleo interno valutazione", "nucleo interno di valutazione", "nucleo valutazione"]
+  },
+  {
+    id: "REF_STRANIERI",
+    category: "Referenti",
+    role: "Referente Alunni Stranieri",
+    people: ["Nazzi"],
+    html: "🌍 <strong>Referente Alunni Stranieri:</strong><br>• <strong>Nazzi</strong>",
+    triggers: ["alunni stranieri", "studenti stranieri", "referente alunni stranieri", "referente stranieri"]
+  },
+  {
+    id: "REF_DSA_BES",
+    category: "Referenti",
+    role: "Referente DSA / BES",
+    people: ["Canu"],
+    html: "📘 <strong>Referente DSA / BES:</strong><br>• <strong>Canu</strong>",
+    triggers: ["referente dsa", "referente bes", "referente dsa bes", "dsa", "chi si occupa di dsa", "chi si occupa di bes"]
+  },
+  {
+    id: "REF_STUDENTE_ATLETA",
+    category: "Referenti",
+    role: "Referente Studente-Atleta",
+    people: ["Angelini"],
+    html: "🏅 <strong>Referente Studente-Atleta:</strong><br>• <strong>Angelini</strong>",
+    triggers: ["studente atleta", "studenti atleti", "referente studente atleta", "ref studente atleta"]
+  },
+  {
+    id: "REF_ED_CIVICA",
+    category: "Referenti",
+    role: "Referenti Educazione Civica",
+    people: ["Donati", "Orsini"],
+    html: "⚖️ <strong>Referenti Educazione Civica:</strong><br>• <strong>Donati – Orsini</strong>",
+    triggers: ["referente educazione civica", "referenti educazione civica", "referente ed civica", "referenti ed civica", "chi si occupa di educazione civica"]
+  },
+  {
+    id: "REF_SCIENZE_MOTORIE",
+    category: "Referenti",
+    role: "Referente Scienze Motorie",
+    people: ["Lotti"],
+    html: "🏃 <strong>Referente Scienze Motorie:</strong><br>• <strong>Lotti</strong>",
+    triggers: ["scienze motorie", "referente scienze motorie", "ref scienze motorie"]
+  },
+  {
+    id: "REF_FORMAZIONE_ADSS",
+    category: "Referenti",
+    role: "Referenti Formazione ADSS",
+    people: ["Rai", "Testa"],
+    html: "🎓 <strong>Referenti Formazione ADSS:</strong><br>• <strong>Rai – Testa</strong>",
+    triggers: ["formazione adss", "referente formazione adss", "referenti formazione adss"]
+  },
+  {
+    id: "REF_FORMAZIONE",
+    category: "Referenti",
+    role: "Referente Formazione",
+    people: ["Frati"],
+    html: "🎓 <strong>Referente Formazione:</strong><br>• <strong>Frati</strong>",
+    triggers: ["referente formazione", "referente della formazione"]
+  },
+  {
+    id: "COMM_ELETTORALE",
+    category: "Commissioni",
+    role: "Commissione Elettorale",
+    people: ["Galleni", "Senese", "Carli", "Freschi"],
+    html: "🗳️ <strong>Commissione Elettorale:</strong><br>• <strong>Galleni – Senese – Carli – Freschi</strong>",
+    triggers: ["commissione elettorale", "elettorale"]
+  },
+  {
+    id: "COMITATO_VALUTAZIONE",
+    category: "Commissioni",
+    role: "Comitato di Valutazione",
+    people: ["Vaccaro", "Cillerai", "Vincenti", "Lalli (supplente)"],
+    html: "⚖️ <strong>Comitato di Valutazione:</strong><br>• <strong>Vaccaro – Cillerai – Vincenti – Lalli (supplente)</strong>",
+    triggers: ["comitato di valutazione", "comitato valutazione"]
+  },
+  {
+    id: "COMM_COMPETIZIONI_SCIENTIFICHE",
+    category: "Commissioni",
+    role: "Commissione Competizioni Scientifiche",
+    people: ["Tafi", "Tamberi"],
+    html: "🔬 <strong>Commissione Competizioni Scientifiche:</strong><br>• <strong>Tafi – Tamberi</strong>",
+    triggers: ["competizioni scientifiche", "commissione competizioni scientifiche", "gare scientifiche", "olimpiadi scientifiche"]
+  },
+  {
+    id: "COMM_FSL",
+    category: "Commissioni",
+    role: "Commissione FSL",
+    people: ["Desideri", "Frediani", "Vaccaro", "Vaiani", "Forte", "Schiera", "Simoncini"],
+    html: "💼 <strong>Commissione FSL:</strong><br>• <strong>Desideri – Frediani – Vaccaro – Vaiani – Forte – Schiera – Simoncini</strong>",
+    triggers: ["commissione fsl"]
+  },
+  {
+    id: "COMM_ORARIO",
+    category: "Commissioni",
+    role: "Commissione Orario",
+    people: ["Donato", "Frisone", "Menale (ADSS)"],
+    html: "🕒 <strong>Commissione Orario:</strong><br>• <strong>Donato – Frisone / Menale (ADSS)</strong>",
+    triggers: ["commissione orario", "chi fa l orario", "chi fa orario", "referente orario"]
+  },
+  {
+    id: "COMM_ORIENTAMENTO_ENTRATA",
+    category: "Commissioni",
+    role: "Commissione Orientamento in entrata",
+    people: ["Paoletti", "Angelini", "Buti", "Desideri", "Lalli", "Marino", "Montanelli"],
+    html: "🧭 <strong>Commissione Orientamento in entrata:</strong><br>• <strong>Paoletti – Angelini – Buti – Desideri – Lalli – Marino – Montanelli</strong>",
+    triggers: ["commissione orientamento", "commissione orientamento in entrata"]
+  },
+  {
+    id: "ORIENTATORE_E_TUTOR",
+    category: "Orientamento e Tutor",
+    role: "Orientatore e Tutor",
+    people: [
+      "Frediani (Orientatore)", "Nazzi", "Guarino", "Vaccaro", "Tortorella",
+      "Desideri", "Senese", "Scardaccione", "Tamberi", "Cerbioni", "Menale",
+      "Rasori", "Faraoni", "Frisone", "Galfano", "Sibione", "Canneri", "Tognarelli"
+    ],
+    html:
+      "🎓 <strong>Orientatore e Tutor:</strong><br><br>" +
+      "• <strong>Orientatore:</strong> Frediani<br>" +
+      "• <strong>Tutor (17):</strong><br>" +
+      "1. Nazzi &nbsp;|&nbsp; 2. Guarino &nbsp;|&nbsp; 3. Vaccaro &nbsp;|&nbsp; 4. Tortorella &nbsp;|&nbsp; 5. Desideri<br>" +
+      "6. Senese &nbsp;|&nbsp; 7. Scardaccione &nbsp;|&nbsp; 8. Tamberi &nbsp;|&nbsp; 9. Cerbioni &nbsp;|&nbsp; 10. Menale<br>" +
+      "11. Rasori &nbsp;|&nbsp; 12. Faraoni &nbsp;|&nbsp; 13. Frisone &nbsp;|&nbsp; 14. Galfano &nbsp;|&nbsp; 15. Sibione<br>" +
+      "16. Canneri &nbsp;|&nbsp; 17. Tognarelli",
+    triggers: ["orientatore", "orientatore e tutor", "elenco tutor", "chi sono i tutor"]
+  },
+  {
+    id: "FIGURE_SICUREZZA",
+    category: "Figure Sicurezza",
+    role: "Figure Sicurezza (ASPP e RLS)",
+    people: ["Palmieri (ASPP)", "Diazzi (RLS)"],
+    html: "🦺 <strong>Figure Sicurezza:</strong><br>• <strong>ASPP:</strong> Palmieri<br>• <strong>RLS:</strong> Diazzi",
+    triggers: ["figure sicurezza", "aspp", "rls", "responsabile sicurezza", "addetto sicurezza"]
+  }
+];
+
+const schoolLabsData = [
+  { lab: "Modellistica 1", sede: "V. Veneto", responsabile: "Mazza", keywords: ["modellistica 1"] },
+  { lab: "Modellistica 2", sede: "V. Veneto", responsabile: "Desideri", keywords: ["modellistica 2"] },
+  { lab: "Informatica", sede: "V. Veneto", responsabile: "Galleni", keywords: ["laboratorio informatica", "lab informatica", "informatica v veneto", "informatica vittorio veneto", "informatica moda"] },
+  { lab: "LIM / Calzaturiero", sede: "V. Veneto", responsabile: "Vaiani", keywords: ["lim calzaturiero", "laboratorio calzaturiero", "calzaturiero", "laboratorio lim"] },
+  { lab: "Palestra nuova", sede: "Checchi", responsabile: "Schiera", keywords: ["palestra nuova"] },
+  { lab: "Palazzetto", sede: "Checchi", responsabile: "Angelini", keywords: ["palazzetto"] },
+  { lab: "Fisica / Scienze", sede: "Checchi", responsabile: "Pennacchio", keywords: ["fisica scienze", "laboratorio fisica", "laboratorio scienze", "lab fisica", "lab scienze"] },
+  { lab: "Informatico 1", sede: "Checchi", responsabile: "Turini", keywords: ["informatico 1", "laboratorio informatico 1"] },
+  { lab: "Informatico 2", sede: "Checchi", responsabile: "Turini", keywords: ["informatico 2", "laboratorio informatico 2"] },
+  { lab: "Meccanica", sede: "Gramsci", responsabile: "Picciolo", keywords: ["meccanica", "laboratorio meccanica", "lab meccanica"] },
+  { lab: "Impianti elettrici", sede: "Gramsci", responsabile: "Cerrato", keywords: ["impianti elettrici", "laboratorio impianti elettrici"] },
+  { lab: "Misure elettriche", sede: "Gramsci", responsabile: "Miatto", keywords: ["misure elettriche", "misure elettr", "laboratorio misure"] },
+  { lab: "Elettropneumatica", sede: "Gramsci", responsabile: "Miatto", keywords: ["elettropneumatica", "laboratorio elettropneumatica"] },
+  { lab: "Autocad", sede: "Gramsci", responsabile: "Diazzi", keywords: ["autocad", "laboratorio autocad", "lab autocad"] },
+  { lab: "Linguistico / Green", sede: "Gramsci", responsabile: "D'Avico", keywords: ["linguistico green", "laboratorio linguistico"] },
+  { lab: "Palestra", sede: "Gramsci", responsabile: "Grassini", keywords: ["palestra gramsci", "palestra sede centrale"] },
+  { lab: "Aula Green", sede: "Gramsci", responsabile: "Canneri", keywords: ["aula green"] }
 ];
 
 let waitingForFormSelection = false;
@@ -1231,59 +1497,47 @@ function formatOrgDocsHtml(docs, intestazione) {
   return html;
 }
 
-function gestisciOrganigramma(cleanQuery) {
-  const q = normalizeFormText(cleanQuery);
+function formatAllFunzioniStrumentali() {
+  return (
+    `🎯 <strong>Funzioni Strumentali (FS) — IIS "Arturo Checchi":</strong><br><br>` +
+    `• <strong>FS Inclusione (Referenti H):</strong> Testa – Cillerai<br>` +
+    `• <strong>FS PTOF:</strong> Freschi – Tamberi<br>` +
+    `• <strong>FS Orientamento in entrata:</strong> Tafi<br>` +
+    `• <strong>FS FLS:</strong> Gennai – Palmieri`
+  );
+}
 
-  if (/\b(cv|curriculum)\b/.test(q) && /\b(pellitteri|dirigente|preside)\b/.test(q)) {
-    return formatOrgDocsHtml(
-      [schoolOrganizationDocs[6]],
-      "📄 Ecco il <strong>CV della Dirigente Scolastica</strong>:"
-    );
-  }
+function formatAllResponsabiliPlesso() {
+  return (
+    `🏫 <strong>Responsabili di Plesso — IIS "Arturo Checchi":</strong><br><br>` +
+    `• <strong>Sede Viale Gramsci:</strong> Lalli<br>` +
+    `• <strong>Sede Via Padre Checchi:</strong> Frediani – Frati – Canu<br>` +
+    `• <strong>Sede Piazza Vittorio Veneto:</strong> Galleni – Palmieri`
+  );
+}
 
-  if (/\b(fsl|tutor)\b/.test(q)) {
-    return formatOrgDocsHtml(
-      [schoolOrganizationDocs[3]],
-      "👥 Ecco il documento sui <strong>Tutor FSL (a.s. 2026-2027)</strong>:"
-    );
-  }
+function formatLabsBySede(sedeFilter) {
+  const filterNorm = normalizeFormText(sedeFilter || "");
+  const gruppi = [
+    { nome: "Sede V. Veneto (Piazza Vittorio Veneto)", key: "v veneto" },
+    { nome: "Sede Checchi (Via Padre Checchi)", key: "checchi" },
+    { nome: "Sede Gramsci (Viale Gramsci)", key: "gramsci" }
+  ];
 
-  if (/\b(dipartimento|dipartimenti)\b/.test(q)) {
-    return formatOrgDocsHtml(
-      [schoolOrganizationDocs[1]],
-      "🗂️ Ecco l'elenco dei <strong>Coordinatori di Dipartimento (a.s. 2026-2027)</strong>:"
-    );
-  }
+  const selezionati = filterNorm
+    ? gruppi.filter(g => g.key.includes(filterNorm) || filterNorm.includes(g.key.split(" ").pop()))
+    : gruppi;
 
-  if (/\b(educazione\s+civica|ed\s+civica|coordinatori\s+di\s+classe|coordinatore\s+di\s+classe)\b/.test(q)) {
-    return formatOrgDocsHtml(
-      [schoolOrganizationDocs[2]],
-      "🏫 Ecco l'elenco dei <strong>Coordinatori di Classe ed Educazione Civica (a.s. 2026-2027)</strong>:"
-    );
-  }
-
-  if (/\bcoordinatori\b/.test(q)) {
-    return formatOrgDocsHtml(
-      [schoolOrganizationDocs[1], schoolOrganizationDocs[2]],
-      "📋 Ecco i documenti sui <strong>Coordinatori (a.s. 2026-2027)</strong>:"
-    );
-  }
-
-  if (/\bfunzionigramma\b/.test(q)) {
-    return formatOrgDocsHtml(
-      [schoolOrganizationDocs[5], schoolOrganizationDocs[0]],
-      "📑 Ecco il <strong>Funzionigramma</strong> e l'<strong>Organigramma aggiornato</strong>:"
-    );
-  }
-
-  if (/\borganigramma\b/.test(q)) {
-    return formatOrgDocsHtml(
-      [schoolOrganizationDocs[0], schoolOrganizationDocs[4], schoolOrganizationDocs[5]],
-      "🏛️ Ecco i documenti dell'<strong>Organigramma dell'IIS \"Arturo Checchi\"</strong>:"
-    );
-  }
-
-  return null;
+  let html = `🔬 <strong>Responsabili di Laboratorio:</strong><br><br>`;
+  selezionati.forEach(g => {
+    const labs = schoolLabsData.filter(item => normalizeFormText(item.sede) === g.key);
+    html += `<strong>${g.nome}:</strong><br>`;
+    labs.forEach(l => {
+      html += `• <strong>${l.lab}:</strong> ${l.responsabile}<br>`;
+    });
+    html += `<br>`;
+  });
+  return html.trim();
 }
 
 function buildAssembleaClassePrompt() {
@@ -1334,6 +1588,7 @@ function gestisciAssembleaClasse(cleanQuery) {
 function valutaSimilitudiniPrimaDiRispondere(cleanQuery) {
   const q = normalizeFormText(cleanQuery);
 
+  // 1. Piano di lavoro (Liceo/ITE/ITT vs IPIA e Prime ITE/ITT)
   if (/\b(piano\s+(di\s+)?lavoro|piano\s+annuale)\b/.test(q) && !/\b(liceo|ite|itt|ipia|prime)\b/.test(q)) {
     activeTopicContext = {
       candidates: [
@@ -1357,6 +1612,7 @@ function valutaSimilitudiniPrimaDiRispondere(cleanQuery) {
     );
   }
 
+  // 2. Assemblea generica (Classe vs Istituto)
   if (/\bassemblea\b/.test(q) && !/\b(classe|istituto|verbale|form)\b/.test(q)) {
     const docRichiestaIst = schoolDocuments.find(d => d.title === "Richiesta assemblea istituto");
     const docVerbaleIst = schoolDocuments.find(d => d.title === "Modello verbale assemblea di istituto");
@@ -1391,6 +1647,7 @@ function valutaSimilitudiniPrimaDiRispondere(cleanQuery) {
     );
   }
 
+  // 3. Passaggio / Trasferimento
   if (/\b(passaggio|trasferimento|cambiare|cambio)\b/.test(q) && !/\b(indirizzo|sezione|istituto|scuola|posti|disponibilita)\b/.test(q)) {
     activeTopicContext = {
       candidates: [
@@ -1412,6 +1669,266 @@ function valutaSimilitudiniPrimaDiRispondere(cleanQuery) {
       `<strong>1.</strong> Passaggio interno a diverso indirizzo di studio o sezione<br>` +
       `<strong>2.</strong> Trasferimento da altro istituto (verifica disponibilità posti)<br><br>` +
       `Scrivimi <strong>1</strong> oppure <strong>2</strong>.`
+    );
+  }
+
+  // 4. Orientamento (Pagina Open Day vs FS Orientamento in entrata vs Commissione Orientamento)
+  if (q === "orientamento" || q === "orientamento in entrata") {
+    const openDayFaq = appConfig.faqs.find(f => f.id === "ORIENTAMENTO_OPENDAY");
+    const fsOrient = schoolRolesData.find(r => r.id === "FS_ORIENTAMENTO_ENTRATA");
+    const commOrient = schoolRolesData.find(r => r.id === "COMM_ORIENTAMENTO_ENTRATA");
+
+    activeTopicContext = {
+      candidates: [
+        {
+          label: "Orientamento e Open Day (pagina informativa per famiglie e studenti)",
+          matchWords: ["open", "day", "pagina", "famiglie", "1"],
+          responses: [openDayFaq ? openDayFaq.responses[0] : ""]
+        },
+        {
+          label: "Referente FS e Commissione Orientamento in entrata",
+          matchWords: ["referente", "fs", "commissione", "docenti", "2"],
+          responses: [
+            `${fsOrient ? fsOrient.html : ""}<br><br>${commOrient ? commOrient.html : ""}`
+          ]
+        }
+      ]
+    };
+
+    return (
+      `🧭 Per <strong>${cleanQuery}</strong>, cosa stai cercando?<br><br>` +
+      `<strong>1.</strong> Pagina informativa Orientamento e Open Day<br>` +
+      `<strong>2.</strong> Referente FS (Tafi) e Commissione Orientamento in entrata<br><br>` +
+      `Scrivimi <strong>1</strong> oppure <strong>2</strong>.`
+    );
+  }
+
+  // 5. FSL generico (FS FLS vs Commissione FSL vs PDF Tutor FSL)
+  if (q === "fsl" || q === "fls") {
+    const fsFls = schoolRolesData.find(r => r.id === "FS_FLS");
+    const commFsl = schoolRolesData.find(r => r.id === "COMM_FSL");
+    const docTutorFsl = schoolOrganizationDocs.find(d => d.id === "TUTOR_FSL_26_27");
+
+    return (
+      `💼 <strong>Riferimenti FSL / FLS — IIS "Arturo Checchi":</strong><br><br>` +
+      `${fsFls ? fsFls.html : ""}<br><br>` +
+      `${commFsl ? commFsl.html : ""}<br><br>` +
+      (docTutorFsl ? `👉 <a href='${docTutorFsl.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 7px 12px; border-radius: 6px; display: inline-block; margin: 4px 0; text-decoration: none; font-weight: bold;'>📥 ${docTutorFsl.title} (PDF)</a>` : "")
+    );
+  }
+
+  // 6. Formazione generica (Referente Formazione vs Referenti Formazione ADSS)
+  if (q === "formazione") {
+    const refForm = schoolRolesData.find(r => r.id === "REF_FORMAZIONE");
+    const refFormAdss = schoolRolesData.find(r => r.id === "REF_FORMAZIONE_ADSS");
+    return `${refForm ? refForm.html : ""}<br><br>${refFormAdss ? refFormAdss.html : ""}`;
+  }
+
+  // 7. Sicurezza generica (ASPP/RLS vs Documento Relazione Formazione Sicurezza)
+  if (q === "sicurezza") {
+    const figSic = schoolRolesData.find(r => r.id === "FIGURE_SICUREZZA");
+    const docSic = schoolDocuments.find(d => normalizeFormText(d.title).includes("sicurezza"));
+    return (
+      `${figSic ? figSic.html : ""}<br><br>` +
+      (docSic ? `📄 Documento correlato:<br>👉 <a href='${docSic.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 7px 12px; border-radius: 6px; display: inline-block; margin: 4px 0; text-decoration: none; font-weight: bold;'>📥 ${docSic.title}</a>` : "")
+    );
+  }
+
+  // 8. Palestra generica (Gramsci vs Palestra nuova Checchi vs Palazzetto Checchi)
+  if (q === "palestra" || q === "palestre" || q === "responsabile palestra") {
+    return (
+      `🏟️ <strong>Responsabili Palestre e Palazzetto:</strong><br><br>` +
+      `• <strong>Palestra (Sede Gramsci):</strong> Grassini<br>` +
+      `• <strong>Palestra nuova (Sede Checchi):</strong> Schiera<br>` +
+      `• <strong>Palazzetto (Sede Checchi):</strong> Angelini`
+    );
+  }
+
+  // 9. Laboratorio informatica / informatico generico (V. Veneto vs Checchi)
+  if (/\b(laboratorio\s+informatic[ao]|lab\s+informatic[ao]|informatico)\b/.test(q) && !/\b(1|2|veneto|checchi|galleni|turini)\b/.test(q)) {
+    return (
+      `💻 <strong>Responsabili Laboratori di Informatica:</strong><br><br>` +
+      `• <strong>Informatica (Sede V. Veneto):</strong> Galleni<br>` +
+      `• <strong>Informatico 1 (Sede Checchi):</strong> Turini<br>` +
+      `• <strong>Informatico 2 (Sede Checchi):</strong> Turini`
+    );
+  }
+
+  // 10. Green generico (Linguistico/Green vs Aula Green)
+  if (q === "green" || q === "laboratorio green") {
+    return (
+      `🌿 <strong>Responsabili Spazi Green (Sede Gramsci):</strong><br><br>` +
+      `• <strong>Linguistico / Green:</strong> D'Avico<br>` +
+      `• <strong>Aula Green:</strong> Canneri`
+    );
+  }
+
+  // 11. Modellistica generica (Modellistica 1 vs Modellistica 2)
+  if (q === "modellistica" || q === "laboratorio modellistica") {
+    return (
+      `🧵 <strong>Responsabili Laboratori di Modellistica (Sede V. Veneto):</strong><br><br>` +
+      `• <strong>Modellistica 1:</strong> Mazza<br>` +
+      `• <strong>Modellistica 2:</strong> Desideri`
+    );
+  }
+
+  return null;
+}
+
+function gestisciRuoliELaboratori(cleanQuery) {
+  const q = normalizeFormText(cleanQuery);
+
+  // Elenco generale Funzioni Strumentali
+  if (/\b(funzioni\s+strumentali|funzione\s+strumentale)\b/.test(q) && !/\b(inclusione|ptof|orientamento|fls|fsl)\b/.test(q)) {
+    return formatAllFunzioniStrumentali();
+  }
+
+  // Elenco generale Responsabili di Plesso
+  if (/\b(responsabili\s+(di\s+)?plesso|responsabile\s+(di\s+)?plesso)\b/.test(q) && !/\b(gramsci|checchi|liceo|veneto|moda)\b/.test(q)) {
+    return formatAllResponsabiliPlesso();
+  }
+
+  // Elenco generale Responsabili di Laboratorio (o filtrato per sede)
+  if (/\b(responsabili\s+(di\s+)?laboratorio|responsabile\s+(di\s+)?laboratorio|laboratori)\b/.test(q)) {
+    if (/\b(veneto|moda)\b/.test(q)) return formatLabsBySede("v veneto");
+    if (/\b(checchi|liceo)\b/.test(q)) return formatLabsBySede("checchi");
+    if (/\b(gramsci|centrale)\b/.test(q)) return formatLabsBySede("gramsci");
+    return formatLabsBySede("");
+  }
+
+  // Ricerca puntuale tra i ruoli/commissioni/referenti
+  for (const item of schoolRolesData) {
+    const matched = item.triggers.some(tr => {
+      const trNorm = normalizeFormText(tr);
+      return q === trNorm || new RegExp(`(^|\\s)${trNorm}($|\\s)`).test(q);
+    });
+    if (matched) {
+      return item.html;
+    }
+  }
+
+  // Ricerca puntuale tra i singoli laboratori
+  for (const labItem of schoolLabsData) {
+    const matched = labItem.keywords.some(kw => {
+      const kwNorm = normalizeFormText(kw);
+      return q === kwNorm || new RegExp(`(^|\\s)${kwNorm}($|\\s)`).test(q);
+    });
+    if (matched) {
+      return (
+        `🔬 <strong>Responsabile Laboratorio ${labItem.lab}:</strong><br>` +
+        `• <strong>Responsabile:</strong> ${labItem.responsabile}<br>` +
+        `• <strong>Sede:</strong> ${labItem.sede}`
+      );
+    }
+  }
+
+  return null;
+}
+
+function gestisciRicercaPerCognome(cleanQuery) {
+  const q = normalizeFormText(cleanQuery)
+    .replace(/^(prof|profssa|professore|professoressa|chi e|che ruolo ha|incarichi|ruoli)\s+/g, "")
+    .trim();
+  if (!q || q.length < 4 || q.includes(" ")) return null;
+
+  // Evita collisioni con parole comuni o del dizionario
+  if (appConfig.dictionary && appConfig.dictionary[q]) return null;
+
+  const incarichiTrovati = [];
+
+  if (q === "pellitteri") {
+    incarichiTrovati.push("Dirigente Scolastica (e componente NIV)");
+  }
+  if (q === "donato") {
+    incarichiTrovati.push("Collaboratore della Dirigente Scolastica (Vicepreside)");
+    incarichiTrovati.push("Referente Onboarding nuovi docenti");
+  }
+  if (q === "frediani") {
+    incarichiTrovati.push("Collaboratrice della Dirigente Scolastica (Vicepreside)");
+  }
+  if (q === "salvadori") {
+    incarichiTrovati.push("Sportello Didattico di Matematica (1ALS, 1BLSa, 1FLSp – Lunedì 13:00–14:00)");
+  }
+  if (q === "mazzocchi") {
+    incarichiTrovati.push("Sportello Didattico di Matematica (1CLSa, 1ELSp – Martedì 13:00–14:00)");
+  }
+
+  schoolRolesData.forEach(item => {
+    const hasPerson = item.people.some(p => {
+      const pNorm = normalizeFormText(p);
+      return new RegExp(`(^|\\s)${q}($|\\s)`).test(pNorm);
+    });
+    if (hasPerson) {
+      incarichiTrovati.push(item.role);
+    }
+  });
+
+  schoolLabsData.forEach(labItem => {
+    const rNorm = normalizeFormText(labItem.responsabile);
+    if (new RegExp(`(^|\\s)${q}($|\\s)`).test(rNorm)) {
+      incarichiTrovati.push(`Responsabile Laboratorio ${labItem.lab} (Sede ${labItem.sede})`);
+    }
+  });
+
+  if (incarichiTrovati.length === 0) return null;
+
+  const cognomeFormat = q.charAt(0).toUpperCase() + q.slice(1);
+  let html = `👤 <strong>Incarichi censiti per ${cognomeFormat}:</strong><br><br>`;
+  incarichiTrovati.forEach(inc => {
+    html += `• ${inc}<br>`;
+  });
+  return html.trim();
+}
+
+function gestisciOrganigramma(cleanQuery) {
+  const q = normalizeFormText(cleanQuery);
+
+  if (/\b(cv|curriculum)\b/.test(q) && /\b(pellitteri|dirigente|preside)\b/.test(q)) {
+    return formatOrgDocsHtml(
+      [schoolOrganizationDocs[6]],
+      "📄 Ecco il <strong>CV della Dirigente Scolastica</strong>:"
+    );
+  }
+
+  if (/\b(tutor\s+fsl)\b/.test(q)) {
+    return formatOrgDocsHtml(
+      [schoolOrganizationDocs[3]],
+      "👥 Ecco il documento sui <strong>Tutor FSL (a.s. 2026-2027)</strong>:"
+    );
+  }
+
+  if (/\b(dipartimento|dipartimenti)\b/.test(q)) {
+    return formatOrgDocsHtml(
+      [schoolOrganizationDocs[1]],
+      "🗂️ Ecco l'elenco dei <strong>Coordinatori di Dipartimento (a.s. 2026-2027)</strong>:"
+    );
+  }
+
+  if (/\b(coordinatori\s+di\s+classe|coordinatore\s+di\s+classe|coordinatori\s+classe)\b/.test(q)) {
+    return formatOrgDocsHtml(
+      [schoolOrganizationDocs[2]],
+      "🏫 Ecco l'elenco dei <strong>Coordinatori di Classe ed Educazione Civica (a.s. 2026-2027)</strong>:"
+    );
+  }
+
+  if (/\bcoordinatori\b/.test(q)) {
+    return formatOrgDocsHtml(
+      [schoolOrganizationDocs[1], schoolOrganizationDocs[2]],
+      "📋 Ecco i documenti sui <strong>Coordinatori (a.s. 2026-2027)</strong>:"
+    );
+  }
+
+  if (/\bfunzionigramma\b/.test(q)) {
+    return formatOrgDocsHtml(
+      [schoolOrganizationDocs[5], schoolOrganizationDocs[0]],
+      "📑 Ecco il <strong>Funzionigramma</strong> e l'<strong>Organigramma aggiornato</strong>:"
+    );
+  }
+
+  if (/\borganigramma\b/.test(q)) {
+    return formatOrgDocsHtml(
+      [schoolOrganizationDocs[0], schoolOrganizationDocs[4], schoolOrganizationDocs[5]],
+      "🏛️ Ecco i documenti dell'<strong>Organigramma dell'IIS \"Arturo Checchi\"</strong>:"
     );
   }
 
@@ -1495,12 +2012,14 @@ function processUserQuery(query) {
   const cleanQuery = normalizeBasic(query);
   if (!cleanQuery) return;
 
+  // 1. Elenco completo dei Form digitali
   if (cleanQuery === "form" || cleanQuery === "moduli" || cleanQuery === "moduli digitali" || cleanQuery === "elenco form") {
     activeTopicContext = null;
     rispondiBot(renderAllClickableForms());
     return;
   }
 
+  // 2. Risposta a una disambiguazione in corso (1 / 2)
   if (activeTopicContext && Array.isArray(activeTopicContext.candidates) && activeTopicContext.candidates.length > 0) {
     const chosen = resolveTopicChoice(cleanQuery, activeTopicContext.candidates);
     const candidates = activeTopicContext.candidates;
@@ -1524,42 +2043,63 @@ function processUserQuery(query) {
     }
   }
 
+  // 3. Controllo preventivo su parole simili o ambigue
   const rispostaSimili = valutaSimilitudiniPrimaDiRispondere(cleanQuery);
   if (rispostaSimili) {
     rispondiBot(rispostaSimili);
     return;
   }
 
+  // 4. Disambiguazione specifica per Assemblea di Classe (Form vs Verbale PDF)
   const rispostaAssembleaClasse = gestisciAssembleaClasse(cleanQuery);
   if (rispostaAssembleaClasse) {
     rispondiBot(rispostaAssembleaClasse);
     return;
   }
 
+  // 5. Funzioni Strumentali, Referenti, Commissioni, Plessi e Laboratori
+  const rispostaRuoliLabs = gestisciRuoliELaboratori(cleanQuery);
+  if (rispostaRuoliLabs) {
+    rispondiBot(rispostaRuoliLabs);
+    return;
+  }
+
+  // 6. Documenti PDF dell'Organigramma / Funzionigramma / Coordinatori / Tutor FSL
   const rispostaOrganigramma = gestisciOrganigramma(cleanQuery);
   if (rispostaOrganigramma) {
     rispondiBot(rispostaOrganigramma);
     return;
   }
 
+  // 7. FAQ istituzionali e conversazionali
   const exactFaqMatches = findNonFormFaqMatches(cleanQuery);
   if (exactFaqMatches.length === 1) {
     rispondiBot(getFaqResponse(exactFaqMatches[0]));
     return;
   }
 
+  // 8. Ricerca mirata nei Form digitali
   const formMatches = searchMatchingForms(cleanQuery);
   if (formMatches.length === 1) {
     rispondiBot(getFaqResponse(formMatches[0]));
     return;
   }
 
+  // 9. Ricerca per cognome del docente / personale
+  const rispostaCognome = gestisciRicercaPerCognome(cleanQuery);
+  if (rispostaCognome) {
+    rispondiBot(rispostaCognome);
+    return;
+  }
+
+  // 10. Documenti PDF / Word della scuola (con parola intera)
   const matchedDocs = searchSchoolDocumentsIndex(cleanQuery);
   if (matchedDocs.length > 0) {
     rispondiBot(formatSchoolDocumentsHtml(matchedDocs, cleanQuery));
     return;
   }
 
+  // 11. Dizionario
   if (appConfig.dictionary && appConfig.dictionary[cleanQuery]) {
     rispondiBot(appConfig.dictionary[cleanQuery]);
     return;
