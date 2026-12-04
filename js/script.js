@@ -1,6 +1,6 @@
 /**
- * Database FAQ, Pulsanti Rapidi e Dizionario per Arturo | IIS "Arturo Checchi"
- * Versione completa e auto-adattiva agli stili e agli ID dell'HTML.
+ * Database FAQ, Pulsanti Rapidi, Dizionario, Documenti e Organigramma
+ * Assistente Virtuale Arturo | IIS "Arturo Checchi"
  */
 let appConfig = {
   "quickButtons": [
@@ -389,7 +389,7 @@ let appConfig = {
         "chi e arturo"
       ],
       "responses": [
-        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Cerco di rispondere alle domande relative all'istituto e anche a richieste di carattere generale.<br><br>Prova ad esempio a chiedermi informazioni su <strong>moduli e documenti scolastici, assemblea di classe, sportello didattico, passaggio di indirizzo o trasferimento, piani di lavoro, MLOL Scuola</strong>, oppure su storia, numeri e contatti della scuola!"
+        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Cerco di rispondere alle domande relative all'istituto e anche a richieste di carattere generale.<br><br>Prova ad esempio a chiedermi informazioni su <strong>organigramma e coordinatori, moduli e documenti scolastici, assemblea di classe, sportello didattico, passaggio di indirizzo o trasferimento, piani di lavoro, MLOL Scuola</strong>, oppure su storia, numeri e contatti della scuola!"
       ]
     },
     {
@@ -1079,6 +1079,44 @@ const schoolDocuments = [
   }
 ];
 
+const schoolOrganizationDocs = [
+  {
+    "id": "ORG_26_27_COMPLETO",
+    "title": "Organigramma a.s. 2026-2027 (Completo)",
+    "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/7168/organigramma-26-27-completo.pdf"
+  },
+  {
+    "id": "COORDINATORI_DIPARTIMENTO_26_27",
+    "title": "Coordinatori di Dipartimento a.s. 2026-2027",
+    "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/7167/coordinatori-dipartimento-a-s-26-27.pdf"
+  },
+  {
+    "id": "COORDINATORI_CLASSE_ED_CIVICA_26_27",
+    "title": "Coordinatori di Classe ed Educazione Civica a.s. 2026-2027",
+    "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/7169/coordinatori-di-classe-ed-civica-a-s-2026-2027.pdf"
+  },
+  {
+    "id": "TUTOR_FSL_26_27",
+    "title": "Tutor FSL a.s. 2026-2027",
+    "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/7166/tutor-fsl-2026-2027.pdf"
+  },
+  {
+    "id": "ORG_GENERALE_ISTITUTO",
+    "title": "Organigramma Generale dell'Istituto",
+    "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/3339/org_ist_organigramma-generale-dellistituto.pdf"
+  },
+  {
+    "id": "FUNZIONIGRAMMA_25_26",
+    "title": "Funzionigramma A. Checchi con nominativi a.s. 2025-2026",
+    "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/5730/funzionigramma-a-checchi-con-nominativi-a-s-2025-2026.pdf"
+  },
+  {
+    "id": "CV_PELLITTERI_GENNY",
+    "title": "Curriculum Vitae — Dirigente Scolastica Prof.ssa Genny Pellitteri",
+    "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/3336/cv-pellitteri-genny.pdf"
+  }
+];
+
 let waitingForFormSelection = false;
 let activeTopicContext = null;
 let lastMatchedFaq = null;
@@ -1183,6 +1221,69 @@ function getFaqResponse(faq) {
   let nextIndex = (lastResponseIndex + 1) % faq.responses.length;
   lastResponseIndex = nextIndex;
   return faq.responses[nextIndex];
+}
+
+function formatOrgDocsHtml(docs, intestazione) {
+  let html = `${intestazione}<br><br>`;
+  docs.forEach(doc => {
+    html += `👉 <a href='${doc.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 7px 12px; border-radius: 6px; display: inline-block; margin: 4px 0; text-decoration: none; font-weight: bold;'>📥 ${doc.title}</a><br>`;
+  });
+  return html;
+}
+
+function gestisciOrganigramma(cleanQuery) {
+  const q = normalizeFormText(cleanQuery);
+
+  if (/\b(cv|curriculum)\b/.test(q) && /\b(pellitteri|dirigente|preside)\b/.test(q)) {
+    return formatOrgDocsHtml(
+      [schoolOrganizationDocs[6]],
+      "📄 Ecco il <strong>CV della Dirigente Scolastica</strong>:"
+    );
+  }
+
+  if (/\b(fsl|tutor)\b/.test(q)) {
+    return formatOrgDocsHtml(
+      [schoolOrganizationDocs[3]],
+      "👥 Ecco il documento sui <strong>Tutor FSL (a.s. 2026-2027)</strong>:"
+    );
+  }
+
+  if (/\b(dipartimento|dipartimenti)\b/.test(q)) {
+    return formatOrgDocsHtml(
+      [schoolOrganizationDocs[1]],
+      "🗂️ Ecco l'elenco dei <strong>Coordinatori di Dipartimento (a.s. 2026-2027)</strong>:"
+    );
+  }
+
+  if (/\b(educazione\s+civica|ed\s+civica|coordinatori\s+di\s+classe|coordinatore\s+di\s+classe)\b/.test(q)) {
+    return formatOrgDocsHtml(
+      [schoolOrganizationDocs[2]],
+      "🏫 Ecco l'elenco dei <strong>Coordinatori di Classe ed Educazione Civica (a.s. 2026-2027)</strong>:"
+    );
+  }
+
+  if (/\bcoordinatori\b/.test(q)) {
+    return formatOrgDocsHtml(
+      [schoolOrganizationDocs[1], schoolOrganizationDocs[2]],
+      "📋 Ecco i documenti sui <strong>Coordinatori (a.s. 2026-2027)</strong>:"
+    );
+  }
+
+  if (/\bfunzionigramma\b/.test(q)) {
+    return formatOrgDocsHtml(
+      [schoolOrganizationDocs[5], schoolOrganizationDocs[0]],
+      "📑 Ecco il <strong>Funzionigramma</strong> e l'<strong>Organigramma aggiornato</strong>:"
+    );
+  }
+
+  if (/\borganigramma\b/.test(q)) {
+    return formatOrgDocsHtml(
+      [schoolOrganizationDocs[0], schoolOrganizationDocs[4], schoolOrganizationDocs[5]],
+      "🏛️ Ecco i documenti dell'<strong>Organigramma dell'IIS \"Arturo Checchi\"</strong>:"
+    );
+  }
+
+  return null;
 }
 
 function buildAssembleaClassePrompt() {
@@ -1432,6 +1533,12 @@ function processUserQuery(query) {
   const rispostaAssembleaClasse = gestisciAssembleaClasse(cleanQuery);
   if (rispostaAssembleaClasse) {
     rispondiBot(rispostaAssembleaClasse);
+    return;
+  }
+
+  const rispostaOrganigramma = gestisciOrganigramma(cleanQuery);
+  if (rispostaOrganigramma) {
+    rispondiBot(rispostaOrganigramma);
     return;
   }
 
