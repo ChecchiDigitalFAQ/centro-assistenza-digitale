@@ -1,6 +1,8 @@
 /**
  * Database FAQ, Pulsanti Rapidi e Dizionario per Arturo | IIS "Arturo Checchi"
  * Principio cardine: MEGLIO UNA RISPOSTA NON DATA CHE UNA RISPOSTA SBAGLIATA O AZZARDATA.
+ * Regola universale: se esistono più informazioni simili o compatibili, Arturo chiede
+ * SEMPRE prima a quale ci si riferisce, senza mai rispondere a caso.
  */
 let appConfig = {
   "quickButtons": [
@@ -1304,9 +1306,28 @@ const schoolDocuments = [
 
 /**
  * Mappa concetti/termini ambigui o generici nel contesto scolastico.
- * Ogni richiesta vaga passa PRIMA da qui invece di generare risposte azzardate.
+ * Ogni richiesta vaga o con più opzioni simili passa PRIMA da qui.
  */
 const ambiguousConcepts = [
+  {
+    triggers: ["assemblea", "assemblee"],
+    question: "🗣️ Riguardo all'<strong>assemblea</strong>, cosa ti serve con precisione",
+    options: [
+      {
+        label: "Richiesta Assemblea di Classe (modulo digitale / Form)",
+        faqId: "FORM_ASSEMBLEA_CLASSE",
+        matchWords: ["classe", "richiesta", "form", "modulo", "digitale", "1"]
+      },
+      {
+        label: "Verbale assemblea di classe studenti editabile (PDF)",
+        matchWords: ["verbale", "studenti", "editabile", "pdf", "2"],
+        responses: [
+          `📄 Ecco il documento <strong>Verbale assemblea di classe studenti editabile</strong>:<br><br>` +
+          `👉 <a href='https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2939/verbale-assemblea-di-classe-studenti-editabile.pdf' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; text-decoration: none; font-weight: bold;'>📥 Scarica / Apri Verbale assemblea di classe studenti editabile</a>`
+        ]
+      }
+    ]
+  },
   {
     triggers: ["passaggio", "trasferimento", "cambiare", "cambio", "riorientamento"],
     question: "🔄 Per darti il modulo esatto, a quale situazione ti riferisci",
@@ -1421,11 +1442,6 @@ let m365ActivationFlowState = null;
 let lastMatchedFaq = null;
 let lastResponseIndex = -1;
 let usedRandomIndices = {};
-
-// =========================================================================
-// PRENOTAZIONE LABORATORI, BIBLIOTECA, AULA GREEN, AULA CONFERENZE E CUPOLA
-// (CIRCOLARE N. 57 DEL 09/10/2026 + GUIDE TEAMS E OUTLOOK + VIDEOTUTORIAL)
-// =========================================================================
 
 const URL_VT_PRENOTAZIONE_LAB = "https://fiis00300c-my.sharepoint.com/personal/lucavorraro_istitutochecchi_edu_it/_layouts/15/stream.aspx?id=%2Fpersonal%2Flucavorraro%5Fistitutochecchi%5Fedu%5Fit%2FDocuments%2FVideoTutorial%20Prenotazione%20Laboratori%2Emp4&referrer=StreamWebApp%2EWeb&referrerScenario=AddressBarCopied%2Eview%2E8dddecd3%2Da943%2D4fc1%2D883a%2De85e41b2dab3";
 const URL_VT_VISUALIZZA_LAB = "https://fiis00300c-my.sharepoint.com/:v:/r/personal/lucavorraro_istitutochecchi_edu_it/Documents/VideoTutorial%20Visualizza%20Prenotazioni%20Laboratori.mov?csf=1&web=1&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=qbPAcH";
@@ -1555,11 +1571,6 @@ function gestisciPrenotazioneLaboratori(cleanQuery) {
 
   return buildLabOverviewHtml();
 }
-
-// =========================================================================
-// PERCORSO NUOVI DOCENTI / NEOASSUNTI, PRESA DI SERVIZIO, SICUREZZA E GUIDE
-// REGOLA GLOBALE: SE NON È UNIVOCO, CHIEDE PRIMA E NON AZZARDA MAI
-// =========================================================================
 
 const SICUREZZA_MODULI_BASE = [
   { num: 1, title: "Principi generali della sicurezza sul lavoro", url: "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/10/1.OPT_.01-R.FORM_.B.S_.pdf" },
@@ -1864,9 +1875,6 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
   return null;
 }
 
-// =========================================================================
-// MOTORE ANTI-REFUSI E RICONOSCIMENTO ERRORI DI BATTITURA
-// =========================================================================
 function correggiRefusiTesto(testoNorm) {
   let out = ` ${testoNorm} `;
 
@@ -2034,9 +2042,6 @@ function trovaFaqConTolleranzaErrori(cleanQuery) {
   return bestScore >= 0.85 ? bestFaq : null;
 }
 
-// =========================================================================
-// INDIRIZZI DI STUDIO IIS "ARTURO CHECCHI" (SEPARATI DALL'INDIRIZZO CIVICO)
-// =========================================================================
 const indirizziStudioConfig = [
   {
     id: "INDIRIZZO_PRODUZIONI",
@@ -2110,23 +2115,40 @@ function gestisciIndirizziStudio(cleanQuery) {
     return null;
   }
 
-  for (const ind of indirizziStudioConfig) {
-    if (ind.matchPattern.test(q)) {
-      activeConversationState = {
-        type: "indirizzo_studio",
-        id: ind.id,
-        label: ind.title,
-        personName: null,
-        isSchoolStaff: false,
-        detailUrl: ind.url
-      };
+  const matchedTracks = indirizziStudioConfig.filter(ind => ind.matchPattern.test(q));
+  if (matchedTracks.length === 1) {
+    const ind = matchedTracks[0];
+    activeConversationState = {
+      type: "indirizzo_studio",
+      id: ind.id,
+      label: ind.title,
+      personName: null,
+      isSchoolStaff: false,
+      detailUrl: ind.url
+    };
 
-      return (
-        `🎓 <strong>${ind.title}</strong><br><br>` +
-        `${ind.shortDesc}<br><br>` +
-        `🔗 <a href="${ind.url}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Approfondisci l'indirizzo ${ind.title}</a>`
-      );
-    }
+    return (
+      `🎓 <strong>${ind.title}</strong><br><br>` +
+      `${ind.shortDesc}<br><br>` +
+      `🔗 <a href="${ind.url}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Approfondisci l'indirizzo ${ind.title}</a>`
+    );
+  }
+
+  if (matchedTracks.length > 1) {
+    activeTopicContext = {
+      candidates: matchedTracks.map((ind, idx) => ({
+        label: `${ind.title} — ${ind.shortDesc}`,
+        matchWords: [...normalizeFormText(ind.title).split(" "), String(idx + 1)],
+        responses: [
+          `🎓 <strong>${ind.title}</strong><br><br>` +
+          `${ind.shortDesc}<br><br>` +
+          `🔗 <a href="${ind.url}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Approfondisci l'indirizzo ${ind.title}</a>`
+        ]
+      })),
+      awaitingChoice: true,
+      topicLabel: cleanQuery
+    };
+    return buildClarificationPrompt(activeTopicContext.candidates);
   }
 
   const asksAllStudyTracks =
@@ -2156,14 +2178,87 @@ function gestisciIndirizziStudio(cleanQuery) {
 }
 
 // =========================================================================
-// GESTIONE RIGOROSA PAROLA SINGOLA (NIENTE RISPOSTE A CASO O ASSUNZIONI)
+// MOTORE GLOBALE ANTI-AMBIGUITÀ: SE CI SONO PIÙ INFORMAZIONI SIMILI,
+// CHIEDE SEMPRE PRIMA A QUALE CI SI RIFERISCE
 // =========================================================================
+
+function collectSimilarCandidates(cleanQuery) {
+  const qNorm = normalizeFormText(cleanQuery);
+  const tokens = qNorm.split(" ").filter(w => w.length >= 2);
+  if (tokens.length === 0) return [];
+
+  const stopWords = new Set([
+    "il", "lo", "la", "l", "i", "gli", "le", "un", "uno", "una",
+    "di", "del", "della", "dello", "dei", "degli", "delle",
+    "a", "al", "alla", "allo", "ai", "agli", "alle",
+    "da", "dal", "dalla", "dallo", "dai", "dagli", "dalle",
+    "in", "nel", "nella", "nello", "nei", "negli", "nelle",
+    "su", "sul", "sulla", "sullo", "sui", "sugli", "sulle",
+    "per", "con", "tra", "fra", "e", "o", "che", "chi", "cosa", "come", "dove", "quando", "quale", "quali",
+    "modulo", "moduli", "form", "file", "documento", "documenti", "domanda", "richiesta", "vorrei", "cerco", "trova", "trovami"
+  ]);
+
+  const meaningfulTokens = tokens.filter(t => !stopWords.has(t));
+  if (meaningfulTokens.length === 0) return [];
+
+  const candidates = [];
+  const seenKeys = new Set();
+
+  const addCandidate = (entry) => {
+    if (!entry || !entry.key || seenKeys.has(entry.key)) return;
+    seenKeys.add(entry.key);
+    candidates.push(entry);
+  };
+
+  for (const faq of getAllFormFaqs()) {
+    const title = extractFormTitle(faq);
+    const pool = normalizeFormText(`${title} ${(faq.keywords || []).join(" ")}`);
+    const poolCompatto = pool.replace(/\s+/g, "");
+    if (meaningfulTokens.some(t => pool.includes(t) || poolCompatto.includes(t))) {
+      addCandidate({
+        key: `form:${faq.id}`,
+        label: `Modulo digitale — ${title}`,
+        matchWords: [...normalizeFormText(title).split(" ")],
+        faqId: faq.id
+      });
+    }
+  }
+
+  for (const doc of schoolDocuments) {
+    const pool = normalizeFormText(`${doc.title} ${doc.category}`);
+    const poolCompatto = pool.replace(/\s+/g, "");
+    if (meaningfulTokens.some(t => pool.includes(t) || poolCompatto.includes(t))) {
+      addCandidate({
+        key: `doc:${doc.url}`,
+        label: `Documento (${doc.category}) — ${doc.title}`,
+        matchWords: [...normalizeFormText(doc.title).split(" ")],
+        responses: [formatSchoolDocumentsHtml([doc], cleanQuery)]
+      });
+    }
+  }
+
+  for (const faq of appConfig.faqs) {
+    if (faq.id.startsWith("FORM_") || faq.type === "form" || faq.id === "MICROSOFT365") continue;
+    const label = getFaqShortLabel(faq);
+    const pool = normalizeFormText(`${label} ${(faq.keywords || []).join(" ")}`);
+    if (meaningfulTokens.some(t => pool.includes(t))) {
+      addCandidate({
+        key: `faq:${faq.id}`,
+        label,
+        matchWords: [...normalizeFormText(label).split(" ")],
+        faqId: faq.id
+      });
+    }
+  }
+
+  return candidates;
+}
+
 function gestisciParolaSingola(cleanQuery, rawQuery) {
   const parole = cleanQuery.split(" ").filter(Boolean);
   if (parole.length !== 1) return null;
 
   const parola = correggiRefusiTesto(parole[0]);
-
   if (/^\d+$/.test(parola)) return null;
 
   const comandiEspliciti = [
@@ -2175,49 +2270,34 @@ function gestisciParolaSingola(cleanQuery, rawQuery) {
   ];
   if (comandiEspliciti.includes(parola)) return null;
 
+  const matchesInDb = collectSimilarCandidates(parola);
+  if (matchesInDb.length >= 2) {
+    activeTopicContext = {
+      candidates: matchesInDb.slice(0, 6).map((c, idx) => ({
+        label: c.label,
+        matchWords: [...c.matchWords, String(idx + 1)],
+        faqId: c.faqId,
+        responses: c.responses
+      })),
+      awaitingChoice: true,
+      topicLabel: parola
+    };
+    return buildClarificationPrompt(activeTopicContext.candidates);
+  }
+
   if (appConfig.dictionary && appConfig.dictionary[parola]) {
     return appConfig.dictionary[parola];
   }
 
-  const ambigueSingole = {
-    "passaggio": "🔄 Con <strong>\"passaggio\"</strong> intendi il <strong>passaggio interno ad altro indirizzo/sezione</strong> (per studenti già iscritti) oppure il <strong>trasferimento da un altro istituto</strong>? Scrivimi ad esempio <em>\"form passaggio indirizzo\"</em> o <em>\"form trasferimento\"</em>.",
-    "trasferimento": "🏫 Con <strong>\"trasferimento\"</strong> intendi il <strong>trasferimento da un altro istituto</strong> (verifica disponibilità posti) oppure il <strong>passaggio interno ad altro indirizzo</strong>? Scrivimi ad esempio <em>\"form trasferimento\"</em> o <em>\"form passaggio indirizzo\"</em>.",
-    "sportello": "📐 Cerchi lo <strong>Sportello Didattico di Matematica</strong> (Liceo Scientifico – Classi Prime)? Scrivimi ad esempio <em>\"form sportello didattico\"</em>.",
-    "storia": "📜 Con <strong>\"storia\"</strong> intendi la <strong>storia dell'IIS \"Arturo Checchi\"</strong> oppure il significato della parola? Scrivimi ad esempio <em>\"storia del Checchi\"</em>.",
-    "contesto": "🌍 Con <strong>\"contesto\"</strong> intendi il <strong>contesto territoriale dell'IIS \"Arturo Checchi\"</strong> oppure la definizione del termine? Scrivimi ad esempio <em>\"contesto della scuola\"</em>.",
-    "presentazione": "🏫 Con <strong>\"presentazione\"</strong> intendi la <strong>presentazione dell'IIS \"Arturo Checchi\"</strong>? Scrivimi ad esempio <em>\"presentazione della scuola\"</em>.",
-    "guide": "📖 A quali <strong>guide</strong> ti riferisci? (Docenti, Argo, MLOL Scuola oppure Prenotazione Laboratori). Scrivimi il profilo o l'argomento.",
-    "risorse": "📖 A quali <strong>risorse</strong> ti riferisci? (Guide e Risorse Docenti, MLOL Scuola oppure modulistica). Scrivimi cosa stai cercando.",
-    "biblioteca": "📚 Cerchi informazioni su <strong>MLOL Scuola (MediaLibraryOnLine)</strong> oppure sulla <strong>prenotazione della Biblioteca</strong> (Circolare n. 57)? Scrivimi cosa ti serve con precisione.",
-    "ebook": "📚 Cerchi la piattaforma <strong>MLOL Scuola</strong> per leggere e prendere in prestito ebook e risorse digitali dell'istituto? Scrivimi ad esempio <em>\"mlol scuola\"</em>.",
-    "checchi": "🏫 Con <strong>\"Checchi\"</strong> cosa vorresti sapere sull'<strong>IIS \"Arturo Checchi\"</strong>? Puoi chiedermi la <strong>presentazione</strong>, la <strong>storia</strong>, il <strong>contesto</strong>, gli <strong>indirizzi di studio</strong>, i <strong>numeri della scuola</strong>, la <strong>prenotazione laboratori</strong>, <strong>MLOL Scuola</strong>, l'<strong>orientamento</strong> o i <strong>contatti</strong>.",
-    "alunni": "🤔 Con <strong>\"alunni\"</strong> cosa cerchi? Puoi chiedermi <strong>quanti alunni ha il Checchi</strong> oppure informazioni su <strong>Argo Alunni</strong>.",
-    "classi": "🤔 Con <strong>\"classi\"</strong> intendi sapere <strong>quante classi ci sono al Checchi</strong>?",
-    "compiti": "🤔 Con <strong>\"compiti\"</strong> cosa intendi? Posso aiutarti con la <strong>guida Argo</strong> (specificando se sei Docente, Famiglia o Alunno) oppure cercare una definizione nel dizionario.",
-    "compito": "🤔 Con <strong>\"compito\"</strong> cosa intendi? Posso aiutarti con la <strong>guida Argo</strong> (specificando se sei Docente, Famiglia o Alunno) oppure cercare una definizione nel dizionario.",
-    "orario": "🤔 Con <strong>\"orario\"</strong> cosa cerchi? Posso indicarti l'<strong>orario degli uffici di segreteria</strong>, l'<strong>orario locale</strong> o l'<strong>orario di un'altra città/paese</strong>.",
-    "orari": "🤔 Con <strong>\"orari\"</strong> cosa cerchi? Posso indicarti gli <strong>orari degli uffici di segreteria</strong> oppure l'<strong>orario di una città/paese</strong>.",
-    "password": "🤔 Per <strong>\"password\"</strong> ti serve il modulo per <strong>credenziali/accesso Microsoft 365</strong>, informazioni su <strong>Argo</strong> oppure sulle credenziali <strong>MLOL Scuola</strong>?",
-    "credenziali": "🤔 Per <strong>\"credenziali\"</strong> ti serve il modulo per <strong>Microsoft 365</strong>, informazioni su <strong>Argo</strong> oppure le credenziali <strong>MLOL Scuola</strong>?",
-    "lezioni": "🤔 Per <strong>\"lezioni\"</strong> cerchi informazioni su <strong>Argo</strong> (specificando Docenti, Famiglie o Alunni) oppure un termine nel dizionario?",
-    "lezione": "🤔 Per <strong>\"lezione\"</strong> cerchi informazioni su <strong>Argo</strong> (specificando Docenti, Famiglie o Alunni) oppure un termine nel dizionario?",
-    "voti": "🤔 Per <strong>\"voti\"</strong> cerchi informazioni su <strong>Argo</strong> (specificando Docenti, Famiglie o Alunni)?",
-    "assenze": "🤔 Per <strong>\"assenze\"</strong> cerchi la <strong>modulistica per assenze</strong> oppure informazioni su <strong>Argo</strong> (Docenti, Famiglie o Alunni)?",
-    "assenza": "🤔 Per <strong>\"assenza\"</strong> cerchi la <strong>modulistica per assenze</strong> oppure informazioni su <strong>Argo</strong> (Docenti, Famiglie o Alunni)?",
-    "argo": "📘 Per quale profilo ti serve supporto su <strong>Argo</strong>? Scrivimi <strong>Docenti</strong>, <strong>Famiglie</strong> o <strong>Alunni</strong>.",
-    "ricetta": "🍝 Scrivimi anche il nome del piatto che vuoi preparare (es. <em>\"ricetta parmigiana\"</em> o <em>\"ricetta tiramisù\"</em>).",
-    "ricette": "🍝 Scrivimi anche il nome del piatto che vuoi preparare (es. <em>\"ricetta parmigiana\"</em> o <em>\"ricetta tiramisù\"</em>).",
-    "indirizzo": "🤔 Con <strong>\"indirizzo\"</strong> intendi l'<strong>indirizzo civico della scuola</strong>, gli <strong>indirizzi di studio</strong> dell'istituto oppure il <strong>passaggio di indirizzo</strong>?",
-    "indirizzi": "🤔 Intendi gli <strong>indirizzi di studio</strong> attivi all'IIS \"Arturo Checchi\"? Scrivimi ad esempio <em>\"indirizzi di studio\"</em>.",
-    "liceo": "🤔 Riguardo al <strong>Liceo</strong>, cerchi informazioni sugli <strong>indirizzi liceali</strong> (Scientifico, Scienze Applicate, Linguistico, Sportivo), sullo <strong>Sportello Didattico</strong>, sulla <strong>prenotazione di Aula Conferenze / Cupola Geodetica</strong> oppure sul <strong>Form Piano di Lavoro</strong>?",
-    "moda": "🤔 Riguardo a <strong>Moda</strong>, cerchi informazioni sull'indirizzo <strong>Sistema moda articolazione calzaturiero</strong> oppure sul <strong>modulo credenziali M365</strong>?",
-    "vademecum": "📖 Cerchi il <strong>Vademecum Docenti (a.s. 2026-27)</strong>? Scrivimi <em>\"vademecum docenti\"</em> per scaricarlo.",
-    "checklist": "✅ Cerchi la <strong>Checklist Docenti (a.s. 2026-27)</strong>? Scrivimi <em>\"checklist docenti\"</em> per scaricarla.",
-    "relazione": "🤔 Con <strong>\"relazione\"</strong> a quale documento ti riferisci? Ad esempio la <strong>Relazione Finale Sicurezza</strong> oppure le <strong>relazioni attività aggiuntive / progetti ATA</strong>?"
-  };
-
-  if (ambigueSingole[parola]) {
-    return `${ambigueSingole[parola]}<br><br>Scrivimi pure la richiesta in modo più completo.`;
+  if (matchesInDb.length === 1) {
+    const solo = matchesInDb[0];
+    if (solo.faqId) {
+      const virtualHtml = resolveVirtualFaqId(solo.faqId);
+      if (virtualHtml) return virtualHtml;
+      const foundFaq = appConfig.faqs.find(f => f.id === solo.faqId);
+      if (foundFaq) return getFaqResponse(foundFaq);
+    }
+    if (solo.responses) return solo.responses[0];
   }
 
   const testoUtente = (rawQuery || parola).replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -2227,9 +2307,6 @@ function gestisciParolaSingola(cleanQuery, rawQuery) {
   );
 }
 
-// =========================================================================
-// API INTERNA DI GUIDE ARGO (DOCENTI, FAMIGLIE, ALUNNI - NO PERSONALE)
-// =========================================================================
 const argoGuideApi = {
   awaitingRole: false,
 
@@ -2530,10 +2607,6 @@ function getFaqResponse(faq) {
   return faq.responses[nextIndex];
 }
 
-// =========================================================================
-// TUTELA PRIVACY SU CONTATTI PERSONALI (ALUNNI E PERSONALE SCOLASTICO)
-// =========================================================================
-
 function buildStaffPrivacyResponse(targetDesc = null, extraBookingUrl = null) {
   const soggetto = targetDesc ? ` di ${targetDesc}` : " del personale scolastico";
   const bookingLine = extraBookingUrl
@@ -2642,10 +2715,6 @@ function checkPrivacyContactRequest(cleanQuery) {
   );
 }
 
-// =========================================================================
-// CONTINUITÀ COERENTE SOLO CON AGGANCIO ESPLICITO ALL'ARGOMENTO ATTIVO
-// =========================================================================
-
 function gestisciFiloLogicoCoerente(cleanQuery) {
   if (!activeConversationState || !hasExplicitContinuationCue(cleanQuery)) return null;
 
@@ -2677,10 +2746,6 @@ function gestisciFiloLogicoCoerente(cleanQuery) {
 
   return null;
 }
-
-// =========================================================================
-// API RICETTE DI CUCINA (WIKIBOOKS LIBRO DI CUCINA & WIKIPEDIA ITALIANO)
-// =========================================================================
 
 function estraiPiattoDaRicetta(cleanQuery) {
   const ripulita = cleanQuery
@@ -2823,16 +2888,12 @@ async function gestisciRicetta(cleanQuery) {
         }
       }
     } catch (err) {
-      // Prosegue sulla fonte successiva senza bloccare la chat
+      // Prosegue sulla fonte successiva
     }
   }
 
   return `👨‍🍳 Non ho trovato una scheda diretta per <strong>"${piatto}"</strong>. Prova a scrivere il nome esatto del piatto (es. <em>"ricetta parmigiana di melanzane"</em> o <em>"ricetta lasagna"</em>).`;
 }
-
-// =========================================================================
-// VOCABOLARIO ESTESO VIA WIKIZIONARIO & WIKIPEDIA ITALIANO (API MEDIAWIKI CORS-SAFE)
-// =========================================================================
 
 function estraiTermineDaDomanda(cleanQuery) {
   const ripulita = cleanQuery
@@ -2890,16 +2951,12 @@ async function cercaDefinizioneWikizionario(termine) {
         }
       }
     } catch (err) {
-      // Prosegue sulla fonte successiva senza bloccare la chat
+      // Prosegue sulla fonte successiva
     }
   }
 
   return null;
 }
-
-// =========================================================================
-// RICERCA DIRETTA NEI MODULI DI ARTURO (SOLO CORRISPONDENZA SPECIFICA)
-// =========================================================================
 
 function estraiTerminiDocumento(cleanQuery) {
   const stopWords = new Set([
@@ -2936,10 +2993,6 @@ function searchSchoolDocumentsIndex(cleanQuery) {
     return [];
   }
 
-  if (/\b(form\s+assemblea|richiesta\s+assemblea\s+di\s+classe|richiesta\s+assemblea\s+classe|prenotare\s+assemblea\s+di\s+classe|fare\s+assemblea\s+di\s+classe)\b/.test(qNorm)) {
-    return [];
-  }
-
   const termine = estraiTerminiDocumento(cleanQuery);
   const parole = termine.split(" ").filter(Boolean);
   if (parole.length === 0) return [];
@@ -2969,10 +3022,6 @@ function formatSchoolDocumentsHtml(docs, termine) {
   });
   return html;
 }
-
-// =========================================================================
-// API ESTERNE & UTILITÀ DIDATTICHE: ORARIO MONDO, METEO, CAMBIO VALUTE E UNITÀ
-// =========================================================================
 
 const AREE_MULTIFUSO_ORARIO = {
   "australia": [
@@ -3421,10 +3470,6 @@ function formatLinksInText(text) {
   });
 }
 
-// =========================================================================
-// HELPER AUTOMATICI PER LA GESTIONE DEI FORM
-// =========================================================================
-
 function getAllFormFaqs() {
   return appConfig.faqs.filter(f => f.id.startsWith("FORM_") || f.type === "form");
 }
@@ -3551,10 +3596,6 @@ function findFormTitleWithoutPrefix(cleanQuery) {
 
   return null;
 }
-
-// =========================================================================
-// HELPER UNIVERSALI PER DISAMBIGUAZIONE, FILO LOGICO E RICERCA FAQ NON-FORM
-// =========================================================================
 
 function normalizeBasic(str) {
   return (str || "")
@@ -3724,6 +3765,9 @@ function checkAmbiguousConcept(cleanQuery) {
       if (virtualHtml) {
         return { resolvedText: virtualHtml };
       }
+      if (matchedOption.responses && matchedOption.responses.length > 0) {
+        return { resolvedText: matchedOption.responses[0] };
+      }
       const targetFaq = appConfig.faqs.find(f => f.id === matchedOption.faqId);
       if (targetFaq) {
         return { resolvedText: getFaqResponse(targetFaq) };
@@ -3803,6 +3847,20 @@ function buildClarificationPrompt(candidates) {
   });
   msg += `<br>Scrivimi il numero oppure riformula la domanda.`;
   return msg;
+}
+
+function startDisambiguationWithCandidates(candidates, topicLabel) {
+  activeTopicContext = {
+    candidates: candidates.slice(0, 6).map((c, idx) => ({
+      label: c.label,
+      matchWords: [...(c.matchWords || []), String(idx + 1)],
+      faqId: c.faqId,
+      responses: c.responses
+    })),
+    awaitingChoice: true,
+    topicLabel
+  };
+  return buildClarificationPrompt(activeTopicContext.candidates);
 }
 
 // =========================================================================
@@ -3965,33 +4023,16 @@ async function processUserQuery(query) {
       rispondiBot(matches[0].responses[0]);
       return;
     } else if (matches.length > 1) {
-      let sceltaMultiplaHtml = `🔍 Ho trovato <strong>più moduli</strong> compatibili. Scegli quello giusto:<br><br>`;
-      matches.forEach((f) => {
-        const titoloRisposta = extractFormTitle(f);
-        const urlForm = extractFormUrl(f);
-        sceltaMultiplaHtml += `👉 <a href='${urlForm}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin: 6px 0; text-decoration: none; font-weight: bold;'>${titoloRisposta}</a><br>`;
-      });
-      rispondiBot(sceltaMultiplaHtml);
-      return;
-    }
-  }
-
-  const rispostaPrenotazioneLab = gestisciPrenotazioneLaboratori(cleanQuery);
-  if (rispostaPrenotazioneLab) {
-    rispondiBot(rispostaPrenotazioneLab);
-    return;
-  }
-
-  const rispostaNuoviDocenti = gestisciNuoviDocentiESicurezza(cleanQuery);
-  if (rispostaNuoviDocenti) {
-    rispondiBot(rispostaNuoviDocenti);
-    return;
-  }
-
-  if (!argoGuideApi.awaitingRole) {
-    const rispostaParolaSingola = gestisciParolaSingola(cleanQuery, query);
-    if (rispostaParolaSingola) {
-      rispondiBot(rispostaParolaSingola);
+      rispondiBot(
+        startDisambiguationWithCandidates(
+          matches.map(f => ({
+            label: extractFormTitle(f),
+            matchWords: normalizeFormText(extractFormTitle(f)).split(" "),
+            faqId: f.id
+          })),
+          termWithoutPrefix
+        )
+      );
       return;
     }
   }
@@ -4014,6 +4055,26 @@ async function processUserQuery(query) {
       });
       promptHtml += `<br>Scrivimi il numero oppure precisa cosa stai cercando.`;
       rispondiBot(promptHtml);
+      return;
+    }
+  }
+
+  const rispostaPrenotazioneLab = gestisciPrenotazioneLaboratori(cleanQuery);
+  if (rispostaPrenotazioneLab) {
+    rispondiBot(rispostaPrenotazioneLab);
+    return;
+  }
+
+  const rispostaNuoviDocenti = gestisciNuoviDocentiESicurezza(cleanQuery);
+  if (rispostaNuoviDocenti) {
+    rispondiBot(rispostaNuoviDocenti);
+    return;
+  }
+
+  if (!argoGuideApi.awaitingRole) {
+    const rispostaParolaSingola = gestisciParolaSingola(cleanQuery, query);
+    if (rispostaParolaSingola) {
+      rispondiBot(rispostaParolaSingola);
       return;
     }
   }
@@ -4050,13 +4111,6 @@ async function processUserQuery(query) {
     return;
   }
 
-  const matchedDocs = searchSchoolDocumentsIndex(cleanQuery);
-  if (matchedDocs.length > 0) {
-    const termineDoc = estraiTerminiDocumento(cleanQuery);
-    rispondiBot(formatSchoolDocumentsHtml(matchedDocs, termineDoc));
-    return;
-  }
-
   if (/^form\s+/.test(cleanQuery)) {
     const argomentoForm = cleanQuery.replace(/^form\s+/, "").trim();
     const matches = searchMatchingForms(argomentoForm);
@@ -4066,18 +4120,46 @@ async function processUserQuery(query) {
       rispondiBot(matches[0].responses[0]);
       return;
     } else if (matches.length > 1) {
-      let sceltaMultiplaHtml = `🔍 Ho trovato <strong>più moduli</strong> compatibili. Scegli quale aprire:<br><br>`;
-      matches.forEach((f) => {
-        const titoloRisposta = extractFormTitle(f);
-        const urlForm = extractFormUrl(f);
-        sceltaMultiplaHtml += `👉 <a href='${urlForm}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin: 6px 0; text-decoration: none; font-weight: bold;'>${titoloRisposta}</a><br>`;
-      });
-      rispondiBot(sceltaMultiplaHtml);
+      rispondiBot(
+        startDisambiguationWithCandidates(
+          matches.map(f => ({
+            label: extractFormTitle(f),
+            matchWords: normalizeFormText(extractFormTitle(f)).split(" "),
+            faqId: f.id
+          })),
+          argomentoForm
+        )
+      );
       return;
     } else {
       rispondiNonConosco(`Non ho trovato un modulo digitale corrispondente a <strong>"form ${argomentoForm}"</strong>.`);
       return;
     }
+  }
+
+  const similarCandidates = collectSimilarCandidates(cleanQuery);
+  if (similarCandidates.length >= 2) {
+    rispondiBot(startDisambiguationWithCandidates(similarCandidates, cleanQuery));
+    return;
+  }
+
+  const matchedDocs = searchSchoolDocumentsIndex(cleanQuery);
+  if (matchedDocs.length === 1) {
+    const termineDoc = estraiTerminiDocumento(cleanQuery);
+    rispondiBot(formatSchoolDocumentsHtml(matchedDocs, termineDoc));
+    return;
+  } else if (matchedDocs.length > 1) {
+    rispondiBot(
+      startDisambiguationWithCandidates(
+        matchedDocs.map(doc => ({
+          label: `${doc.title} (${doc.category})`,
+          matchWords: normalizeFormText(doc.title).split(" "),
+          responses: [formatSchoolDocumentsHtml([doc], cleanQuery)]
+        })),
+        cleanQuery
+      )
+    );
+    return;
   }
 
   const rispostaRicetta = await gestisciRicetta(cleanQuery);
@@ -4175,35 +4257,8 @@ async function processUserQuery(query) {
     return;
   }
   if (exactMatches.length > 1) {
-    activeTopicContext = {
-      candidates: exactMatches,
-      awaitingChoice: true,
-      topicLabel: cleanQuery
-    };
-    rispondiBot(buildClarificationPrompt(exactMatches));
+    rispondiBot(startDisambiguationWithCandidates(exactMatches, cleanQuery));
     return;
-  }
-
-  const conceptCheck = checkAmbiguousConcept(cleanQuery);
-  if (conceptCheck) {
-    if (conceptCheck.resolvedText) {
-      rispondiBot(conceptCheck.resolvedText);
-      return;
-    }
-    if (conceptCheck.concept) {
-      activeTopicContext = {
-        candidates: conceptCheck.concept.options,
-        awaitingChoice: true,
-        topicLabel: cleanQuery
-      };
-      let promptHtml = `${conceptCheck.concept.question}?<br><br>`;
-      conceptCheck.concept.options.forEach((opt, idx) => {
-        promptHtml += `<strong>${idx + 1}.</strong> ${opt.label}<br>`;
-      });
-      promptHtml += `<br>Scrivimi il numero oppure precisa cosa stai cercando.`;
-      rispondiBot(promptHtml);
-      return;
-    }
   }
 
   if (partialMatches.length === 1) {
@@ -4211,12 +4266,7 @@ async function processUserQuery(query) {
     return;
   }
   if (partialMatches.length > 1) {
-    activeTopicContext = {
-      candidates: partialMatches,
-      awaitingChoice: true,
-      topicLabel: cleanQuery
-    };
-    rispondiBot(buildClarificationPrompt(partialMatches));
+    rispondiBot(startDisambiguationWithCandidates(partialMatches, cleanQuery));
     return;
   }
 
@@ -4260,44 +4310,49 @@ function quickAction(actionId) {
 }
 
 function rispondiBot(text) {
-  const formattedText = formatLinksInText(text);
+  let formattedText = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+  formattedText = formatLinksInText(formattedText);
   appendMessage(formattedText, "bot");
 }
 
 function appendMessage(text, sender) {
-  const chatMessages = document.getElementById("chat-messages");
-  if (!chatMessages) return;
+  const chatBox = document.getElementById("chat-box");
+  if (!chatBox) return;
   const msgDiv = document.createElement("div");
   msgDiv.className = `message ${sender}-message`;
-  let htmlContent = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
-  msgDiv.innerHTML = `<div class="message-content">${htmlContent}</div>`;
-  chatMessages.appendChild(msgDiv);
-  chatMessages.scrollTop = chatMessages.scrollHeight;
+  if (sender === "bot") {
+    msgDiv.innerHTML = `<div class="message-content">${text}</div>`;
+  } else {
+    msgDiv.innerHTML = `<div class="message-content">${escapeHtml(text)}</div>`;
+  }
+  chatBox.appendChild(msgDiv);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text;
+  return div.innerHTML;
 }
 
 function resetChat() {
-  clearConversationMemory();
+  const chatBox = document.getElementById("chat-box");
+  if (!chatBox) return;
+  chatBox.innerHTML = `<div class="message bot-message"><div class="message-content">👋 Ciao! Sono <strong>Arturo</strong>, l'assistente digitale dell'IIS "Arturo Checchi" di Fucecchio. Come posso aiutarti oggi?</div></div>`;
   lastMatchedFaq = null;
   lastResponseIndex = -1;
   usedRandomIndices = {};
-
-  const chatMessages = document.getElementById("chat-messages");
-  if (!chatMessages) return;
-  chatMessages.innerHTML = `
-    <div class="message bot-message">
-      <div class="message-content">
-        👋 Ciao! Sono <strong>Arturo</strong>, l'assistente virtuale dell'IIS "Arturo Checchi". Come posso aiutarti oggi?
-      </div>
-    </div>
-  `;
+  clearConversationMemory();
 }
 
 function startClock() {
-  const clockEl = document.getElementById("live-clock");
-  if (!clockEl) return;
+  const clockElement = document.getElementById("clock");
+  if (!clockElement) return;
   const updateClock = () => {
     const now = new Date();
-    clockEl.textContent = now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+    const dateStr = now.toLocaleDateString('it-IT', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+    const timeStr = now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    clockElement.textContent = `${dateStr} - ${timeStr}`;
   };
   updateClock();
   setInterval(updateClock, 1000);
