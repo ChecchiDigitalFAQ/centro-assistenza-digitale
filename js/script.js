@@ -1,6 +1,7 @@
 /**
  * Database FAQ, Pulsanti Rapidi, Dizionario, Documenti, Organigramma,
- * Ruoli/Commissioni, Responsabili di Laboratorio e Correzione Errori di Battitura.
+ * Ruoli/Commissioni, Responsabili di Laboratorio, Governo Italiano
+ * e Correzione Errori di Battitura.
  * Assistente Virtuale Arturo | IIS "Arturo Checchi"
  */
 let appConfig = {
@@ -1138,7 +1139,7 @@ const schoolOrganizationDocs = [
   {
     "id": "COORDINATORI_CLASSE_ED_CIVICA_26_27",
     "title": "Coordinatori di Classe ed Educazione Civica a.s. 2026-2027",
-    "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/7169/coordinatori-di-classe-ed-civica-a-s-2026-27.pdf"
+    "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/7169/coordinatori-di-classe-ed-civica-a-s-26-27.pdf"
   },
   {
     "id": "TUTOR_FSL_26_27",
@@ -1428,6 +1429,58 @@ const schoolLabsData = [
   { lab: "Aula Green", sede: "Gramsci", responsabile: "Canneri", keywords: ["aula green"] }
 ];
 
+// =========================================================================
+// COMPOSIZIONE DEL GOVERNO ITALIANO (Facilmente aggiornabile da qui)
+// =========================================================================
+const italianGovernmentData = {
+  nomeGoverno: "Governo Meloni (XIX Legislatura)",
+  ultimoAggiornamento: "Aprile 2026",
+  coalizione: "Centrodestra (Fratelli d'Italia, Lega, Forza Italia)",
+  presidenteConsiglio: {
+    carica: "Presidente del Consiglio dei ministri",
+    titolare: "Giorgia Meloni",
+    partito: "FdI",
+    triggers: ["presidente del consiglio", "premier", "capo del governo", "chi guida il governo"]
+  },
+  vicepresidenti: [
+    { titolare: "Antonio Tajani", partito: "FI" },
+    { titolare: "Matteo Salvini", partito: "Lega" }
+  ],
+  sottosegretarioPresidenza: {
+    carica: "Sottosegretario alla Presidenza del Consiglio (Segretario del CdM)",
+    titolare: "Alfredo Mantovano",
+    partito: "Ind."
+  },
+  ministriConPortafoglio: [
+    { dicastero: "Affari esteri e cooperazione internazionale", titolare: "Antonio Tajani", partito: "FI", triggers: ["ministro esteri", "ministro affari esteri", "ministro degli esteri"] },
+    { dicastero: "Interno", titolare: "Matteo Piantedosi", partito: "Ind.", triggers: ["ministro interno", "ministro dell interno", "ministro degli interni"] },
+    { dicastero: "Giustizia", titolare: "Carlo Nordio", partito: "FdI", triggers: ["ministro giustizia", "ministro della giustizia", "guardasigilli"] },
+    { dicastero: "Difesa", titolare: "Guido Crosetto", partito: "FdI", triggers: ["ministro difesa", "ministro della difesa"] },
+    { dicastero: "Economia e finanze", titolare: "Giancarlo Giorgetti", partito: "Lega", triggers: ["ministro economia", "ministro finanze", "ministro economia e finanze", "mef"] },
+    { dicastero: "Imprese e Made in Italy", titolare: "Adolfo Urso", partito: "FdI", triggers: ["ministro imprese", "ministro made in italy", "ministro sviluppo economico", "mimit"] },
+    { dicastero: "Agricoltura, sovranità alimentare e foreste", titolare: "Francesco Lollobrigida", partito: "FdI", triggers: ["ministro agricoltura", "ministro sovranita alimentare", "masaf"] },
+    { dicastero: "Ambiente e sicurezza energetica", titolare: "Gilberto Pichetto Fratin", partito: "FI", triggers: ["ministro ambiente", "ministro energia", "ministro sicurezza energetica", "mase"] },
+    { dicastero: "Infrastrutture e trasporti", titolare: "Matteo Salvini", partito: "Lega", triggers: ["ministro infrastrutture", "ministro trasporti", "mit"] },
+    { dicastero: "Lavoro e politiche sociali", titolare: "Marina Elvira Calderone", partito: "Ind.", triggers: ["ministro lavoro", "ministra lavoro", "ministro politiche sociali"] },
+    { dicastero: "Istruzione e merito", titolare: "Giuseppe Valditara", partito: "Lega", triggers: ["ministro istruzione", "ministro dell istruzione", "ministro scuola", "mim"] },
+    { dicastero: "Università e ricerca", titolare: "Anna Maria Bernini", partito: "FI", triggers: ["ministro universita", "ministra universita", "ministro ricerca", "mur"] },
+    { dicastero: "Cultura", titolare: "Alessandro Giuli", partito: "Ind.", triggers: ["ministro cultura", "ministro della cultura", "mic"] },
+    { dicastero: "Salute", titolare: "Orazio Schillaci", partito: "Ind.", triggers: ["ministro salute", "ministro della salute", "ministro sanita"] },
+    { dicastero: "Turismo", titolare: "Gianmarco Mazzi", partito: "FdI", triggers: ["ministro turismo", "ministro del turismo"] }
+  ],
+  ministriSenzaPortafoglio: [
+    { dicastero: "Rapporti con il Parlamento", titolare: "Luca Ciriani", partito: "FdI", triggers: ["ministro rapporti parlamento", "rapporti con il parlamento"] },
+    { dicastero: "Pubblica amministrazione", titolare: "Paolo Zangrillo", partito: "FI", triggers: ["ministro pubblica amministrazione"] },
+    { dicastero: "Affari regionali e autonomie", titolare: "Roberto Calderoli", partito: "Lega", triggers: ["ministro affari regionali", "ministro autonomie"] },
+    { dicastero: "Protezione civile e politiche del mare", titolare: "Nello Musumeci", partito: "FdI", triggers: ["ministro protezione civile", "ministro politiche del mare", "ministro mare"] },
+    { dicastero: "Affari europei, PNRR e politiche di coesione", titolare: "Tommaso Foti", partito: "FdI", triggers: ["ministro affari europei", "ministro pnrr", "ministro coesione"] },
+    { dicastero: "Sport e giovani", titolare: "Andrea Abodi", partito: "Ind.", triggers: ["ministro sport", "ministro giovani", "ministro sport e giovani"] },
+    { dicastero: "Famiglia, natalità e pari opportunità", titolare: "Eugenia Maria Roccella", partito: "FdI", triggers: ["ministro famiglia", "ministra famiglia", "ministro pari opportunita"] },
+    { dicastero: "Disabilità", titolare: "Alessandra Locatelli", partito: "Lega", triggers: ["ministro disabilita", "ministra disabilita"] },
+    { dicastero: "Riforme istituzionali e semplificazione normativa", titolare: "Maria Elisabetta Alberti Casellati", partito: "FI", triggers: ["ministro riforme", "ministra riforme", "ministro riforme istituzionali"] }
+  ]
+};
+
 // Mappa diretta di refusi comuni e varianti di digitazione
 const commonTyposMap = {
   "dgsa": "dsga",
@@ -1498,7 +1551,6 @@ const commonTyposMap = {
   "palmirei": "palmieri",
   "palmeiri": "palmieri",
   "cilerai": "cillerai",
-  "cillerai": "cillerai",
   "tamber": "tamberi",
   "fresch": "freschi",
   "cerboni": "cerbioni",
@@ -1507,7 +1559,18 @@ const commonTyposMap = {
   "panchtti": "panchetti",
   "diaz": "diazzi",
   "diazi": "diazzi",
-  "davico": "d avico"
+  "davico": "d avico",
+  "govenro": "governo",
+  "govreno": "governo",
+  "minstro": "ministro",
+  "minstri": "ministri",
+  "valditra": "valditara",
+  "giorgeti": "giorgetti",
+  "tajni": "tajani",
+  "salivni": "salvini",
+  "croseto": "crosetto",
+  "piantedsi": "piantedosi",
+  "schilaci": "schillaci"
 };
 
 let knownVocabularyCache = null;
@@ -1573,7 +1636,9 @@ function buildKnownVocabulary() {
     "credenziali", "password", "teams", "outlook", "microsoft", "ferie", "argo",
     "mlol", "medialibrary", "biblioteca", "alunni", "studenti", "classi", "numeri",
     "storia", "presentazione", "contesto", "open", "day", "contatti", "telefono",
-    "email", "pec", "barzelletta", "indovinello"
+    "email", "pec", "barzelletta", "indovinello",
+    "governo", "italiano", "italia", "composizione", "ministro", "ministra", "ministri",
+    "presidente", "consiglio", "premier", "vicepresidente", "vicepresidenti", "sottosegretario"
   ]);
 
   appConfig.faqs.forEach(f => {
@@ -1603,6 +1668,23 @@ function buildKnownVocabulary() {
     });
   });
 
+  if (typeof italianGovernmentData !== "undefined" && italianGovernmentData) {
+    const g = italianGovernmentData;
+    normalizeFormText(`${g.presidenteConsiglio.titolare} ${g.sottosegretarioPresidenza.titolare}`).split(" ").forEach(w => {
+      if (w.length >= 4) vocab.add(w);
+    });
+    g.vicepresidenti.forEach(v => {
+      normalizeFormText(v.titolare).split(" ").forEach(w => {
+        if (w.length >= 4) vocab.add(w);
+      });
+    });
+    [...g.ministriConPortafoglio, ...g.ministriSenzaPortafoglio].forEach(m => {
+      normalizeFormText(`${m.dicastero} ${m.titolare}`).split(" ").forEach(w => {
+        if (w.length >= 4) vocab.add(w);
+      });
+    });
+  }
+
   if (appConfig.dictionary) {
     Object.keys(appConfig.dictionary).forEach(k => {
       normalizeFormText(k).split(" ").forEach(w => {
@@ -1621,7 +1703,8 @@ function correctSpellingInQuery(rawNormalized) {
     "ciao", "salve", "chi", "che", "cosa", "come", "dove", "quando", "quale", "quali",
     "quanti", "quante", "per", "con", "del", "della", "dei", "delle", "dello", "degli",
     "nel", "nella", "nei", "nelle", "sul", "sulla", "sui", "sulle", "una", "uno", "gli",
-    "sono", "siamo", "avete", "fare", "puoi", "mi", "ti", "si", "ci", "vi", "non", "ma"
+    "sono", "siamo", "avete", "fare", "puoi", "mi", "ti", "si", "ci", "vi", "non", "ma",
+    "attuale", "attuali"
   ]);
 
   const tokens = rawNormalized.split(" ");
@@ -2152,6 +2235,38 @@ function gestisciRicercaPerCognome(cleanQuery) {
     }
   });
 
+  // Se non è un nominativo scolastico, controlla anche tra i membri del Governo italiano
+  if (incarichiTrovati.length === 0 && typeof italianGovernmentData !== "undefined" && italianGovernmentData) {
+    const g = italianGovernmentData;
+    const presNorm = normalizeFormText(g.presidenteConsiglio.titolare);
+    if (new RegExp(`(^|\\s)${q}($|\\s)`).test(presNorm)) {
+      incarichiTrovati.push(`${g.presidenteConsiglio.carica} — ${g.presidenteConsiglio.titolare} (${g.presidenteConsiglio.partito})`);
+    }
+
+    const sottoNorm = normalizeFormText(g.sottosegretarioPresidenza.titolare);
+    if (new RegExp(`(^|\\s)${q}($|\\s)`).test(sottoNorm)) {
+      incarichiTrovati.push(`${g.sottosegretarioPresidenza.carica} — ${g.sottosegretarioPresidenza.titolare}`);
+    }
+
+    g.vicepresidenti.forEach(v => {
+      if (new RegExp(`(^|\\s)${q}($|\\s)`).test(normalizeFormText(v.titolare))) {
+        incarichiTrovati.push(`Vicepresidente del Consiglio dei ministri — ${v.titolare} (${v.partito})`);
+      }
+    });
+
+    g.ministriConPortafoglio.forEach(m => {
+      if (new RegExp(`(^|\\s)${q}($|\\s)`).test(normalizeFormText(m.titolare))) {
+        incarichiTrovati.push(`Ministro/a: ${m.dicastero} — ${m.titolare} (${m.partito})`);
+      }
+    });
+
+    g.ministriSenzaPortafoglio.forEach(m => {
+      if (new RegExp(`(^|\\s)${q}($|\\s)`).test(normalizeFormText(m.titolare))) {
+        incarichiTrovati.push(`Ministro/a senza portafoglio: ${m.dicastero} — ${m.titolare} (${m.partito})`);
+      }
+    });
+  }
+
   if (incarichiTrovati.length === 0) return null;
 
   const cognomeFormat = q.charAt(0).toUpperCase() + q.slice(1);
@@ -2212,6 +2327,61 @@ function gestisciOrganigramma(cleanQuery) {
       [schoolOrganizationDocs[0], schoolOrganizationDocs[4], schoolOrganizationDocs[5]],
       "🏛️ Ecco i documenti dell'<strong>Organigramma dell'IIS \"Arturo Checchi\"</strong>:"
     );
+  }
+
+  return null;
+}
+
+function gestisciGovernoItaliano(cleanQuery) {
+  if (typeof italianGovernmentData === "undefined" || !italianGovernmentData) return null;
+  const q = normalizeFormText(cleanQuery);
+  const g = italianGovernmentData;
+
+  // 1. Presidente del Consiglio
+  if (g.presidenteConsiglio.triggers.some(tr => q === tr || new RegExp(`(^|\\s)${tr}($|\\s)`).test(q))) {
+    return `🇮🇹 <strong>${g.presidenteConsiglio.carica}:</strong><br>• <strong>${g.presidenteConsiglio.titolare}</strong> (${g.presidenteConsiglio.partito}) — <em>${g.nomeGoverno}</em>`;
+  }
+
+  // 2. Vicepresidenti del Consiglio
+  if (/\b(vicepresidente|vicepresidenti|vice\s+premier)\b/.test(q) && /\b(consiglio|governo|italia|italiano)\b/.test(q)) {
+    const listaVp = g.vicepresidenti.map(v => `<strong>${v.titolare}</strong> (${v.partito})`).join(" e ");
+    return `🇮🇹 <strong>Vicepresidenti del Consiglio dei ministri:</strong><br>• ${listaVp}`;
+  }
+
+  // 3. Ricerca singolo dicastero
+  const tuttiMinistri = [
+    ...g.ministriConPortafoglio.map(m => ({ ...m, tipo: "Ministro con portafoglio" })),
+    ...g.ministriSenzaPortafoglio.map(m => ({ ...m, tipo: "Ministro senza portafoglio" }))
+  ];
+
+  for (const m of tuttiMinistri) {
+    const matched = m.triggers.some(tr => {
+      const trNorm = normalizeFormText(tr);
+      return q === trNorm || new RegExp(`(^|\\s)${trNorm}($|\\s)`).test(q);
+    });
+    if (matched) {
+      return `🇮🇹 <strong>${m.dicastero}</strong> (${m.tipo}):<br>• <strong>${m.titolare}</strong> (${m.partito})`;
+    }
+  }
+
+  // 4. Composizione completa del Governo italiano
+  if (/\b(governo\s+attuale|governo\s+italiano|governo\s+in\s+italia|composizione\s+governo|composizione\s+del\s+governo|governo\s+meloni|ministri\s+attuali|elenco\s+ministri|chi\s+e\s+al\s+governo)\b/.test(q)) {
+    let html = `🇮🇹 <strong>${g.nomeGoverno}</strong> <em>(Aggiornato a: ${g.ultimoAggiornamento})</em><br>`;
+    html += `• <strong>Presidente del Consiglio:</strong> ${g.presidenteConsiglio.titolare} (${g.presidenteConsiglio.partito})<br>`;
+    html += `• <strong>Vicepresidenti:</strong> ${g.vicepresidenti.map(v => `${v.titolare} (${v.partito})`).join(", ")}<br>`;
+    html += `• <strong>Sottosegretario alla Presidenza:</strong> ${g.sottosegretarioPresidenza.titolare}<br><br>`;
+
+    html += `<strong>Ministri con portafoglio:</strong><br>`;
+    g.ministriConPortafoglio.forEach(m => {
+      html += `• <strong>${m.dicastero}:</strong> ${m.titolare} (${m.partito})<br>`;
+    });
+
+    html += `<br><strong>Ministri senza portafoglio:</strong><br>`;
+    g.ministriSenzaPortafoglio.forEach(m => {
+      html += `• <strong>${m.dicastero}:</strong> ${m.titolare} (${m.partito})<br>`;
+    });
+
+    return html.trim();
   }
 
   return null;
@@ -2356,41 +2526,48 @@ function processUserQuery(query) {
     return;
   }
 
-  // 7. FAQ istituzionali e conversazionali
+  // 7. Governo Italiano (Composizione completa o singoli ministri)
+  const rispostaGoverno = gestisciGovernoItaliano(cleanQuery);
+  if (rispostaGoverno) {
+    rispondiBot(rispostaGoverno);
+    return;
+  }
+
+  // 8. FAQ istituzionali e conversazionali
   const exactFaqMatches = findNonFormFaqMatches(cleanQuery);
   if (exactFaqMatches.length === 1) {
     rispondiBot(getFaqResponse(exactFaqMatches[0]));
     return;
   }
 
-  // 8. Ricerca mirata nei Form digitali
+  // 9. Ricerca mirata nei Form digitali
   const formMatches = searchMatchingForms(cleanQuery);
   if (formMatches.length === 1) {
     rispondiBot(getFaqResponse(formMatches[0]));
     return;
   }
 
-  // 9. Ricerca per cognome del docente / personale
+  // 10. Ricerca per cognome (personale scolastico e membri del Governo)
   const rispostaCognome = gestisciRicercaPerCognome(cleanQuery);
   if (rispostaCognome) {
     rispondiBot(rispostaCognome);
     return;
   }
 
-  // 10. Documenti PDF / Word della scuola (con parola intera)
+  // 11. Documenti PDF / Word della scuola (con parola intera)
   const matchedDocs = searchSchoolDocumentsIndex(cleanQuery);
   if (matchedDocs.length > 0) {
     rispondiBot(formatSchoolDocumentsHtml(matchedDocs, cleanQuery));
     return;
   }
 
-  // 11. Dizionario
+  // 12. Dizionario
   if (appConfig.dictionary && appConfig.dictionary[cleanQuery]) {
     rispondiBot(appConfig.dictionary[cleanQuery]);
     return;
   }
 
-  rispondiBot("🤔 La domanda non è stata formulata in modo chiaro oppure non ho ancora una risposta registrata per questa richiesta.<br><br>Prova a riformularla usando parole chiave semplici (ad esempio: <strong>dirigenza</strong>, <strong>DSGA</strong>, <strong>orari segreteria</strong>, <strong>organigramma</strong>, <strong>funzioni strumentali</strong>, <strong>laboratori</strong> o <strong>moduli</strong>).");
+  rispondiBot("🤔 La domanda non è stata formulata in modo chiaro oppure non ho ancora una risposta registrata per questa richiesta.<br><br>Prova a riformularla usando parole chiave semplici (ad esempio: <strong>dirigenza</strong>, <strong>DSGA</strong>, <strong>orari segreteria</strong>, <strong>organigramma</strong>, <strong>funzioni strumentali</strong>, <strong>laboratori</strong>, <strong>moduli</strong> o <strong>governo italiano</strong>).");
 }
 
 function formatLinksInText(text) {
