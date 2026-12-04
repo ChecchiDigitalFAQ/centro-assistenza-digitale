@@ -1,6 +1,6 @@
 /**
  * Database FAQ, Pulsanti Rapidi e Dizionario per Arturo | IIS "Arturo Checchi"
- * Allineato agli ID reali dell'HTML (chat-messages, chat-form, user-input, send-btn, live-clock, faq-buttons-container, new-chat-btn).
+ * Versione completa e auto-adattiva agli stili e agli ID dell'HTML.
  */
 let appConfig = {
   "quickButtons": [
@@ -1084,9 +1084,17 @@ let activeTopicContext = null;
 let lastMatchedFaq = null;
 let lastResponseIndex = -1;
 let usedRandomIndices = {};
+let initialWelcomeBubbleHTML = "";
 
 function getChatContainer() {
   return document.getElementById("chat-messages") || document.getElementById("chat-box");
+}
+
+function captureInitialWelcomeBubble() {
+  const chatBox = getChatContainer();
+  if (chatBox && chatBox.firstElementChild && !initialWelcomeBubbleHTML) {
+    initialWelcomeBubbleHTML = chatBox.firstElementChild.outerHTML;
+  }
 }
 
 function normalizeBasic(str) {
@@ -1328,11 +1336,15 @@ function resolveTopicChoice(cleanQuery, candidates) {
 }
 
 function searchSchoolDocumentsIndex(cleanQuery) {
-  const terms = normalizeFormText(cleanQuery).split(" ").filter(w => w.length >= 2);
+  const stopWords = new Set(["form", "modulo", "moduli", "documento", "documenti", "pdf", "file", "scarica", "scaricare", "cerca", "come", "dove", "per", "con", "del", "della", "dei", "delle"]);
+  const terms = normalizeFormText(cleanQuery)
+    .split(" ")
+    .filter(w => w.length >= 3 && !stopWords.has(w));
   if (terms.length === 0) return [];
+
   return schoolDocuments.filter(doc => {
     const pool = normalizeFormText(`${doc.title} ${doc.category}`);
-    return terms.some(t => pool.includes(t));
+    return terms.some(t => new RegExp(`(^|\\s)${t}($|\\s)`).test(pool));
   });
 }
 
@@ -1354,7 +1366,7 @@ function formatSchoolDocumentsHtml(docs, termine) {
 
 function searchMatchingForms(searchTermClean) {
   const termNorm = normalizeFormText(searchTermClean);
-  if (!termNorm) return [];
+  if (!termNorm || termNorm === "form" || termNorm === "modulo" || termNorm === "moduli") return [];
   const allForms = getAllFormFaqs();
   return allForms.filter(faq => {
     const titleNorm = normalizeFormText(extractFormTitle(faq));
@@ -1381,6 +1393,12 @@ function findNonFormFaqMatches(cleanQuery) {
 function processUserQuery(query) {
   const cleanQuery = normalizeBasic(query);
   if (!cleanQuery) return;
+
+  if (cleanQuery === "form" || cleanQuery === "moduli" || cleanQuery === "moduli digitali" || cleanQuery === "elenco form") {
+    activeTopicContext = null;
+    rispondiBot(renderAllClickableForms());
+    return;
+  }
 
   if (activeTopicContext && Array.isArray(activeTopicContext.candidates) && activeTopicContext.candidates.length > 0) {
     const chosen = resolveTopicChoice(cleanQuery, activeTopicContext.candidates);
@@ -1458,12 +1476,39 @@ function rispondiBot(text) {
 function appendMessage(text, sender) {
   const chatBox = getChatContainer();
   if (!chatBox) return;
-  const msgDiv = document.createElement("div");
-  msgDiv.className = `message ${sender}-message`;
+
+  captureInitialWelcomeBubble();
+
   const formattedText = text
     .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
     .replace(/\n/g, "<br>");
-  msgDiv.innerHTML = formattedText;
+
+  const templateNode = chatBox.firstElementChild;
+  if (templateNode) {
+    const clone = templateNode.cloneNode(true);
+    if (sender === "user") {
+      clone.classList.remove("bot-message", "bot");
+      clone.classList.add("user-message", "user");
+    } else {
+      clone.classList.remove("user-message", "user");
+      clone.classList.add("bot-message", "bot");
+    }
+
+    const innerContainer = clone.querySelector("p, span, div");
+    if (innerContainer) {
+      innerContainer.innerHTML = formattedText;
+    } else {
+      clone.innerHTML = `<span>${formattedText}</span>`;
+    }
+
+    chatBox.appendChild(clone);
+    chatBox.scrollTop = chatBox.scrollHeight;
+    return;
+  }
+
+  const msgDiv = document.createElement("div");
+  msgDiv.className = `message ${sender}-message`;
+  msgDiv.innerHTML = `<span>${formattedText}</span>`;
   chatBox.appendChild(msgDiv);
   chatBox.scrollTop = chatBox.scrollHeight;
 }
@@ -1501,6 +1546,7 @@ function quickAction(actionId) {
 }
 
 function resetChat() {
+  captureInitialWelcomeBubble();
   activeTopicContext = null;
   waitingForFormSelection = false;
   lastMatchedFaq = null;
@@ -1508,7 +1554,12 @@ function resetChat() {
   usedRandomIndices = {};
   const chatBox = getChatContainer();
   if (!chatBox) return;
-  chatBox.innerHTML = `<div class="message bot-message">👋 Ciao! Sono <strong>Arturo</strong>, l'assistente digitale dell'IIS "Arturo Checchi" di Fucecchio. Come posso aiutarti oggi?</div>`;
+
+  if (initialWelcomeBubbleHTML) {
+    chatBox.innerHTML = initialWelcomeBubbleHTML;
+  } else {
+    chatBox.innerHTML = `<div class="message bot-message"><span>👋 Ciao! Sono <strong>Arturo</strong>, l'assistente digitale dell'IIS "Arturo Checchi" di Fucecchio. Come posso aiutarti oggi?</span></div>`;
+  }
 }
 
 function renderQuickButtons() {
@@ -1560,6 +1611,7 @@ function startClock() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  captureInitialWelcomeBubble();
   renderQuickButtons();
   setupEventListeners();
   startClock();
