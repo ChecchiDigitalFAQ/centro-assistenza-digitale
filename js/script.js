@@ -1,6 +1,6 @@
 /**
  * Database FAQ, Pulsanti Rapidi, Dizionario, Documenti, Organigramma,
- * Ruoli/Commissioni e Responsabili di Laboratorio.
+ * Ruoli/Commissioni, Responsabili di Laboratorio e Correzione Errori di Battitura.
  * Assistente Virtuale Arturo | IIS "Arturo Checchi"
  */
 let appConfig = {
@@ -43,7 +43,7 @@ let appConfig = {
     "cloud": "📖 **Cloud:** Modello di erogazione di servizi informatici tramite Internet da server remoti.",
     "cpu": "📖 **CPU:** Central Processing Unit. Unità centrale di elaborazione, il 'cervello' del computer.",
     "database": "📖 **Database:** Banca dati strutturata e organizzata di dati digitali consultabile.",
-    "dizionario": "📖 **Dizionario:** Opera che raccoglie e spiega le parole di un lingua.",
+    "dizionario": "📖 **Dizionario:** Opera che raccoglie e spiega le parole di una lingua.",
     "dna": "📖 **DNA:** Acido desossiribonucleico. Macromolecola che contiene le informazioni genetiche.",
     "hardware": "📖 **Hardware:** La parte fisica, tangibile e meccanica di un computer.",
     "internet": "📖 **Internet:** Rete globale di telecomunicazioni che connette computer in tutto il mondo.",
@@ -390,7 +390,7 @@ let appConfig = {
         "chi e arturo"
       ],
       "responses": [
-        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Cerco di rispondere alle domande relative all'istituto e anche a richieste di carattere generale.<br><br>Prova ad esempio a chiedermi informazioni su <strong>organigramma, funzioni strumentali, referenti e commissioni, responsabili di plesso o laboratorio, moduli e documenti scolastici, assemblea di classe, sportello didattico, MLOL Scuola</strong>, oppure su storia, numeri e contatti della scuola!"
+        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Cerco di rispondere alle domande relative all'istituto e anche a richieste di carattere generale.<br><br>Prova ad esempio a chiedermi informazioni su <strong>dirigenza e DSGA, organigramma, funzioni strumentali, referenti e commissioni, responsabili di plesso o laboratorio, moduli e documenti scolastici, assemblea di classe, sportello didattico, MLOL Scuola</strong>, oppure su storia, numeri e contatti della scuola!"
       ]
     },
     {
@@ -551,14 +551,59 @@ let appConfig = {
       "keywords": [
         "dirigenza",
         "preside",
+        "la preside",
+        "il preside",
+        "chi e il preside",
+        "chi e la preside",
         "dirigente",
         "dirigente scolastico",
         "dirigente scolastica",
+        "chi e il dirigente",
+        "chi e la dirigente",
         "genny pellitteri",
-        "jenny pellitteri"
+        "jenny pellitteri",
+        "profssa genny pellitteri",
+        "prof ssa genny pellitteri"
       ],
       "responses": [
         "👔 La Dirigente Scolastica attualmente in carica all'IIS \"Arturo Checchi\" è la **Prof.ssa Genny Pellitteri**."
+      ]
+    },
+    {
+      "id": "DSGA",
+      "type": "scuola",
+      "keywords": [
+        "dsga",
+        "il dsga",
+        "chi e il dsga",
+        "chi e dsga",
+        "direttore dsga",
+        "direttore dei servizi generali e amministrativi",
+        "direttore servizi generali e amministrativi",
+        "direttore dei servizi generali",
+        "direttore servizi generali",
+        "direttore amministrativo",
+        "direttore della segreteria",
+        "direttore segreteria",
+        "responsabile amministrativo",
+        "responsabile della segreteria",
+        "responsabile segreteria",
+        "capo della segreteria",
+        "capo segreteria",
+        "chi dirige la segreteria",
+        "chi gestisce la segreteria",
+        "chi coordina la segreteria",
+        "chi e il direttore amministrativo",
+        "chi e il direttore dei servizi generali",
+        "alessandro pepe",
+        "dottor alessandro pepe",
+        "dott alessandro pepe",
+        "dottore alessandro pepe",
+        "dott pepe",
+        "dottor pepe"
+      ],
+      "responses": [
+        "🏛️ Il Direttore dei servizi generali e amministrativi (DSGA) è il **Dottor Alessandro Pepe**."
       ]
     },
     {
@@ -1226,8 +1271,8 @@ const schoolRolesData = [
     id: "NIV",
     category: "Nuclei e Valutazione",
     role: "NIV (Nucleo Interno di Valutazione)",
-    people: ["DS (Genny Pellitteri)", "Frediani", "Bolzan", "Donato"],
-    html: "📋 <strong>NIV (Nucleo Interno di Valutazione):</strong><br>• <strong>DS, Frediani, Bolzan, Donato</strong>",
+    people: ["DS (Prof.ssa Genny Pellitteri)", "Frediani", "Bolzan", "Donato"],
+    html: "📋 <strong>NIV (Nucleo Interno di Valutazione):</strong><br>• <strong>DS (Prof.ssa Genny Pellitteri), Frediani, Bolzan, Donato</strong>",
     triggers: ["niv", "nucleo interno valutazione", "nucleo interno di valutazione", "nucleo valutazione"]
   },
   {
@@ -1383,6 +1428,89 @@ const schoolLabsData = [
   { lab: "Aula Green", sede: "Gramsci", responsabile: "Canneri", keywords: ["aula green"] }
 ];
 
+// Mappa diretta di refusi comuni e varianti di digitazione
+const commonTyposMap = {
+  "dgsa": "dsga",
+  "dsag": "dsga",
+  "dsg": "dsga",
+  "ptfo": "ptof",
+  "potf": "ptof",
+  "pof": "ptof",
+  "presdie": "preside",
+  "presid": "preside",
+  "presiede": "preside",
+  "dirigete": "dirigente",
+  "dirignete": "dirigente",
+  "pelitteri": "pellitteri",
+  "peliteri": "pellitteri",
+  "pelliteri": "pellitteri",
+  "jenny": "genny",
+  "geni": "genny",
+  "segretria": "segreteria",
+  "segretaria": "segreteria",
+  "segreterai": "segreteria",
+  "segretarie": "segreterie",
+  "organigrama": "organigramma",
+  "organigrmma": "organigramma",
+  "organigamma": "organigramma",
+  "funzionigrama": "funzionigramma",
+  "assembela": "assemblea",
+  "assmblea": "assemblea",
+  "assemble": "assemblea",
+  "orientamneto": "orientamento",
+  "orentamento": "orientamento",
+  "orientmento": "orientamento",
+  "invals": "invalsi",
+  "invalis": "invalsi",
+  "bulismo": "bullismo",
+  "bullsimo": "bullismo",
+  "cyberbulismo": "cyberbullismo",
+  "ciberbullismo": "cyberbullismo",
+  "laboratrio": "laboratorio",
+  "labortorio": "laboratorio",
+  "laboratoio": "laboratorio",
+  "palesrta": "palestra",
+  "paletsra": "palestra",
+  "palazzeto": "palazzetto",
+  "formazzione": "formazione",
+  "formazone": "formazione",
+  "inclusone": "inclusione",
+  "incusione": "inclusione",
+  "accoglienz": "accoglienza",
+  "acoglienza": "accoglienza",
+  "mobilta": "mobilita",
+  "mobilità": "mobilita",
+  "sicureza": "sicurezza",
+  "sicuerezza": "sicurezza",
+  "fotocpie": "fotocopie",
+  "fotocope": "fotocopie",
+  "trasferimneto": "trasferimento",
+  "trasfermento": "trasferimento",
+  "pasaggio": "passaggio",
+  "passagio": "passaggio",
+  "sportelo": "sportello",
+  "matemtica": "matematica",
+  "matematcia": "matematica",
+  "monatnelli": "montanelli",
+  "fredani": "frediani",
+  "frendiani": "frediani",
+  "donat": "donato",
+  "palmirei": "palmieri",
+  "palmeiri": "palmieri",
+  "cilerai": "cillerai",
+  "cillerai": "cillerai",
+  "tamber": "tamberi",
+  "fresch": "freschi",
+  "cerboni": "cerbioni",
+  "desidri": "desideri",
+  "tognareli": "tognarelli",
+  "panchtti": "panchetti",
+  "diaz": "diazzi",
+  "diazi": "diazzi",
+  "davico": "d avico"
+};
+
+let knownVocabularyCache = null;
 let waitingForFormSelection = false;
 let activeTopicContext = null;
 let lastMatchedFaq = null;
@@ -1401,8 +1529,131 @@ function captureInitialWelcomeBubble() {
   }
 }
 
+function levenshteinDistance(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+
+  const matrix = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+  for (let i = 0; i <= a.length; i++) matrix[i][0] = i;
+  for (let j = 0; j <= b.length; j++) matrix[0][j] = j;
+
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      matrix[i][j] = Math.min(
+        matrix[i - 1][j] + 1,
+        matrix[i][j - 1] + 1,
+        matrix[i - 1][j - 1] + cost
+      );
+    }
+  }
+  return matrix[a.length][b.length];
+}
+
+function buildKnownVocabulary() {
+  if (knownVocabularyCache) return knownVocabularyCache;
+  const vocab = new Set([
+    "arturo", "checchi", "fucecchio", "dirigente", "preside", "pellitteri", "genny",
+    "dsga", "pepe", "alessandro", "vicepreside", "collaboratori", "donato", "frediani",
+    "segreteria", "uffici", "orari", "organigramma", "funzionigramma", "coordinatori",
+    "dipartimento", "classe", "educazione", "civica", "tutor", "fsl", "fls",
+    "funzioni", "strumentali", "inclusione", "ptof", "orientamento", "entrata",
+    "plesso", "plessi", "gramsci", "veneto", "liceo", "moda", "digitale", "animatore",
+    "bullismo", "cyberbullismo", "mobilita", "internazionale", "accoglienza", "invalsi",
+    "salute", "benessere", "niv", "valutazione", "stranieri", "dsa", "bes", "atleta",
+    "motorie", "formazione", "adss", "elettorale", "comitato", "competizioni",
+    "scientifiche", "orario", "orientatore", "sicurezza", "aspp", "rls",
+    "laboratorio", "laboratori", "modellistica", "informatica", "informatico",
+    "calzaturiero", "palestra", "palazzetto", "fisica", "scienze", "meccanica",
+    "impianti", "elettrici", "misure", "elettriche", "elettropneumatica", "autocad",
+    "linguistico", "green", "aula", "assemblea", "istituto", "verbale", "piano",
+    "lavoro", "passaggio", "indirizzo", "sezione", "trasferimento", "sportello",
+    "didattico", "matematica", "fotocopie", "esperti", "esterni", "notebook",
+    "credenziali", "password", "teams", "outlook", "microsoft", "ferie", "argo",
+    "mlol", "medialibrary", "biblioteca", "alunni", "studenti", "classi", "numeri",
+    "storia", "presentazione", "contesto", "open", "day", "contatti", "telefono",
+    "email", "pec", "barzelletta", "indovinello"
+  ]);
+
+  appConfig.faqs.forEach(f => {
+    (f.keywords || []).forEach(kw => {
+      normalizeFormText(kw).split(" ").forEach(w => {
+        if (w.length >= 4) vocab.add(w);
+      });
+    });
+  });
+
+  schoolRolesData.forEach(r => {
+    (r.triggers || []).forEach(tr => {
+      normalizeFormText(tr).split(" ").forEach(w => {
+        if (w.length >= 4) vocab.add(w);
+      });
+    });
+    (r.people || []).forEach(p => {
+      normalizeFormText(p).split(" ").forEach(w => {
+        if (w.length >= 4) vocab.add(w);
+      });
+    });
+  });
+
+  schoolLabsData.forEach(l => {
+    normalizeFormText(`${l.lab} ${l.sede} ${l.responsabile}`).split(" ").forEach(w => {
+      if (w.length >= 4) vocab.add(w);
+    });
+  });
+
+  if (appConfig.dictionary) {
+    Object.keys(appConfig.dictionary).forEach(k => {
+      normalizeFormText(k).split(" ").forEach(w => {
+        if (w.length >= 4) vocab.add(w);
+      });
+    });
+  }
+
+  knownVocabularyCache = Array.from(vocab);
+  return knownVocabularyCache;
+}
+
+function correctSpellingInQuery(rawNormalized) {
+  const vocab = buildKnownVocabulary();
+  const stopTokens = new Set([
+    "ciao", "salve", "chi", "che", "cosa", "come", "dove", "quando", "quale", "quali",
+    "quanti", "quante", "per", "con", "del", "della", "dei", "delle", "dello", "degli",
+    "nel", "nella", "nei", "nelle", "sul", "sulla", "sui", "sulle", "una", "uno", "gli",
+    "sono", "siamo", "avete", "fare", "puoi", "mi", "ti", "si", "ci", "vi", "non", "ma"
+  ]);
+
+  const tokens = rawNormalized.split(" ");
+  const correctedTokens = tokens.map(token => {
+    if (!token) return token;
+    if (commonTyposMap[token]) return commonTyposMap[token];
+    if (token.length < 5 || stopTokens.has(token) || /^\d+$/.test(token)) return token;
+    if (vocab.includes(token)) return token;
+
+    const maxDist = token.length >= 8 ? 2 : 1;
+    let bestMatch = token;
+    let bestDist = maxDist + 1;
+
+    for (const candidate of vocab) {
+      if (Math.abs(candidate.length - token.length) > maxDist) continue;
+      if (candidate[0] !== token[0] && token.length < 7) continue;
+      const dist = levenshteinDistance(token, candidate);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestMatch = candidate;
+        if (dist === 1 && token.length < 8) break;
+      }
+    }
+
+    return bestMatch;
+  });
+
+  return correctedTokens.join(" ").replace(/\s+/g, " ").trim();
+}
+
 function normalizeBasic(str) {
-  return (str || "")
+  const cleaned = (str || "")
     .toLowerCase()
     .replace(/’/g, "'")
     .replace(/[èé]/g, "e")
@@ -1410,9 +1661,12 @@ function normalizeBasic(str) {
     .replace(/[ìí]/g, "i")
     .replace(/[òó]/g, "o")
     .replace(/[ùú]/g, "u")
-    .replace(/^[?.,!]+|[?.,!]+$/g, "")
+    .replace(/^[?.,!;:\-]+|[?.,!;:\-]+$/g, "")
     .replace(/\s+/g, " ")
     .trim();
+
+  if (!cleaned) return "";
+  return correctSpellingInQuery(cleaned);
 }
 
 function normalizeFormText(str) {
@@ -1587,6 +1841,31 @@ function gestisciAssembleaClasse(cleanQuery) {
 
 function valutaSimilitudiniPrimaDiRispondere(cleanQuery) {
   const q = normalizeFormText(cleanQuery);
+
+  // 0. Segreteria generica (Orari uffici vs DSGA Dottor Alessandro Pepe)
+  if (q === "segreteria" || q === "ufficio segreteria") {
+    activeTopicContext = {
+      candidates: [
+        {
+          label: "Orari di apertura al pubblico degli Uffici di Segreteria",
+          matchWords: ["orari", "orario", "uffici", "apertura", "pubblico", "1"],
+          faqId: "SEGRETERIE"
+        },
+        {
+          label: "Direttore dei servizi generali e amministrativi (DSGA)",
+          matchWords: ["dsga", "direttore", "pepe", "alessandro", "2"],
+          faqId: "DSGA"
+        }
+      ]
+    };
+
+    return (
+      `🏢 Per <strong>segreteria</strong>, quale informazione ti serve?<br><br>` +
+      `<strong>1.</strong> Orari di apertura al pubblico degli Uffici di Segreteria<br>` +
+      `<strong>2.</strong> Chi è il Direttore dei servizi generali e amministrativi (DSGA)<br><br>` +
+      `Scrivimi <strong>1</strong> oppure <strong>2</strong>.`
+    );
+  }
 
   // 1. Piano di lavoro (Liceo/ITE/ITT vs IPIA e Prime ITE/ITT)
   if (/\b(piano\s+(di\s+)?lavoro|piano\s+annuale)\b/.test(q) && !/\b(liceo|ite|itt|ipia|prime)\b/.test(q)) {
@@ -1827,7 +2106,7 @@ function gestisciRuoliELaboratori(cleanQuery) {
 
 function gestisciRicercaPerCognome(cleanQuery) {
   const q = normalizeFormText(cleanQuery)
-    .replace(/^(prof|profssa|professore|professoressa|chi e|che ruolo ha|incarichi|ruoli)\s+/g, "")
+    .replace(/^(prof|profssa|professore|professoressa|dott|dottor|dottore|chi e|che ruolo ha|incarichi|ruoli)\s+/g, "")
     .trim();
   if (!q || q.length < 4 || q.includes(" ")) return null;
 
@@ -1837,7 +2116,10 @@ function gestisciRicercaPerCognome(cleanQuery) {
   const incarichiTrovati = [];
 
   if (q === "pellitteri") {
-    incarichiTrovati.push("Dirigente Scolastica (e componente NIV)");
+    incarichiTrovati.push("Dirigente Scolastica — Prof.ssa Genny Pellitteri (e componente NIV)");
+  }
+  if (q === "pepe") {
+    incarichiTrovati.push("Direttore dei servizi generali e amministrativi (DSGA) — Dottor Alessandro Pepe");
   }
   if (q === "donato") {
     incarichiTrovati.push("Collaboratore della Dirigente Scolastica (Vicepreside)");
@@ -1886,7 +2168,7 @@ function gestisciOrganigramma(cleanQuery) {
   if (/\b(cv|curriculum)\b/.test(q) && /\b(pellitteri|dirigente|preside)\b/.test(q)) {
     return formatOrgDocsHtml(
       [schoolOrganizationDocs[6]],
-      "📄 Ecco il <strong>CV della Dirigente Scolastica</strong>:"
+      "📄 Ecco il <strong>CV della Dirigente Scolastica Prof.ssa Genny Pellitteri</strong>:"
     );
   }
 
@@ -2010,7 +2292,10 @@ function findNonFormFaqMatches(cleanQuery) {
 
 function processUserQuery(query) {
   const cleanQuery = normalizeBasic(query);
-  if (!cleanQuery) return;
+  if (!cleanQuery) {
+    rispondiBot("🤔 La domanda non sembra formulata in modo chiaro. Prova a scrivermi una parola chiave o una richiesta breve (es. *dirigenza*, *DSGA*, *organigramma*, *orari segreteria* o *moduli*).");
+    return;
+  }
 
   // 1. Elenco completo dei Form digitali
   if (cleanQuery === "form" || cleanQuery === "moduli" || cleanQuery === "moduli digitali" || cleanQuery === "elenco form") {
@@ -2105,7 +2390,7 @@ function processUserQuery(query) {
     return;
   }
 
-  rispondiBot("🤖 Non ho trovato un riscontro certo su questa richiesta. Prova a riformularla in modo più specifico.");
+  rispondiBot("🤔 La domanda non è stata formulata in modo chiaro oppure non ho ancora una risposta registrata per questa richiesta.<br><br>Prova a riformularla usando parole chiave semplici (ad esempio: <strong>dirigenza</strong>, <strong>DSGA</strong>, <strong>orari segreteria</strong>, <strong>organigramma</strong>, <strong>funzioni strumentali</strong>, <strong>laboratori</strong> o <strong>moduli</strong>).");
 }
 
 function formatLinksInText(text) {
