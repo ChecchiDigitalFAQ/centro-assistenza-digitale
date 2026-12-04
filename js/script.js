@@ -153,8 +153,7 @@ let appConfig = {
         "form richiesta password outlook",
         "smarrimento password teams",
         "form richiesta password office365",
-        "problema credenziali office365",
-        "form richiesta password teams"
+        "problema credenziali office365"
       ],
       "responses": [
         "🔑 <strong>Richiesta Credenziali e Accesso Microsoft 365 (Servizio riservato esclusivamente ai plessi Moda, Calzaturiero e Liceo):</strong><br><br>Questo modulo è dedicato al personale e agli studenti che riscontrano problemi di accesso alla piattaforma M365 (smarrimento password, cambio numero di telefono o blocchi vari).<br><br>Puoi accedere e compilare il modulo al seguente link:<br>https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLj4zz1gGh1lHt6F4YBRjHN1UNUkzTFhEQTBGRDBBODg4QlkwTjkyRUM4Ry4u&route=shorturl"
@@ -1431,6 +1430,16 @@ let usedRandomIndices = {};
 const URL_VT_PRENOTAZIONE_LAB = "https://fiis00300c-my.sharepoint.com/personal/lucavorraro_istitutochecchi_edu_it/_layouts/15/stream.aspx?id=%2Fpersonal%2Flucavorraro%5Fistitutochecchi%5Fedu%5Fit%2FDocuments%2FVideoTutorial%20Prenotazione%20Laboratori%2Emp4&referrer=StreamWebApp%2EWeb&referrerScenario=AddressBarCopied%2Eview%2E8dddecd3%2Da943%2D4fc1%2D883a%2De85e41b2dab3";
 const URL_VT_VISUALIZZA_LAB = "https://fiis00300c-my.sharepoint.com/:v:/r/personal/lucavorraro_istitutochecchi_edu_it/Documents/VideoTutorial%20Visualizza%20Prenotazioni%20Laboratori.mov?csf=1&web=1&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=qbPAcH";
 
+async function fetchWithTimeout(url, timeoutMs = 4500) {
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    return await fetch(url, controller ? { signal: controller.signal } : undefined);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 function buildLabTeamsGuideHtml() {
   return (
     `📲 <strong>Prima attivazione app "Prenota_Laboratori" da Microsoft Teams su PC (Circ. n. 57):</strong><br><br>` +
@@ -2189,7 +2198,7 @@ function gestisciParolaSingola(cleanQuery, rawQuery) {
     "orario": "🤔 Con <strong>\"orario\"</strong> cosa cerchi? Posso indicarti l'<strong>orario degli uffici di segreteria</strong>, l'<strong>orario locale</strong> o l'<strong>orario di un'altra città/paese</strong>.",
     "orari": "🤔 Con <strong>\"orari\"</strong> cosa cerchi? Posso indicarti gli <strong>orari degli uffici di segreteria</strong> oppure l'<strong>orario di una città/paese</strong>.",
     "password": "🤔 Per <strong>\"password\"</strong> ti serve il modulo per <strong>credenziali/accesso Microsoft 365</strong>, informazioni su <strong>Argo</strong> oppure sulle credenziali <strong>MLOL Scuola</strong>?",
-    "credenziali": "🤔 Per <strong>\"credenziali\"</strong> ti serve il modulo per <strong>Microsoft 365</strong>, informazioni su <strong>Argo</strong> oppure le credenziali per <strong>MLOL Scuola</strong>?",
+    "credenziali": "🤔 Per <strong>\"credenziali\"</strong> ti serve il modulo per <strong>Microsoft 365</strong>, informazioni su <strong>Argo</strong> oppure le credenziali <strong>MLOL Scuola</strong>?",
     "lezioni": "🤔 Per <strong>\"lezioni\"</strong> cerchi informazioni su <strong>Argo</strong> (specificando Docenti, Famiglie o Alunni) oppure un termine nel dizionario?",
     "lezione": "🤔 Per <strong>\"lezione\"</strong> cerchi informazioni su <strong>Argo</strong> (specificando Docenti, Famiglie o Alunni) oppure un termine nel dizionario?",
     "voti": "🤔 Per <strong>\"voti\"</strong> cerchi informazioni su <strong>Argo</strong> (specificando Docenti, Famiglie o Alunni)?",
@@ -2406,119 +2415,119 @@ const argoGuideApi = {
 };
 
 function clearConversationMemory() {
-    waitingForFormSelection = false;
-    activeTopicContext = null;
-    activeConversationState = null;
-    m365ActivationFlowState = null;
-    argoGuideApi.awaitingRole = false;
+  waitingForFormSelection = false;
+  activeTopicContext = null;
+  activeConversationState = null;
+  m365ActivationFlowState = null;
+  argoGuideApi.awaitingRole = false;
 }
 
 function hasExplicitContinuationCue(cleanQuery) {
-    if (/^\d+$/.test(cleanQuery)) return true;
+  if (/^\d+$/.test(cleanQuery)) return true;
 
-    const shortCues = [
-        "si", "s", "no", "n", "ok", "certo", "esatto", "confermo",
-        "ancora", "un'altra", "un altra", "un altro", "altra", "altro",
-        "di nuovo", "raccontane un'altra", "dimmene un'altra", "dimmene un altro"
-    ];
-    if (shortCues.includes(cleanQuery)) return true;
+  const shortCues = [
+    "si", "s", "no", "n", "ok", "certo", "esatto", "confermo",
+    "ancora", "un'altra", "un altra", "un altro", "altra", "altro",
+    "di nuovo", "raccontane un'altra", "dimmene un'altra", "dimmene un altro"
+  ];
+  if (shortCues.includes(cleanQuery)) return true;
 
-    return /\b(suo|sua|suoi|sue|loro|lui|lei|gli|le|stesso|stessa|stessi|stesse|questo|questa|quello|quella|li|la|lo|ne)\b/.test(cleanQuery);
+  return /\b(suo|sua|suoi|sue|loro|lui|lei|gli|le|stesso|stessa|stessi|stesse|questo|questa|quello|quella|li|la|lo|ne)\b/.test(cleanQuery);
 }
 
 function shouldResetContextForQuery(cleanQuery) {
-    if (argoGuideApi.awaitingRole && argoGuideApi.detectRole(normalizeFormText(cleanQuery))) {
-        return false;
-    }
-    if (!activeConversationState && !activeTopicContext && !m365ActivationFlowState && !argoGuideApi.awaitingRole) {
-        return false;
-    }
-    if (hasExplicitContinuationCue(cleanQuery)) {
-        return false;
-    }
+  if (argoGuideApi.awaitingRole && argoGuideApi.detectRole(normalizeFormText(cleanQuery))) {
+    return false;
+  }
+  if (!activeConversationState && !activeTopicContext && !m365ActivationFlowState && !argoGuideApi.awaitingRole) {
+    return false;
+  }
+  if (hasExplicitContinuationCue(cleanQuery)) {
+    return false;
+  }
 
-    const asksNamedContact = /\b(telefono|telefonico|cellulare|cell|recapito|recapiti|numero|contatto|contatti|email|e mail|mail|posta|pec|chiamare|scrivere|contattare)\s+(di|del|della|dello|dei|degli|delle|a|al|alla)\s+[a-z]{2,}/.test(cleanQuery);
-    const startsNewQuestion = /^(chi|cosa|che cosa|che|qual e|quale|quali|dove|quando|come|quanto|quanti|quante|meteo|che tempo fa|previsioni|converti|cambio|form|modulo|moduli|ricetta|ricette|ciao|salve|buongiorno|buonasera)\b/.test(cleanQuery);
+  const asksNamedContact = /\b(telefono|telefonico|cellulare|cell|recapito|recapiti|numero|contatto|contatti|email|e mail|mail|posta|pec|chiamare|scrivere|contattare)\s+(di|del|della|dello|dei|degli|delle|a|al|alla)\s+[a-z]{2,}/.test(cleanQuery);
+  const startsNewQuestion = /^(chi|cosa|che cosa|che|qual e|quale|quali|dove|quando|come|quanto|quanti|quante|meteo|che tempo fa|previsioni|converti|cambio|form|modulo|moduli|ricetta|ricette|ciao|salve|buongiorno|buonasera)\b/.test(cleanQuery);
 
-    return asksNamedContact || startsNewQuestion || cleanQuery.split(" ").length >= 4;
+  return asksNamedContact || startsNewQuestion || cleanQuery.split(" ").length >= 4;
 }
 
 function rispondiNonConosco(extraNote = "") {
-    const noteHtml = extraNote ? `<br>${extraNote}` : "";
-    rispondiBot(
-        "🤖 Al momento non sono in grado di rispondere con certezza a questa richiesta, quindi preferisco non darti un'informazione imprecisa." +
-        noteHtml +
-        "<br><br>Prova a <strong>specificare meglio cosa stai cercando</strong> (ad esempio indicando l'ambito, il profilo o l'ufficio) oppure chiedimi pure qualcos'altro!"
-    );
+  const noteHtml = extraNote ? `<br>${extraNote}` : "";
+  rispondiBot(
+    "🤖 Al momento non sono in grado di rispondere con certezza a questa richiesta, quindi preferisco non darti un'informazione imprecisa." +
+    noteHtml +
+    "<br><br>Prova a <strong>specificare meglio cosa stai cercando</strong> (ad esempio indicando l'ambito, il profilo o l'ufficio) oppure chiedimi pure qualcos'altro!"
+  );
 }
 
 function setConversationContextFromFaq(faq) {
-    if (!faq) return;
-    const baseState = {
-        type: (faq.id.startsWith("FORM_") || faq.type === "form") ? "form" : "faq",
-        id: faq.id,
-        label: getFaqShortLabel(faq),
-        personName: null,
-        isSchoolStaff: false,
-        detailUrl: extractFormUrl(faq) !== "#" ? extractFormUrl(faq) : null
-    };
+  if (!faq) return;
+  const baseState = {
+    type: (faq.id.startsWith("FORM_") || faq.type === "form") ? "form" : "faq",
+    id: faq.id,
+    label: getFaqShortLabel(faq),
+    personName: null,
+    isSchoolStaff: false,
+    detailUrl: extractFormUrl(faq) !== "#" ? extractFormUrl(faq) : null
+  };
 
-    if (faq.id === "DIRIGENZA") {
-        baseState.personName = "la Dirigente Scolastica **Prof.ssa Genny Pellitteri**";
-        baseState.isSchoolStaff = true;
-    } else if (faq.id === "VICEPRESIDE_M") {
-        baseState.personName = "il Collaboratore della Dirigente **Prof. Francesco Donato**";
-        baseState.isSchoolStaff = true;
-        baseState.detailUrl = "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/";
-    } else if (faq.id === "VICEPRESIDE_F") {
-        baseState.personName = "la Collaboratrice della Dirigente **Prof.ssa Nella Frediani**";
-        baseState.isSchoolStaff = true;
-        baseState.detailUrl = "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/";
-    } else if (faq.id === "COLLABORATORI_DIRIGENTE" || faq.id === "FORM_PRENOTAZIONE_COLLABORATORI") {
-        baseState.personName = "i Collaboratori della Dirigente (**Prof. Francesco Donato** e **Prof.ssa Nella Frediani**)";
-        baseState.isSchoolStaff = true;
-        baseState.detailUrl = "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/";
-    } else if (faq.id === "MLOL_SCUOLA") {
-        baseState.detailUrl = "https://scuola.medialibrary.it/";
-    }
+  if (faq.id === "DIRIGENZA") {
+    baseState.personName = "la Dirigente Scolastica **Prof.ssa Genny Pellitteri**";
+    baseState.isSchoolStaff = true;
+  } else if (faq.id === "VICEPRESIDE_M") {
+    baseState.personName = "il Collaboratore della Dirigente **Prof. Francesco Donato**";
+    baseState.isSchoolStaff = true;
+    baseState.detailUrl = "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/";
+  } else if (faq.id === "VICEPRESIDE_F") {
+    baseState.personName = "la Collaboratrice della Dirigente **Prof.ssa Nella Frediani**";
+    baseState.isSchoolStaff = true;
+    baseState.detailUrl = "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/";
+  } else if (faq.id === "COLLABORATORI_DIRIGENTE" || faq.id === "FORM_PRENOTAZIONE_COLLABORATORI") {
+    baseState.personName = "i Collaboratori della Dirigente (**Prof. Francesco Donato** e **Prof.ssa Nella Frediani**)";
+    baseState.isSchoolStaff = true;
+    baseState.detailUrl = "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/";
+  } else if (faq.id === "MLOL_SCUOLA") {
+    baseState.detailUrl = "https://scuola.medialibrary.it/";
+  }
 
-    activeConversationState = baseState;
+  activeConversationState = baseState;
 }
 
 function getFaqResponse(faq) {
-    if (!lastMatchedFaq || lastMatchedFaq.id !== faq.id) {
-        lastResponseIndex = -1;
+  if (!lastMatchedFaq || lastMatchedFaq.id !== faq.id) {
+    lastResponseIndex = -1;
+  }
+  lastMatchedFaq = faq;
+  setConversationContextFromFaq(faq);
+
+  if (!faq.responses || faq.responses.length === 0) return "";
+  if (faq.responses.length === 1) {
+    lastResponseIndex = 0;
+    return faq.responses[0];
+  }
+
+  if (faq.random) {
+    if (!usedRandomIndices[faq.id] || usedRandomIndices[faq.id].length >= faq.responses.length) {
+      usedRandomIndices[faq.id] = lastResponseIndex >= 0 ? [lastResponseIndex] : [];
     }
-    lastMatchedFaq = faq;
-    setConversationContextFromFaq(faq);
+    const availableIndices = faq.responses
+      .map((_, idx) => idx)
+      .filter(idx => !usedRandomIndices[faq.id].includes(idx));
 
-    if (!faq.responses || faq.responses.length === 0) return "";
-    if (faq.responses.length === 1) {
-        lastResponseIndex = 0;
-        return faq.responses[0];
-    }
+    const pool = availableIndices.length > 0
+      ? availableIndices
+      : faq.responses.map((_, idx) => idx);
 
-    if (faq.random) {
-        if (!usedRandomIndices[faq.id] || usedRandomIndices[faq.id].length >= faq.responses.length) {
-            usedRandomIndices[faq.id] = lastResponseIndex >= 0 ? [lastResponseIndex] : [];
-        }
-        const availableIndices = faq.responses
-            .map((_, idx) => idx)
-            .filter(idx => !usedRandomIndices[faq.id].includes(idx));
+    const randomPick = pool[Math.floor(Math.random() * pool.length)];
+    usedRandomIndices[faq.id].push(randomPick);
+    lastResponseIndex = randomPick;
+    return faq.responses[randomPick];
+  }
 
-        const pool = availableIndices.length > 0
-            ? availableIndices
-            : faq.responses.map((_, idx) => idx);
-
-        const randomPick = pool[Math.floor(Math.random() * pool.length)];
-        usedRandomIndices[faq.id].push(randomPick);
-        lastResponseIndex = randomPick;
-        return faq.responses[randomPick];
-    }
-
-    let nextIndex = (lastResponseIndex + 1) % faq.responses.length;
-    lastResponseIndex = nextIndex;
-    return faq.responses[nextIndex];
+  const nextIndex = (lastResponseIndex + 1) % faq.responses.length;
+  lastResponseIndex = nextIndex;
+  return faq.responses[nextIndex];
 }
 
 // =========================================================================
@@ -2526,111 +2535,111 @@ function getFaqResponse(faq) {
 // =========================================================================
 
 function buildStaffPrivacyResponse(targetDesc = null, extraBookingUrl = null) {
-    const soggetto = targetDesc ? ` di ${targetDesc}` : " del personale scolastico";
-    const bookingLine = extraBookingUrl
-        ? `<br>📅 **Prenotazione colloquio online:** ${extraBookingUrl}`
-        : "";
+  const soggetto = targetDesc ? ` di ${targetDesc}` : " del personale scolastico";
+  const bookingLine = extraBookingUrl
+    ? `<br>📅 **Prenotazione colloquio online:** ${extraBookingUrl}`
+    : "";
 
-    return (
-        `🔒 **Tutela della Privacy:** Per motivi di riservatezza e protezione dei dati personali, **non sono autorizzato a divulgare numeri di telefono privati, cellulari o recapiti personali**${soggetto}.<br><br>` +
-        `Posso fornirti esclusivamente i **contatti istituzionali** dell'IIS "Arturo Checchi":<br>` +
-        `☎️ **Centralino / Segreteria:** +39 0571 20889<br>` +
-        `🏢 **Email istituzionale:** FIIS00300C@istruzione.it` +
-        `${bookingLine}`
-    );
+  return (
+    `🔒 **Tutela della Privacy:** Per motivi di riservatezza e protezione dei dati personali, **non sono autorizzato a divulgare numeri di telefono privati, cellulari o recapiti personali**${soggetto}.<br><br>` +
+    `Posso fornirti esclusivamente i **contatti istituzionali** dell'IIS "Arturo Checchi":<br>` +
+    `☎️ **Centralino / Segreteria:** +39 0571 20889<br>` +
+    `🏢 **Email istituzionale:** FIIS00300C@istruzione.it` +
+    `${bookingLine}`
+  );
 }
 
 function buildStudentPrivacyResponse() {
-    return (
-        `🚫 **Tutela Assoluta della Privacy (Alunni):** Per ragioni rigorose di privacy e protezione dei dati personali dei minori e degli studenti, **non posso assolutamente rilasciare alcun tipo di contatto, numero di telefono, indirizzo email o dato personale** riferito agli alunni dell'istituto.`
-    );
+  return (
+    `🚫 **Tutela Assoluta della Privacy (Alunni):** Per ragioni rigorose di privacy e protezione dei dati personali dei minori e degli studenti, **non posso assolutamente rilasciare alcun tipo di contatto, numero di telefono, indirizzo email o dato personale** riferito agli alunni dell'istituto.`
+  );
 }
 
 function checkPrivacyContactRequest(cleanQuery) {
-    const qNorm = normalizeFormText(cleanQuery);
+  const qNorm = normalizeFormText(cleanQuery);
 
-    if (!isCivicAddressQuery(qNorm) && /\b(indirizzi|indirizzo)\b/.test(qNorm)) {
-        return null;
-    }
+  if (!isCivicAddressQuery(qNorm) && /\b(indirizzi|indirizzo)\b/.test(qNorm)) {
+    return null;
+  }
 
-    if (/\b(numero\s+(alunni|studenti|classi|delle\s+classi)|quanti\s+(alunni|studenti)|quante\s+classi|media\s+alunni|disponibilita\s+posti)\b/.test(qNorm)) {
-        return null;
-    }
+  if (/\b(numero\s+(alunni|studenti|classi|delle\s+classi)|quanti\s+(alunni|studenti)|quante\s+classi|media\s+alunni|disponibilita\s+posti)\b/.test(qNorm)) {
+    return null;
+  }
 
-    const asksContact = /\b(telefono|telefonico|cellulare|cell|recapito|recapiti|numero|contatto|contatti|email|e mail|mail|posta|pec|whatsapp|chiamare|chiamarla|chiamarlo|scrivere|scriverle|scrivergli|contattare|contattarla|contattarlo)\b/.test(cleanQuery) || isCivicAddressQuery(qNorm);
-    if (!asksContact) return null;
+  const asksContact = /\b(telefono|telefonico|cellulare|cell|recapito|recapiti|numero|contatto|contatti|email|e mail|mail|posta|pec|whatsapp|chiamare|chiamarla|chiamarlo|scrivere|scriverle|scrivergli|contattare|contattarla|contattarlo)\b/.test(cleanQuery) || isCivicAddressQuery(qNorm);
+  if (!asksContact) return null;
 
-    const mentionsStudent = /\b(alunno|alunni|alunna|alunne|studente|studenti|studentessa|studentesse|ragazzo|ragazzi|ragazza|ragazze|classe|compagno|compagna)\b/.test(cleanQuery);
-    if (mentionsStudent) {
-        return buildStudentPrivacyResponse();
-    }
+  const mentionsStudent = /\b(alunno|alunni|alunna|alunne|studente|studenti|studentessa|studentesse|ragazzo|ragazzi|ragazza|ragazze|classe|compagno|compagna)\b/.test(cleanQuery);
+  if (mentionsStudent) {
+    return buildStudentPrivacyResponse();
+  }
 
-    const isGenericSchoolContact = (/\b(scuola|istituto|checchi|segreteria|uffici|ufficio|centralino|sede)\b/.test(cleanQuery) || isCivicAddressQuery(qNorm)) &&
-        !/\b(preside|dirigente|vicepreside|vice preside|collaboratore|collaboratrice|prof|professoressa|professore|docente|docenti|insegnante|ata|tecnico|personale|segretario|dsga|pellitteri|donato|frediani)\b/.test(cleanQuery);
-    if (isGenericSchoolContact) {
-        return null;
-    }
+  const isGenericSchoolContact = (/\b(scuola|istituto|checchi|segreteria|uffici|ufficio|centralino|sede)\b/.test(cleanQuery) || isCivicAddressQuery(qNorm)) &&
+    !/\b(preside|dirigente|vicepreside|vice preside|collaboratore|collaboratrice|prof|professoressa|professore|docente|docenti|insegnante|ata|tecnico|personale|segretario|dsga|pellitteri|donato|frediani)\b/.test(cleanQuery);
+  if (isGenericSchoolContact) {
+    return null;
+  }
 
-    if (/\b(preside|dirigente|pellitteri)\b/.test(cleanQuery)) {
-        activeConversationState = {
-            type: "faq",
-            id: "DIRIGENZA",
-            label: "Dirigente Scolastica (Prof.ssa Genny Pellitteri)",
-            personName: "la Dirigente Scolastica **Prof.ssa Genny Pellitteri**",
-            isSchoolStaff: true,
-            detailUrl: null
-        };
-        return buildStaffPrivacyResponse("la Dirigente Scolastica **Prof.ssa Genny Pellitteri**");
-    }
+  if (/\b(preside|dirigente|pellitteri)\b/.test(cleanQuery)) {
+    activeConversationState = {
+      type: "faq",
+      id: "DIRIGENZA",
+      label: "Dirigente Scolastica (Prof.ssa Genny Pellitteri)",
+      personName: "la Dirigente Scolastica **Prof.ssa Genny Pellitteri**",
+      isSchoolStaff: true,
+      detailUrl: null
+    };
+    return buildStaffPrivacyResponse("la Dirigente Scolastica **Prof.ssa Genny Pellitteri**");
+  }
 
-    if (/\b(donato|francesco|il vicepreside|il vice preside)\b/.test(cleanQuery)) {
-        activeConversationState = {
-            type: "faq",
-            id: "VICEPRESIDE_M",
-            label: "Prof. Francesco Donato",
-            personName: "il Collaboratore della Dirigente **Prof. Francesco Donato**",
-            isSchoolStaff: true,
-            detailUrl: "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
-        };
-        return buildStaffPrivacyResponse(
-            "il Collaboratore della Dirigente **Prof. Francesco Donato**",
-            "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
-        );
-    }
-
-    if (/\b(frediani|nella|la vicepreside|la vice preside)\b/.test(cleanQuery)) {
-        activeConversationState = {
-            type: "faq",
-            id: "VICEPRESIDE_F",
-            label: "Prof.ssa Nella Frediani",
-            personName: "la Collaboratrice della Dirigente **Prof.ssa Nella Frediani**",
-            isSchoolStaff: true,
-            detailUrl: "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
-        };
-        return buildStaffPrivacyResponse(
-            "la Collaboratrice della Dirigente **Prof.ssa Nella Frediani**",
-            "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
-        );
-    }
-
-    if (/\b(vicepreside|vice preside|vicepresidi|collaboratori|collaboratore|collaboratrice|vicario|vicaria)\b/.test(cleanQuery)) {
-        return buildStaffPrivacyResponse(
-            "i Collaboratori della Dirigente (**Prof. Francesco Donato** e **Prof.ssa Nella Frediani**)",
-            "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
-        );
-    }
-
-    if (hasExplicitContinuationCue(cleanQuery) && activeConversationState && activeConversationState.isSchoolStaff) {
-        return buildStaffPrivacyResponse(
-            activeConversationState.personName,
-            activeConversationState.detailUrl
-        );
-    }
-
-    return (
-        "🔒 Non dispongo di un contatto verificato per la persona richiesta.<br><br>" +
-        "Puoi contattare la segreteria al numero <strong>+39 0571 20889</strong> o all'indirizzo <strong>FIIS00300C@istruzione.it</strong>."
+  if (/\b(donato|francesco|il vicepreside|il vice preside)\b/.test(cleanQuery)) {
+    activeConversationState = {
+      type: "faq",
+      id: "VICEPRESIDE_M",
+      label: "Prof. Francesco Donato",
+      personName: "il Collaboratore della Dirigente **Prof. Francesco Donato**",
+      isSchoolStaff: true,
+      detailUrl: "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
+    };
+    return buildStaffPrivacyResponse(
+      "il Collaboratore della Dirigente **Prof. Francesco Donato**",
+      "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
     );
+  }
+
+  if (/\b(frediani|nella|la vicepreside|la vice preside)\b/.test(cleanQuery)) {
+    activeConversationState = {
+      type: "faq",
+      id: "VICEPRESIDE_F",
+      label: "Prof.ssa Nella Frediani",
+      personName: "la Collaboratrice della Dirigente **Prof.ssa Nella Frediani**",
+      isSchoolStaff: true,
+      detailUrl: "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
+    };
+    return buildStaffPrivacyResponse(
+      "la Collaboratrice della Dirigente **Prof.ssa Nella Frediani**",
+      "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
+    );
+  }
+
+  if (/\b(vicepreside|vice preside|vicepresidi|collaboratori|collaboratore|collaboratrice|vicario|vicaria)\b/.test(cleanQuery)) {
+    return buildStaffPrivacyResponse(
+      "i Collaboratori della Dirigente (**Prof. Francesco Donato** e **Prof.ssa Nella Frediani**)",
+      "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
+    );
+  }
+
+  if (hasExplicitContinuationCue(cleanQuery) && activeConversationState && activeConversationState.isSchoolStaff) {
+    return buildStaffPrivacyResponse(
+      activeConversationState.personName,
+      activeConversationState.detailUrl
+    );
+  }
+
+  return (
+    "🔒 Non dispongo di un contatto verificato per la persona richiesta.<br><br>" +
+    "Puoi contattare la segreteria al numero <strong>+39 0571 20889</strong> o all'indirizzo <strong>FIIS00300C@istruzione.it</strong>."
+  );
 }
 
 // =========================================================================
@@ -2638,35 +2647,35 @@ function checkPrivacyContactRequest(cleanQuery) {
 // =========================================================================
 
 function gestisciFiloLogicoCoerente(cleanQuery) {
-    if (!activeConversationState || !hasExplicitContinuationCue(cleanQuery)) return null;
+  if (!activeConversationState || !hasExplicitContinuationCue(cleanQuery)) return null;
 
-    if (isBookingIntent(cleanQuery)) {
-        if (["VICEPRESIDE_M", "VICEPRESIDE_F", "COLLABORATORI_DIRIGENTE"].includes(activeConversationState.id)) {
-            const bookingFaq = appConfig.faqs.find(f => f.id === "FORM_PRENOTAZIONE_COLLABORATORI");
-            if (bookingFaq) return getFaqResponse(bookingFaq);
-        }
-        if (activeConversationState.id === "DIRIGENZA") {
-            return (
-                "📅 Al momento non ho un modulo online diretto per fissare un appuntamento con la Dirigente Scolastica **Prof.ssa Genny Pellitteri**.<br><br>" +
-                "Puoi contattare la segreteria al <strong>+39 0571 20889</strong> oppure scrivere a <strong>FIIS00300C@istruzione.it</strong>."
-            );
-        }
+  if (isBookingIntent(cleanQuery)) {
+    if (["VICEPRESIDE_M", "VICEPRESIDE_F", "COLLABORATORI_DIRIGENTE"].includes(activeConversationState.id)) {
+      const bookingFaq = appConfig.faqs.find(f => f.id === "FORM_PRENOTAZIONE_COLLABORATORI");
+      if (bookingFaq) return getFaqResponse(bookingFaq);
     }
-
-    const asksLinkOrWhere = /\b(link|dove|pagina|sito|modulo|aprire|accedere|indirizzo|sede|ufficio|orario|orari)\b/.test(cleanQuery);
-    if (asksLinkOrWhere) {
-        if (activeConversationState.detailUrl) {
-            return `🔗 Ecco il riferimento diretto collegato a **${activeConversationState.label}**:<br><br>${activeConversationState.detailUrl}`;
-        }
-        if (activeConversationState.id === "DIRIGENZA") {
-            return "📍 L'ufficio di Presidenza della Dirigente Scolastica **Prof.ssa Genny Pellitteri** si trova presso la **Sede Centrale** in Viale Gramsci 7, Fucecchio (FI) — Tel. **+39 0571 20889**.";
-        }
-        if (activeConversationState.id === "SEDI_ISTITUTO") {
-            return "📍 Le sedi dell'IIS \"Arturo Checchi\" sono: **Sede Centrale** (Viale Gramsci, 7), **Sede Liceo** (Via Padre Checchi) e **Sede Moda** (Piazza Vittorio Veneto) — Tel. **+39 0571 20889**.";
-        }
+    if (activeConversationState.id === "DIRIGENZA") {
+      return (
+        "📅 Al momento non ho un modulo online diretto per fissare un appuntamento con la Dirigente Scolastica **Prof.ssa Genny Pellitteri**.<br><br>" +
+        "Puoi contattare la segreteria al <strong>+39 0571 20889</strong> oppure scrivere a <strong>FIIS00300C@istruzione.it</strong>."
+      );
     }
+  }
 
-    return null;
+  const asksLinkOrWhere = /\b(link|dove|pagina|sito|modulo|aprire|accedere|indirizzo|sede|ufficio|orario|orari)\b/.test(cleanQuery);
+  if (asksLinkOrWhere) {
+    if (activeConversationState.detailUrl) {
+      return `🔗 Ecco il riferimento diretto collegato a **${activeConversationState.label}**:<br><br>${activeConversationState.detailUrl}`;
+    }
+    if (activeConversationState.id === "DIRIGENZA") {
+      return "📍 L'ufficio di Presidenza della Dirigente Scolastica **Prof.ssa Genny Pellitteri** si trova presso la **Sede Centrale** in Viale Gramsci 7, Fucecchio (FI) — Tel. **+39 0571 20889**.";
+    }
+    if (activeConversationState.id === "SEDI_ISTITUTO") {
+      return "📍 Le sedi dell'IIS \"Arturo Checchi\" sono: **Sede Centrale** (Viale Gramsci, 7), **Sede Liceo** (Via Padre Checchi) e **Sede Moda** (Piazza Vittorio Veneto) — Tel. **+39 0571 20889**.";
+    }
+  }
+
+  return null;
 }
 
 // =========================================================================
@@ -2674,151 +2683,151 @@ function gestisciFiloLogicoCoerente(cleanQuery) {
 // =========================================================================
 
 function estraiPiattoDaRicetta(cleanQuery) {
-    const ripulita = cleanQuery
-        .replace(/^(conosci|sai|dimmi|dirmi|trovami|trova|cercami|cerca|dammi|vorrei|mi\s+dai|mi\s+dici|puoi\s+dirmi)\s+(la\s+|una\s+|le\s+|delle\s+)?(ricetta|ricette)\s+(per\s+fare|per\s+preparare|per\s+cucinare|per|di|del|della|dello|dei|degli|delle|al|alla|allo|ai|agli|alle)?\s*/i, "")
-        .replace(/^(ricetta|ricette)\s+(per\s+fare|per\s+preparare|per\s+cucinare|per|di|del|della|dello|dei|degli|delle|al|alla|allo|ai|agli|alle)?\s*/i, "")
-        .replace(/^(come\s+si\s+(fa|fanno|prepara|preparano|cucina|cucinano)|come\s+(fare|preparare|cucinare))\s+/i, "")
-        .replace(/^(ingredienti\s+(per|di|del|della|dello|dei|degli|delle))\s+/i, "")
-        .replace(/^(il|lo|la|l'|i|gli|le|un|uno|una|un')\s+/i, "")
-        .replace(/[?.,!;:"'()]/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
+  const ripulita = cleanQuery
+    .replace(/^(conosci|sai|dimmi|dirmi|trovami|trova|cercami|cerca|dammi|vorrei|mi\s+dai|mi\s+dici|puoi\s+dirmi)\s+(la\s+|una\s+|le\s+|delle\s+)?(ricetta|ricette)\s+(per\s+fare|per\s+preparare|per\s+cucinare|per|di|del|della|dello|dei|degli|delle|al|alla|allo|ai|agli|alle)?\s*/i, "")
+    .replace(/^(ricetta|ricette)\s+(per\s+fare|per\s+preparare|per\s+cucinare|per|di|del|della|dello|dei|degli|delle|al|alla|allo|ai|agli|alle)?\s*/i, "")
+    .replace(/^(come\s+si\s+(fa|fanno|prepara|preparano|cucina|cucinano)|come\s+(fare|preparare|cucinare))\s+/i, "")
+    .replace(/^(ingredienti\s+(per|di|del|della|dello|dei|degli|delle))\s+/i, "")
+    .replace(/^(il|lo|la|l'|i|gli|le|un|uno|una|un')\s+/i, "")
+    .replace(/[?.,!;:"'()]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
-    return ripulita;
+  return ripulita;
 }
 
 async function gestisciRicetta(cleanQuery) {
-    const isRecipeQuery = /\b(ricett\w*|cucinar\w*|preparar\w*|ingredient\w*)\b/.test(cleanQuery) &&
-        !/\b(modulo|moduli|form|argo|didup|password|credenziali|segreteria|preside|dirigente|ferie|assemblea|indirizz\w*|studi\w*|mlol|medialibrary|laboratori\w*|sportell\w*|trasferiment\w*|passaggi\w*)\b/.test(cleanQuery);
+  const isRecipeQuery = /\b(ricett\w*|cucinar\w*|preparar\w*|ingredient\w*)\b/.test(cleanQuery) &&
+    !/\b(modulo|moduli|form|argo|didup|password|credenziali|segreteria|preside|dirigente|ferie|assemblea|indirizz\w*|studi\w*|mlol|medialibrary|laboratori\w*|sportell\w*|trasferiment\w*|passaggi\w*)\b/.test(cleanQuery);
 
-    if (!isRecipeQuery) return null;
+  if (!isRecipeQuery) return null;
 
-    const piatto = estraiPiattoDaRicetta(cleanQuery);
-    if (!piatto || piatto.length < 2) {
-        return "🍝 Scrivimi il nome del piatto che vuoi preparare (ad esempio: <em>\"ricetta parmigiana\"</em>, <em>\"ricetta tiramisù\"</em> o <em>\"ricetta carbonara\"</em>)!";
+  const piatto = estraiPiattoDaRicetta(cleanQuery);
+  if (!piatto || piatto.length < 2) {
+    return "🍝 Scrivimi il nome del piatto che vuoi preparare (ad esempio: <em>\"ricetta parmigiana\"</em>, <em>\"ricetta tiramisù\"</em> o <em>\"ricetta carbonara\"</em>)!";
+  }
+
+  const piattoCap = piatto.charAt(0).toUpperCase() + piatto.slice(1);
+  const fonti = [
+    {
+      nome: "Wikibooks - Libro di cucina",
+      apiUrl: "https://it.wikibooks.org/w/api.php",
+      pageBaseUrl: "https://it.wikibooks.org/wiki/",
+      prefix: "Libro di cucina/Ricette/"
+    },
+    {
+      nome: "Wikipedia",
+      apiUrl: "https://it.wikipedia.org/w/api.php",
+      pageBaseUrl: "https://it.wikipedia.org/wiki/",
+      prefix: ""
     }
+  ];
 
-    const piattoCap = piatto.charAt(0).toUpperCase() + piatto.slice(1);
-    const fonti = [
-        {
-            nome: "Wikibooks - Libro di cucina",
-            apiUrl: "https://it.wikibooks.org/w/api.php",
-            pageBaseUrl: "https://it.wikibooks.org/wiki/",
-            prefix: "Libro di cucina/Ricette/"
-        },
-        {
-            nome: "Wikipedia",
-            apiUrl: "https://it.wikipedia.org/w/api.php",
-            pageBaseUrl: "https://it.wikipedia.org/wiki/",
-            prefix: ""
-        }
-    ];
+  for (const fonte of fonti) {
+    try {
+      const directTitle = `${fonte.prefix}${piattoCap}`;
+      const directUrl = `${fonte.apiUrl}?action=query&format=json&origin=*&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=${encodeURIComponent(directTitle)}`;
+      const res = await fetchWithTimeout(directUrl);
 
-    for (const fonte of fonti) {
-        try {
-            const directTitle = `${fonte.prefix}${piattoCap}`;
-            const directUrl = `${fonte.apiUrl}?action=query&format=json&origin=*&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=${encodeURIComponent(directTitle)}`;
-            const res = await fetch(directUrl);
+      if (res.ok) {
+        const data = await res.json();
+        const pages = data && data.query && data.query.pages ? data.query.pages : null;
+        if (pages) {
+          const pageId = Object.keys(pages)[0];
+          if (pageId && pageId !== "-1") {
+            const page = pages[pageId];
+            const estratto = (page.extract || "")
+              .replace(/\n+/g, " ")
+              .replace(/\s+/g, " ")
+              .trim();
 
-            if (res.ok) {
-                const data = await res.json();
-                const pages = data && data.query && data.query.pages ? data.query.pages : null;
-                if (pages) {
-                    const pageId = Object.keys(pages)[0];
-                    if (pageId && pageId !== "-1") {
-                        const page = pages[pageId];
-                        const estratto = (page.extract || "")
-                            .replace(/\n+/g, " ")
-                            .replace(/\s+/g, " ")
-                            .trim();
+            if (estratto.length >= 30 && !/può riferirsi a:/i.test(estratto)) {
+              const titoloPulito = (page.title || directTitle).replace(/^Libro di cucina\/Ricette\//i, "");
+              const testoBreve = estratto.length > 480
+                ? estratto.substring(0, 477).replace(/\s+\S*$/, "") + "..."
+                : estratto;
+              const linkRicetta = `${fonte.pageBaseUrl}${encodeURIComponent((page.title || directTitle).replace(/ /g, "_"))}`;
 
-                        if (estratto.length >= 30 && !/può riferirsi a:/i.test(estratto)) {
-                            const titoloPulito = (page.title || directTitle).replace(/^Libro di cucina\/Ricette\//i, "");
-                            const testoBreve = estratto.length > 480
-                                ? estratto.substring(0, 477).replace(/\s+\S*$/, "") + "..."
-                                : estratto;
-                            const linkRicetta = `${fonte.pageBaseUrl}${encodeURIComponent((page.title || directTitle).replace(/ /g, "_"))}`;
+              activeConversationState = {
+                type: "ricetta",
+                id: "RICETTA_CUCINA",
+                label: `Ricetta: ${titoloPulito}`,
+                personName: null,
+                isSchoolStaff: false,
+                detailUrl: linkRicetta
+              };
 
-                            activeConversationState = {
-                                type: "ricetta",
-                                id: "RICETTA_CUCINA",
-                                label: `Ricetta: ${titoloPulito}`,
-                                personName: null,
-                                isSchoolStaff: false,
-                                detailUrl: linkRicetta
-                            };
-
-                            return (
-                                `👨‍🍳 **Ricetta — ${titoloPulito}:**<br><br>` +
-                                `${testoBreve}<br><br>` +
-                                `🔗 <a href="${linkRicetta}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Leggi ingredienti e procedimento completo</a>`
-                            );
-                        }
-                    }
-                }
+              return (
+                `👨‍🍳 **Ricetta — ${titoloPulito}:**<br><br>` +
+                `${testoBreve}<br><br>` +
+                `🔗 <a href="${linkRicetta}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Leggi ingredienti e procedimento completo</a>`
+              );
             }
-
-            const searchTerm = fonte.prefix ? `Libro di cucina/Ricette ${piatto}` : `${piatto} piatto ricetta`;
-            const searchUrl = `${fonte.apiUrl}?action=query&format=json&origin=*&list=search&srlimit=3&srsearch=${encodeURIComponent(searchTerm)}`;
-            const searchRes = await fetch(searchUrl);
-            if (!searchRes.ok) continue;
-
-            const searchData = await searchRes.json();
-            const hits = searchData && searchData.query && Array.isArray(searchData.query.search)
-                ? searchData.query.search
-                : [];
-
-            const bestHit = fonte.prefix
-                ? hits.find(h => h.title && h.title.startsWith(fonte.prefix)) || hits[0]
-                : hits[0];
-
-            if (bestHit && bestHit.title) {
-                const hitUrl = `${fonte.apiUrl}?action=query&format=json&origin=*&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=${encodeURIComponent(bestHit.title)}`;
-                const hitRes = await fetch(hitUrl);
-                if (!hitRes.ok) continue;
-
-                const hitData = await hitRes.json();
-                const hitPages = hitData && hitData.query && hitData.query.pages ? hitData.query.pages : null;
-                if (!hitPages) continue;
-
-                const hitPageId = Object.keys(hitPages)[0];
-                if (!hitPageId || hitPageId === "-1") continue;
-
-                const hitPage = hitPages[hitPageId];
-                const hitEstratto = (hitPage.extract || "")
-                    .replace(/\n+/g, " ")
-                    .replace(/\s+/g, " ")
-                    .trim();
-
-                if (hitEstratto.length >= 30 && !/può riferirsi a:/i.test(hitEstratto)) {
-                    const titoloPulito = (hitPage.title || bestHit.title).replace(/^Libro di cucina\/Ricette\//i, "");
-                    const testoBreve = hitEstratto.length > 480
-                        ? hitEstratto.substring(0, 477).replace(/\s+\S*$/, "") + "..."
-                        : hitEstratto;
-                    const linkRicetta = `${fonte.pageBaseUrl}${encodeURIComponent((hitPage.title || bestHit.title).replace(/ /g, "_"))}`;
-
-                    activeConversationState = {
-                        type: "ricetta",
-                        id: "RICETTA_CUCINA",
-                        label: `Ricetta: ${titoloPulito}`,
-                        personName: null,
-                        isSchoolStaff: false,
-                        detailUrl: linkRicetta
-                    };
-
-                    return (
-                        `👨‍🍳 **Ricetta — ${titoloPulito}:**<br><br>` +
-                        `${testoBreve}<br><br>` +
-                        `🔗 <a href="${linkRicetta}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Leggi ingredienti e procedimento completo</a>`
-                    );
-                }
-            }
-        } catch (err) {
-            // Prosegue sulla fonte successiva senza bloccare la chat
+          }
         }
+      }
+
+      const searchTerm = fonte.prefix ? `Libro di cucina/Ricette ${piatto}` : `${piatto} piatto ricetta`;
+      const searchUrl = `${fonte.apiUrl}?action=query&format=json&origin=*&list=search&srlimit=3&srsearch=${encodeURIComponent(searchTerm)}`;
+      const searchRes = await fetchWithTimeout(searchUrl);
+      if (!searchRes.ok) continue;
+
+      const searchData = await searchRes.json();
+      const hits = searchData && searchData.query && Array.isArray(searchData.query.search)
+        ? searchData.query.search
+        : [];
+
+      const bestHit = fonte.prefix
+        ? hits.find(h => h.title && h.title.startsWith(fonte.prefix)) || hits[0]
+        : hits[0];
+
+      if (bestHit && bestHit.title) {
+        const hitUrl = `${fonte.apiUrl}?action=query&format=json&origin=*&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=${encodeURIComponent(bestHit.title)}`;
+        const hitRes = await fetchWithTimeout(hitUrl);
+        if (!hitRes.ok) continue;
+
+        const hitData = await hitRes.json();
+        const hitPages = hitData && hitData.query && hitData.query.pages ? hitData.query.pages : null;
+        if (!hitPages) continue;
+
+        const hitPageId = Object.keys(hitPages)[0];
+        if (!hitPageId || hitPageId === "-1") continue;
+
+        const hitPage = hitPages[hitPageId];
+        const hitEstratto = (hitPage.extract || "")
+          .replace(/\n+/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+
+        if (hitEstratto.length >= 30 && !/può riferirsi a:/i.test(hitEstratto)) {
+          const titoloPulito = (hitPage.title || bestHit.title).replace(/^Libro di cucina\/Ricette\//i, "");
+          const testoBreve = hitEstratto.length > 480
+            ? hitEstratto.substring(0, 477).replace(/\s+\S*$/, "") + "..."
+            : hitEstratto;
+          const linkRicetta = `${fonte.pageBaseUrl}${encodeURIComponent((hitPage.title || bestHit.title).replace(/ /g, "_"))}`;
+
+          activeConversationState = {
+            type: "ricetta",
+            id: "RICETTA_CUCINA",
+            label: `Ricetta: ${titoloPulito}`,
+            personName: null,
+            isSchoolStaff: false,
+            detailUrl: linkRicetta
+          };
+
+          return (
+            `👨‍🍳 **Ricetta — ${titoloPulito}:**<br><br>` +
+            `${testoBreve}<br><br>` +
+            `🔗 <a href="${linkRicetta}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Leggi ingredienti e procedimento completo</a>`
+          );
+        }
+      }
+    } catch (err) {
+      // Prosegue sulla fonte successiva senza bloccare la chat
     }
+  }
 
-    return `👨‍🍳 Non ho trovato una scheda diretta per <strong>"${piatto}"</strong>. Prova a scrivere il nome esatto del piatto (es. <em>"ricetta parmigiana di melanzane"</em> o <em>"ricetta lasagna"</em>).`;
+  return `👨‍🍳 Non ho trovato una scheda diretta per <strong>"${piatto}"</strong>. Prova a scrivere il nome esatto del piatto (es. <em>"ricetta parmigiana di melanzane"</em> o <em>"ricetta lasagna"</em>).`;
 }
 
 // =========================================================================
@@ -2826,66 +2835,66 @@ async function gestisciRicetta(cleanQuery) {
 // =========================================================================
 
 function estraiTermineDaDomanda(cleanQuery) {
-    const ripulita = cleanQuery
-        .replace(/^(cosa|che cosa|che|qual e|quale|dimmi|dirmi|spiegami|vorrei sapere)\s+(significa|significhi|vuol dire|e|sono|la definizione di|il significato di)\s+/i, "")
-        .replace(/^(definizione di|significato di|vocabolario|termine|parola)\s+/i, "")
-        .replace(/\b(il|lo|la|l'|i|gli|le|un|uno|una|un')\b/gi, " ")
-        .replace(/[?.,!;:"'()]/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
+  const ripulita = cleanQuery
+    .replace(/^(cosa|che cosa|che|qual e|quale|dimmi|dirmi|spiegami|vorrei sapere)\s+(significa|significhi|vuol dire|e|sono|la definizione di|il significato di)\s+/i, "")
+    .replace(/^(definizione di|significato di|vocabolario|termine|parola)\s+/i, "")
+    .replace(/\b(il|lo|la|l'|i|gli|le|un|uno|una|un')\b/gi, " ")
+    .replace(/[?.,!;:"'()]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
-    const parti = ripulita.split(" ").filter(Boolean);
-    return parti.length > 0 ? parti[parti.length - 1] : cleanQuery;
+  const parti = ripulita.split(" ").filter(Boolean);
+  return parti.length > 0 ? parti[parti.length - 1] : cleanQuery;
 }
 
 async function cercaDefinizioneWikizionario(termine) {
-    const lemma = (termine || "")
-        .toLowerCase()
-        .replace(/[?.,!;:"'()]/g, "")
-        .trim();
-    if (!lemma || lemma.length < 2) return null;
+  const lemma = (termine || "")
+    .toLowerCase()
+    .replace(/[?.,!;:"'()]/g, "")
+    .trim();
+  if (!lemma || lemma.length < 2) return null;
 
-    const fonti = [
-        { nome: "Wikizionario", baseUrl: "https://it.wiktionary.org/w/api.php" },
-        { nome: "Wikipedia", baseUrl: "https://it.wikipedia.org/w/api.php" }
-    ];
+  const fonti = [
+    { nome: "Wikizionario", baseUrl: "https://it.wiktionary.org/w/api.php" },
+    { nome: "Wikipedia", baseUrl: "https://it.wikipedia.org/w/api.php" }
+  ];
 
-    for (const fonte of fonti) {
-        try {
-            const url = `${fonte.baseUrl}?action=query&format=json&origin=*&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=${encodeURIComponent(lemma)}`;
-            const res = await fetch(url);
-            if (res.ok) {
-                const data = await res.json();
-                const pages = data && data.query && data.query.pages ? data.query.pages : null;
-                if (pages) {
-                    const pageId = Object.keys(pages)[0];
-                    if (pageId && pageId !== "-1") {
-                        const page = pages[pageId];
-                        const estratto = (page.extract || "")
-                            .replace(/\n+/g, " ")
-                            .replace(/\s+/g, " ")
-                            .trim();
+  for (const fonte of fonti) {
+    try {
+      const url = `${fonte.baseUrl}?action=query&format=json&origin=*&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=${encodeURIComponent(lemma)}`;
+      const res = await fetchWithTimeout(url);
+      if (res.ok) {
+        const data = await res.json();
+        const pages = data && data.query && data.query.pages ? data.query.pages : null;
+        if (pages) {
+          const pageId = Object.keys(pages)[0];
+          if (pageId && pageId !== "-1") {
+            const page = pages[pageId];
+            const estratto = (page.extract || "")
+              .replace(/\n+/g, " ")
+              .replace(/\s+/g, " ")
+              .trim();
 
-                        if (estratto.length >= 25 && !/può riferirsi a:/i.test(estratto)) {
-                            const titolo = page.title
-                                ? page.title.charAt(0).toUpperCase() + page.title.slice(1)
-                                : lemma.charAt(0).toUpperCase() + lemma.slice(1);
+            if (estratto.length >= 25 && !/può riferirsi a:/i.test(estratto)) {
+              const titolo = page.title
+                ? page.title.charAt(0).toUpperCase() + page.title.slice(1)
+                : lemma.charAt(0).toUpperCase() + lemma.slice(1);
 
-                            const testoBreve = estratto.length > 380
-                                ? estratto.substring(0, 377).replace(/\s+\S*$/, "") + "..."
-                                : estratto;
+              const testoBreve = estratto.length > 380
+                ? estratto.substring(0, 377).replace(/\s+\S*$/, "") + "..."
+                : estratto;
 
-                            return `📖 **${titolo}:** ${testoBreve}`;
-                        }
-                    }
-                }
+              return `📖 **${titolo}:** ${testoBreve}`;
             }
-        } catch (err) {
-            // Prosegue sulla fonte successiva senza bloccare la chat
+          }
         }
+      }
+    } catch (err) {
+      // Prosegue sulla fonte successiva senza bloccare la chat
     }
+  }
 
-    return null;
+  return null;
 }
 
 // =========================================================================
@@ -2893,72 +2902,72 @@ async function cercaDefinizioneWikizionario(termine) {
 // =========================================================================
 
 function estraiTerminiDocumento(cleanQuery) {
-    const stopWords = new Set([
-        "dove", "trovo", "trovami", "trova", "cerco", "cerca", "vorrei", "posso",
-        "avere", "vedere", "scaricare", "scarica", "aprire", "modulo", "moduli",
-        "form", "file", "documento", "documenti", "domanda", "richiesta",
-        "informazioni", "info", "su", "sul", "sulla", "sulle", "sui", "sugli",
-        "per", "il", "lo", "la", "l", "i", "gli", "le", "un", "uno", "una",
-        "di", "del", "della", "dello", "dei", "degli", "delle", "a", "al", "alla", "ai", "agli", "alle",
-        "come", "accedo", "accedere", "accesso", "link", "pagina", "sito", "mi", "serve"
-    ]);
+  const stopWords = new Set([
+    "dove", "trovo", "trovami", "trova", "cerco", "cerca", "vorrei", "posso",
+    "avere", "vedere", "scaricare", "scarica", "aprire", "modulo", "moduli",
+    "form", "file", "documento", "documenti", "domanda", "richiesta",
+    "informazioni", "info", "su", "sul", "sulla", "sulle", "sui", "sugli",
+    "per", "il", "lo", "la", "l", "i", "gli", "le", "un", "uno", "una",
+    "di", "del", "della", "dello", "dei", "degli", "delle", "a", "al", "alla", "ai", "agli", "alle",
+    "come", "accedo", "accedere", "accesso", "link", "pagina", "sito", "mi", "serve"
+  ]);
 
-    const ripulita = cleanQuery
-        .replace(/[?.,!;:"'()\-_]/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
+  const ripulita = cleanQuery
+    .replace(/[?.,!;:"'()\-_]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
-    return ripulita
-        .split(" ")
-        .filter(w => w.length >= 2 && !stopWords.has(w))
-        .join(" ");
+  return ripulita
+    .split(" ")
+    .filter(w => w.length >= 2 && !stopWords.has(w))
+    .join(" ");
 }
 
 function searchSchoolDocumentsIndex(cleanQuery) {
-    if (!Array.isArray(schoolDocuments) || schoolDocuments.length === 0) return [];
+  if (!Array.isArray(schoolDocuments) || schoolDocuments.length === 0) return [];
 
-    const qNorm = normalizeFormText(cleanQuery);
+  const qNorm = normalizeFormText(cleanQuery);
 
-    if (/\b(mlol|medialibrary|media\s*library)\b/.test(qNorm) && !/\b(pdf|scarica|scaricare|modulo|document\w*)\b/.test(qNorm)) {
-        return [];
-    }
+  if (/\b(mlol|medialibrary|media\s*library)\b/.test(qNorm) && !/\b(pdf|scarica|scaricare|modulo|document\w*)\b/.test(qNorm)) {
+    return [];
+  }
 
-    if (isGenericNewHireQuery(qNorm) || /\b(neo\s*assunt\w*|neoassunt\w*|neo\s*immess\w*|neoimmess\w*|nuov\w*\s+assunt\w*|nuov\w*\s+docent\w*|nuov\w*\s+insegnant\w*|nuov\w*\s+ata)\b/.test(qNorm)) {
-        return [];
-    }
+  if (isGenericNewHireQuery(qNorm) || /\b(neo\s*assunt\w*|neoassunt\w*|neo\s*immess\w*|neoimmess\w*|nuov\w*\s+assunt\w*|nuov\w*\s+docent\w*|nuov\w*\s+insegnant\w*|nuov\w*\s+ata)\b/.test(qNorm)) {
+    return [];
+  }
 
-    if (/\b(form\s+assemblea|richiesta\s+assemblea\s+di\s+classe|richiesta\s+assemblea\s+classe|prenotare\s+assemblea\s+di\s+classe|fare\s+assemblea\s+di\s+classe)\b/.test(qNorm)) {
-        return [];
-    }
+  if (/\b(form\s+assemblea|richiesta\s+assemblea\s+di\s+classe|richiesta\s+assemblea\s+classe|prenotare\s+assemblea\s+di\s+classe|fare\s+assemblea\s+di\s+classe)\b/.test(qNorm)) {
+    return [];
+  }
 
-    const termine = estraiTerminiDocumento(cleanQuery);
-    const parole = termine.split(" ").filter(Boolean);
-    if (parole.length === 0) return [];
-    if (parole.length === 1 && !/^(104|timecard|bullismo|disagio|chiavi|reclamo|elogio|mediazione)$/.test(parole[0])) {
-        return [];
-    }
+  const termine = estraiTerminiDocumento(cleanQuery);
+  const parole = termine.split(" ").filter(Boolean);
+  if (parole.length === 0) return [];
+  if (parole.length === 1 && !/^(104|timecard|bullismo|disagio|chiavi|reclamo|elogio|mediazione)$/.test(parole[0])) {
+    return [];
+  }
 
-    return schoolDocuments.filter(doc => {
-        const pool = normalizeFormText(`${doc.title || ""}`);
-        const poolCompatto = pool.replace(/\s+/g, "");
-        return parole.every(p => pool.includes(p) || poolCompatto.includes(p));
-    });
+  return schoolDocuments.filter(doc => {
+    const pool = normalizeFormText(`${doc.title || ""}`);
+    const poolCompatto = pool.replace(/\s+/g, "");
+    return parole.every(p => pool.includes(p) || poolCompatto.includes(p));
+  });
 }
 
 function formatSchoolDocumentsHtml(docs, termine) {
-    if (docs.length === 1) {
-        const doc = docs[0];
-        return (
-            `📄 Ecco il modulo **${doc.title}** che stavi cercando:<br><br>` +
-            `👉 <a href='${doc.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; text-decoration: none; font-weight: bold;'>📥 Scarica / Apri ${doc.title}</a>`
-        );
-    }
+  if (docs.length === 1) {
+    const doc = docs[0];
+    return (
+      `📄 Ecco il modulo **${doc.title}** che stavi cercando:<br><br>` +
+      `👉 <a href='${doc.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; text-decoration: none; font-weight: bold;'>📥 Scarica / Apri ${doc.title}</a>`
+    );
+  }
 
-    let html = `📄 Ho trovato <strong>${docs.length} moduli</strong> corrispondenti a <strong>"${termine}"</strong>:<br><br>`;
-    docs.forEach(doc => {
-        html += `👉 <a href='${doc.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 7px 12px; border-radius: 6px; display: inline-block; margin: 4px 0; text-decoration: none; font-weight: bold;'>📥 ${doc.title}</a><br>`;
-    });
-    return html;
+  let html = `📄 Ho trovato <strong>${docs.length} moduli</strong> corrispondenti a <strong>"${termine}"</strong>:<br><br>`;
+  docs.forEach(doc => {
+    html += `👉 <a href='${doc.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 7px 12px; border-radius: 6px; display: inline-block; margin: 4px 0; text-decoration: none; font-weight: bold;'>📥 ${doc.title}</a><br>`;
+  });
+  return html;
 }
 
 // =========================================================================
@@ -2966,435 +2975,450 @@ function formatSchoolDocumentsHtml(docs, termine) {
 // =========================================================================
 
 const AREE_MULTIFUSO_ORARIO = {
-    "australia": [
-        { etichetta: "Sydney (AEDT / Est)", query: "Sydney" },
-        { etichetta: "Perth (AWST / Ovest)", query: "Perth" },
-        { etichetta: "Adelaide (ACDT / Centro)", query: "Adelaide" }
-    ],
-    "austaia": [
-        { etichetta: "Sydney (AEDT / Est)", query: "Sydney" },
-        { etichetta: "Perth (AWST / Ovest)", query: "Perth" },
-        { etichetta: "Adelaide (ACDT / Centro)", query: "Adelaide" }
-    ],
-    "africa": [
-        { etichetta: "Il Cairo (EET)", query: "Cairo" },
-        { etichetta: "Lagos (WAT)", query: "Lagos" },
-        { etichetta: "Johannesburg (SAST)", query: "Johannesburg" }
-    ],
-    "stati uniti": [
-        { etichetta: "New York (EST)", query: "New York" },
-        { etichetta: "Chicago (CST)", query: "Chicago" },
-        { etichetta: "Los Angeles (PST)", query: "Los Angeles" }
-    ],
-    "usa": [
-        { etichetta: "New York (EST)", query: "New York" },
-        { etichetta: "Chicago (CST)", query: "Chicago" },
-        { etichetta: "Los Angeles (PST)", query: "Los Angeles" }
-    ],
-    "canada": [
-        { etichetta: "Toronto (EST)", query: "Toronto" },
-        { etichetta: "Vancouver (PST)", query: "Vancouver" }
-    ],
-    "russia": [
-        { etichetta: "Mosca (MSK)", query: "Moscow" },
-        { etichetta: "Vladivostok (VLAT)", query: "Vladivostok" }
-    ],
-    "brasile": [
-        { etichetta: "San Paolo (BRT)", query: "Sao Paulo" },
-        { etichetta: "Manaus (AMT)", query: "Manaus" }
-    ],
-    "europa": [
-        { etichetta: "Roma / Berlino / Parigi (CET)", query: "Rome" },
-        { etichetta: "Londra (GMT)", query: "London" },
-        { etichetta: "Atene / Bucarest (EET)", query: "Athens" }
-    ],
-    "asia": [
-        { etichetta: "Tokyo (JST)", query: "Tokyo" },
-        { etichetta: "Dubai (GST)", query: "Dubai" },
-        { etichetta: "Nuova Delhi (IST)", query: "New Delhi" }
-    ]
+  "australia": [
+    { etichetta: "Sydney (AEDT / Est)", query: "Sydney" },
+    { etichetta: "Perth (AWST / Ovest)", query: "Perth" },
+    { etichetta: "Adelaide (ACDT / Centro)", query: "Adelaide" }
+  ],
+  "austaia": [
+    { etichetta: "Sydney (AEDT / Est)", query: "Sydney" },
+    { etichetta: "Perth (AWST / Ovest)", query: "Perth" },
+    { etichetta: "Adelaide (ACDT / Centro)", query: "Adelaide" }
+  ],
+  "africa": [
+    { etichetta: "Il Cairo (EET)", query: "Cairo" },
+    { etichetta: "Lagos (WAT)", query: "Lagos" },
+    { etichetta: "Johannesburg (SAST)", query: "Johannesburg" }
+  ],
+  "stati uniti": [
+    { etichetta: "New York (EST)", query: "New York" },
+    { etichetta: "Chicago (CST)", query: "Chicago" },
+    { etichetta: "Los Angeles (PST)", query: "Los Angeles" }
+  ],
+  "usa": [
+    { etichetta: "New York (EST)", query: "New York" },
+    { etichetta: "Chicago (CST)", query: "Chicago" },
+    { etichetta: "Los Angeles (PST)", query: "Los Angeles" }
+  ],
+  "canada": [
+    { etichetta: "Toronto (EST)", query: "Toronto" },
+    { etichetta: "Vancouver (PST)", query: "Vancouver" }
+  ],
+  "russia": [
+    { etichetta: "Mosca (MSK)", query: "Moscow" },
+    { etichetta: "Vladivostok (VLAT)", query: "Vladivostok" }
+  ],
+  "brasile": [
+    { etichetta: "San Paolo (BRT)", query: "Sao Paulo" },
+    { etichetta: "Manaus (AMT)", query: "Manaus" }
+  ],
+  "europa": [
+    { etichetta: "Roma / Berlino / Parigi (CET)", query: "Rome" },
+    { etichetta: "Londra (GMT)", query: "London" },
+    { etichetta: "Atene / Bucarest (EET)", query: "Athens" }
+  ],
+  "asia": [
+    { etichetta: "Tokyo (JST)", query: "Tokyo" },
+    { etichetta: "Dubai (GST)", query: "Dubai" },
+    { etichetta: "Nuova Delhi (IST)", query: "New Delhi" }
+  ]
 };
 
 function isWorldTimeQuery(cleanQuery) {
-    return /\b(che\s+ora\s+(e|sono|fanno)|ora\s+(locale|esatta|attuale)|orario)\b/.test(cleanQuery) &&
-        !/\b(apertura|segreteria|uffici|ricevimento|sportello)\b/.test(cleanQuery);
+  return /\b(che\s+ora\s+(e|sono|fanno)|che\s+ore\s+(sono|fanno|e)|ora\s+(locale|esatta|attuale)|orario|fuso\s+orario)\b/.test(cleanQuery) &&
+    !/\b(apertura|segreteria|uffici|ricevimento|sportello)\b/.test(cleanQuery);
 }
 
 async function recuperaOrarioLocalita(nomeLocalita) {
-    const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(nomeLocalita)}&count=1&language=it&format=json`;
-    const geoRes = await fetch(geoUrl);
-    if (!geoRes.ok) return null;
+  const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(nomeLocalita)}&count=1&language=it&format=json`;
+  const geoRes = await fetchWithTimeout(geoUrl);
+  if (!geoRes.ok) return null;
 
-    const geoData = await geoRes.json();
-    if (!geoData.results || geoData.results.length === 0) return null;
+  const geoData = await geoRes.json();
+  if (!geoData.results || geoData.results.length === 0) return null;
 
-    const luogo = geoData.results[0];
-    const tz = luogo.timezone || "UTC";
-    const timeUrl = `https://api.open-meteo.com/v1/forecast?latitude=${luogo.latitude}&longitude=${luogo.longitude}&current=temperature_2m&timezone=${encodeURIComponent(tz)}`;
-    const timeRes = await fetch(timeUrl);
-    if (!timeRes.ok) return null;
+  const luogo = geoData.results[0];
+  const tz = luogo.timezone || "UTC";
+  const timeUrl = `https://api.open-meteo.com/v1/forecast?latitude=${luogo.latitude}&longitude=${luogo.longitude}&current=temperature_2m&timezone=${encodeURIComponent(tz)}`;
+  const timeRes = await fetchWithTimeout(timeUrl);
+  if (!timeRes.ok) return null;
 
-    const timeData = await timeRes.json();
-    const currentTimeStr = timeData && timeData.current && timeData.current.time ? timeData.current.time : null;
-    if (!currentTimeStr) return null;
+  const timeData = await timeRes.json();
+  const currentTimeStr = timeData && timeData.current && timeData.current.time ? timeData.current.time : null;
+  if (!currentTimeStr) return null;
 
-    const [dataParte, oraParte] = currentTimeStr.split("T");
-    const oraFormattata = oraParte ? (oraParte.length === 5 ? `${oraParte}:00` : oraParte) : "";
+  const [dataParte, oraParte] = currentTimeStr.split("T");
+  const oraFormattata = oraParte ? (oraParte.length === 5 ? `${oraParte}:00` : oraParte) : "";
 
-    let dataFormattata = dataParte;
-    if (dataParte && /^\d{4}-\d{2}-\d{2}$/.test(dataParte)) {
-        const [anno, mese, giorno] = dataParte.split("-").map(Number);
-        const dt = new Date(Date.UTC(anno, mese - 1, giorno));
-        dataFormattata = dt.toLocaleDateString("it-IT", {
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-            timeZone: "UTC"
-        });
-    }
+  let dataFormattata = dataParte;
+  if (dataParte && /^\d{4}-\d{2}-\d{2}$/.test(dataParte)) {
+    const [anno, mese, giorno] = dataParte.split("-").map(Number);
+    const dt = new Date(Date.UTC(anno, mese - 1, giorno));
+    dataFormattata = dt.toLocaleDateString("it-IT", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC"
+    });
+  }
 
-    return {
-        name: luogo.name,
-        country: luogo.country || "",
-        admin1: luogo.admin1 || "",
-        timezone: timeData.timezone || tz,
-        abbr: timeData.timezone_abbreviation || "",
-        time: oraFormattata,
-        date: dataFormattata
-    };
+  return {
+    name: luogo.name,
+    country: luogo.country || "",
+    admin1: luogo.admin1 || "",
+    timezone: timeData.timezone || tz,
+    abbr: timeData.timezone_abbreviation || "",
+    time: oraFormattata,
+    date: dataFormattata
+  };
 }
 
 async function gestisciOrarioMondo(cleanQuery) {
-    if (!isWorldTimeQuery(cleanQuery)) return null;
+  if (!isWorldTimeQuery(cleanQuery)) return null;
 
-    const ripulita = cleanQuery
-        .replace(/\b(che\s+ora\s+(e|sono|fanno)|ora\s+(esatta|attuale)|orario\s+(attuale|esatto)|in\s+questo\s+momento|in\s+questo\s+istante|ora\s+stesso|adesso|ora|di\s+adesso|che\s+ore\s+(sono|fanno)|che\s+ore\s+e|che\s+ora\s+e|in|a|ad|nel|nella|nell|nei|nelle|sul|sulla|su|del|della|dell|dei|degli|delle|per|verso|fuso\s+orario)\b/gi, " ")
-        .replace(/\s+/g, " ")
-        .trim();
+  const ripulita = cleanQuery
+    .replace(/\b(che\s+ora\s+(e|sono|fanno)|ora\s+(esatta|attuale)|orario\s+(attuale|esatto)|in\s+questo\s+momento|in\s+questo\s+istante|ora\s+stesso|adesso|ora|di\s+adesso|che\s+ore\s+(sono|fanno)|che\s+ore\s+e|che\s+ora\s+e|in|a|ad|nel|nella|nell|nei|nelle|sul|sulla|su|del|della|dell|dei|degli|delle|per|verso|fuso\s+orario)\b/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
-    if (!ripulita || /^(qui|qua|locale|mio|nostro|nostra|italia)$/.test(ripulita)) {
-        return null;
+  if (!ripulita || /^(qui|qua|locale|mio|nostro|nostra|italia)$/.test(ripulita)) {
+    return null;
+  }
+
+  const areaMulti = AREE_MULTIFUSO_ORARIO[ripulita];
+  if (areaMulti) {
+    const risultati = await Promise.all(
+      areaMulti.map(async (item) => {
+        const info = await recuperaOrarioLocalita(item.query);
+        return info ? { etichetta: item.etichetta, info } : null;
+      })
+    );
+    const validi = risultati.filter(Boolean);
+    if (validi.length > 0) {
+      const nomeArea = ripulita === "austaia" ? "Australia" : ripulita.charAt(0).toUpperCase() + ripulita.slice(1);
+      let html = `🌍 **Orario attuale in ${nomeArea}** *(più fusi orari)*:<br><br>`;
+      validi.forEach(({ etichetta, info }) => {
+        const sigla = info.abbr ? ` (${info.abbr})` : "";
+        html += `⏰ <strong>${etichetta}:</strong> ore <strong>${info.time}</strong>${sigla} — ${info.date}<br>`;
+      });
+      activeConversationState = {
+        type: "orario",
+        id: "ORARIO_MONDO",
+        label: `Orario in ${nomeArea}`,
+        personName: null,
+        isSchoolStaff: false,
+        detailUrl: null
+      };
+      return html;
+    }
+  }
+
+  try {
+    const info = await recuperaOrarioLocalita(ripulita);
+    if (!info) {
+      return `🌍 Non sono riuscito a trovare l'orario per <strong>"${ripulita}"</strong>. Prova con il nome di una città o di uno Stato (es. <em>"che ora è a Sydney"</em>, <em>"che ora è in Giappone"</em> o <em>"che ora è a New York"</em>).`;
     }
 
-    const areaMulti = AREE_MULTIFUSO_ORARIO[ripulita];
-    if (areaMulti) {
-        const risultati = await Promise.all(
-            areaMulti.map(async (item) => {
-                const info = await recuperaOrarioLocalita(item.query);
-                return info ? { etichetta: item.etichetta, info } : null;
-            })
-        );
-        const validi = risultati.filter(Boolean);
-        if (validi.length > 0) {
-            const nomeArea = ripulita === "austaia" ? "Australia" : ripulita.charAt(0).toUpperCase() + ripulita.slice(1);
-            let html = `🌍 **Orario attuale in ${nomeArea}** *(più fusi orari)*:<br><br>`;
-            validi.forEach(({ etichetta, info }) => {
-                const sigla = info.abbr ? ` (${info.abbr})` : "";
-                html += `⏰ <strong>${etichetta}:</strong> ore <strong>${info.time}</strong>${sigla} — ${info.date}<br>`;
-            });
-            activeConversationState = {
-                type: "orario",
-                id: "ORARIO_MONDO",
-                label: `Orario in ${nomeArea}`,
-                personName: null,
-                isSchoolStaff: false,
-                detailUrl: null
-            };
-            return html;
-        }
-    }
+    const dettaglioLuogo = [info.admin1, info.country].filter(Boolean).join(", ");
+    const siglaFuso = info.abbr ? ` (${info.abbr})` : "";
 
-    try {
-        const info = await recuperaOrarioLocalita(ripulita);
-        if (!info) {
-            return `🌍 Non sono riuscito a trovare l'orario per <strong>"${ripulita}"</strong>. Prova con il nome di una città o di uno Stato (es. <em>"che ora è a Sydney"</em>, <em>"che ora è in Giappone"</em> o <em>"che ora è a New York"</em>).`;
-        }
+    activeConversationState = {
+      type: "orario",
+      id: "ORARIO_MONDO",
+      label: `Orario a ${info.name}`,
+      personName: null,
+      isSchoolStaff: false,
+      detailUrl: null
+    };
 
-        const dettaglioLuogo = [info.admin1, info.country].filter(Boolean).join(", ");
-        const siglaFuso = info.abbr ? ` (${info.abbr})` : "";
-
-        activeConversationState = {
-            type: "orario",
-            id: "ORARIO_MONDO",
-            label: `Orario a ${info.name}`,
-            personName: null,
-            isSchoolStaff: false,
-            detailUrl: null
-        };
-
-        return `🌍 **Orario attuale a ${info.name}**${dettaglioLuogo ? ` (${dettaglioLuogo})` : ""}:<br><br>⏰ Sono le ore <strong>${info.time}</strong>${siglaFuso} di ${info.date}.`;
-    } catch (err) {
-        return null;
-    }
+    return `🌍 **Orario attuale a ${info.name}**${dettaglioLuogo ? ` (${dettaglioLuogo})` : ""}:<br><br>⏰ Sono le ore <strong>${info.time}</strong>${siglaFuso} di ${info.date}.`;
+  } catch (err) {
+    return null;
+  }
 }
 
 function descriviCodiceMeteo(code) {
-    const map = {
-        0: "☀️ Cielo sereno",
-        1: "🌤️ Prevalentemente sereno",
-        2: "⛅ Parzialmente nuvoloso",
-        3: "☁️ Coperto",
-        45: "🌫️ Nebbia",
-        48: "🌫️ Nebbia con brina",
-        51: "🌦️ Pioviggine leggera",
-        53: "🌦️ Pioviggine moderata",
-        55: "🌧️ Pioviggine intensa",
-        61: "🌧️ Pioggia debole",
-        63: "🌧️ Pioggia moderata",
-        65: "🌧️ Pioggia forte",
-        71: "🌨️ Neve debole",
-        73: "🌨️ Neve moderata",
-        75: "❄️ Neve intensa",
-        80: "🌦️ Rovesci di pioggia deboli",
-        81: "🌧️ Rovesci di pioggia moderati",
-        82: "⛈️ Rovesci violenti",
-        95: "⛈️ Temporale",
-        96: "⛈️ Temporale con grandine",
-        99: "⛈️ Temporale forte con grandine"
-    };
-    return map[code] || "🌡️ Condizioni variabili";
+  const map = {
+    0: "☀️ Cielo sereno",
+    1: "🌤️ Prevalentemente sereno",
+    2: "⛅ Parzialmente nuvoloso",
+    3: "☁️ Coperto",
+    45: "🌫️ Nebbia",
+    48: "🌫️ Nebbia con brina",
+    51: "🌦️ Pioviggine leggera",
+    53: "🌦️ Pioviggine moderata",
+    55: "🌧️ Pioviggine intensa",
+    61: "🌧️ Pioggia debole",
+    63: "🌧️ Pioggia moderata",
+    65: "🌧️ Pioggia forte",
+    71: "🌨️ Neve debole",
+    73: "🌨️ Neve moderata",
+    75: "❄️ Neve intensa",
+    80: "🌦️ Rovesci di pioggia deboli",
+    81: "🌧️ Rovesci di pioggia moderati",
+    82: "⛈️ Rovesci violenti",
+    95: "⛈️ Temporale",
+    96: "⛈️ Temporale con grandine",
+    99: "⛈️ Temporale forte con grandine"
+  };
+  return map[code] || "🌡️ Condizioni variabili";
 }
 
 async function gestisciRichiestaMeteo(cleanQuery) {
-    let citta = "Fucecchio";
-    const ripulita = cleanQuery
-        .replace(/\b(che tempo fa|che tempo fara|previsioni del tempo|previsioni|temperatura|meteo|oggi|domani|adesso|ora|stamattina|stasera|a|ad|di|in|su|per|sul|sulla|suo|nel|nella)\b/gi, " ")
-        .replace(/\s+/g, " ")
-        .trim();
+  let citta = "Fucecchio";
+  const ripulita = cleanQuery
+    .replace(/\b(che tempo fa|che tempo fara|previsioni del tempo|previsioni|temperatura|meteo|oggi|domani|adesso|ora|stamattina|stasera|a|ad|di|in|su|per|sul|sulla|suo|nel|nella)\b/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
-    if (ripulita.length >= 2) {
-        citta = ripulita;
+  if (ripulita.length >= 2) {
+    citta = ripulita;
+  }
+
+  try {
+    const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(citta)}&count=1&language=it&format=json`;
+    const geoRes = await fetchWithTimeout(geoUrl);
+    if (!geoRes.ok) return null;
+
+    const geoData = await geoRes.json();
+    if (!geoData.results || geoData.results.length === 0) {
+      return `🌦️ Non sono riuscito a trovare la località <strong>"${citta}"</strong>. Prova con il nome di un comune o di una città (es. <em>"meteo Fucecchio"</em> o <em>"meteo Palermo"</em>).`;
     }
 
-    try {
-        const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(citta)}&count=1&language=it&format=json`;
-        const geoRes = await fetch(geoUrl);
-        if (!geoRes.ok) return null;
+    const luogo = geoData.results[0];
+    const meteoUrl = `https://api.open-meteo.com/v1/forecast?latitude=${luogo.latitude}&longitude=${luogo.longitude}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FRome&forecast_days=1`;
+    const meteoRes = await fetchWithTimeout(meteoUrl);
+    if (!meteoRes.ok) return null;
 
-        const geoData = await geoRes.json();
-        if (!geoData.results || geoData.results.length === 0) {
-            return `🌦️ Non sono riuscito a trovare la località <strong>"${citta}"</strong>. Prova con il nome di un comune o di una città (es. <em>"meteo Fucecchio"</em> o <em>"meteo Palermo"</em>).`;
-        }
+    const meteoData = await meteoRes.json();
+    const curr = meteoData.current;
+    const daily = meteoData.daily;
 
-        const luogo = geoData.results[0];
-        const meteoUrl = `https://api.open-meteo.com/v1/forecast?latitude=${luogo.latitude}&longitude=${luogo.longitude}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FRome&forecast_days=1`;
-        const meteoRes = await fetch(meteoUrl);
-        if (!meteoRes.ok) return null;
+    const stato = descriviCodiceMeteo(curr.weather_code);
+    const minMax = (daily && daily.temperature_2m_min && daily.temperature_2m_max)
+      ? `<br>📉 Min: <strong>${daily.temperature_2m_min[0]}°C</strong> — 📈 Max: <strong>${daily.temperature_2m_max[0]}°C</strong>`
+      : "";
+    const regione = luogo.admin1 ? ` (${luogo.admin1})` : "";
 
-        const meteoData = await meteoRes.json();
-        const curr = meteoData.current;
-        const daily = meteoData.daily;
+    activeConversationState = {
+      type: "meteo",
+      id: "METEO",
+      label: `Meteo a ${luogo.name}`,
+      personName: null,
+      isSchoolStaff: false,
+      detailUrl: null
+    };
 
-        const stato = descriviCodiceMeteo(curr.weather_code);
-        const minMax = (daily && daily.temperature_2m_min && daily.temperature_2m_max)
-            ? `<br>📉 Min: <strong>${daily.temperature_2m_min[0]}°C</strong> — 📈 Max: <strong>${daily.temperature_2m_max[0]}°C</strong>`
-            : "";
-        const regione = luogo.admin1 ? ` (${luogo.admin1})` : "";
-
-        activeConversationState = {
-            type: "meteo",
-            id: "METEO",
-            label: `Meteo a ${luogo.name}`,
-            personName: null,
-            isSchoolStaff: false,
-            detailUrl: null
-        };
-
-        return `🌦️ **Meteo attuale a ${luogo.name}${regione}:**<br><br>${stato}<br>🌡️ Temperatura: <strong>${curr.temperature_2m}°C</strong>${minMax}<br>💧 Umidità: <strong>${curr.relative_humidity_2m}%</strong> | 💨 Vento: <strong>${curr.wind_speed_10m} km/h</strong>`;
-    } catch (err) {
-        return null;
-    }
+    return `🌦️ **Meteo attuale a ${luogo.name}${regione}:**<br><br>${stato}<br>🌡️ Temperatura: <strong>${curr.temperature_2m}°C</strong>${minMax}<br>💧 Umidità: <strong>${curr.relative_humidity_2m}%</strong> | 💨 Vento: <strong>${curr.wind_speed_10m} km/h</strong>`;
+  } catch (err) {
+    return null;
+  }
 }
 
 async function gestisciConversioneValuta(cleanQuery) {
-    const valuteMap = {
-        "euro": "EUR", "eur": "EUR", "€": "EUR",
-        "dollaro": "USD", "dollari": "USD", "usd": "USD", "$": "USD",
-        "sterlina": "GBP", "sterline": "GBP", "gbp": "GBP", "£": "GBP",
-        "franco": "CHF", "franchi": "CHF", "chf": "CHF",
-        "yen": "JPY", "jpy": "JPY",
-        "yuan": "CNY", "cny": "CNY",
-        "corona": "SEK", "corone": "SEK", "sek": "SEK",
-        "real": "BRL", "brl": "BRL",
-        "rupia": "INR", "rupie": "INR", "inr": "INR"
+  const valuteMap = {
+    "euro": "EUR", "eur": "EUR", "€": "EUR",
+    "dollaro": "USD", "dollari": "USD", "usd": "USD", "$": "USD",
+    "sterlina": "GBP", "sterline": "GBP", "gbp": "GBP", "£": "GBP",
+    "franco": "CHF", "franchi": "CHF", "chf": "CHF",
+    "yen": "JPY", "jpy": "JPY",
+    "yuan": "CNY", "cny": "CNY",
+    "corona": "SEK", "corone": "SEK", "sek": "SEK",
+    "real": "BRL", "brl": "BRL",
+    "rupia": "INR", "rupie": "INR", "inr": "INR"
+  };
+
+  const pattern = /(?:converti|cambio|quanto\s+vale|quanto\s+valgono|quanto\s+fanno|quanti\s+sono)?\s*(\d+(?:[.,]\d+)?)\s*([a-z€$£]+)\s+(?:in|a|verso)\s+([a-z€$£]+)/i;
+  const match = cleanQuery.match(pattern);
+  if (!match) return null;
+
+  const importo = parseFloat(match[1].replace(",", "."));
+  const fromCode = valuteMap[match[2].toLowerCase()];
+  const toCode = valuteMap[match[3].toLowerCase()];
+
+  if (isNaN(importo) || importo <= 0 || !fromCode || !toCode) return null;
+  if (fromCode === toCode) {
+    return `💱 **${importo} ${fromCode}** equivalgono ovviamente a **${importo.toFixed(2)} ${toCode}**!`;
+  }
+
+  try {
+    const url = `https://api.frankfurter.dev/v1/latest?amount=${importo}&from=${fromCode}&to=${toCode}`;
+    const res = await fetchWithTimeout(url);
+    if (!res.ok) return null;
+
+    const data = await res.json();
+    const convertito = data && data.rates ? data.rates[toCode] : null;
+    if (typeof convertito !== "number") return null;
+
+    activeConversationState = {
+      type: "conversione",
+      id: "VALUTA",
+      label: `Cambio ${fromCode} -> ${toCode}`,
+      personName: null,
+      isSchoolStaff: false,
+      detailUrl: null
     };
 
-    const pattern = /(?:converti|cambio|quanto\s+vale|quanto\s+valgono|quanto\s+fanno|quanti\s+sono)?\s*(\d+(?:[.,]\d+)?)\s*([a-z€$£]+)\s+(?:in|a|verso)\s+([a-z€$£]+)/i;
-    const match = cleanQuery.match(pattern);
-    if (!match) return null;
-
-    const importo = parseFloat(match[1].replace(",", "."));
-    const fromCode = valuteMap[match[2].toLowerCase()];
-    const toCode = valuteMap[match[3].toLowerCase()];
-
-    if (isNaN(importo) || importo <= 0 || !fromCode || !toCode) return null;
-    if (fromCode === toCode) {
-        return `💱 **${importo} ${fromCode}** equivalgono ovviamente a **${importo.toFixed(2)} ${toCode}**!`;
-    }
-
-    try {
-        const url = `https://api.frankfurter.dev/v1/latest?amount=${importo}&from=${fromCode}&to=${toCode}`;
-        const res = await fetch(url);
-        if (!res.ok) return null;
-
-        const data = await res.json();
-        const convertito = data && data.rates ? data.rates[toCode] : null;
-        if (typeof convertito !== "number") return null;
-
-        activeConversationState = {
-            type: "conversione",
-            id: "VALUTA",
-            label: `Cambio ${fromCode} -> ${toCode}`,
-            personName: null,
-            isSchoolStaff: false,
-            detailUrl: null
-        };
-
-        return `💱 **Cambio Valuta:** **${importo} ${fromCode}** = **${convertito.toFixed(2)} ${toCode}**`;
-    } catch (err) {
-        return null;
-    }
+    return `💱 **Cambio Valuta:** **${importo} ${fromCode}** = **${convertito.toFixed(2)} ${toCode}**`;
+  } catch (err) {
+    return null;
+  }
 }
 
 function gestisciConversioneUnita(cleanQuery) {
-    const tempMatch = cleanQuery.match(/(?:converti|quanti|quanto\s+(?:sono|fa|vale)|trasforma)?\s*(-?\d+(?:[.,]\d+)?)\s*(?:gradi?\s*)?(c|celsius|celsiu|°c|f|fahrenheit|farenheit|°f|k|kelvin)(?:\s+(?:in|a)\s+(?:gradi?\s*)?(c|celsius|celsiu|°c|f|fahrenheit|farenheit|°f|k|kelvin))?$/i);
-    if (tempMatch) {
-        const val = parseFloat(tempMatch[1].replace(",", "."));
-        const daRaw = tempMatch[2].toLowerCase();
-        const aRaw = tempMatch[3] ? tempMatch[3].toLowerCase() : null;
+  const tempMatch = cleanQuery.match(/(?:converti|quanti|quanto\s+(?:sono|fa|vale)|trasforma)?\s*(-?\d+(?:[.,]\d+)?)\s*(?:gradi?\s*)?(c|celsius|celsiu|°c|f|fahrenheit|farenheit|°f|k|kelvin)(?:\s+(?:in|a)\s+(?:gradi?\s*)?(c|celsius|celsiu|°c|f|fahrenheit|farenheit|°f|k|kelvin))?$/i);
+  if (tempMatch) {
+    const val = parseFloat(tempMatch[1].replace(",", "."));
+    const daRaw = tempMatch[2].toLowerCase();
+    const aRaw = tempMatch[3] ? tempMatch[3].toLowerCase() : null;
 
-        if (!isNaN(val)) {
-            const isC = ["c", "celsius", "celsiu", "°c"].includes(daRaw);
-            const isF = ["f", "fahrenheit", "farenheit", "°f"].includes(daRaw);
-            const isK = ["k", "kelvin"].includes(daRaw);
+    if (!isNaN(val)) {
+      const isC = ["c", "celsius", "celsiu", "°c"].includes(daRaw);
+      const isF = ["f", "fahrenheit", "farenheit", "°f"].includes(daRaw);
+      const isK = ["k", "kelvin"].includes(daRaw);
 
-            if (isC) {
-                if (!aRaw || ["f", "fahrenheit", "farenheit", "°f"].includes(aRaw)) {
-                    const f = (val * 9 / 5) + 32;
-                    const k = val + 273.15;
-                    return !aRaw
-                        ? `📏 **Conversione Temperatura:** **${val} °C** = **${f.toFixed(2)} °F** (${k.toFixed(2)} K)`
-                        : `📏 **Conversione Temperatura:** **${val} °C** = **${f.toFixed(2)} °F**`;
-                }
-                if (["k", "kelvin"].includes(aRaw)) {
-                    return `📏 **Conversione Temperatura:** **${val} °C** = **${(val + 273.15).toFixed(2)} K**`;
-                }
-            }
-
-            if (isF) {
-                if (!aRaw || ["c", "celsius", "celsiu", "°c"].includes(aRaw)) {
-                    return `📏 **Conversione Temperatura:** **${val} °F** = **${(((val - 32) * 5) / 9).toFixed(2)} °C**`;
-                }
-                if (["k", "kelvin"].includes(aRaw)) {
-                    return `📏 **Conversione Temperatura:** **${val} °F** = **${((((val - 32) * 5) / 9) + 273.15).toFixed(2)} K**`;
-                }
-            }
-
-            if (isK) {
-                if (!aRaw || ["c", "celsius", "celsiu", "°c"].includes(aRaw)) {
-                    return `📏 **Conversione Temperatura:** **${val} K** = **${(val - 273.15).toFixed(2)} °C**`;
-                }
-            }
+      if (isC) {
+        if (!aRaw || ["f", "fahrenheit", "farenheit", "°f"].includes(aRaw)) {
+          const f = (val * 9 / 5) + 32;
+          const k = val + 273.15;
+          return !aRaw
+            ? `📏 **Conversione Temperatura:** **${val} °C** = **${f.toFixed(2)} °F** (${k.toFixed(2)} K)`
+            : `📏 **Conversione Temperatura:** **${val} °C** = **${f.toFixed(2)} °F**`;
         }
+        if (["k", "kelvin"].includes(aRaw)) {
+          return `📏 **Conversione Temperatura:** **${val} °C** = **${(val + 273.15).toFixed(2)} K**`;
+        }
+      }
+
+      if (isF) {
+        if (!aRaw || ["c", "celsius", "celsiu", "°c"].includes(aRaw)) {
+          return `📏 **Conversione Temperatura:** **${val} °F** = **${(((val - 32) * 5) / 9).toFixed(2)} °C**`;
+        }
+        if (["k", "kelvin"].includes(aRaw)) {
+          return `📏 **Conversione Temperatura:** **${val} °F** = **${((((val - 32) * 5) / 9) + 273.15).toFixed(2)} K**`;
+        }
+      }
+
+      if (isK) {
+        if (!aRaw || ["c", "celsius", "celsiu", "°c"].includes(aRaw)) {
+          return `📏 **Conversione Temperatura:** **${val} K** = **${(val - 273.15).toFixed(2)} °C**`;
+        }
+      }
     }
+  }
 
-    const match = cleanQuery.match(/(?:converti|quanti|quanto\s+sono|trasforma)?\s*(-?\d+(?:[.,]\d+)?)\s*([a-z°]+)\s+(?:in|a)\s+([a-z°]+)/i);
-    if (!match) return null;
+  const match = cleanQuery.match(/(?:converti|quanti|quanto\s+sono|trasforma)?\s*(-?\d+(?:[.,]\d+)?)\s*([a-z°]+)\s+(?:in|a)\s+([a-z°]+)/i);
+  if (!match) return null;
 
-    const val = parseFloat(match[1].replace(",", "."));
-    const da = match[2].toLowerCase();
-    const a = match[3].toLowerCase();
-    if (isNaN(val)) return null;
+  const val = parseFloat(match[1].replace(",", "."));
+  const da = match[2].toLowerCase();
+  const a = match[3].toLowerCase();
+  if (isNaN(val)) return null;
 
-    const lenMap = {
-        "mm": 0.001, "millimetri": 0.001, "millimetro": 0.001,
-        "cm": 0.01, "centimetri": 0.01, "centimetro": 0.01,
-        "m": 1, "metri": 1, "metro": 1,
-        "km": 1000, "chilometri": 1000, "chilometro": 1000,
-        "miglia": 1609.344, "miglio": 1609.344, "mi": 1609.344,
-        "pollici": 0.0254, "pollice": 0.0254, "in": 0.0254,
-        "piedi": 0.3048, "piede": 0.3048, "ft": 0.3048
-    };
-    if (lenMap[da] && lenMap[a]) {
-        const res = (val * lenMap[da]) / lenMap[a];
-        return `📏 **Conversione Lunghezza:** **${val} ${da}** = **${Number(res.toFixed(4))} ${a}**`;
-    }
+  const lenMap = {
+    "mm": 0.001, "millimetri": 0.001, "millimetro": 0.001,
+    "cm": 0.01, "centimetri": 0.01, "centimetro": 0.01,
+    "m": 1, "metri": 1, "metro": 1,
+    "km": 1000, "chilometri": 1000, "chilometro": 1000,
+    "miglia": 1609.344, "miglio": 1609.344, "mi": 1609.344,
+    "pollici": 0.0254, "pollice": 0.0254, "in": 0.0254,
+    "piedi": 0.3048, "piede": 0.3048, "ft": 0.3048
+  };
+  if (lenMap[da] && lenMap[a]) {
+    const res = (val * lenMap[da]) / lenMap[a];
+    return `📏 **Conversione Lunghezza:** **${val} ${da}** = **${Number(res.toFixed(4))} ${a}**`;
+  }
 
-    const massMap = {
-        "g": 1, "grammi": 1, "grammo": 1,
-        "kg": 1000, "chilogrammi": 1000, "chilogrammo": 1000, "chili": 1000,
-        "libbre": 453.59237, "libbra": 453.59237, "lb": 453.59237,
-        "once": 28.3495, "oncia": 28.3495, "oz": 28.3495
-    };
-    if (massMap[da] && massMap[a]) {
-        const res = (val * massMap[da]) / massMap[a];
-        return `📏 **Conversione Massa:** **${val} ${da}** = **${Number(res.toFixed(4))} ${a}**`;
-    }
+  const massMap = {
+    "g": 1, "grammi": 1, "grammo": 1,
+    "kg": 1000, "chilogrammi": 1000, "chilogrammo": 1000, "chili": 1000,
+    "libbre": 453.59237, "libbra": 453.59237, "lb": 453.59237,
+    "once": 28.3495, "oncia": 28.3495, "oz": 28.3495
+  };
+  if (massMap[da] && massMap[a]) {
+    const res = (val * massMap[da]) / massMap[a];
+    return `📏 **Conversione Massa:** **${val} ${da}** = **${Number(res.toFixed(4))} ${a}**`;
+  }
 
-    if ((da === "kmh" || da === "km/h") && (a === "ms" || a === "m/s")) {
-        return `📏 **Conversione Velocità:** **${val} km/h** = **${(val / 3.6).toFixed(2)} m/s**`;
-    }
-    if ((da === "ms" || da === "m/s") && (a === "kmh" || a === "km/h")) {
-        return `📏 **Conversione Velocità:** **${val} m/s** = **${(val * 3.6).toFixed(2)} km/h**`;
-    }
+  if ((da === "kmh" || da === "km/h") && (a === "ms" || a === "m/s")) {
+    return `📏 **Conversione Velocità:** **${val} km/h** = **${(val / 3.6).toFixed(2)} m/s**`;
+  }
+  if ((da === "ms" || da === "m/s") && (a === "kmh" || a === "km/h")) {
+    return `📏 **Conversione Velocità:** **${val} m/s** = **${(val * 3.6).toFixed(2)} km/h**`;
+  }
 
-    return null;
+  return null;
+}
+
+function isSafeMathExpression(expr) {
+  if (!/^[0-9+\-*/().\s]+$/.test(expr)) return false;
+  if (!/[\+\-\*\/]/.test(expr)) return false;
+  if (/[\+\-\*\/]{2,}/.test(expr.replace(/([+\-*/])\s*([+\-])\s*\d/g, "$1$2"))) return false;
+  if (/\(\s*\)/.test(expr)) return false;
+
+  let depth = 0;
+  for (const ch of expr) {
+    if (ch === "(") depth++;
+    if (ch === ")") depth--;
+    if (depth < 0) return false;
+  }
+  return depth === 0;
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    initApp();
-    startClock();
+  initApp();
+  startClock();
 });
 
 function initApp() {
-    renderQuickButtons();
-    setupEventListeners();
+  renderQuickButtons();
+  setupEventListeners();
 }
 
 function renderQuickButtons() {
-    const container = document.getElementById("faq-buttons-container");
-    if (!container) return;
-    container.innerHTML = "";
-    appConfig.quickButtons.forEach(btn => {
-        const buttonEl = document.createElement("button");
-        buttonEl.className = "quick-btn";
-        buttonEl.innerHTML = `<i class="${btn.icon}"></i> ${btn.label}`;
-        buttonEl.onclick = () => quickAction(btn.id);
-        container.appendChild(buttonEl);
-    });
+  const container = document.getElementById("faq-buttons-container");
+  if (!container) return;
+  container.innerHTML = "";
+  appConfig.quickButtons.forEach(btn => {
+    const buttonEl = document.createElement("button");
+    buttonEl.className = "quick-btn";
+    buttonEl.innerHTML = `<i class="${btn.icon}"></i> ${btn.label}`;
+    buttonEl.onclick = () => quickAction(btn.id);
+    container.appendChild(buttonEl);
+  });
 }
 
 function setupEventListeners() {
-    const chatForm = document.getElementById("chat-form");
-    if (chatForm) {
-        chatForm.addEventListener("submit", (e) => {
-            e.preventDefault();
-            sendMessage();
-        });
-    }
-    const newChatBtn = document.getElementById("new-chat-btn");
-    if (newChatBtn) {
-        newChatBtn.addEventListener("click", resetChat);
-    }
+  const chatForm = document.getElementById("chat-form");
+  if (chatForm) {
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendMessage();
+    });
+  }
+  const newChatBtn = document.getElementById("new-chat-btn");
+  if (newChatBtn) {
+    newChatBtn.addEventListener("click", resetChat);
+  }
 }
 
 function sendMessage() {
-    const inputField = document.getElementById("user-input");
-    if (!inputField) return;
-    const message = inputField.value.trim();
-    if (message === "") return;
-    appendMessage(message, "user");
-    inputField.value = "";
-    setTimeout(() => { processUserQuery(message); }, 300);
+  const inputField = document.getElementById("user-input");
+  if (!inputField) return;
+  const message = inputField.value.trim();
+  if (message === "") return;
+  appendMessage(message, "user");
+  inputField.value = "";
+  setTimeout(() => { processUserQuery(message); }, 300);
 }
 
 function formatLinksInText(text) {
-    if (text.includes("<a href=")) return text;
-    const urlRegex = /(https?:\/\/[^\s]+)/g;
-    return text.replace(urlRegex, (url) => {
-        return `<a href='${url}' target='_blank' style='color: #1e3a8a; font-weight: bold; text-decoration: underline;'>🔗 Clicca qui per aprire</a>`;
-    });
+  if (text.includes("<a href=")) return text;
+  const urlRegex = /(https?:\/\/[^\s<]+)/g;
+  return text.replace(urlRegex, (url) => {
+    return `<a href='${url}' target='_blank' style='color: #1e3a8a; font-weight: bold; text-decoration: underline;'>🔗 Clicca qui per aprire</a>`;
+  });
 }
 
 // =========================================================================
@@ -3402,130 +3426,130 @@ function formatLinksInText(text) {
 // =========================================================================
 
 function getAllFormFaqs() {
-    return appConfig.faqs.filter(f => f.id.startsWith("FORM_") || f.type === "form");
+  return appConfig.faqs.filter(f => f.id.startsWith("FORM_") || f.type === "form");
 }
 
 function normalizeFormText(str) {
-    return (str || "")
-        .toLowerCase()
-        .replace(/’/g, "'")
-        .replace(/[èé]/g, "e")
-        .replace(/[àá]/g, "a")
-        .replace(/[ìí]/g, "i")
-        .replace(/[òó]/g, "o")
-        .replace(/[ùú]/g, "u")
-        .replace(/<[^>]*>?/gm, " ")
-        .replace(/[^a-z0-9\s]/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
+  return (str || "")
+    .toLowerCase()
+    .replace(/’/g, "'")
+    .replace(/[èé]/g, "e")
+    .replace(/[àá]/g, "a")
+    .replace(/[ìí]/g, "i")
+    .replace(/[òó]/g, "o")
+    .replace(/[ùú]/g, "u")
+    .replace(/<[^>]*>?/gm, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function extractFormTitle(faq) {
-    return (faq.responses[0] || "")
-        .split(":")[0]
-        .replace(/<[^>]*>?/gm, "")
-        .replace(/\*\*/g, "")
-        .trim();
+  return (faq.responses[0] || "")
+    .split(":")[0]
+    .replace(/<[^>]*>?/gm, "")
+    .replace(/\*\*/g, "")
+    .trim();
 }
 
 function extractFormUrl(faq) {
-    const match = (faq.responses[0] || "").match(/(https?:\/\/[^\s<]+)/);
-    return match ? match[1] : "#";
+  const match = (faq.responses[0] || "").match(/(https?:\/\/[^\s<]+)/);
+  return match ? match[1] : "#";
 }
 
 function renderAllClickableForms() {
-    const allForms = getAllFormFaqs();
-    let html = `📋 Ecco i <strong>moduli digitali (Form)</strong> disponibili:<br><br>`;
-    allForms.forEach((f) => {
-        const titolo = extractFormTitle(f);
-        const url = extractFormUrl(f);
-        html += `👉 <a href='${url}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin: 5px 0; text-decoration: none; font-weight: bold;'>${titolo}</a><br>`;
-    });
-    return html;
+  const allForms = getAllFormFaqs();
+  let html = `📋 Ecco i <strong>moduli digitali (Form)</strong> disponibili:<br><br>`;
+  allForms.forEach((f) => {
+    const titolo = extractFormTitle(f);
+    const url = extractFormUrl(f);
+    html += `👉 <a href='${url}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin: 5px 0; text-decoration: none; font-weight: bold;'>${titolo}</a><br>`;
+  });
+  return html;
 }
 
 function renderAllSchoolDocuments() {
-    let html = `📂 Ecco tutti i <strong>moduli PDF/Word/Excel</strong> disponibili:<br><br>`;
-    schoolDocuments.forEach((doc) => {
-        html += `👉 <a href='${doc.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 7px 12px; border-radius: 6px; display: inline-block; margin: 4px 0; text-decoration: none; font-weight: bold;'>📥 ${doc.title}</a><br>`;
-    });
-    return html;
+  let html = `📂 Ecco tutti i <strong>moduli PDF/Word/Excel</strong> disponibili:<br><br>`;
+  schoolDocuments.forEach((doc) => {
+    html += `👉 <a href='${doc.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 7px 12px; border-radius: 6px; display: inline-block; margin: 4px 0; text-decoration: none; font-weight: bold;'>📥 ${doc.title}</a><br>`;
+  });
+  return html;
 }
 
 function searchMatchingForms(searchTermClean) {
-    const termNorm = normalizeFormText(searchTermClean);
-    if (!termNorm) return [];
+  const termNorm = normalizeFormText(searchTermClean);
+  if (!termNorm) return [];
 
-    const searchWords = termNorm.split(" ").filter(w => w.length > 2);
-    const allForms = getAllFormFaqs();
-    let exactMatches = [];
-    let partialMatches = [];
+  const searchWords = termNorm.split(" ").filter(w => w.length > 2);
+  const allForms = getAllFormFaqs();
+  let exactMatches = [];
+  let partialMatches = [];
 
-    for (let faq of allForms) {
-        const titleNorm = normalizeFormText(extractFormTitle(faq));
-        const keywordsNorm = (faq.keywords || [])
-            .map(kw => normalizeFormText(kw).replace(/^(form|modulo|moduli)\s+/, "").trim())
-            .filter(Boolean);
+  for (let faq of allForms) {
+    const titleNorm = normalizeFormText(extractFormTitle(faq));
+    const keywordsNorm = (faq.keywords || [])
+      .map(kw => normalizeFormText(kw).replace(/^(form|modulo|moduli)\s+/, "").trim())
+      .filter(Boolean);
 
-        const isExactOrPrefix =
-            titleNorm === termNorm ||
-            titleNorm.startsWith(termNorm) ||
-            titleNorm.includes(termNorm) ||
-            keywordsNorm.some(kw => kw === termNorm || kw.startsWith(termNorm) || kw.includes(termNorm));
+    const isExactOrPrefix =
+      titleNorm === termNorm ||
+      titleNorm.startsWith(termNorm) ||
+      titleNorm.includes(termNorm) ||
+      keywordsNorm.some(kw => kw === termNorm || kw.startsWith(termNorm) || kw.includes(termNorm));
 
-        if (isExactOrPrefix) {
-            exactMatches.push(faq);
-            continue;
-        }
-
-        if (searchWords.length > 0) {
-            const targetPool = `${titleNorm} ${keywordsNorm.join(" ")}`;
-            const allWordsMatch = searchWords.every(w => targetPool.includes(w));
-            if (allWordsMatch) {
-                partialMatches.push(faq);
-            }
-        }
+    if (isExactOrPrefix) {
+      exactMatches.push(faq);
+      continue;
     }
 
-    return exactMatches.length > 0 ? exactMatches : partialMatches;
+    if (searchWords.length > 0) {
+      const targetPool = `${titleNorm} ${keywordsNorm.join(" ")}`;
+      const allWordsMatch = searchWords.every(w => targetPool.includes(w));
+      if (allWordsMatch) {
+        partialMatches.push(faq);
+      }
+    }
+  }
+
+  return exactMatches.length > 0 ? exactMatches : partialMatches;
 }
 
 function findFormTitleWithoutPrefix(cleanQuery) {
-    const queryNorm = normalizeFormText(cleanQuery);
-    if (queryNorm.length < 5) return null;
+  const queryNorm = normalizeFormText(cleanQuery);
+  if (queryNorm.length < 5) return null;
 
-    const queryWords = queryNorm.split(" ").filter(w => w.length > 2);
-    const allForms = getAllFormFaqs();
+  const queryWords = queryNorm.split(" ").filter(w => w.length > 2);
+  const allForms = getAllFormFaqs();
 
-    for (let faq of allForms) {
-        if ([
-            "FORM_PRENOTAZIONE_COLLABORATORI",
-            "FORM_ATTIVAZIONE_M365",
-            "FORM_PASSAGGIO_INDIRIZZO",
-            "FORM_TRASFERIMENTO_ISTITUTO",
-            "FORM_ASSEMBLEA_CLASSE",
-            "FORM_SPORTELLO_DIDATTICO"
-        ].includes(faq.id)) continue;
+  for (let faq of allForms) {
+    if ([
+      "FORM_PRENOTAZIONE_COLLABORATORI",
+      "FORM_ATTIVAZIONE_M365",
+      "FORM_PASSAGGIO_INDIRIZZO",
+      "FORM_TRASFERIMENTO_ISTITUTO",
+      "FORM_ASSEMBLEA_CLASSE",
+      "FORM_SPORTELLO_DIDATTICO"
+    ].includes(faq.id)) continue;
 
-        const rawTitle = extractFormTitle(faq);
-        const titleNorm = normalizeFormText(rawTitle);
-        if (!titleNorm) continue;
+    const rawTitle = extractFormTitle(faq);
+    const titleNorm = normalizeFormText(rawTitle);
+    if (!titleNorm) continue;
 
-        const shortExampleTitle = normalizeFormText(rawTitle.split("(")[0]);
-        const titleWords = titleNorm.split(" ").filter(w => w.length > 2);
-        const commonWords = queryWords.filter(w => titleWords.includes(w));
+    const shortExampleTitle = normalizeFormText(rawTitle.split("(")[0]);
+    const titleWords = titleNorm.split(" ").filter(w => w.length > 2);
+    const commonWords = queryWords.filter(w => titleWords.includes(w));
 
-        if (
-            queryNorm === titleNorm ||
-            queryNorm === shortExampleTitle ||
-            (queryNorm.length >= 7 && titleNorm.includes(queryNorm)) ||
-            commonWords.length >= 2
-        ) {
-            return shortExampleTitle || titleNorm;
-        }
+    if (
+      queryNorm === titleNorm ||
+      queryNorm === shortExampleTitle ||
+      (queryNorm.length >= 7 && titleNorm.includes(queryNorm)) ||
+      commonWords.length >= 2
+    ) {
+      return shortExampleTitle || titleNorm;
     }
+  }
 
-    return null;
+  return null;
 }
 
 // =========================================================================
@@ -3533,775 +3557,748 @@ function findFormTitleWithoutPrefix(cleanQuery) {
 // =========================================================================
 
 function normalizeBasic(str) {
-    return (str || "")
-        .toLowerCase()
-        .replace(/’/g, "'")
-        .replace(/[èé]/g, "e")
-        .replace(/[àá]/g, "a")
-        .replace(/[ìí]/g, "i")
-        .replace(/[òó]/g, "o")
-        .replace(/[ùú]/g, "u")
-        .replace(/^[?.,!]+|[?.,!]+$/g, "")
-        .replace(/\s+/g, " ")
-        .trim();
+  return (str || "")
+    .toLowerCase()
+    .replace(/’/g, "'")
+    .replace(/[èé]/g, "e")
+    .replace(/[àá]/g, "a")
+    .replace(/[ìí]/g, "i")
+    .replace(/[òó]/g, "o")
+    .replace(/[ùú]/g, "u")
+    .replace(/^[?.,!]+|[?.,!]+$/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function getFaqShortLabel(faq) {
-    const cleanText = (faq.responses[0] || "")
-        .replace(/<[^>]*>?/gm, " ")
-        .replace(/\*\*/g, "")
-        .replace(/\s+/g, " ")
-        .trim();
+  const cleanText = (faq.responses[0] || "")
+    .replace(/<[^>]*>?/gm, " ")
+    .replace(/\*\*/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 
-    if (faq.id === "DIRIGENZA") return "Dirigente Scolastica (Prof.ssa Genny Pellitteri)";
-    if (faq.id === "REFERENTE_ONBOARDING") return "Referente Onboarding (Prof. Francesco Donato)";
-    if (faq.id === "VICEPRESIDE_M") return "Il collaboratore della Dirigente / vicepreside (Prof. Francesco Donato)";
-    if (faq.id === "VICEPRESIDE_F") return "La collaboratrice della Dirigente / vicepreside (Prof.ssa Nella Frediani)";
-    if (faq.id === "COLLABORATORI_DIRIGENTE") return "Entrambi i collaboratori della Dirigente Scolastica";
-    if (faq.id === "FORM_PRENOTAZIONE_COLLABORATORI") return "Prenotazione appuntamento con i Collaboratori della Dirigente";
-    if (faq.id === "FORM_ATTIVAZIONE_M365") return "Richiesta attivazione credenziali Microsoft 365 (personale neo-assunto)";
-    if (faq.id === "FORM_PASSAGGIO_INDIRIZZO") return "Richiesta passaggio interno ad altro indirizzo di studio o sezione";
-    if (faq.id === "FORM_TRASFERIMENTO_ISTITUTO") return "Richiesta trasferimento da altri istituti (verifica disponibilità posti)";
-    if (faq.id === "FORM_ASSEMBLEA_CLASSE") return "Richiesta assemblea di classe (Form online)";
-    if (faq.id === "FORM_SPORTELLO_DIDATTICO") return "Prenotazione Sportello Didattico di Matematica (Liceo Scientifico - Classi Prime)";
-    if (faq.id === "SEDI_ISTITUTO") return "Sedi e plessi dell'istituto";
-    if (faq.id === "SEGRETERIE") return "Orari degli uffici di segreteria";
-    if (faq.id === "CONTATTI") return "Contatti, telefono e indirizzo";
-    if (faq.id === "MLOL_SCUOLA") return "MLOL Scuola (MediaLibraryOnLine — Biblioteca Digitale)";
-    if (faq.id === "NUMERI_ALUNNI") return "Numero di alunni dell'IIS Arturo Checchi (1.027)";
-    if (faq.id === "NUMERI_CLASSI") return "Numero di classi dell'IIS Arturo Checchi (55)";
-    if (faq.id === "NUMERI_MEDIA_CLASSE") return "Media alunni per classe (18)";
-    if (faq.id === "SCUOLA_IN_NUMERI") return "I numeri dell'IIS Arturo Checchi";
-    if (faq.id === "PRESENTAZIONE_SCUOLA") return "Presentazione dell'IIS Arturo Checchi";
-    if (faq.id === "CONTESTO_SCUOLA") return "Il contesto dell'IIS Arturo Checchi";
-    if (faq.id === "STORIA_SCUOLA") return "La storia dell'IIS Arturo Checchi";
-    if (faq.id === "ORIENTAMENTO_OPENDAY") return "Orientamento e Open Day";
+  if (faq.id === "DIRIGENZA") return "Dirigente Scolastica (Prof.ssa Genny Pellitteri)";
+  if (faq.id === "REFERENTE_ONBOARDING") return "Referente Onboarding (Prof. Francesco Donato)";
+  if (faq.id === "VICEPRESIDE_M") return "Il collaboratore della Dirigente / vicepreside (Prof. Francesco Donato)";
+  if (faq.id === "VICEPRESIDE_F") return "La collaboratrice della Dirigente / vicepreside (Prof.ssa Nella Frediani)";
+  if (faq.id === "COLLABORATORI_DIRIGENTE") return "Entrambi i collaboratori della Dirigente Scolastica";
+  if (faq.id === "FORM_PRENOTAZIONE_COLLABORATORI") return "Prenotazione appuntamento con i Collaboratori della Dirigente";
+  if (faq.id === "FORM_ATTIVAZIONE_M365") return "Richiesta attivazione credenziali Microsoft 365 (personale neo-assunto)";
+  if (faq.id === "FORM_PASSAGGIO_INDIRIZZO") return "Richiesta passaggio interno ad altro indirizzo di studio o sezione";
+  if (faq.id === "FORM_TRASFERIMENTO_ISTITUTO") return "Richiesta trasferimento da altri istituti (verifica disponibilità posti)";
+  if (faq.id === "FORM_ASSEMBLEA_CLASSE") return "Richiesta assemblea di classe (Form online)";
+  if (faq.id === "FORM_SPORTELLO_DIDATTICO") return "Prenotazione Sportello Didattico di Matematica (Liceo Scientifico - Classi Prime)";
+  if (faq.id === "SEDI_ISTITUTO") return "Sedi e plessi dell'istituto";
+  if (faq.id === "SEGRETERIE") return "Orari degli uffici di segreteria";
+  if (faq.id === "CONTATTI") return "Contatti, telefono e indirizzo";
+  if (faq.id === "MLOL_SCUOLA") return "MLOL Scuola (MediaLibraryOnLine — Biblioteca Digitale)";
+  if (faq.id === "NUMERI_ALUNNI") return "Numero di alunni dell'IIS Arturo Checchi (1.027)";
+  if (faq.id === "NUMERI_CLASSI") return "Numero di classi dell'IIS Arturo Checchi (55)";
+  if (faq.id === "NUMERI_MEDIA_CLASSE") return "Media alunni per classe (18)";
+  if (faq.id === "SCUOLA_IN_NUMERI") return "I numeri dell'IIS Arturo Checchi";
+  if (faq.id === "PRESENTAZIONE_SCUOLA") return "Presentazione dell'IIS Arturo Checchi";
+  if (faq.id === "CONTESTO_SCUOLA") return "Il contesto dell'IIS Arturo Checchi";
+  if (faq.id === "STORIA_SCUOLA") return "La storia dell'IIS Arturo Checchi";
+  if (faq.id === "ORIENTAMENTO_OPENDAY") return "Orientamento e Open Day";
 
-    return cleanText.length > 85 ? cleanText.substring(0, 82) + "..." : cleanText;
+  return cleanText.length > 85 ? cleanText.substring(0, 82) + "..." : cleanText;
 }
 
 function isBookingIntent(cleanQuery) {
-    const words = normalizeFormText(cleanQuery).split(" ");
-    const bookingWords = ["prenota", "prenotare", "prenotazione", "prenotazioni", "appuntamento", "appuntamenti", "colloquio", "colloqui", "ricevimento"];
-    return bookingWords.some(bw => words.includes(bw));
+  const words = normalizeFormText(cleanQuery).split(" ");
+  const bookingWords = ["prenota", "prenotare", "prenotazione", "prenotazioni", "appuntamento", "appuntamenti", "colloquio", "colloqui", "ricevimento"];
+  return bookingWords.some(bw => words.includes(bw));
 }
 
 function isCollaboratoriTarget(cleanQuery) {
-    const q = normalizeFormText(cleanQuery);
-    const targetWords = ["collaboratori", "collaboratore", "collaboratrice", "vicepreside", "vicepresidi", "vice preside", "vice presidi", "donato", "francesco", "frediani", "nella", "vicario", "vicaria"];
-    return targetWords.some(tw => q.includes(tw));
+  const q = normalizeFormText(cleanQuery);
+  const targetWords = ["collaboratori", "collaboratore", "collaboratrice", "vicepreside", "vicepresidi", "vice preside", "vice presidi", "donato", "francesco", "frediani", "nella", "vicario", "vicaria"];
+  return targetWords.some(tw => q.includes(tw));
 }
 
 function isM365ActivationIntent(cleanQuery) {
-    const q = normalizeFormText(cleanQuery);
-    if (/\b(mlol|medialibrary|media\s*library)\b/.test(q)) return false;
+  const q = normalizeFormText(cleanQuery);
+  if (/\b(mlol|medialibrary|media\s*library)\b/.test(q)) return false;
 
-    const hasAccountTarget = /\b(credenziali|account|microsoft|microsoft 365|microsoft365|m365|office|office 365|office365|teams|outlook|istitutochecchi)\b/.test(q);
-    if (!hasAccountTarget) return false;
+  const hasAccountTarget = /\b(credenziali|account|microsoft|microsoft 365|microsoft365|m365|office|office 365|office365|teams|outlook|istitutochecchi)\b/.test(q);
+  if (!hasAccountTarget) return false;
 
-    return /\b(attivazione|attivazioni|attivare|attiva|attivo|creare|creazione|nuov\w*|primo accesso|non ho ancora|non possiedo)\b/.test(q);
+  return /\b(attivazione|attivazioni|attivare|attiva|attivo|creare|creazione|nuov\w*|primo accesso|non ho ancora|non possiedo)\b/.test(q);
 }
 
 function isAffirmativeReply(cleanQuery) {
-    const q = normalizeFormText(cleanQuery);
-    const yesPatterns = [
-        "si", "s", "certo", "esatto", "affermativo", "confermo", "proprio cosi",
-        "sono nuovo", "sono nuova", "sono neo", "neoimmesso", "neo immesso",
-        "neoassunto", "neo assunto", "nuova assunzione", "nuovo docente", "nuovo ata",
-        "non ho ancora", "non ho ancora l account", "non possiedo",
-        "dimenticato", "dimenticata", "ho dimenticato la password", "smarrito", "smarrita",
-        "ripristinare", "ripristino", "recuperare", "recupero", "bloccato", "bloccata", "1"
-    ];
-    return yesPatterns.some(p => q === p || q.startsWith(p + " ") || q.includes(p));
+  const q = normalizeFormText(cleanQuery);
+  const yesPatterns = [
+    "si", "s", "certo", "esatto", "affermativo", "confermo", "proprio cosi",
+    "sono nuovo", "sono nuova", "sono neo", "neoimmesso", "neo immesso",
+    "neoassunto", "neo assunto", "nuova assunzione", "nuovo docente", "nuovo ata",
+    "non ho ancora", "non ho ancora l account", "non possiedo",
+    "dimenticato", "dimenticata", "ho dimenticato la password", "smarrito", "smarrita",
+    "ripristinare", "ripristino", "recuperare", "recupero", "bloccato", "bloccata", "1"
+  ];
+  return yesPatterns.some(p => q === p || q.startsWith(p + " ") || q.includes(p));
 }
 
 function isNegativeReply(cleanQuery) {
-    const q = normalizeFormText(cleanQuery);
-    const noPatterns = [
-        "no", "n", "negativo", "non sono", "ho gia", "ho gia l account",
-        "ho gia le credenziali", "gia in possesso", "ce l ho gia", "non e questo", "2"
-    ];
-    return noPatterns.some(p => q === p || q.startsWith(p + " ") || q.includes(p));
+  const q = normalizeFormText(cleanQuery);
+  const noPatterns = [
+    "no", "n", "negativo", "non sono", "ho gia", "ho gia l account",
+    "ho gia le credenziali", "gia in possesso", "ce l ho gia", "non e questo", "2"
+  ];
+  return noPatterns.some(p => q === p || q.startsWith(p + " ") || q.includes(p));
 }
 
 function resolveFromContextCandidates(cleanQuery, candidates) {
-    const numMatch = cleanQuery.match(/^(\d+)$/);
-    if (numMatch) {
-        const chosenIdx = parseInt(numMatch[1], 10) - 1;
-        return { item: candidates[chosenIdx] || null, outOfRangeNumber: !candidates[chosenIdx] };
+  const numMatch = cleanQuery.match(/^(\d+)$/);
+  if (numMatch) {
+    const chosenIdx = parseInt(numMatch[1], 10) - 1;
+    return { item: candidates[chosenIdx] || null, outOfRangeNumber: !candidates[chosenIdx] };
+  }
+
+  const queryNorm = normalizeFormText(cleanQuery);
+  const tokens = queryNorm.split(" ").filter(w => w.length >= 2);
+  if (tokens.length === 0) return { item: null, outOfRangeNumber: false };
+
+  const narrowed = candidates.filter(item => {
+    if (item.label) {
+      const pool = normalizeFormText(`${item.label} ${(item.matchWords || []).join(" ")}`);
+      return tokens.some(t => {
+        const rx = new RegExp(`(^|\\s)${t}($|\\s)`);
+        return rx.test(pool);
+      });
+    } else {
+      const pool = normalizeFormText((item.keywords || []).join(" "));
+      return tokens.some(t => pool.includes(t));
     }
+  });
 
-    const queryNorm = normalizeFormText(cleanQuery);
-    const tokens = queryNorm.split(" ").filter(w => w.length >= 2);
-    if (tokens.length === 0) return { item: null, outOfRangeNumber: false };
+  if (narrowed.length === 1) {
+    return { item: narrowed[0], outOfRangeNumber: false };
+  }
 
-    const narrowed = candidates.filter(item => {
-        if (item.label) {
-            const pool = normalizeFormText(`${item.label} ${(item.matchWords || []).join(" ")}`);
-            return tokens.some(t => {
-                const rx = new RegExp(`(^|\\s)${t}($|\\s)`);
-                return rx.test(pool);
-            });
-        } else {
-            const pool = normalizeFormText(item.keywords.join(" "));
-            return tokens.some(t => pool.includes(t));
-        }
-    });
-
-    if (narrowed.length === 1) {
-        return { item: narrowed[0], outOfRangeNumber: false };
-    }
-
-    return { item: null, outOfRangeNumber: false };
+  return { item: null, outOfRangeNumber: false };
 }
 
 function resolveVirtualFaqId(virtualId) {
-    if (virtualId === "GUIDE_DOCENTI_ALL") {
-        return buildGuideDocentiHtml();
-    }
-    if (virtualId === "GUIDE_ARGO_PROMPT") {
-        argoGuideApi.awaitingRole = true;
-        return (
-            "📘 <strong>Argo (Docenti, Famiglie e Alunni)</strong><br><br>" +
-            "Per quale profilo ti serve supporto?<br>" +
-            "<strong>1.</strong> Docenti<br>" +
-            "<strong>2.</strong> Famiglie<br>" +
-            "<strong>3.</strong> Alunni<br><br>" +
-            "Scrivimi il profilo o il numero (oppure chiedi direttamente, es. <em>\"ripristino password argo famiglie\"</em>)."
-        );
-    }
-    if (virtualId === "LAB_GUIDE_PROMPT") {
-        return promptPrenotazioneLaboratori();
-    }
-    return null;
+  if (virtualId === "GUIDE_DOCENTI_ALL") {
+    return buildGuideDocentiHtml();
+  }
+  if (virtualId === "GUIDE_ARGO_PROMPT") {
+    argoGuideApi.awaitingRole = true;
+    return (
+      "📘 <strong>Argo (Docenti, Famiglie e Alunni)</strong><br><br>" +
+      "Per quale profilo ti serve supporto?<br>" +
+      "<strong>1.</strong> Docenti<br>" +
+      "<strong>2.</strong> Famiglie<br>" +
+      "<strong>3.</strong> Alunni<br><br>" +
+      "Scrivimi il profilo o il numero (oppure chiedi direttamente, es. <em>\"ripristino password argo famiglie\"</em>)."
+    );
+  }
+  if (virtualId === "LAB_GUIDE_PROMPT") {
+    return promptPrenotazioneLaboratori();
+  }
+  return null;
 }
 
 function checkAmbiguousConcept(cleanQuery) {
-    const qNorm = normalizeFormText(cleanQuery);
-    const normalizedWords = qNorm.split(" ");
+  const qNorm = normalizeFormText(cleanQuery);
+  const normalizedWords = qNorm.split(" ");
 
-    if (/\b(cambio\s+numero|presa\s+di\s+servizio|presa\s+servizio)\b/.test(qNorm)) {
-        return null;
-    }
-
-    for (let concept of ambiguousConcepts) {
-        const hasTrigger = concept.triggers.some(t => normalizedWords.includes(t));
-        if (!hasTrigger) continue;
-
-        const matchedOption = concept.options.find(opt =>
-            opt.matchWords.some(mw => {
-                const rx = new RegExp(`(^|\\s)${mw}($|\\s)`);
-                return rx.test(qNorm);
-            })
-        );
-
-        if (matchedOption) {
-            const virtualHtml = resolveVirtualFaqId(matchedOption.faqId);
-            if (virtualHtml) {
-                return { resolvedText: virtualHtml };
-            }
-            const targetFaq = appConfig.faqs.find(f => f.id === matchedOption.faqId);
-            if (targetFaq) {
-                return { resolvedText: getFaqResponse(targetFaq) };
-            } else {
-                return {
-                    resolvedText: `🤖 Al momento non ho ancora informazioni su <strong>${matchedOption.label}</strong>, quindi preferisco non azzardare una risposta. Prova a specificare meglio cosa stai cercando.`
-                };
-            }
-        }
-
-        return { concept };
-    }
+  if (/\b(cambio\s+numero|presa\s+di\s+servizio|presa\s+servizio)\b/.test(qNorm)) {
     return null;
+  }
+
+  for (let concept of ambiguousConcepts) {
+    const hasTrigger = concept.triggers.some(t => normalizedWords.includes(t));
+    if (!hasTrigger) continue;
+
+    const matchedOption = concept.options.find(opt =>
+      opt.matchWords.some(mw => {
+        const rx = new RegExp(`(^|\\s)${mw}($|\\s)`);
+        return rx.test(qNorm);
+      })
+    );
+
+    if (matchedOption) {
+      const virtualHtml = resolveVirtualFaqId(matchedOption.faqId);
+      if (virtualHtml) {
+        return { resolvedText: virtualHtml };
+      }
+      const targetFaq = appConfig.faqs.find(f => f.id === matchedOption.faqId);
+      if (targetFaq) {
+        return { resolvedText: getFaqResponse(targetFaq) };
+      } else {
+        return {
+          resolvedText: `🤖 Al momento non ho ancora informazioni su <strong>${matchedOption.label}</strong>, quindi preferisco non azzardare una risposta. Prova a specificare meglio cosa stai cercando.`
+        };
+      }
+    }
+
+    return { concept };
+  }
+  return null;
 }
 
 function findNonFormFaqMatches(cleanQuery) {
-    const nonFormFaqs = appConfig.faqs.filter(f => !f.id.startsWith("FORM_") && f.type !== "form" && f.id !== "MICROSOFT365");
-    const corretta = correggiRefusiTesto(cleanQuery);
-    const variantiQuery = Array.from(new Set([cleanQuery, corretta].filter(Boolean)));
-    const qTokensCount = cleanQuery.split(" ").filter(Boolean).length;
+  const nonFormFaqs = appConfig.faqs.filter(f => !f.id.startsWith("FORM_") && f.type !== "form" && f.id !== "MICROSOFT365");
+  const corretta = correggiRefusiTesto(cleanQuery);
+  const variantiQuery = Array.from(new Set([cleanQuery, corretta].filter(Boolean)));
+  const qTokensCount = cleanQuery.split(" ").filter(Boolean).length;
 
-    let exactMatches = [];
-    let partialMatches = [];
+  let exactMatches = [];
+  let partialMatches = [];
 
-    const stopWords = new Set(["chi", "che", "cosa", "come", "dove", "quando", "quale", "quali", "quanti", "quante", "sono", "sei", "del", "della", "dello", "dei", "degli", "delle", "per", "con", "tra", "fra", "uno", "una", "gli", "loro", "mio", "mia", "tuo", "tua", "suo", "sua", "chiama", "chiamano", "chiami", "cerca", "cerco", "sapere", "vorrei", "puoi", "dirmi", "dimmi", "informazioni", "info", "sulla", "sullo", "sul", "sui", "sugli", "sulle", "al", "allo", "alla", "ai", "agli", "alle", "nel", "nella", "nello", "nei", "negli", "nelle", "istituto", "scuola", "checchi", "indirizzo", "indirizzi"]);
+  const stopWords = new Set(["chi", "che", "cosa", "come", "dove", "quando", "quale", "quali", "quanti", "quante", "sono", "sei", "del", "della", "dello", "dei", "degli", "delle", "per", "con", "tra", "fra", "uno", "una", "gli", "loro", "mio", "mia", "tuo", "tua", "suo", "sua", "chiama", "chiamano", "chiami", "cerca", "cerco", "sapere", "vorrei", "puoi", "dirmi", "dimmi", "informazioni", "info", "sulla", "sullo", "sul", "sui", "sugli", "sulle", "al", "allo", "alla", "ai", "agli", "alle", "nel", "nella", "nello", "nei", "negli", "nelle", "istituto", "scuola", "checchi", "indirizzo", "indirizzi"]);
 
-    for (let faq of nonFormFaqs) {
-        if (["CHI_SEI", "SALUTO"].includes(faq.id) && (qTokensCount > 3 || variantiQuery.every(vq => !isIdentityOrGreetingQuery(vq)))) {
-            continue;
-        }
-
-        let matchedExact = false;
-
-        for (let kw of faq.keywords) {
-            const kwClean = correggiRefusiTesto(normalizeBasic(kw));
-            if (!kwClean) continue;
-
-            const escapedKw = kwClean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            const wordBoundaryRegex = new RegExp(`(^|\\s|')${escapedKw}($|\\s|[.,!?'])`);
-
-            if (variantiQuery.some(vq => vq === kwClean || wordBoundaryRegex.test(vq))) {
-                matchedExact = true;
-                break;
-            }
-        }
-
-        if (matchedExact) {
-            exactMatches.push(faq);
-            continue;
-        }
-
-        const queryTokens = normalizeFormText(corretta)
-            .split(" ")
-            .filter(w => w.length > 2 && !stopWords.has(w));
-
-        if (queryTokens.length >= 2) {
-            const faqPool = normalizeFormText(faq.keywords.join(" "));
-            const matchingTokens = queryTokens.filter(t => {
-                const tokenRegex = new RegExp(`(^|\\s)${t}($|\\s)`);
-                return tokenRegex.test(faqPool);
-            });
-
-            if (matchingTokens.length >= 2) {
-                partialMatches.push(faq);
-            }
-        }
+  for (let faq of nonFormFaqs) {
+    if (["CHI_SEI", "SALUTO"].includes(faq.id) && (qTokensCount > 3 || variantiQuery.every(vq => !isIdentityOrGreetingQuery(vq)))) {
+      continue;
     }
 
-    return { exactMatches, partialMatches };
+    let matchedExact = false;
+
+    for (let kw of faq.keywords) {
+      const kwClean = correggiRefusiTesto(normalizeBasic(kw));
+      if (!kwClean) continue;
+
+      const escapedKw = kwClean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const wordBoundaryRegex = new RegExp(`(^|\\s|')${escapedKw}($|\\s|[.,!?'])`);
+
+      if (variantiQuery.some(vq => vq === kwClean || wordBoundaryRegex.test(vq))) {
+        matchedExact = true;
+        break;
+      }
+    }
+
+    if (matchedExact) {
+      exactMatches.push(faq);
+      continue;
+    }
+
+    const queryTokens = normalizeFormText(corretta)
+      .split(" ")
+      .filter(w => w.length > 2 && !stopWords.has(w));
+
+    if (queryTokens.length >= 2) {
+      const faqPool = normalizeFormText(faq.keywords.join(" "));
+      const matchingTokens = queryTokens.filter(t => {
+        const tokenRegex = new RegExp(`(^|\\s)${t}($|\\s)`);
+        return tokenRegex.test(faqPool);
+      });
+
+      if (matchingTokens.length >= 2) {
+        partialMatches.push(faq);
+      }
+    }
+  }
+
+  return { exactMatches, partialMatches };
 }
 
 function buildClarificationPrompt(candidates) {
-    let msg = `🤔 Aiutami a capire meglio cosa stai cercando. Ti riferisci a una di queste opzioni?<br><br>`;
-    candidates.forEach((item, idx) => {
-        const label = item.label ? item.label : getFaqShortLabel(item);
-        msg += `<strong>${idx + 1}.</strong> ${label}<br>`;
-    });
-    msg += `<br>Scrivimi il numero oppure riformula la domanda.`;
-    return msg;
+  let msg = `🤔 Aiutami a capire meglio cosa stai cercando. Ti riferisci a una di queste opzioni?<br><br>`;
+  candidates.forEach((item, idx) => {
+    const label = item.label ? item.label : getFaqShortLabel(item);
+    msg += `<strong>${idx + 1}.</strong> ${label}<br>`;
+  });
+  msg += `<br>Scrivimi il numero oppure riformula la domanda.`;
+  return msg;
 }
 
 // =========================================================================
 
 async function processUserQuery(query) {
-    let cleanQuery = normalizeBasic(query);
-    if (cleanQuery === "") return;
+  let cleanQuery = normalizeBasic(query);
+  if (cleanQuery === "") return;
 
-    const paroleChiusura = ["niente", "nulla", "grazie", "no grazie", "no va bene cosi", "va bene cosi", "ok", "addio"];
-    if (paroleChiusura.includes(cleanQuery)) {
-        clearConversationMemory();
-        rispondiBot("👋 Spero di esserti stato utile. Quando vuoi sono qui per aiutarti!");
-        return;
-    }
-
-    if (shouldResetContextForQuery(cleanQuery)) {
-        clearConversationMemory();
-    }
-
-    const privacyWarning = checkPrivacyContactRequest(cleanQuery);
-    if (privacyWarning) {
-        rispondiBot(privacyWarning);
-        return;
-    }
-
-    if (m365ActivationFlowState === "awaiting_new_hire") {
-        if (isAffirmativeReply(cleanQuery)) {
-            m365ActivationFlowState = null;
-            const activationFaq = appConfig.faqs.find(f => f.id === "FORM_ATTIVAZIONE_M365");
-            if (activationFaq) {
-                rispondiBot(getFaqResponse(activationFaq));
-            }
-            return;
-        }
-        if (isNegativeReply(cleanQuery)) {
-            m365ActivationFlowState = "awaiting_reset_confirm";
-            rispondiBot(
-                "🔐 Ho capito! Il modulo di attivazione è riservato solo al personale neo-assunto che non possiede ancora un account <strong>@istitutochecchi.edu.it</strong>.<br><br>" +
-                "Visto che possiedi già le credenziali, hai bisogno di <strong>ripristinarle</strong> (password dimenticata, cambio numero o account bloccato)?<br><br>" +
-                "• Scrivi <strong>1</strong> oppure <strong>Sì</strong><br>" +
-                "• Scrivi <strong>2</strong> oppure <strong>No</strong>"
-            );
-            return;
-        }
-        m365ActivationFlowState = null;
-        rispondiNonConosco();
-        return;
-    } else if (m365ActivationFlowState === "awaiting_reset_confirm") {
-        if (isAffirmativeReply(cleanQuery)) {
-            m365ActivationFlowState = null;
-            const resetFaq = appConfig.faqs.find(f => f.id === "FORM_CREDENZIALI_M365");
-            if (resetFaq) {
-                rispondiBot(getFaqResponse(resetFaq));
-            }
-            return;
-        }
-        if (isNegativeReply(cleanQuery)) {
-            m365ActivationFlowState = null;
-            rispondiNonConosco();
-            return;
-        }
-        m365ActivationFlowState = null;
-        rispondiNonConosco();
-        return;
-    }
-
-    if (isM365ActivationIntent(cleanQuery)) {
-        activeTopicContext = null;
-        waitingForFormSelection = false;
-        m365ActivationFlowState = "awaiting_new_hire";
-        rispondiBot(
-            "🆕 Sei personale <strong>docente o ATA di nuova assunzione</strong> e <strong>non possiedi ancora</strong> un account <strong>@istitutochecchi.edu.it</strong>?<br><br>" +
-            "• Scrivi <strong>1</strong> oppure <strong>Sì</strong><br>" +
-            "• Scrivi <strong>2</strong> oppure <strong>No</strong>"
-        );
-        return;
-    }
-
-    const bookingFaq = appConfig.faqs.find(f => f.id === "FORM_PRENOTAZIONE_COLLABORATORI");
-    const lastWasCollaboratori = lastMatchedFaq && ["COLLABORATORI_DIRIGENTE", "VICEPRESIDE_M", "VICEPRESIDE_F"].includes(lastMatchedFaq.id);
-
-    if (bookingFaq && isBookingIntent(cleanQuery) && isCollaboratoriTarget(cleanQuery)) {
-        activeTopicContext = null;
-        rispondiBot(getFaqResponse(bookingFaq));
-        return;
-    }
-
-    if (bookingFaq && isBookingIntent(cleanQuery) && lastWasCollaboratori) {
-        activeTopicContext = null;
-        rispondiBot(getFaqResponse(bookingFaq));
-        return;
-    }
-
-    const rispostaFiloLogico = gestisciFiloLogicoCoerente(cleanQuery);
-    if (rispostaFiloLogico) {
-        rispondiBot(rispostaFiloLogico);
-        return;
-    }
-
-    const comandiAncora = ["ancora", "un'altra", "un altra", "un altro", "altra", "altro", "di nuovo", "raccontane un'altra", "dimmene un'altra", "dimmene un altro"];
-    if (comandiAncora.includes(cleanQuery)) {
-        if (lastMatchedFaq && lastMatchedFaq.responses && lastMatchedFaq.responses.length > 1) {
-            rispondiBot(getFaqResponse(lastMatchedFaq));
-            return;
-        } else if (lastMatchedFaq) {
-            rispondiNonConosco("Per questo argomento ti ho già detto tutto ciò che so.");
-            return;
-        }
-    }
-
-    if (activeTopicContext && activeTopicContext.candidates && activeTopicContext.candidates.length > 0) {
-        const negazioni = ["no", "nessuno", "nessuna", "tutt altro", "non e questo", "non e quello", "nessuna di queste"];
-        if (negazioni.some(neg => cleanQuery === neg || cleanQuery.startsWith(neg + " "))) {
-            activeTopicContext = null;
-            rispondiNonConosco();
-            return;
-        }
-
-        const { item: selectedItem, outOfRangeNumber } = resolveFromContextCandidates(cleanQuery, activeTopicContext.candidates);
-
-        if (outOfRangeNumber) {
-            rispondiBot(`🔢 Scegli un numero compreso tra <strong>1</strong> e <strong>${activeTopicContext.candidates.length}</strong>, oppure riformula la domanda.`);
-            return;
-        }
-
-        if (selectedItem) {
-            activeTopicContext = null;
-
-            if (selectedItem.faqId) {
-                const virtualHtml = resolveVirtualFaqId(selectedItem.faqId);
-                if (virtualHtml) {
-                    rispondiBot(virtualHtml);
-                    return;
-                }
-                const foundFaq = appConfig.faqs.find(f => f.id === selectedItem.faqId);
-                if (foundFaq) {
-                    rispondiBot(getFaqResponse(foundFaq));
-                } else {
-                    rispondiNonConosco();
-                }
-                return;
-            } else if (selectedItem.responses) {
-                rispondiBot(selectedItem.responses[0]);
-                return;
-            }
-        }
-
-        activeTopicContext = null;
-        rispondiNonConosco();
-        return;
-    }
-
-    if (waitingForFormSelection) {
-        waitingForFormSelection = false;
-        const termWithoutPrefix = cleanQuery.replace(/^(form|modulo|moduli)\s+/, "").trim();
-        const matches = searchMatchingForms(termWithoutPrefix);
-
-        if (matches.length === 1) {
-            setConversationContextFromFaq(matches[0]);
-            rispondiBot(matches[0].responses[0]);
-            return;
-        } else if (matches.length > 1) {
-            let sceltaMultiplaHtml = `🔍 Ho trovato <strong>più moduli</strong> compatibili. Scegli quello giusto:<br><br>`;
-            matches.forEach((f) => {
-                const titoloRisposta = extractFormTitle(f);
-                const urlForm = extractFormUrl(f);
-                sceltaMultiplaHtml += `👉 <a href='${urlForm}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin: 6px 0; text-decoration: none; font-weight: bold;'>${titoloRisposta}</a><br>`;
-            });
-            rispondiBot(sceltaMultiplaHtml);
-            return;
-        }
-    }
-
-    const rispostaPrenotazioneLab = gestisciPrenotazioneLaboratori(cleanQuery);
-    if (rispostaPrenotazioneLab) {
-        rispondiBot(rispostaPrenotazioneLab);
-        return;
-    }
-
-    const rispostaNuoviDocenti = gestisciNuoviDocentiESicurezza(cleanQuery);
-    if (rispostaNuoviDocenti) {
-        rispondiBot(rispostaNuoviDocenti);
-        return;
-    }
-
-    if (!argoGuideApi.awaitingRole) {
-        const rispostaParolaSingola = gestisciParolaSingola(cleanQuery, query);
-        if (rispostaParolaSingola) {
-            rispondiBot(rispostaParolaSingola);
-            return;
-        }
-    }
-
-    const conceptCheckEarly = checkAmbiguousConcept(cleanQuery);
-    if (conceptCheckEarly) {
-        if (conceptCheckEarly.resolvedText) {
-            rispondiBot(conceptCheckEarly.resolvedText);
-            return;
-        }
-        if (conceptCheckEarly.concept) {
-            activeTopicContext = {
-                candidates: conceptCheckEarly.concept.options,
-                awaitingChoice: true,
-                topicLabel: cleanQuery
-            };
-            let promptHtml = `${conceptCheckEarly.concept.question}?<br><br>`;
-            conceptCheckEarly.concept.options.forEach((opt, idx) => {
-                promptHtml += `<strong>${idx + 1}.</strong> ${opt.label}<br>`;
-            });
-            promptHtml += `<br>Scrivimi il numero oppure precisa cosa stai cercando.`;
-            rispondiBot(promptHtml);
-            return;
-        }
-    }
-
-    const rispostaIndirizziStudio = gestisciIndirizziStudio(cleanQuery);
-    if (rispostaIndirizziStudio) {
-        rispondiBot(rispostaIndirizziStudio);
-        return;
-    }
-
-    const rispostaGuidaArgo = argoGuideApi.handleQuery(cleanQuery);
-    if (rispostaGuidaArgo) {
-        rispondiBot(rispostaGuidaArgo);
-        return;
-    }
-
-    const richiesteGenericheModuli = [
-        "moduli", "i moduli", "modulistica", "la modulistica",
-        "lista moduli", "elenco moduli", "tutti i moduli", "documenti", "documento"
-    ];
-    if (richiesteGenericheModuli.includes(cleanQuery)) {
-        rispondiBot(renderAllSchoolDocuments());
-        return;
-    }
-
-    const comandiListaForm = [
-        "form", "i form", "tutti i form", "lista form", "elenco form",
-        "lista dei form", "elenco dei form", "quali form ci sono", "mostra form",
-        "moduli digitali", "i moduli digitali"
-    ];
-    if (comandiListaForm.includes(cleanQuery)) {
-        waitingForFormSelection = true;
-        rispondiBot(renderAllClickableForms());
-        return;
-    }
-
-    const matchedDocs = searchSchoolDocumentsIndex(cleanQuery);
-    if (matchedDocs.length > 0) {
-        const termineDoc = estraiTerminiDocumento(cleanQuery);
-        rispondiBot(formatSchoolDocumentsHtml(matchedDocs, termineDoc));
-        return;
-    }
-
-    if (/^form\s+/.test(cleanQuery)) {
-        const argomentoForm = cleanQuery.replace(/^form\s+/, "").trim();
-        const matches = searchMatchingForms(argomentoForm);
-
-        if (matches.length === 1) {
-            setConversationContextFromFaq(matches[0]);
-            rispondiBot(matches[0].responses[0]);
-            return;
-        } else if (matches.length > 1) {
-            let sceltaMultiplaHtml = `🔍 Ho trovato <strong>più moduli</strong> compatibili. Scegli quale aprire:<br><br>`;
-            matches.forEach((f) => {
-                const titoloRisposta = extractFormTitle(f);
-                const urlForm = extractFormUrl(f);
-                sceltaMultiplaHtml += `👉 <a href='${urlForm}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin: 6px 0; text-decoration: none; font-weight: bold;'>${titoloRisposta}</a><br>`;
-            });
-            rispondiBot(sceltaMultiplaHtml);
-            return;
-        } else {
-            rispondiNonConosco(`Non ho trovato un modulo digitale corrispondente a <strong>"form ${argomentoForm}"</strong>.`);
-            return;
-        }
-    }
-
-    const rispostaRicetta = await gestisciRicetta(cleanQuery);
-    if (rispostaRicetta) {
-        rispondiBot(rispostaRicetta);
-        return;
-    }
-
-    const rispostaOrarioMondo = await gestisciOrarioMondo(cleanQuery);
-    if (rispostaOrarioMondo) {
-        rispondiBot(rispostaOrarioMondo);
-        return;
-    }
-
-    if (cleanQuery.includes("che ora e") || cleanQuery.includes("che ore sono") || cleanQuery === "ora" || cleanQuery.includes("orario attuale")) {
-        const now = new Date();
-        rispondiBot(`⏰ Sono le ore **${now.toLocaleTimeString('it-IT')}** di ${now.toLocaleDateString('it-IT', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}.`);
-        return;
-    }
-
-    if (/\b(meteo|che tempo fa|previsioni|temperatura)\b/.test(cleanQuery)) {
-        const rispostaMeteo = await gestisciRichiestaMeteo(cleanQuery);
-        if (rispostaMeteo) {
-            rispondiBot(rispostaMeteo);
-            return;
-        }
-    }
-
-    const rispostaUnita = gestisciConversioneUnita(cleanQuery);
-    if (rispostaUnita) {
-        rispondiBot(rispostaUnita);
-        return;
-    }
-
-    const rispostaValuta = await gestisciConversioneValuta(cleanQuery);
-    if (rispostaValuta) {
-        rispondiBot(rispostaValuta);
-        return;
-    }
-
-    if (/^(converti|trasforma)\b/.test(cleanQuery)) {
-        rispondiNonConosco("Per le conversioni scrivimi ad esempio: <em>\"converti 10 gradi celsius in fahrenheit\"</em>, <em>\"converti 50 euro in dollari\"</em> oppure <em>\"converti 5 km in metri\"</em>.");
-        return;
-    }
-
-    let cercaSignificato = cleanQuery.includes("significa") || cleanQuery.includes("significhi") || cleanQuery.includes("cos e") || cleanQuery.includes("cose") || cleanQuery.includes("definizione") || cleanQuery.includes("significato");
-    if (cercaSignificato && !/\b(checchi|scuola|istituto|mlol|medialibrary)\b/.test(cleanQuery)) {
-        let trovatoDizionario = false;
-        for (const [term, def] of Object.entries(appConfig.dictionary)) {
-            const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            const termRegex = new RegExp(`(^|\\s)${escapedTerm}($|\\s|[.,!?'])`);
-            if (termRegex.test(cleanQuery)) {
-                rispondiBot(def);
-                trovatoDizionario = true;
-                break;
-            }
-        }
-        if (!trovatoDizionario) {
-            const lemmaRichiesto = estraiTermineDaDomanda(cleanQuery);
-            const defEsterna = await cercaDefinizioneWikizionario(lemmaRichiesto);
-            if (defEsterna) {
-                rispondiBot(defEsterna);
-            } else {
-                rispondiNonConosco();
-            }
-        }
-        return;
-    }
-
-    if (cleanQuery.includes("radice quadrata") || cleanQuery.includes("radice")) {
-        let num = parseFloat(cleanQuery.replace(",", ".").replace(/[^0-9.]/g, ""));
-        if (!isNaN(num)) {
-            let risultato = Math.sqrt(num);
-            rispondiBot(`📐 La radice quadrata di **${num}** è **${risultato.toFixed(2)}**!`);
-            return;
-        }
-    }
-
-    let exprCandidate = cleanQuery
-        .replace(/^(quanto\s+(fa|fanno|vale|valgono|e|sono)|calcola|risolvi|fai|quanto\s+fa\s+il\s+calcolo\s+di)\s+/i, "")
-        .replace(/\bper\b/gi, "*")
-        .replace(/\bdiviso\b/gi, "/")
-        .replace(/\b(piu|più)\b/gi, "+")
-        .replace(/\bmeno\b/gi, "-")
-        .replace(/(\d)\s*x\s*(\d)/gi, "$1 * $2")
-        .replace(/(\d)\s*:\s*(\d)/g, "$1 / $2")
-        .replace(/(\d),(\d)/g, "$1.$2")
-        .replace(/\s+/g, " ")
-        .trim();
-
-    if (/^[0-9+\-*/().\s]+$/.test(exprCandidate) && /[\+\-\*\/]/.test(exprCandidate)) {
-        try {
-            let result = Function('"use strict";return (' + exprCandidate + ')')();
-            if (!isNaN(result) && isFinite(result)) {
-                rispondiBot(`🧮 Il risultato del calcolo è: **${Number(result.toFixed(6))}**`);
-                return;
-            }
-        } catch (err) {}
-    }
-
-    const formMatchesDirect = searchMatchingForms(cleanQuery);
-    if (formMatchesDirect.length === 1) {
-        setConversationContextFromFaq(formMatchesDirect[0]);
-        rispondiBot(formMatchesDirect[0].responses[0]);
-        return;
-    } else if (formMatchesDirect.length > 1) {
-        let sceltaMultiplaHtml = `🔍 Ho trovato <strong>più moduli</strong> compatibili. Scegli quello giusto:<br><br>`;
-        formMatchesDirect.forEach((f) => {
-            const titoloRisposta = extractFormTitle(f);
-            const urlForm = extractFormUrl(f);
-            sceltaMultiplaHtml += `👉 <a href='${urlForm}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin: 6px 0; text-decoration: none; font-weight: bold;'>${titoloRisposta}</a><br>`;
-        });
-        rispondiBot(sceltaMultiplaHtml);
-        return;
-    }
-
-    const { exactMatches, partialMatches } = findNonFormFaqMatches(cleanQuery);
-
-    if (exactMatches.length === 1) {
-        rispondiBot(getFaqResponse(exactMatches[0]));
-        return;
-    }
-
-    if (exactMatches.length > 1) {
-        activeTopicContext = {
-            candidates: exactMatches,
-            awaitingChoice: true,
-            topicLabel: cleanQuery
-        };
-        rispondiBot(buildClarificationPrompt(exactMatches));
-        return;
-    }
-
-    if (partialMatches.length === 1) {
-        rispondiBot(getFaqResponse(partialMatches[0]));
-        return;
-    }
-
-    if (partialMatches.length > 1) {
-        activeTopicContext = {
-            candidates: partialMatches,
-            awaitingChoice: true,
-            topicLabel: cleanQuery
-        };
-        rispondiBot(buildClarificationPrompt(partialMatches));
-        return;
-    }
-
-    const fuzzyFaq = trovaFaqConTolleranzaErrori(cleanQuery);
-    if (fuzzyFaq) {
-        rispondiBot(getFaqResponse(fuzzyFaq));
-        return;
-    }
-
-    const suggestedFormTitle = findFormTitleWithoutPrefix(cleanQuery);
-    if (suggestedFormTitle) {
-        rispondiNonConosco(
-            `Se cercavi un modulo digitale, prova a scrivere <strong>"form ${suggestedFormTitle}"</strong>.`
-        );
-        return;
-    }
-
-    rispondiNonConosco();
-}
-
-function quickAction(buttonId) {
+  const paroleChiusura = ["niente", "nulla", "grazie", "no grazie", "no va bene cosi", "va bene cosi", "ok", "addio"];
+  if (paroleChiusura.includes(cleanQuery)) {
     clearConversationMemory();
+    rispondiBot("👋 Spero di esserti stato utile. Quando vuoi sono qui per aiutarti!");
+    return;
+  }
 
-    if (buttonId === "MICROSOFT365") {
-        waitingForFormSelection = true;
-        appendMessage("Moduli Digitali (Form)", "user");
-        setTimeout(() => { rispondiBot(renderAllClickableForms()); }, 200);
-        return;
+  if (shouldResetContextForQuery(cleanQuery)) {
+    clearConversationMemory();
+  }
+
+  const privacyWarning = checkPrivacyContactRequest(cleanQuery);
+  if (privacyWarning) {
+    rispondiBot(privacyWarning);
+    return;
+  }
+
+  if (m365ActivationFlowState === "awaiting_new_hire") {
+    if (isAffirmativeReply(cleanQuery)) {
+      m365ActivationFlowState = null;
+      const activationFaq = appConfig.faqs.find(f => f.id === "FORM_ATTIVAZIONE_M365");
+      if (activationFaq) {
+        rispondiBot(getFaqResponse(activationFaq));
+      }
+      return;
+    }
+    if (isNegativeReply(cleanQuery)) {
+      m365ActivationFlowState = "awaiting_reset_confirm";
+      rispondiBot(
+        "🔐 Ho capito! Il modulo di attivazione è riservato solo al personale neo-assunto che non possiede ancora un account <strong>@istitutochecchi.edu.it</strong>.<br><br>" +
+        "Visto che possiedi già le credenziali, hai bisogno di <strong>ripristinarle</strong> (password dimenticata, cambio numero o account bloccato)?<br><br>" +
+        "• Scrivi <strong>1</strong> oppure <strong>Sì</strong><br>" +
+        "• Scrivi <strong>2</strong> oppure <strong>No</strong>"
+      );
+      return;
+    }
+    m365ActivationFlowState = null;
+    rispondiNonConosco();
+    return;
+  } else if (m365ActivationFlowState === "awaiting_reset_confirm") {
+    if (isAffirmativeReply(cleanQuery)) {
+      m365ActivationFlowState = null;
+      const resetFaq = appConfig.faqs.find(f => f.id === "FORM_CREDENZIALI_M365");
+      if (resetFaq) {
+        rispondiBot(getFaqResponse(resetFaq));
+      }
+      return;
+    }
+    if (isNegativeReply(cleanQuery)) {
+      m365ActivationFlowState = null;
+      rispondiNonConosco();
+      return;
+    }
+    m365ActivationFlowState = null;
+    rispondiNonConosco();
+    return;
+  }
+
+  if (isM365ActivationIntent(cleanQuery)) {
+    activeTopicContext = null;
+    waitingForFormSelection = false;
+    m365ActivationFlowState = "awaiting_new_hire";
+    rispondiBot(
+      "🆕 Sei personale <strong>docente o ATA di nuova assunzione</strong> e <strong>non possiedi ancora</strong> un account <strong>@istitutochecchi.edu.it</strong>?<br><br>" +
+      "• Scrivi <strong>1</strong> oppure <strong>Sì</strong><br>" +
+      "• Scrivi <strong>2</strong> oppure <strong>No</strong>"
+    );
+    return;
+  }
+
+  const bookingFaq = appConfig.faqs.find(f => f.id === "FORM_PRENOTAZIONE_COLLABORATORI");
+  const lastWasCollaboratori = lastMatchedFaq && ["COLLABORATORI_DIRIGENTE", "VICEPRESIDE_M", "VICEPRESIDE_F"].includes(lastMatchedFaq.id);
+
+  if (bookingFaq && isBookingIntent(cleanQuery) && isCollaboratoriTarget(cleanQuery)) {
+    activeTopicContext = null;
+    rispondiBot(getFaqResponse(bookingFaq));
+    return;
+  }
+
+  if (bookingFaq && isBookingIntent(cleanQuery) && lastWasCollaboratori) {
+    activeTopicContext = null;
+    rispondiBot(getFaqResponse(bookingFaq));
+    return;
+  }
+
+  const rispostaFiloLogico = gestisciFiloLogicoCoerente(cleanQuery);
+  if (rispostaFiloLogico) {
+    rispondiBot(rispostaFiloLogico);
+    return;
+  }
+
+  const comandiAncora = ["ancora", "un'altra", "un altra", "un altro", "altra", "altro", "di nuovo", "raccontane un'altra", "dimmene un'altra", "dimmene un altro"];
+  if (comandiAncora.includes(cleanQuery)) {
+    if (lastMatchedFaq && lastMatchedFaq.responses && lastMatchedFaq.responses.length > 1) {
+      rispondiBot(getFaqResponse(lastMatchedFaq));
+      return;
+    } else if (lastMatchedFaq) {
+      rispondiNonConosco("Per questo argomento ti ho già detto tutto ciò che so.");
+      return;
+    }
+  }
+
+  if (activeTopicContext && activeTopicContext.candidates && activeTopicContext.candidates.length > 0) {
+    const negazioni = ["no", "nessuno", "nessuna", "tutt altro", "non e questo", "non e quello", "nessuna di queste"];
+    if (negazioni.some(neg => cleanQuery === neg || cleanQuery.startsWith(neg + " "))) {
+      activeTopicContext = null;
+      rispondiNonConosco();
+      return;
     }
 
-    let btnObj = appConfig.quickButtons.find(b => b.id === buttonId);
-    let label = btnObj ? btnObj.label : buttonId;
-    appendMessage(label, "user");
-    setTimeout(() => {
-        let faq = appConfig.faqs.find(f => f.id === buttonId);
-        if (faq) {
-            rispondiBot(getFaqResponse(faq));
-        } else {
-            processUserQuery(label);
+    const { item: selectedItem, outOfRangeNumber } = resolveFromContextCandidates(cleanQuery, activeTopicContext.candidates);
+
+    if (outOfRangeNumber) {
+      rispondiBot(`🔢 Scegli un numero compreso tra <strong>1</strong> e <strong>${activeTopicContext.candidates.length}</strong>, oppure riformula la domanda.`);
+      return;
+    }
+
+    if (selectedItem) {
+      activeTopicContext = null;
+
+      if (selectedItem.faqId) {
+        const virtualHtml = resolveVirtualFaqId(selectedItem.faqId);
+        if (virtualHtml) {
+          rispondiBot(virtualHtml);
+          return;
         }
-    }, 200);
+        const foundFaq = appConfig.faqs.find(f => f.id === selectedItem.faqId);
+        if (foundFaq) {
+          rispondiBot(getFaqResponse(foundFaq));
+        } else {
+          rispondiNonConosco();
+        }
+        return;
+      } else if (selectedItem.responses) {
+        rispondiBot(selectedItem.responses[0]);
+        return;
+      }
+    }
+
+    activeTopicContext = null;
+    rispondiNonConosco();
+    return;
+  }
+
+  if (waitingForFormSelection) {
+    waitingForFormSelection = false;
+    const termWithoutPrefix = cleanQuery.replace(/^(form|modulo|moduli)\s+/, "").trim();
+    const matches = searchMatchingForms(termWithoutPrefix);
+
+    if (matches.length === 1) {
+      setConversationContextFromFaq(matches[0]);
+      rispondiBot(matches[0].responses[0]);
+      return;
+    } else if (matches.length > 1) {
+      let sceltaMultiplaHtml = `🔍 Ho trovato <strong>più moduli</strong> compatibili. Scegli quello giusto:<br><br>`;
+      matches.forEach((f) => {
+        const titoloRisposta = extractFormTitle(f);
+        const urlForm = extractFormUrl(f);
+        sceltaMultiplaHtml += `👉 <a href='${urlForm}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin: 6px 0; text-decoration: none; font-weight: bold;'>${titoloRisposta}</a><br>`;
+      });
+      rispondiBot(sceltaMultiplaHtml);
+      return;
+    }
+  }
+
+  const rispostaPrenotazioneLab = gestisciPrenotazioneLaboratori(cleanQuery);
+  if (rispostaPrenotazioneLab) {
+    rispondiBot(rispostaPrenotazioneLab);
+    return;
+  }
+
+  const rispostaNuoviDocenti = gestisciNuoviDocentiESicurezza(cleanQuery);
+  if (rispostaNuoviDocenti) {
+    rispondiBot(rispostaNuoviDocenti);
+    return;
+  }
+
+  if (!argoGuideApi.awaitingRole) {
+    const rispostaParolaSingola = gestisciParolaSingola(cleanQuery, query);
+    if (rispostaParolaSingola) {
+      rispondiBot(rispostaParolaSingola);
+      return;
+    }
+  }
+
+  const conceptCheckEarly = checkAmbiguousConcept(cleanQuery);
+  if (conceptCheckEarly) {
+    if (conceptCheckEarly.resolvedText) {
+      rispondiBot(conceptCheckEarly.resolvedText);
+      return;
+    }
+    if (conceptCheckEarly.concept) {
+      activeTopicContext = {
+        candidates: conceptCheckEarly.concept.options,
+        awaitingChoice: true,
+        topicLabel: cleanQuery
+      };
+      let promptHtml = `${conceptCheckEarly.concept.question}?<br><br>`;
+      conceptCheckEarly.concept.options.forEach((opt, idx) => {
+        promptHtml += `<strong>${idx + 1}.</strong> ${opt.label}<br>`;
+      });
+      promptHtml += `<br>Scrivimi il numero oppure precisa cosa stai cercando.`;
+      rispondiBot(promptHtml);
+      return;
+    }
+  }
+
+  const rispostaIndirizziStudio = gestisciIndirizziStudio(cleanQuery);
+  if (rispostaIndirizziStudio) {
+    rispondiBot(rispostaIndirizziStudio);
+    return;
+  }
+
+  const rispostaGuidaArgo = argoGuideApi.handleQuery(cleanQuery);
+  if (rispostaGuidaArgo) {
+    rispondiBot(rispostaGuidaArgo);
+    return;
+  }
+
+  const richiesteGenericheModuli = [
+    "moduli", "i moduli", "modulistica", "la modulistica",
+    "lista moduli", "elenco moduli", "tutti i moduli", "documenti", "documento"
+  ];
+  if (richiesteGenericheModuli.includes(cleanQuery)) {
+    rispondiBot(renderAllSchoolDocuments());
+    return;
+  }
+
+  const comandiListaForm = [
+    "form", "i form", "tutti i form", "lista form", "elenco form",
+    "lista dei form", "elenco dei form", "quali form ci sono", "mostra form",
+    "moduli digitali", "i moduli digitali"
+  ];
+  if (comandiListaForm.includes(cleanQuery)) {
+    waitingForFormSelection = true;
+    rispondiBot(renderAllClickableForms());
+    return;
+  }
+
+  const matchedDocs = searchSchoolDocumentsIndex(cleanQuery);
+  if (matchedDocs.length > 0) {
+    const termineDoc = estraiTerminiDocumento(cleanQuery);
+    rispondiBot(formatSchoolDocumentsHtml(matchedDocs, termineDoc));
+    return;
+  }
+
+  if (/^form\s+/.test(cleanQuery)) {
+    const argomentoForm = cleanQuery.replace(/^form\s+/, "").trim();
+    const matches = searchMatchingForms(argomentoForm);
+
+    if (matches.length === 1) {
+      setConversationContextFromFaq(matches[0]);
+      rispondiBot(matches[0].responses[0]);
+      return;
+    } else if (matches.length > 1) {
+      let sceltaMultiplaHtml = `🔍 Ho trovato <strong>più moduli</strong> compatibili. Scegli quale aprire:<br><br>`;
+      matches.forEach((f) => {
+        const titoloRisposta = extractFormTitle(f);
+        const urlForm = extractFormUrl(f);
+        sceltaMultiplaHtml += `👉 <a href='${urlForm}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin: 6px 0; text-decoration: none; font-weight: bold;'>${titoloRisposta}</a><br>`;
+      });
+      rispondiBot(sceltaMultiplaHtml);
+      return;
+    } else {
+      rispondiNonConosco(`Non ho trovato un modulo digitale corrispondente a <strong>"form ${argomentoForm}"</strong>.`);
+      return;
+    }
+  }
+
+  const rispostaRicetta = await gestisciRicetta(cleanQuery);
+  if (rispostaRicetta) {
+    rispondiBot(rispostaRicetta);
+    return;
+  }
+
+  const rispostaOrarioMondo = await gestisciOrarioMondo(cleanQuery);
+  if (rispostaOrarioMondo) {
+    rispondiBot(rispostaOrarioMondo);
+    return;
+  }
+
+  if (cleanQuery.includes("che ora e") || cleanQuery.includes("che ore sono") || cleanQuery === "ora" || cleanQuery.includes("orario attuale")) {
+    const now = new Date();
+    rispondiBot(`⏰ Sono le ore **${now.toLocaleTimeString('it-IT')}** di ${now.toLocaleDateString('it-IT', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}.`);
+    return;
+  }
+
+  if (/\b(meteo|che tempo fa|previsioni|temperatura)\b/.test(cleanQuery)) {
+    const rispostaMeteo = await gestisciRichiestaMeteo(cleanQuery);
+    if (rispostaMeteo) {
+      rispondiBot(rispostaMeteo);
+      return;
+    }
+  }
+
+  const rispostaUnita = gestisciConversioneUnita(cleanQuery);
+  if (rispostaUnita) {
+    rispondiBot(rispostaUnita);
+    return;
+  }
+
+  const rispostaValuta = await gestisciConversioneValuta(cleanQuery);
+  if (rispostaValuta) {
+    rispondiBot(rispostaValuta);
+    return;
+  }
+
+  if (/^(converti|trasforma)\b/.test(cleanQuery)) {
+    rispondiNonConosco("Per le conversioni scrivimi ad esempio: <em>\"converti 10 gradi celsius in fahrenheit\"</em>, <em>\"converti 50 euro in dollari\"</em> oppure <em>\"converti 5 km in metri\"</em>.");
+    return;
+  }
+
+  const cercaSignificato = cleanQuery.includes("significa") || cleanQuery.includes("significhi") || cleanQuery.includes("cos e") || cleanQuery.includes("cose") || cleanQuery.includes("definizione") || cleanQuery.includes("significato");
+  if (cercaSignificato && !/\b(checchi|scuola|istituto|mlol|medialibrary)\b/.test(cleanQuery)) {
+    let trovatoDizionario = false;
+    for (const [term, def] of Object.entries(appConfig.dictionary)) {
+      const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const termRegex = new RegExp(`(^|\\s)${escapedTerm}($|\\s|[.,!?'])`);
+      if (termRegex.test(cleanQuery)) {
+        rispondiBot(def);
+        trovatoDizionario = true;
+        break;
+      }
+    }
+    if (!trovatoDizionario) {
+      const lemmaRichiesto = estraiTermineDaDomanda(cleanQuery);
+      const defEsterna = await cercaDefinizioneWikizionario(lemmaRichiesto);
+      if (defEsterna) {
+        rispondiBot(defEsterna);
+      } else {
+        rispondiNonConosco();
+      }
+    }
+    return;
+  }
+
+  if (cleanQuery.includes("radice quadrata") || cleanQuery.includes("radice")) {
+    const num = parseFloat(cleanQuery.replace(",", ".").replace(/[^0-9.]/g, ""));
+    if (!isNaN(num) && num >= 0) {
+      rispondiBot(`📐 La radice quadrata di **${num}** è **${Number(Math.sqrt(num).toFixed(6))}**.`);
+      return;
+    }
+  }
+
+  const mathExpr = cleanQuery.replace(/,/g, ".");
+  if (isSafeMathExpression(mathExpr)) {
+    try {
+      const calcResult = Function(`"use strict"; return (${mathExpr});`)();
+      if (typeof calcResult === "number" && !isNaN(calcResult) && isFinite(calcResult)) {
+        rispondiBot(`🧮 Il risultato di **${query}** è **${Number(calcResult.toFixed(6))}**.`);
+        return;
+      }
+    } catch (err) {
+      // Ignora espressioni malformate
+    }
+  }
+
+  const { exactMatches, partialMatches } = findNonFormFaqMatches(cleanQuery);
+
+  if (exactMatches.length === 1) {
+    rispondiBot(getFaqResponse(exactMatches[0]));
+    return;
+  }
+  if (exactMatches.length > 1) {
+    activeTopicContext = {
+      candidates: exactMatches,
+      awaitingChoice: true,
+      topicLabel: cleanQuery
+    };
+    rispondiBot(buildClarificationPrompt(exactMatches));
+    return;
+  }
+
+  const conceptCheck = checkAmbiguousConcept(cleanQuery);
+  if (conceptCheck) {
+    if (conceptCheck.resolvedText) {
+      rispondiBot(conceptCheck.resolvedText);
+      return;
+    }
+    if (conceptCheck.concept) {
+      activeTopicContext = {
+        candidates: conceptCheck.concept.options,
+        awaitingChoice: true,
+        topicLabel: cleanQuery
+      };
+      let promptHtml = `${conceptCheck.concept.question}?<br><br>`;
+      conceptCheck.concept.options.forEach((opt, idx) => {
+        promptHtml += `<strong>${idx + 1}.</strong> ${opt.label}<br>`;
+      });
+      promptHtml += `<br>Scrivimi il numero oppure precisa cosa stai cercando.`;
+      rispondiBot(promptHtml);
+      return;
+    }
+  }
+
+  if (partialMatches.length === 1) {
+    rispondiBot(getFaqResponse(partialMatches[0]));
+    return;
+  }
+  if (partialMatches.length > 1) {
+    activeTopicContext = {
+      candidates: partialMatches,
+      awaitingChoice: true,
+      topicLabel: cleanQuery
+    };
+    rispondiBot(buildClarificationPrompt(partialMatches));
+    return;
+  }
+
+  const faqTolleranza = trovaFaqConTolleranzaErrori(cleanQuery);
+  if (faqTolleranza) {
+    rispondiBot(getFaqResponse(faqTolleranza));
+    return;
+  }
+
+  const matchedTitleWithoutPrefix = findFormTitleWithoutPrefix(cleanQuery);
+  if (matchedTitleWithoutPrefix) {
+    rispondiNonConosco(`Se cercavi un modulo digitale, prova a scrivere ad esempio: <em>"form ${matchedTitleWithoutPrefix}"</em>.`);
+    return;
+  }
+
+  rispondiNonConosco();
 }
 
-function appendMessage(text, sender) {
-    const chatBox = document.getElementById("chat-box") || document.getElementById("chat-messages");
-    if (!chatBox) return;
+function quickAction(actionId) {
+  clearConversationMemory();
 
-    const msgDiv = document.createElement("div");
-    msgDiv.className = "message " + (sender === "user" ? "user-message" : "bot-message");
+  if (actionId === "MICROSOFT365") {
+    waitingForFormSelection = true;
+    const msgText = "Moduli Digitali (Form)";
+    appendMessage(msgText, "user");
+    setTimeout(() => { rispondiBot(renderAllClickableForms()); }, 200);
+    return;
+  }
 
-    const contentDiv = document.createElement("div");
-    contentDiv.className = "message-content";
-
-    let formattedText = text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
-    formattedText = formattedText.replace(/\n/g, "<br>");
-    formattedText = formatLinksInText(formattedText);
-
-    contentDiv.innerHTML = `<p>${formattedText}</p>`;
-    msgDiv.appendChild(contentDiv);
-    chatBox.appendChild(msgDiv);
-    chatBox.scrollTop = chatBox.scrollHeight;
+  const targetFaq = appConfig.faqs.find(f => f.id === actionId);
+  const labelText = actionId === "AIUTO" ? "Cos'è Arturo?" : (targetFaq && targetFaq.keywords[0] ? targetFaq.keywords[0] : actionId);
+  const capitalizedLabel = labelText.charAt(0).toUpperCase() + labelText.slice(1);
+  appendMessage(capitalizedLabel, "user");
+  setTimeout(() => {
+    if (targetFaq) {
+      rispondiBot(getFaqResponse(targetFaq));
+    } else {
+      rispondiNonConosco();
+    }
+  }, 200);
 }
 
 function rispondiBot(text) {
-    appendMessage(text, "bot");
+  const formattedText = formatLinksInText(text);
+  appendMessage(formattedText, "bot");
+}
+
+function appendMessage(text, sender) {
+  const chatMessages = document.getElementById("chat-messages");
+  if (!chatMessages) return;
+  const msgDiv = document.createElement("div");
+  msgDiv.className = `message ${sender}-message`;
+  let htmlContent = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+  msgDiv.innerHTML = `<div class="message-content">${htmlContent}</div>`;
+  chatMessages.appendChild(msgDiv);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
 function resetChat() {
-    const chatBox = document.getElementById("chat-box") || document.getElementById("chat-messages");
-    if (!chatBox) return;
+  clearConversationMemory();
+  lastMatchedFaq = null;
+  lastResponseIndex = -1;
+  usedRandomIndices = {};
 
-    clearConversationMemory();
-    lastMatchedFaq = null;
-    lastResponseIndex = -1;
-    usedRandomIndices = {};
-
-    chatBox.innerHTML = `
-        <div class="message bot-message">
-            <div class="message-content">
-                <p>👋 Ciao! Sono <strong>Arturo</strong>, il tuo assistente virtuale ufficiale dell'IIS "Arturo Checchi".</p>
-                <p style="margin-top: 6px;">Posso aiutarti con i termini del dizionario, informazioni scolastiche, calcoli matematici al volo o rispondere alle tue curiosità. Come posso aiutarti oggi?</p>
-            </div>
-        </div>
-    `;
+  const chatMessages = document.getElementById("chat-messages");
+  if (!chatMessages) return;
+  chatMessages.innerHTML = `
+    <div class="message bot-message">
+      <div class="message-content">
+        👋 Ciao! Sono <strong>Arturo</strong>, l'assistente virtuale dell'IIS "Arturo Checchi". Come posso aiutarti oggi?
+      </div>
+    </div>
+  `;
 }
 
 function startClock() {
-    const clockEl = document.getElementById("live-clock");
-    if (!clockEl) return;
-    const updateTime = () => {
-        const now = new Date();
-        const dataStr = now.toLocaleDateString("it-IT", {
-            weekday: "short",
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric"
-        });
-        const oraStr = now.toLocaleTimeString("it-IT", {
-            hour: "2-digit",
-            minute: "2-digit"
-        });
-        clockEl.innerHTML = `<i class="fa-regular fa-clock"></i> ${dataStr} - ${oraStr}`;
-    };
-    updateTime();
-    setInterval(updateTime, 1000);
+  const clockEl = document.getElementById("live-clock");
+  if (!clockEl) return;
+  const updateClock = () => {
+    const now = new Date();
+    clockEl.textContent = now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+  };
+  updateClock();
+  setInterval(updateClock, 1000);
 }
