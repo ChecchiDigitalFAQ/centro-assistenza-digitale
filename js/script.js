@@ -1355,7 +1355,7 @@ const ambiguousConcepts = [
     question: "📅 Per darti subito il riferimento giusto, dimmi cosa vuoi prenotare",
     options: [
       {
-        label: "Un appuntamento con i Collaboratori della Dirigente Scolastica (Prof. Donato / Prof.ssa Frediani)",
+        label: "Un appuntamento con i Collaboratori del Dirigente Scolastico (Prof. Donato / Prof.ssa Frediani)",
         faqId: "FORM_PRENOTAZIONE_COLLABORATORI",
         matchWords: ["collaboratori", "collaboratore", "collaboratrice", "vicepreside", "vicepresidi", "vice", "preside", "dirigente", "donato", "francesco", "frediani", "nella", "vicario", "vicaria", "appuntamento", "1"]
       },
@@ -1378,7 +1378,7 @@ const ambiguousConcepts = [
   },
   {
     triggers: ["vicepreside"],
-    question: "🤔 Ci sono due collaboratori della Dirigente Scolastica (vicepresidi). A chi ti riferisci",
+    question: "🤔 Ci sono due collaboratori del Dirigente Scolastico (vicepresidi). A chi ti riferisci",
     options: [
       {
         label: "Il vicepreside (Prof. Francesco Donato)",
@@ -1391,7 +1391,7 @@ const ambiguousConcepts = [
         matchWords: ["frediani", "nella", "donna", "femmina", "lei", "la", "altra", "seconda", "2"]
       },
       {
-        label: "Entrambi i collaboratori della Dirigente",
+        label: "Entrambi i collaboratori del Dirigente",
         faqId: "COLLABORATORI_DIRIGENTE",
         matchWords: ["entrambi", "tutti", "due", "tutti e due", "3"]
       }
@@ -1402,7 +1402,7 @@ const ambiguousConcepts = [
     question: "🤔 Con il termine <strong>collaboratori</strong> a chi ti riferisci",
     options: [
       {
-        label: "I collaboratori della Dirigente Scolastica (vicepresidenza)",
+        label: "I collaboratori del Dirigente Scolastico (vicepresidenza)",
         faqId: "COLLABORATORI_DIRIGENTE",
         matchWords: ["dirigente", "preside", "vicepreside", "vice preside", "vicario", "docenti", "ufficio", "1"]
       },
@@ -1856,6 +1856,139 @@ function gestisciNuoviDocentiESicurezza(cleanQuery) {
 }
 
 // =========================================================================
+// CONTROLLO PREVENTIVO PER DOMANDE SIMILI / SOVRAPPOSTE
+// =========================================================================
+
+function valutaAmbiguitaSimili(cleanQuery) {
+  const q = normalizeFormText(cleanQuery);
+  const tokens = q.split(" ").filter(t => t.length >= 2);
+  if (tokens.length === 0 || /^\d+$/.test(q)) return null;
+
+  // Se la domanda contiene già un discriminatore chiaro, non blocca il flusso normale
+  const hasSpecificDiscriminator = /\b(ipia|liceo|ite|itt|classi\s+prime|salvato\w*|mazzocchi|donato|frediani|pellitteri|biennio|triennio|disponibilita|posti|fucecchio|telefono|email|pec|mlol|medialibrary|teams|outlook|video|videotutorial|annullar\w*|verbale|digitale)\b/.test(q);
+  if (hasSpecificDiscriminator) return null;
+
+  // Caso 1: "piano di lavoro" / "piano annuale" senza specificare Liceo/ITE/ITT o IPIA/Classi Prime
+  if (/\b(piano\s+(di\s+)?lavoro|piano\s+annuale)\b/.test(q)) {
+    const fLiceo = appConfig.faqs.find(f => f.id === "FORM_PIANO_LAVORO_LICEO");
+    const fIpia = appConfig.faqs.find(f => f.id === "FORM_PIANO_LAVORO_IPIA");
+    if (fLiceo && fIpia) {
+      activeTopicContext = {
+        candidates: [
+          {
+            label: "Piano di Lavoro Annuale Docenti Indirizzo Liceo, ITE e ITT",
+            matchWords: ["liceo", "ite", "itt", "1"],
+            faqId: "FORM_PIANO_LAVORO_LICEO"
+          },
+          {
+            label: "Piano di Lavoro Annuale Docenti IPIA e Classi Prime ITE/ITT",
+            matchWords: ["ipia", "prime", "2"],
+            faqId: "FORM_PIANO_LAVORO_IPIA"
+          }
+        ],
+        awaitingChoice: true,
+        topicLabel: "Piano di lavoro"
+      };
+      return (
+        `📋 Ci sono <strong>due moduli</strong> per il Piano di Lavoro Annuale. Quale ti serve?<br><br>` +
+        `<strong>1.</strong> Docenti Indirizzo Liceo, ITE e ITT<br>` +
+        `<strong>2.</strong> Docenti IPIA e Classi Prime ITE/ITT<br><br>` +
+        `Scrivimi <strong>1</strong> oppure <strong>2</strong>.`
+      );
+    }
+  }
+
+  // Caso 2: "assemblea" senza specificare se è "di classe" o "di istituto"
+  if (/\bassemblea\b/.test(q) && !/\b(classe|istituto)\b/.test(q)) {
+    const docRichiestaIst = schoolDocuments.find(d => d.title === "Richiesta assemblea istituto" && d.url.endsWith(".pdf"));
+    const docVerbaleIst = schoolDocuments.find(d => d.title === "Modello verbale assemblea di istituto" && d.url.endsWith(".pdf"));
+    const docIndicazioniIst = schoolDocuments.find(d => d.title === "Indicazioni richiesta assemblea di istituto");
+
+    activeTopicContext = {
+      candidates: [
+        {
+          label: "Assemblea di classe (Form digitale o PDF verbale)",
+          matchWords: ["classe", "1"],
+          responses: [
+            gestisciAssembleaClasse("assemblea di classe") || ""
+          ]
+        },
+        {
+          label: "Assemblea di istituto (richiesta, indicazioni e modello verbale)",
+          matchWords: ["istituto", "2"],
+          responses: [
+            `🏫 <strong>Documenti Assemblea di Istituto:</strong><br><br>` +
+            (docRichiestaIst ? `• <a href="${docRichiestaIst.url}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">${docRichiestaIst.title} (PDF)</a><br>` : "") +
+            (docIndicazioniIst ? `• <a href="${docIndicazioniIst.url}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">${docIndicazioniIst.title} (PDF)</a><br>` : "") +
+            (docVerbaleIst ? `• <a href="${docVerbaleIst.url}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">${docVerbaleIst.title} (PDF)</a>` : "")
+          ]
+        }
+      ],
+      awaitingChoice: true,
+      topicLabel: "Assemblea"
+    };
+
+    return (
+      `🗣️ Per <strong>assemblea</strong>, a quale tipologia ti riferisci?<br><br>` +
+      `<strong>1.</strong> Assemblea di classe<br>` +
+      `<strong>2.</strong> Assemblea di istituto<br><br>` +
+      `Scrivimi <strong>1</strong> oppure <strong>2</strong>.`
+    );
+  }
+
+  return null;
+}
+
+// =========================================================================
+// GESTIONE ASSEMBLEA DI CLASSE (FORM DIGITALE vs PDF VERBALE)
+// =========================================================================
+
+function gestisciAssembleaClasse(cleanQuery) {
+  const q = normalizeFormText(cleanQuery);
+  const hasAssembleaClasse = /\bassemblea\s+(di\s+)?classe\b/.test(q);
+  if (!hasAssembleaClasse) return null;
+
+  // Se l'utente specifica già "form", "modulo digitale" o "verbale", lascia lavorare il flusso normale
+  if (/\b(form|modulo\s+digitale|verbale)\b/.test(q)) {
+    return null;
+  }
+
+  const formFaq = appConfig.faqs.find(f => f.id === "FORM_ASSEMBLEA_CLASSE");
+  const verbaleDoc = schoolDocuments.find(d =>
+    normalizeFormText(d.title).includes("verbale assemblea di classe")
+  );
+
+  if (!formFaq || !verbaleDoc) return null;
+
+  activeTopicContext = {
+    candidates: [
+      {
+        label: "Richiesta Assemblea di Classe (Modulo digitale / Form)",
+        matchWords: ["form", "digitale", "richiesta", "compilare", "1"],
+        faqId: "FORM_ASSEMBLEA_CLASSE"
+      },
+      {
+        label: `${verbaleDoc.title} (PDF)`,
+        matchWords: ["verbale", "pdf", "scaricare", "studenti", "2"],
+        responses: [
+          `📄 Ecco il modulo **${verbaleDoc.title}**:<br><br>` +
+          `👉 <a href='${verbaleDoc.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; text-decoration: none; font-weight: bold;'>📥 Scarica / Apri ${verbaleDoc.title}</a>`
+        ]
+      }
+    ],
+    awaitingChoice: true,
+    topicLabel: "Assemblea di classe"
+  };
+
+  return (
+    `🗣️ Per **assemblea di classe**, cosa ti serve?<br><br>` +
+    `<strong>1.</strong> Richiesta Assemblea di Classe (Modulo digitale / Form)<br>` +
+    `<strong>2.</strong> ${verbaleDoc.title} (PDF)<br><br>` +
+    `Scrivimi <strong>1</strong> oppure <strong>2</strong>.`
+  );
+}
+
+// =========================================================================
 // MOTORE ANTI-REFUSI E RICONOSCIMENTO ERRORI DI BATTITURA
 // =========================================================================
 function correggiRefusiTesto(testoNorm) {
@@ -2193,8 +2326,8 @@ function gestisciParolaSingola(cleanQuery, rawQuery) {
     "lezioni": "🤔 Per <strong>\"lezioni\"</strong> cerchi informazioni su <strong>Argo</strong> (specificando Docenti, Famiglie o Alunni) oppure un termine nel dizionario?",
     "lezione": "🤔 Per <strong>\"lezione\"</strong> cerchi informazioni su <strong>Argo</strong> (specificando Docenti, Famiglie o Alunni) oppure un termine nel dizionario?",
     "voti": "🤔 Per <strong>\"voti\"</strong> cerchi informazioni su <strong>Argo</strong> (specificando Docenti, Famiglie o Alunni)?",
-    "assenze": "🤔 Per <strong>\"assenze\"</strong> cerchi la <strong>modulistica per assenze</strong> oppure informazioni su <strong>Argo</strong> (Docenti, Famiglie o Alunni)?",
-    "assenza": "🤔 Per <strong>\"assenza\"</strong> cerchi la <strong>modulistica per assenze</strong> oppure informazioni su <strong>Argo</strong> (Docenti, Famiglie o Alunni)?",
+    "assenze": "🤔 Per <strong>\"assenza\"</strong> / <strong>\"assenze\"</strong> cerchi la <strong>modulistica per assenze</strong> oppure informazioni su <strong>Argo</strong> (Docenti, Famiglie o Alunni)?",
+    "assenza": "🤔 Per <strong>\"assenza\"</strong> / <strong>\"assenze\"</strong> cerchi la <strong>modulistica per assenze</strong> oppure informazioni su <strong>Argo</strong> (Docenti, Famiglie o Alunni)?",
     "argo": "📘 Per quale profilo ti serve supporto su <strong>Argo</strong>? Scrivimi <strong>Docenti</strong>, <strong>Famiglie</strong> o <strong>Alunni</strong>.",
     "ricetta": "🍝 Scrivimi anche il nome del piatto che vuoi preparare (es. <em>\"ricetta parmigiana\"</em> o <em>\"ricetta tiramisù\"</em>).",
     "ricette": "🍝 Scrivimi anche il nome del piatto che vuoi preparare (es. <em>\"ricetta parmigiana\"</em> o <em>\"ricetta tiramisù\"</em>).",
@@ -3555,10 +3688,10 @@ function getFaqShortLabel(faq) {
 
     if (faq.id === "DIRIGENZA") return "Dirigente Scolastica (Prof.ssa Genny Pellitteri)";
     if (faq.id === "REFERENTE_ONBOARDING") return "Referente Onboarding (Prof. Francesco Donato)";
-    if (faq.id === "VICEPRESIDE_M") return "Il collaboratore della Dirigente / vicepreside (Prof. Francesco Donato)";
-    if (faq.id === "VICEPRESIDE_F") return "La collaboratrice della Dirigente / vicepreside (Prof.ssa Nella Frediani)";
-    if (faq.id === "COLLABORATORI_DIRIGENTE") return "Entrambi i collaboratori della Dirigente Scolastica";
-    if (faq.id === "FORM_PRENOTAZIONE_COLLABORATORI") return "Prenotazione appuntamento con i Collaboratori della Dirigente";
+    if (faq.id === "VICEPRESIDE_M") return "Il collaboratore del Dirigente / vicepreside (Prof. Francesco Donato)";
+    if (faq.id === "VICEPRESIDE_F") return "La collaboratrice del Dirigente / vicepreside (Prof.ssa Nella Frediani)";
+    if (faq.id === "COLLABORATORI_DIRIGENTE") return "Entrambi i collaboratori del Dirigente Scolastico";
+    if (faq.id === "FORM_PRENOTAZIONE_COLLABORATORI") return "Prenotazione appuntamento con i Collaboratori del Dirigente";
     if (faq.id === "FORM_ATTIVAZIONE_M365") return "Richiesta attivazione credenziali Microsoft 365 (personale neo-assunto)";
     if (faq.id === "FORM_PASSAGGIO_INDIRIZZO") return "Richiesta passaggio interno ad altro indirizzo di studio o sezione";
     if (faq.id === "FORM_TRASFERIMENTO_ISTITUTO") return "Richiesta trasferimento da altri istituti (verifica disponibilità posti)";
@@ -3972,6 +4105,12 @@ async function processUserQuery(query) {
         }
     }
 
+    const rispostaSimili = valutaAmbiguitaSimili(cleanQuery);
+    if (rispostaSimili) {
+        rispondiBot(rispostaSimili);
+        return;
+    }
+
     const conceptCheckEarly = checkAmbiguousConcept(cleanQuery);
     if (conceptCheckEarly) {
         if (conceptCheckEarly.resolvedText) {
@@ -4015,14 +4154,9 @@ async function processUserQuery(query) {
         return;
     }
 
-    const comandiListaForm = [
-        "form", "i form", "tutti i form", "lista form", "elenco form",
-        "lista dei form", "elenco dei form", "quali form ci sono", "mostra form",
-        "moduli digitali", "i moduli digitali"
-    ];
-    if (comandiListaForm.includes(cleanQuery)) {
-        waitingForFormSelection = true;
-        rispondiBot(renderAllClickableForms());
+    const rispostaAssembleaClasse = gestisciAssembleaClasse(cleanQuery);
+    if (rispostaAssembleaClasse) {
+        rispondiBot(rispostaAssembleaClasse);
         return;
     }
 
@@ -4033,16 +4167,23 @@ async function processUserQuery(query) {
         return;
     }
 
-    if (/^form\s+/.test(cleanQuery)) {
-        const argomentoForm = cleanQuery.replace(/^form\s+/, "").trim();
-        const matches = searchMatchingForms(argomentoForm);
+    const richiesteGenericheForm = ["form", "i form", "lista form", "elenco form", "tutti i form", "modulo digitale", "moduli digitali", "moduli form"];
+    if (richiesteGenericheForm.includes(cleanQuery)) {
+        rispondiBot(renderAllClickableForms());
+        return;
+    }
+
+    const formPrefixMatch = cleanQuery.match(/^(?:form|modulo|moduli)\s+(.+)$/);
+    if (formPrefixMatch) {
+        const specificTerm = formPrefixMatch[1].trim();
+        const matches = searchMatchingForms(specificTerm);
 
         if (matches.length === 1) {
             setConversationContextFromFaq(matches[0]);
             rispondiBot(matches[0].responses[0]);
             return;
         } else if (matches.length > 1) {
-            let sceltaMultiplaHtml = `🔍 Ho trovato <strong>più moduli</strong> compatibili. Scegli quale aprire:<br><br>`;
+            let sceltaMultiplaHtml = `🔍 Ho trovato <strong>più moduli</strong> per "<strong>${specificTerm}</strong>". Clicca su quello che ti interessa:<br><br>`;
             matches.forEach((f) => {
                 const titoloRisposta = extractFormTitle(f);
                 const urlForm = extractFormUrl(f);
@@ -4051,7 +4192,47 @@ async function processUserQuery(query) {
             rispondiBot(sceltaMultiplaHtml);
             return;
         } else {
-            rispondiNonConosco(`Non ho trovato un modulo digitale corrispondente a <strong>"form ${argomentoForm}"</strong>.`);
+            rispondiNonConosco(`Non ho trovato un modulo specifico per "<strong>${specificTerm}</strong>".`);
+            return;
+        }
+    }
+
+    const matchedFormTitle = findFormTitleWithoutPrefix(cleanQuery);
+    if (matchedFormTitle) {
+        const matches = searchMatchingForms(matchedFormTitle);
+        if (matches.length === 1) {
+            setConversationContextFromFaq(matches[0]);
+            rispondiBot(matches[0].responses[0]);
+            return;
+        }
+    }
+
+    const rispostaConversioneUnita = gestisciConversioneUnita(cleanQuery);
+    if (rispostaConversioneUnita) {
+        rispondiBot(rispostaConversioneUnita);
+        return;
+    }
+
+    const isCurrencyQuery = /\b(converti|cambio|quanto\s+vale|quanto\s+valgono|quanto\s+fanno|quanti\s+sono)?\s*\d+(?:[.,]\d+)?\s*(euro|eur|dollaro|dollari|usd|sterlina|sterline|gbp|franco|franchi|chf|yen|jpy|yuan|cny|corona|corone|sek|real|brl|rupia|rupie|inr|€|\$|£)\s+(?:in|a|verso)\s+(euro|eur|dollaro|dollari|usd|sterlina|sterline|gbp|franco|franchi|chf|yen|jpy|yuan|cny|corona|corone|sek|real|brl|rupia|rupie|inr|€|\$|£)\b/i.test(cleanQuery);
+    if (isCurrencyQuery) {
+        const rispostaValuta = await gestisciConversioneValuta(cleanQuery);
+        if (rispostaValuta) {
+            rispondiBot(rispostaValuta);
+            return;
+        }
+    }
+
+    const rispostaOrarioMondo = await gestisciOrarioMondo(cleanQuery);
+    if (rispostaOrarioMondo) {
+        rispondiBot(rispostaOrarioMondo);
+        return;
+    }
+
+    const isWeatherQuery = /\b(che tempo fa|che tempo fara|previsioni del tempo|previsioni|meteo)\b/.test(cleanQuery) || /^temperatura(\s+[a-zàèéìòù']+){1,3}$/.test(cleanQuery);
+    if (isWeatherQuery) {
+        const rispostaMeteo = await gestisciRichiestaMeteo(cleanQuery);
+        if (rispostaMeteo) {
+            rispondiBot(rispostaMeteo);
             return;
         }
     }
@@ -4062,122 +4243,12 @@ async function processUserQuery(query) {
         return;
     }
 
-    const rispostaOrarioMondo = await gestisciOrarioMondo(cleanQuery);
-    if (rispostaOrarioMondo) {
-        rispondiBot(rispostaOrarioMondo);
-        return;
-    }
-
-    if (cleanQuery.includes("che ora e") || cleanQuery.includes("che ore sono") || cleanQuery === "ora" || cleanQuery.includes("orario attuale")) {
-        const now = new Date();
-        rispondiBot(`⏰ Sono le ore **${now.toLocaleTimeString('it-IT')}** di ${now.toLocaleDateString('it-IT', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}.`);
-        return;
-    }
-
-    if (/\b(meteo|che tempo fa|previsioni|temperatura)\b/.test(cleanQuery)) {
-        const rispostaMeteo = await gestisciRichiestaMeteo(cleanQuery);
-        if (rispostaMeteo) {
-            rispondiBot(rispostaMeteo);
-            return;
-        }
-    }
-
-    const rispostaUnita = gestisciConversioneUnita(cleanQuery);
-    if (rispostaUnita) {
-        rispondiBot(rispostaUnita);
-        return;
-    }
-
-    const rispostaValuta = await gestisciConversioneValuta(cleanQuery);
-    if (rispostaValuta) {
-        rispondiBot(rispostaValuta);
-        return;
-    }
-
-    if (/^(converti|trasforma)\b/.test(cleanQuery)) {
-        rispondiNonConosco("Per le conversioni scrivimi ad esempio: <em>\"converti 10 gradi celsius in fahrenheit\"</em>, <em>\"converti 50 euro in dollari\"</em> oppure <em>\"converti 5 km in metri\"</em>.");
-        return;
-    }
-
-    let cercaSignificato = cleanQuery.includes("significa") || cleanQuery.includes("significhi") || cleanQuery.includes("cos e") || cleanQuery.includes("cose") || cleanQuery.includes("definizione") || cleanQuery.includes("significato");
-    if (cercaSignificato && !/\b(checchi|scuola|istituto|mlol|medialibrary)\b/.test(cleanQuery)) {
-        let trovatoDizionario = false;
-        for (const [term, def] of Object.entries(appConfig.dictionary)) {
-            const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            const termRegex = new RegExp(`(^|\\s)${escapedTerm}($|\\s|[.,!?'])`);
-            if (termRegex.test(cleanQuery)) {
-                rispondiBot(def);
-                trovatoDizionario = true;
-                break;
-            }
-        }
-        if (!trovatoDizionario) {
-            const lemmaRichiesto = estraiTermineDaDomanda(cleanQuery);
-            const defEsterna = await cercaDefinizioneWikizionario(lemmaRichiesto);
-            if (defEsterna) {
-                rispondiBot(defEsterna);
-            } else {
-                rispondiNonConosco();
-            }
-        }
-        return;
-    }
-
-    if (cleanQuery.includes("radice quadrata") || cleanQuery.includes("radice")) {
-        let num = parseFloat(cleanQuery.replace(",", ".").replace(/[^0-9.]/g, ""));
-        if (!isNaN(num)) {
-            let risultato = Math.sqrt(num);
-            rispondiBot(`📐 La radice quadrata di **${num}** è **${risultato.toFixed(2)}**!`);
-            return;
-        }
-    }
-
-    let exprCandidate = cleanQuery
-        .replace(/^(quanto\s+(fa|fanno|vale|valgono|e|sono)|calcola|risolvi|fai|quanto\s+fa\s+il\s+calcolo\s+di)\s+/i, "")
-        .replace(/\bper\b/gi, "*")
-        .replace(/\bdiviso\b/gi, "/")
-        .replace(/\b(piu|più)\b/gi, "+")
-        .replace(/\bmeno\b/gi, "-")
-        .replace(/(\d)\s*x\s*(\d)/gi, "$1 * $2")
-        .replace(/(\d)\s*:\s*(\d)/g, "$1 / $2")
-        .replace(/(\d),(\d)/g, "$1.$2")
-        .replace(/\s+/g, " ")
-        .trim();
-
-    if (/^[0-9+\-*/().\s]+$/.test(exprCandidate) && /[\+\-\*\/]/.test(exprCandidate)) {
-        try {
-            let result = Function('"use strict";return (' + exprCandidate + ')')();
-            if (!isNaN(result) && isFinite(result)) {
-                rispondiBot(`🧮 Il risultato del calcolo è: **${Number(result.toFixed(6))}**`);
-                return;
-            }
-        } catch (err) {}
-    }
-
-    const formMatchesDirect = searchMatchingForms(cleanQuery);
-    if (formMatchesDirect.length === 1) {
-        setConversationContextFromFaq(formMatchesDirect[0]);
-        rispondiBot(formMatchesDirect[0].responses[0]);
-        return;
-    } else if (formMatchesDirect.length > 1) {
-        let sceltaMultiplaHtml = `🔍 Ho trovato <strong>più moduli</strong> compatibili. Scegli quello giusto:<br><br>`;
-        formMatchesDirect.forEach((f) => {
-            const titoloRisposta = extractFormTitle(f);
-            const urlForm = extractFormUrl(f);
-            sceltaMultiplaHtml += `👉 <a href='${urlForm}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin: 6px 0; text-decoration: none; font-weight: bold;'>${titoloRisposta}</a><br>`;
-        });
-        rispondiBot(sceltaMultiplaHtml);
-        return;
-    }
-
     const { exactMatches, partialMatches } = findNonFormFaqMatches(cleanQuery);
 
     if (exactMatches.length === 1) {
         rispondiBot(getFaqResponse(exactMatches[0]));
         return;
-    }
-
-    if (exactMatches.length > 1) {
+    } else if (exactMatches.length > 1) {
         activeTopicContext = {
             candidates: exactMatches,
             awaitingChoice: true,
@@ -4190,9 +4261,7 @@ async function processUserQuery(query) {
     if (partialMatches.length === 1) {
         rispondiBot(getFaqResponse(partialMatches[0]));
         return;
-    }
-
-    if (partialMatches.length > 1) {
+    } else if (partialMatches.length > 1) {
         activeTopicContext = {
             candidates: partialMatches,
             awaitingChoice: true,
@@ -4202,106 +4271,82 @@ async function processUserQuery(query) {
         return;
     }
 
-    const fuzzyFaq = trovaFaqConTolleranzaErrori(cleanQuery);
-    if (fuzzyFaq) {
-        rispondiBot(getFaqResponse(fuzzyFaq));
+    const faqTollerante = trovaFaqConTolleranzaErrori(cleanQuery);
+    if (faqTollerante) {
+        rispondiBot(getFaqResponse(faqTollerante));
         return;
     }
 
-    const suggestedFormTitle = findFormTitleWithoutPrefix(cleanQuery);
-    if (suggestedFormTitle) {
-        rispondiNonConosco(
-            `Se cercavi un modulo digitale, prova a scrivere <strong>"form ${suggestedFormTitle}"</strong>.`
-        );
-        return;
+    const isDefinitionQuery = /\b(cosa significa|che significa|significa|definizione di|il significato di|vocabolario|che vuol dire|cosa vuol dire)\b/.test(cleanQuery);
+    if (isDefinitionQuery) {
+        const termine = estraiTermineDaDomanda(cleanQuery);
+        const defWiki = await cercaDefinizioneWikizionario(termine);
+        if (defWiki) {
+            rispondiBot(defWiki);
+            return;
+        }
     }
 
     rispondiNonConosco();
 }
 
-function quickAction(buttonId) {
-    clearConversationMemory();
-
-    if (buttonId === "MICROSOFT365") {
-        waitingForFormSelection = true;
-        appendMessage("Moduli Digitali (Form)", "user");
-        setTimeout(() => { rispondiBot(renderAllClickableForms()); }, 200);
-        return;
-    }
-
-    let btnObj = appConfig.quickButtons.find(b => b.id === buttonId);
-    let label = btnObj ? btnObj.label : buttonId;
-    appendMessage(label, "user");
-    setTimeout(() => {
-        let faq = appConfig.faqs.find(f => f.id === buttonId);
-        if (faq) {
-            rispondiBot(getFaqResponse(faq));
-        } else {
-            processUserQuery(label);
-        }
-    }, 200);
+function rispondiBot(text) {
+    appendMessage(formatLinksInText(text), "bot");
 }
 
 function appendMessage(text, sender) {
-    const chatBox = document.getElementById("chat-box") || document.getElementById("chat-messages");
+    const chatBox = document.getElementById("chat-box");
     if (!chatBox) return;
-
     const msgDiv = document.createElement("div");
-    msgDiv.className = "message " + (sender === "user" ? "user-message" : "bot-message");
-
-    const contentDiv = document.createElement("div");
-    contentDiv.className = "message-content";
-
-    let formattedText = text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
-    formattedText = formattedText.replace(/\n/g, "<br>");
-    formattedText = formatLinksInText(formattedText);
-
-    contentDiv.innerHTML = `<p>${formattedText}</p>`;
-    msgDiv.appendChild(contentDiv);
+    msgDiv.className = `message ${sender}-message`;
+    const formattedText = text
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br>');
+    msgDiv.innerHTML = formattedText;
     chatBox.appendChild(msgDiv);
     chatBox.scrollTop = chatBox.scrollHeight;
 }
 
-function rispondiBot(text) {
-    appendMessage(text, "bot");
+function quickAction(actionId) {
+    clearConversationMemory();
+
+    if (actionId === "MICROSOFT365") {
+        appendMessage("Moduli Digitali (Form)", "user");
+        setTimeout(() => {
+            rispondiBot(renderAllClickableForms());
+        }, 250);
+        return;
+    }
+
+    const btnObj = appConfig.quickButtons.find(b => b.id === actionId);
+    const label = btnObj ? btnObj.label.replace(/^[^\w\s]+\s*/, "").trim() : actionId;
+
+    appendMessage(label, "user");
+    setTimeout(() => {
+        processUserQuery(label);
+    }, 250);
 }
 
 function resetChat() {
-    const chatBox = document.getElementById("chat-box") || document.getElementById("chat-messages");
-    if (!chatBox) return;
-
     clearConversationMemory();
     lastMatchedFaq = null;
     lastResponseIndex = -1;
     usedRandomIndices = {};
-
-    chatBox.innerHTML = `
-        <div class="message bot-message">
-            <div class="message-content">
-                <p>👋 Ciao! Sono <strong>Arturo</strong>, il tuo assistente virtuale ufficiale dell'IIS "Arturo Checchi".</p>
-                <p style="margin-top: 6px;">Posso aiutarti con i termini del dizionario, informazioni scolastiche, calcoli matematici al volo o rispondere alle tue curiosità. Come posso aiutarti oggi?</p>
-            </div>
-        </div>
-    `;
+    const chatBox = document.getElementById("chat-box");
+    if (!chatBox) return;
+    chatBox.innerHTML = `<div class="message bot-message">👋 Ciao! Sono <strong>Arturo</strong>, l'assistente digitale dell'IIS "Arturo Checchi" di Fucecchio. Come posso aiutarti oggi?</div>`;
 }
 
 function startClock() {
-    const clockEl = document.getElementById("live-clock");
-    if (!clockEl) return;
-    const updateTime = () => {
+    const clockElement = document.getElementById("live-clock");
+    if (!clockElement) return;
+    function updateClock() {
         const now = new Date();
-        const dataStr = now.toLocaleDateString("it-IT", {
-            weekday: "short",
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric"
-        });
-        const oraStr = now.toLocaleTimeString("it-IT", {
-            hour: "2-digit",
-            minute: "2-digit"
-        });
-        clockEl.innerHTML = `<i class="fa-regular fa-clock"></i> ${dataStr} - ${oraStr}`;
-    };
-    updateTime();
-    setInterval(updateTime, 1000);
+        const optionsDate = { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' };
+        const dateStr = now.toLocaleDateString('it-IT', optionsDate);
+        const timeStr = now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        clockElement.innerHTML = `📅 ${dateStr} | ⏰ ${timeStr}`;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
 }
