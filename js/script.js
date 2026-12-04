@@ -1,6 +1,6 @@
 /**
  * Database FAQ, Pulsanti Rapidi e Dizionario per Arturo | IIS "Arturo Checchi"
- * Base originale funzionante + gestione mirata "assemblea di classe" e controllo similitudini.
+ * Allineato agli ID reali dell'HTML (chat-messages, chat-form, user-input, send-btn, live-clock, faq-buttons-container, new-chat-btn).
  */
 let appConfig = {
   "quickButtons": [
@@ -389,7 +389,7 @@ let appConfig = {
         "chi e arturo"
       ],
       "responses": [
-        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Cerco di rispondere alle domande relative all'istituto e anche a richieste di carattere generale.<br><br>Prova ad esempio a chiedermi informazioni su <strong>moduli e documenti scolastici, prenotazione laboratori e spazi, sportello didattico, passaggio di indirizzo o trasferimento, nuovi docenti e presa di servizio, salute e sicurezza, indirizzi di studio, guide Argo, guide Microsoft, MLOL Scuola</strong>, oppure su storia, numeri e contatti della scuola!"
+        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Cerco di rispondere alle domande relative all'istituto e anche a richieste di carattere generale.<br><br>Prova ad esempio a chiedermi informazioni su <strong>moduli e documenti scolastici, assemblea di classe, sportello didattico, passaggio di indirizzo o trasferimento, piani di lavoro, MLOL Scuola</strong>, oppure su storia, numeri e contatti della scuola!"
       ]
     },
     {
@@ -1085,6 +1085,10 @@ let lastMatchedFaq = null;
 let lastResponseIndex = -1;
 let usedRandomIndices = {};
 
+function getChatContainer() {
+  return document.getElementById("chat-messages") || document.getElementById("chat-box");
+}
+
 function normalizeBasic(str) {
   return (str || "")
     .toLowerCase()
@@ -1173,20 +1177,11 @@ function getFaqResponse(faq) {
   return faq.responses[nextIndex];
 }
 
-function gestisciAssembleaClasse(cleanQuery) {
-  const q = normalizeFormText(cleanQuery);
-  const hasAssembleaClasse = /\bassemblea\s+(di\s+)?classe\b/.test(q);
-  if (!hasAssembleaClasse) return null;
-
-  if (/\b(form|modulo\s+digitale|verbale)\b/.test(q)) {
-    return null;
-  }
-
+function buildAssembleaClassePrompt() {
   const formFaq = appConfig.faqs.find(f => f.id === "FORM_ASSEMBLEA_CLASSE");
   const verbaleDoc = schoolDocuments.find(d =>
     normalizeFormText(d.title).includes("verbale assemblea di classe")
   );
-
   if (!formFaq || !verbaleDoc) return null;
 
   activeTopicContext = {
@@ -1215,6 +1210,18 @@ function gestisciAssembleaClasse(cleanQuery) {
   );
 }
 
+function gestisciAssembleaClasse(cleanQuery) {
+  const q = normalizeFormText(cleanQuery);
+  const hasAssembleaClasse = /\bassemblea\s+(di\s+)?classe\b/.test(q);
+  if (!hasAssembleaClasse) return null;
+
+  if (/\b(form|modulo\s+digitale|verbale)\b/.test(q)) {
+    return null;
+  }
+
+  return buildAssembleaClassePrompt();
+}
+
 function valutaSimilitudiniPrimaDiRispondere(cleanQuery) {
   const q = normalizeFormText(cleanQuery);
 
@@ -1237,6 +1244,64 @@ function valutaSimilitudiniPrimaDiRispondere(cleanQuery) {
       `📋 Ci sono <strong>due moduli</strong> per il Piano di Lavoro Annuale. Quale ti serve?<br><br>` +
       `<strong>1.</strong> Docenti Indirizzo Liceo, ITE e ITT<br>` +
       `<strong>2.</strong> Docenti IPIA e Classi Prime ITE/ITT<br><br>` +
+      `Scrivimi <strong>1</strong> oppure <strong>2</strong>.`
+    );
+  }
+
+  if (/\bassemblea\b/.test(q) && !/\b(classe|istituto|verbale|form)\b/.test(q)) {
+    const docRichiestaIst = schoolDocuments.find(d => d.title === "Richiesta assemblea istituto");
+    const docVerbaleIst = schoolDocuments.find(d => d.title === "Modello verbale assemblea di istituto");
+    const docIndicazioniIst = schoolDocuments.find(d => d.title === "Indicazioni richiesta assemblea di istituto");
+    const classePrompt = buildAssembleaClassePrompt();
+
+    activeTopicContext = {
+      candidates: [
+        {
+          label: "Assemblea di classe (Form digitale o PDF verbale)",
+          matchWords: ["classe", "1"],
+          responses: [classePrompt || ""]
+        },
+        {
+          label: "Assemblea di istituto (richiesta, indicazioni e modello verbale)",
+          matchWords: ["istituto", "2"],
+          responses: [
+            `🏫 <strong>Documenti Assemblea di Istituto:</strong><br><br>` +
+            (docRichiestaIst ? `• <a href="${docRichiestaIst.url}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">${docRichiestaIst.title} (PDF)</a><br>` : "") +
+            (docIndicazioniIst ? `• <a href="${docIndicazioniIst.url}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">${docIndicazioniIst.title} (PDF)</a><br>` : "") +
+            (docVerbaleIst ? `• <a href="${docVerbaleIst.url}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">${docVerbaleIst.title} (PDF)</a>` : "")
+          ]
+        }
+      ]
+    };
+
+    return (
+      `🗣️ Per <strong>assemblea</strong>, a quale tipologia ti riferisci?<br><br>` +
+      `<strong>1.</strong> Assemblea di classe<br>` +
+      `<strong>2.</strong> Assemblea di istituto<br><br>` +
+      `Scrivimi <strong>1</strong> oppure <strong>2</strong>.`
+    );
+  }
+
+  if (/\b(passaggio|trasferimento|cambiare|cambio)\b/.test(q) && !/\b(indirizzo|sezione|istituto|scuola|posti|disponibilita)\b/.test(q)) {
+    activeTopicContext = {
+      candidates: [
+        {
+          label: "Passaggio interno a diverso indirizzo di studio o sezione",
+          matchWords: ["interno", "indirizzo", "sezione", "1"],
+          faqId: "FORM_PASSAGGIO_INDIRIZZO"
+        },
+        {
+          label: "Trasferimento da altro istituto (verifica disponibilità posti)",
+          matchWords: ["trasferimento", "altro", "istituto", "scuola", "posti", "2"],
+          faqId: "FORM_TRASFERIMENTO_ISTITUTO"
+        }
+      ]
+    };
+
+    return (
+      `🔄 Per darti il modulo esatto, a quale situazione ti riferisci?<br><br>` +
+      `<strong>1.</strong> Passaggio interno a diverso indirizzo di studio o sezione<br>` +
+      `<strong>2.</strong> Trasferimento da altro istituto (verifica disponibilità posti)<br><br>` +
       `Scrivimi <strong>1</strong> oppure <strong>2</strong>.`
     );
   }
@@ -1391,7 +1456,7 @@ function rispondiBot(text) {
 }
 
 function appendMessage(text, sender) {
-  const chatBox = document.getElementById("chat-box");
+  const chatBox = getChatContainer();
   if (!chatBox) return;
   const msgDiv = document.createElement("div");
   msgDiv.className = `message ${sender}-message`;
@@ -1441,7 +1506,7 @@ function resetChat() {
   lastMatchedFaq = null;
   lastResponseIndex = -1;
   usedRandomIndices = {};
-  const chatBox = document.getElementById("chat-box");
+  const chatBox = getChatContainer();
   if (!chatBox) return;
   chatBox.innerHTML = `<div class="message bot-message">👋 Ciao! Sono <strong>Arturo</strong>, l'assistente digitale dell'IIS "Arturo Checchi" di Fucecchio. Come posso aiutarti oggi?</div>`;
 }
@@ -1463,6 +1528,13 @@ function setupEventListeners() {
   const chatForm = document.getElementById("chat-form");
   if (chatForm) {
     chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendMessage();
+    });
+  }
+  const sendBtn = document.getElementById("send-btn");
+  if (sendBtn) {
+    sendBtn.addEventListener("click", (e) => {
       e.preventDefault();
       sendMessage();
     });
