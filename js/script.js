@@ -2984,3 +2984,133 @@ document.addEventListener("DOMContentLoaded", () => {
   setupEventListeners();
   startClock();
 });
+// ============================================================================
+// PATCH ESTENSIONE: ARGO, FIX MATCHING DOCUMENTI E MODULI SITO
+// ============================================================================
+
+const extraSchoolResources = [
+  // Aggiungi o aggiorna qui tutti i moduli e le pagine del sito dell'istituto.
+  // Esempio di struttura:
+  // {
+  //   id: "MOD_CONGEDO_PARENTALE",
+  //   title: "Modulo Congedo Parentale",
+  //   category: "Modulistica personale / Segreteria",
+  //   keywords: ["congedo parentale", "modulo congedo parentale", "congedo"],
+  //   description: "Modulo per la richiesta di congedo parentale.",
+  //   url: "INSERISCI_QUI_IL_LINK_DAL_SITO"
+  // },
+  // {
+  //   id: "MOD_MANCATE_TIMBRATURE",
+  //   title: "Modulo Mancate Timbrature",
+  //   category: "Modulistica personale / Timbrature",
+  //   keywords: ["mancate timbrature", "mancata timbratura", "timbrature", "badge", "ritardo"],
+  //   description: "Modulo per la segnalazione di mancate timbrature.",
+  //   url: "INSERISCI_QUI_IL_LINK_DAL_SITO"
+  // }
+];
+
+if (typeof appConfig !== "undefined" && Array.isArray(appConfig.faqs)) {
+  const existingArgoIdx = appConfig.faqs.findIndex(f => f.id === "PORTALE_ARGO");
+  const argoFaq = {
+    id: "PORTALE_ARGO",
+    type: "scuola",
+    keywords: [
+      "argo",
+      "credenziali argo",
+      "password argo",
+      "accesso argo",
+      "portale argo",
+      "registro argo",
+      "scuola next",
+      "didup"
+    ],
+    responses: [
+      "📲 <strong>Portale Argo — IIS \"Arturo Checchi\":</strong><br><br>" +
+      "Attraverso <strong>Argo</strong> vengono gestiti registro elettronico, assenze/ferie e servizi per studenti, famiglie e personale.<br>" +
+      "Se hai bisogno di assistenza su <strong>credenziali o accesso ad Argo</strong>, rivolgiti alla <strong>Segreteria</strong> negli orari di apertura oppure verifica le comunicazioni interne dell'istituto.<br><br>" +
+      "🔗 <a href='https://www.istitutochecchi.edu.it/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Vai al sito ufficiale dell'IIS \"Arturo Checchi\"</a>"
+    ]
+  };
+  if (existingArgoIdx >= 0) {
+    appConfig.faqs[existingArgoIdx] = argoFaq;
+  } else {
+    appConfig.faqs.unshift(argoFaq);
+  }
+}
+
+function formatExtraResourceHtml(res) {
+  const descHtml = res.description ? `<br><br>${res.description}` : "";
+  const linkHtml = res.url && res.url !== "INSERISCI_QUI_IL_LINK_DAL_SITO"
+    ? `<br><br>👉 <a href='${res.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; text-decoration: none; font-weight: bold;'>📥 Apri ${res.title}</a>`
+    : `<br><br><em>⚠️ Link del sito da inserire in <code>extraSchoolResources</code>.</em>`;
+  return `📄 <strong>${res.title}</strong> <em>(${res.category || "Modulistica"})</em>${descHtml}${linkHtml}`;
+}
+
+function searchExtraSchoolResources(cleanQuery) {
+  const q = normalizeFormText(cleanQuery);
+  if (!q || extraSchoolResources.length === 0) return [];
+  const qTokens = q.split(" ").filter(t => t.length >= 3);
+
+  return extraSchoolResources.filter(item => {
+    const titleNorm = normalizeFormText(item.title || "");
+    const kws = (item.keywords || []).map(k => normalizeFormText(k));
+    if (kws.some(k => k && (q === k || q.includes(k) || k.includes(q)))) return true;
+    if (qTokens.length >= 2 && qTokens.every(t => new RegExp(`(^|\\s)${t}($|\\s)`).test(`${titleNorm} ${kws.join(" ")}`))) {
+      return true;
+    }
+    return false;
+  });
+}
+
+// Sovrascrive searchSchoolDocumentsIndex per evitare falsi positivi (es. "credenziali argo" -> guida MLOL)
+searchSchoolDocumentsIndex = function(cleanQuery) {
+  const q = normalizeFormText(cleanQuery);
+  const stopWords = new Set([
+    "form", "modulo", "moduli", "documento", "documenti", "pdf", "file",
+    "scarica", "scaricare", "cerca", "come", "dove", "per", "con", "del",
+    "della", "dei", "delle", "credenziali", "guida", "password", "accesso"
+  ]);
+
+  const rawTokens = q.split(" ").filter(w => w.length >= 3);
+  const specificTokens = rawTokens.filter(w => !stopWords.has(w));
+  if (specificTokens.length === 0) return [];
+
+  return schoolDocuments.filter(doc => {
+    const pool = normalizeFormText(`${doc.title} ${doc.category}`);
+    return specificTokens.some(t => new RegExp(`(^|\\s)${t}($|\\s)`).test(pool));
+  });
+};
+
+// Aggancia extraSchoolResources e priorità FAQ/Argo nel flusso principale
+const _prevProcessUserQuery = processUserQuery;
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+  const cleanQuery = normalizeBasic(rawQuery);
+
+  if (cleanQuery) {
+    const extraMatches = searchExtraSchoolResources(cleanQuery);
+    if (extraMatches.length === 1) {
+      activeTopicContext = null;
+      rispondiBot(formatExtraResourceHtml(extraMatches[0]));
+      return;
+    }
+    if (extraMatches.length > 1) {
+      activeTopicContext = null;
+      let html = `📄 Ho trovato <strong>${extraMatches.length} moduli/risorse</strong> per <strong>"${rawQuery}"</strong>:<br><br>`;
+      extraMatches.forEach(item => {
+        html += formatExtraResourceHtml(item) + "<br><hr style='border:0;border-top:1px solid #cbd5e1;margin:8px 0;'>";
+      });
+      rispondiBot(html);
+      return;
+    }
+
+    const directFaqs = findNonFormFaqMatches(cleanQuery);
+    if (directFaqs.length === 1 && directFaqs[0].id === "PORTALE_ARGO") {
+      activeTopicContext = null;
+      rispondiBot(getFaqResponse(directFaqs[0]));
+      return;
+    }
+  }
+
+  return await _prevProcessUserQuery(query);
+};
