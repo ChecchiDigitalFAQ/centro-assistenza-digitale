@@ -1083,7 +1083,7 @@ const schoolOrganizationDocs = [
 ];
 
 const schoolRolesData = [
-  { id: "FS_INCLUSIONE", category: "Funzioni Strumentali", role: "FS Inclusione (Referenti H)", people: ["Testa", "Cillerai"], html: "🧩 <strong>Funzione Strumentale Inclusione (Referenti H):</strong><br>• <strong>Testa – Cillerai</strong>", triggers: ["fs inclusione", "referente h", "referenti h", "funzione strumentale inclusione", "chi si occupa di inclusione", "chi si occupa dell inclusione", "referente inclusione"] },
+  { id: "FS_INCLUSIONE", category: "Funzioni Strumentali", role: "FS Inclusione (Referenti H / Sostegno)", people: ["Testa", "Cillerai"], html: "🧩 <strong>Funzione Strumentale Inclusione (Referenti H / Sostegno):</strong><br>• <strong>Testa – Cillerai</strong>", triggers: ["fs inclusione", "referente h", "referenti h", "funzione strumentale inclusione", "chi si occupa di inclusione", "chi si occupa dell inclusione", "referente inclusione", "sostegno", "responsabile sostegno", "responsabili sostegno", "referente sostegno", "referenti sostegno", "chi si occupa di sostegno", "chi si occupa del sostegno"] },
   { id: "FS_PTOF", category: "Funzioni Strumentali", role: "FS PTOF", people: ["Freschi", "Tamberi"], html: "📘 <strong>Funzione Strumentale PTOF:</strong><br>• <strong>Freschi – Tamberi</strong>", triggers: ["ptof", "fs ptof", "funzione strumentale ptof", "chi si occupa del ptof", "chi si occupa dei ptof", "referente ptof", "referenti ptof"] },
   { id: "FS_ORIENTAMENTO_ENTRATA", category: "Funzioni Strumentali", role: "FS Orientamento in entrata", people: ["Tafi"], html: "🧭 <strong>Funzione Strumentale Orientamento in entrata:</strong><br>• <strong>Tafi</strong>", triggers: ["fs orientamento", "funzione strumentale orientamento", "referente orientamento", "chi si occupa di orientamento", "chi si occupa dell orientamento"] },
   { id: "FS_FLS", category: "Funzioni Strumentali", role: "FS FLS", people: ["Gennai", "Palmieri"], html: "💼 <strong>Funzione Strumentale FLS:</strong><br>• <strong>Gennai – Palmieri</strong>", triggers: ["fs fls", "funzione strumentale fls", "referente fls", "referenti fls"] },
@@ -2329,7 +2329,16 @@ function gestisciAssembleaClasse(cleanQuery) {
 
 function valutaSimilitudiniPrimaDiRispondere(cleanQuery) {
   const q = normalizeFormText(cleanQuery);
-
+if (q === "responsabili" || q === "responsabile" || q === "referenti" || q === "referente") {
+    activeTopicContext = {
+      candidates: [
+        { label: "Responsabili di Plesso (Gramsci, Checchi, Vittorio Veneto)", matchWords: ["plesso", "plessi", "sede", "sedi", "1"], responses: [formatAllResponsabiliPlesso()] },
+        { label: "Responsabili di Laboratorio", matchWords: ["laboratorio", "laboratori", "2"], responses: [formatLabsBySede("")] },
+        { label: "Funzioni Strumentali (Inclusione/Sostegno, PTOF, Orientamento, FLS)", matchWords: ["funzioni", "strumentali", "fs", "sostegno", "inclusione", "3"], responses: [formatAllFunzioniStrumentali()] }
+      ]
+    };
+    return `👥 Per <strong>${cleanQuery}</strong>, a quale ambito ti riferisci?<br><br><strong>1.</strong> Responsabili di Plesso (Gramsci, Checchi, Vittorio Veneto)<br><strong>2.</strong> Responsabili di Laboratorio<br><strong>3.</strong> Funzioni Strumentali (Inclusione/Sostegno, PTOF, Orientamento, FLS)<br><br>Scrivimi <strong>1</strong>, <strong>2</strong> oppure <strong>3</strong>.`;
+  }
   if (q === "segreteria" || q === "ufficio segreteria") {
     activeTopicContext = {
       candidates: [
