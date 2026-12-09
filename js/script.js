@@ -1,3 +1,6 @@
+// ============================================================================
+// [SEZ-01] CONFIGURAZIONE PRINCIPALE: PULSANTI RAPIDI, DIZIONARIO E FAQ
+// ============================================================================
 /**
  * Database FAQ, Pulsanti Rapidi, Dizionario, Documenti e Organigramma
  * Assistente Virtuale Arturo | IIS "Arturo Checchi"
@@ -1051,6 +1054,9 @@ let appConfig = {
   ]
 };
 
+// ============================================================================
+// [SEZ-02] DOCUMENTI, ORGANIGRAMMA, RUOLI, LABORATORI E CARICHE ISTITUZIONALI
+// ============================================================================
 const schoolDocuments = [
   { "title": "MLOL Scuola - Guida Utente", "category": "MLOL / Biblioteca Digitale", "url": "https://www.istitutochecchi.edu.it/download/812/mlol/3277/mlol-scuola-guida-utente.pdf" },
   { "title": "Guida per ottenere credenziali MLOL Scuola", "category": "MLOL / Biblioteca Digitale", "url": "https://www.istitutochecchi.edu.it/download/812/mlol/5488/guida-per-ottenere-credenziali-mlol-scuola.pdf" },
@@ -1185,7 +1191,7 @@ const italianGovernmentData = {
   ministriSenzaPortafoglio: [
     { dicastero: "Rapporti con il Parlamento", titolare: "Luca Ciriani", partito: "FdI", triggers: ["ministro rapporti parlamento", "rapporti con il parlamento"] },
     { dicastero: "Pubblica amministrazione", titolare: "Paolo Zangrillo", partito: "FI", triggers: ["ministro pubblica amministrazione"] },
-    { dicastero: "Affari regionali e autonomie", titolare: "Roberto Calderoli", partito: "Lega", triggers: ["ministro affari regionali", "ministro autonomie"] },
+    { dicastero: "Affari regionali e autonomie", titolare: "Roberto Calderoli", partito: ["ministro affari regionali", "ministro autonomie"] },
     { dicastero: "Protezione civile e politiche del mare", titolare: "Nello Musumeci", partito: "FdI", triggers: ["ministro protezione civile", "ministro politiche del mare", "ministro mare"] },
     { dicastero: "Affari europei, PNRR e politiche di coesione", titolare: "Tommaso Foti", partito: "FdI", triggers: ["ministro affari europei", "ministro pnrr", "ministro coesione"] },
     { dicastero: "Sport e giovani", titolare: "Andrea Abodi", partito: "Ind.", triggers: ["ministro sport", "ministro giovani", "ministro sport e giovani"] },
@@ -1194,6 +1200,10 @@ const italianGovernmentData = {
     { dicastero: "Riforme istituzionali e semplificazione normativa", titolare: "Maria Elisabetta Alberti Casellati", partito: "FI", triggers: ["ministro riforme", "ministra riforme", "ministro riforme istituzionali"] }
   ]
 };
+
+// ============================================================================
+// [SEZ-03] CORREZIONE REFUSI, ARCHIVIO RICETTE E STATO DI CONVERSAZIONE
+// ============================================================================
 const commonTyposMap = {
   "dgsa": "dsga", "dsag": "dsga", "dsg": "dsga",
   "ptfo": "ptof", "potf": "ptof", "pof": "ptof",
@@ -1290,6 +1300,9 @@ let lastResponseIndex = -1;
 let usedRandomIndices = {};
 let initialWelcomeBubbleHTML = "";
 
+// ============================================================================
+// [SEZ-04] NORMALIZZAZIONE TESTO, SPELLING E CALCOLO (MATEMATICA/GEOMETRIA/FISICA)
+// ============================================================================
 function getChatContainer() {
   return document.getElementById("chat-messages") || document.getElementById("chat-box");
 }
@@ -1673,6 +1686,9 @@ function calcolaFisica(cleanQuery) {
   return null;
 }
 
+// ============================================================================
+// [SEZ-05] API ESTERNE (METEO, ARIA, ORARI MONDO, VALUTE, RICETTE, WIKI)
+// ============================================================================
 async function apiFetchJson(url, timeoutMs = 7000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -2164,6 +2180,9 @@ async function gestisciModuliEsterni(rawQuery, cleanQuery) {
   return null;
 }
 
+// ============================================================================
+// [SEZ-06] LOGICA SCOLASTICA, DISAMBIGUAZIONI E MOTORE PRINCIPALE
+// ============================================================================
 function getAllFormFaqs() {
   return typeof appConfig !== "undefined" && Array.isArray(appConfig.faqs)
     ? appConfig.faqs.filter(f => f.id.startsWith("FORM_") || f.type === "form")
@@ -2827,6 +2846,9 @@ async function processUserQuery(query) {
   rispondiBot("🤔 La domanda non è stata formulata in modo chiaro oppure non ho ancora una risposta registrata per questa richiesta.<br><br>Prova a riformularla usando parole chiave semplici (ad esempio: <strong>dirigenza</strong>, <strong>DSGA</strong>, <strong>orari segreteria</strong>, <strong>organigramma</strong>, <strong>funzioni strumentali</strong>, <strong>laboratori</strong>, <strong>moduli</strong>, <strong>presidente della repubblica</strong>, <strong>governo italiano</strong>, <strong>meteo</strong>, <strong>valute</strong>, <strong>ricette</strong> o <strong>sinonimi</strong>).");
 }
 
+// ============================================================================
+// [SEZ-07] UI CHAT, EVENTI DOM E OROLOGIO
+// ============================================================================
 function formatLinksInText(text) {
   if (text.includes("<a href=")) return text;
   const urlRegex = /(https?:\/\/[^\s]+)/g;
@@ -2920,6 +2942,9 @@ function resetChat() {
   lastMatchedFaq = null;
   lastResponseIndex = -1;
   usedRandomIndices = {};
+  if (typeof argoConversationStep !== "undefined") {
+    argoConversationStep = null;
+  }
   const chatBox = getChatContainer();
   if (!chatBox) return;
 
@@ -2984,12 +3009,20 @@ document.addEventListener("DOMContentLoaded", () => {
   setupEventListeners();
   startClock();
 });
-// ============================================================================
-// PATCH ESTENSIONE COMPLETA: ARGO, SPID, CREDENZIALI, PROBLEMATICHE E MODULI
-// ============================================================================
 
+// ============================================================================
+// [SEZ-08] PATCH ESTENSIONE: ARGO/SPID/CREDENZIALI E NUOVI MODULI SITO
+// ============================================================================
 const extraSchoolResources = [
-  // Qui puoi aggiungere tutti i moduli del sito (es. Congedo parentale, Mancate timbrature, ecc.)
+  // Aggiungi qui i nuovi moduli/servizi del sito dell'istituto:
+  // {
+  //   id: "MOD_ESEMPIO",
+  //   title: "Titolo del modulo o servizio",
+  //   category: "Modulistica Docenti / ATA / Famiglie",
+  //   keywords: ["parola chiave 1", "parola chiave 2"],
+  //   description: "Breve descrizione utile all'utente.",
+  //   url: "https://www.istitutochecchi.edu.it/..."
+  // }
 ];
 
 const argoSpidGuidesByRole = {
@@ -3247,7 +3280,6 @@ function detectRoleFromMap(q, roleMap) {
 }
 
 function findDirectArgoTopicMatch(q) {
-  // Controlla prima i trigger specifici o parole chiave chiare come "registro elettronico" / "problemi"
   if (/\b(registro\s+elettronico|registro\s+di\s+classe|appello|voti|didup)\b/.test(q) && !/\bfamiglia|genitori|studente|studenti\b/.test(q)) {
     return argoKnowledgeBase.find(item => item.id === "ARGO_DIDUP_DOCENTI") || null;
   }
@@ -3270,13 +3302,11 @@ function findDirectArgoTopicMatch(q) {
 function resolveArgoConversation(cleanQuery) {
   const q = normalizeFormText(cleanQuery);
 
-  // Se l'utente scrive un nuovo argomento esplicito (es. "registro elettronico"), resettiamo lo step precedente
   const explicitNewTopic = findDirectArgoTopicMatch(q);
   if (argoConversationStep && explicitNewTopic && !/^(1|2|3|4|5|6|genitore|genitori|famiglia|studente|studenti|alunno|alunni|docente|docenti|personale|ata)$/.test(q)) {
     argoConversationStep = null;
   }
 
-  // Step attivo: attesa ruolo per SPID
   if (argoConversationStep === "SPID_ROLE") {
     const roleHtml = detectRoleFromMap(q, argoSpidGuidesByRole);
     argoConversationStep = null;
@@ -3284,7 +3314,6 @@ function resolveArgoConversation(cleanQuery) {
     return `🤔 Non ho riconosciuto il profilo. Scrivimi <strong>genitore</strong>, <strong>studente</strong> oppure <strong>docente</strong> per ricevere la guida SPID dedicata.`;
   }
 
-  // Step attivo: attesa ruolo per Credenziali / Recupero password
   if (argoConversationStep === "CRED_ROLE") {
     const roleHtml = detectRoleFromMap(q, argoCredentialsGuidesByRole);
     argoConversationStep = null;
@@ -3292,12 +3321,10 @@ function resolveArgoConversation(cleanQuery) {
     return `🤔 Non ho riconosciuto il profilo. Scrivimi <strong>genitore</strong>, <strong>studente</strong> oppure <strong>docente</strong> per ricevere la guida alle credenziali e il modulo di assistenza.`;
   }
 
-  // Query generica solo "argo"
   if (/^(argo|portale argo|registro argo|aiuto argo|info argo|informazioni argo|come funziona argo)$/.test(q)) {
     return buildArgoClarificationPrompt();
   }
 
-  // Step attivo: attesa argomento Argo
   if (argoConversationStep === "TOPIC") {
     argoConversationStep = null;
 
@@ -3340,17 +3367,14 @@ function resolveArgoConversation(cleanQuery) {
     return `🤔 Al momento non ho ancora questa informazione specifica su <strong>Argo</strong>, ma a breve provvederò ad aggiungerla!`;
   }
 
-  // Richiesta diretta su SPID / CIE
   if (/\b(spid|cie|eidas)\b/.test(q)) {
     return detectRoleFromMap(q, argoSpidGuidesByRole) || buildSpidRolePrompt();
   }
 
-  // Richiesta diretta su password dimenticata / recupero password / ArgoID
   if (/\b(password\s+dimenticata|dimentico\s+(la\s+)?password|dimenticato\s+(la\s+)?password|recupero\s+password|recuperare\s+password|argoid)\b/.test(q) && !/\b(teams|microsoft|m365|office|outlook)\b/.test(q)) {
     return detectRoleFromMap(q, argoCredentialsGuidesByRole) || buildCredentialsRolePrompt();
   }
 
-  // Richiesta diretta su Argo / didUP / Scuolanext / Registro elettronico
   if (/\b(argo|didup|scuolanext|registro\s+elettronico)\b/.test(q)) {
     const directTopic = explicitNewTopic || findDirectArgoTopicMatch(q);
 
@@ -3394,7 +3418,6 @@ function searchExtraSchoolResources(cleanQuery) {
   });
 }
 
-// Evita falsi positivi sui PDF quando la query riguarda credenziali/password/accesso o registro/argo
 searchSchoolDocumentsIndex = function(cleanQuery) {
   const q = normalizeFormText(cleanQuery);
   if (/\b(argo|didup|scuolanext|registro|spid|cie)\b/.test(q)) {
@@ -3423,14 +3446,12 @@ processUserQuery = async function(query) {
   const cleanQuery = normalizeBasic(rawQuery);
 
   if (cleanQuery) {
-    // 1. Flusso conversazionale Argo / SPID / Recupero password / Registro / Problematiche
     const argoReply = resolveArgoConversation(cleanQuery);
     if (argoReply) {
       rispondiBot(argoReply);
       return;
     }
 
-    // 2. Moduli del sito inseriti in extraSchoolResources
     const extraMatches = searchExtraSchoolResources(cleanQuery);
     if (extraMatches.length === 1) {
       activeTopicContext = null;
