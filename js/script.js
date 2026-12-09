@@ -2985,7 +2985,7 @@ document.addEventListener("DOMContentLoaded", () => {
   startClock();
 });
 // ============================================================================
-// PATCH ESTENSIONE COMPLETA: GUIDA CONVERSAZIONALE ARGO, SPID, CREDENZIALI E MODULI
+// PATCH ESTENSIONE COMPLETA: ARGO, SPID, CREDENZIALI, PROBLEMATICHE E MODULI
 // ============================================================================
 
 const extraSchoolResources = [
@@ -3152,32 +3152,53 @@ const argoKnowledgeBase = [
   },
   {
     id: "ARGO_DIDUP_DOCENTI",
-    label: "Argo didUP Docenti (registro di classe, appello, voti, argomenti)",
-    matchWords: ["didup", "registro", "appello", "voti", "lezioni", "4"],
+    label: "Argo didUP Docenti / Registro Elettronico (appello, voti, argomenti, bacheca)",
+    matchWords: ["didup", "registro", "registro elettronico", "docente registro elettronico", "appello", "voti", "lezioni", "4"],
     triggers: [
-      "argo didup", "didup", "registro elettronico docenti", "appello su argo",
-      "voti su argo", "compiti su argo", "firma su argo"
+      "argo didup", "didup", "registro elettronico", "registro elettronico docenti",
+      "docente registro elettronico", "appello su argo", "voti su argo",
+      "compiti su argo", "firma su argo", "registro di classe"
     ],
     response:
-      "👩‍🏫 <strong>Argo didUP — Funzioni principali per i Docenti:</strong><br><br>" +
-      "• <strong>Firma e Appello:</strong> entra in <em>Registro → Giornata / Orario</em>, seleziona la classe e l'ora, apponi la firma e registra assenze o ritardi.<br>" +
+      "👩‍🏫 <strong>Argo didUP / Registro Elettronico — Funzioni principali per i Docenti:</strong><br><br>" +
+      "• <strong>Accesso:</strong> entra su <em>Argo didUP</em> con Codice Scuola <strong><code>sg19005</code></strong> tramite <strong>SPID - CIE - eIDAS</strong> oppure con le credenziali <code>nome.cognome.sg19005</code>.<br>" +
+      "• <strong>Firma e Appello:</strong> vai in <em>Registro → Giornata / Orario</em>, seleziona la classe e l'ora, apponi la firma e registra assenze o ritardi.<br>" +
       "• <strong>Argomenti e Compiti:</strong> nella stessa schermata compila <em>Attività svolta</em> e <em>Compiti assegnati</em>.<br>" +
-      "• <strong>Valutazioni:</strong> vai su <em>Valutazioni → Voti giornalieri</em> per inserire prove orali, scritte o pratiche.<br>" +
-      "• <strong>Bacheca e Circolari:</strong> controlla la sezione <em>Bacheca</em> per leggere e confermare la presa visione delle circolari interne."
+      "• <strong>Valutazioni:</strong> apri <em>Valutazioni → Voti giornalieri</em> per inserire prove orali, scritte o pratiche.<br>" +
+      "• <strong>Bacheca e Circolari:</strong> controlla <em>Bacheca</em> per leggere e confermare la presa visione delle circolari interne."
   },
   {
     id: "ARGO_FAMIGLIA_STUDENTI",
-    label: "didUP Famiglia (giustificazioni assenze, voti e comunicazioni)",
-    matchWords: ["giustificazione", "giustificare", "scuolanext", "bacheca", "5"],
+    label: "didUP Famiglia / Registro Famiglia (giustificazioni assenze, voti e comunicazioni)",
+    matchWords: ["giustificazione", "giustificare", "scuolanext", "bacheca", "famiglia", "genitori", "5"],
     triggers: [
-      "argo famiglia", "argo genitori", "argo studenti", "scuolanext",
-      "giustificare assenza argo", "giustificazione argo", "voti argo famiglia"
+      "argo famiglia", "registro famiglia", "registro elettronico famiglia", "registro elettronico studenti",
+      "argo genitori", "argo studenti", "scuolanext", "giustificare assenza argo",
+      "giustificazione argo", "voti argo famiglia"
     ],
     response:
-      "👨‍👩‍👧 <strong>didUP Famiglia — Funzioni principali (Studenti e Genitori):</strong><br><br>" +
+      "👨‍👩‍👧 <strong>didUP Famiglia / Registro Famiglia (Studenti e Genitori):</strong><br><br>" +
       "• <strong>Giustificazione assenze e ritardi:</strong> accedi con il profilo <em>Genitore</em>, apri la voce <strong>Assenze</strong>, seleziona l'evento da giustificare e conferma.<br>" +
       "• <strong>Voti, Compiti e Bacheca:</strong> consultabili direttamente dalla schermata principale o dall'app ufficiale <em>Argo didUP Famiglia</em>.<br>" +
       "• <strong>Accesso:</strong> usa il codice scuola <strong><code>sg19005</code></strong> con SPID/CIE oppure le credenziali nel formato <code>nome.cognome.sg19005</code>."
+  },
+  {
+    id: "ARGO_PROBLEMATICHE_COMUNI",
+    label: "Risoluzione problemi comuni su Argo (orologio, CF, email/link scaduto, classi/voti/app)",
+    matchWords: ["problema", "problemi", "errore", "bug", "non funziona", "bloccato", "orologio", "ora", "fuso", "codice fiscale", "email", "scaduto", "90 minuti", "classi", "materie", "app", "6"],
+    triggers: [
+      "problemi argo", "problema argo", "errore argo", "argo non funziona", "argo bloccato",
+      "orologio non sincronizzato argo", "fuso orario argo", "codice fiscale non trovato argo",
+      "email non arriva argo", "link scaduto argo", "classi mancanti argo", "materie mancanti argo",
+      "voti non visibili argo", "assenze non visibili argo", "app didup non funziona"
+    ],
+    response:
+      "🛠️ <strong>Risoluzione Problemi Comuni su Argo (Codice Scuola <code>sg19005</code>):</strong><br><br>" +
+      "• <strong>1. \"Orologio non sincronizzato\" / Errore di autenticazione SPID:</strong> controlla che <em>Data e ora automatiche</em> e il <em>Fuso orario (Europe/Rome)</em> siano attivi sul dispositivo/PC, poi riapri la scheda del browser.<br>" +
+      "• <strong>2. SPID respinto / Codice Fiscale non associato:</strong> verifica che il tuo codice fiscale sia censito nell'anagrafica della scuola (per gli studenti l'accesso SPID vale solo se maggiorenni e abilitati). In caso di blocco contatta la Segreteria.<br>" +
+      "• <strong>3. Email di recupero password non ricevuta o link scaduto:</strong> il link di reset per i docenti ha validità di <strong>90 minuti</strong>. Controlla nello <em>Spam</em> o cerca email da <code>comunicazioni-scuola@portaleargo.it</code>. Se l'email non è associata, usa i moduli di supporto (Genitori / Alunni) o chiedi alla Segreteria.<br>" +
+      "• <strong>4. Classi, materie o orario non visibili su didUP:</strong> verifica di aver selezionato l'anno scolastico corrente e il portale corretto (<em>Argo didUP</em> per docenti, <em>didUP Famiglia</em> per famiglie/studenti). Se mancano abbinamenti orario/classe, segnala in Segreteria Didattica.<br>" +
+      "• <strong>5. App didUP lenta o bloccata:</strong> aggiorna l'app dallo store, svuota la cache o prova da browser in incognito controllando il codice scuola <strong><code>sg19005</code></strong>."
   }
 ];
 
@@ -3225,8 +3246,35 @@ function detectRoleFromMap(q, roleMap) {
   return null;
 }
 
+function findDirectArgoTopicMatch(q) {
+  // Controlla prima i trigger specifici o parole chiave chiare come "registro elettronico" / "problemi"
+  if (/\b(registro\s+elettronico|registro\s+di\s+classe|appello|voti|didup)\b/.test(q) && !/\bfamiglia|genitori|studente|studenti\b/.test(q)) {
+    return argoKnowledgeBase.find(item => item.id === "ARGO_DIDUP_DOCENTI") || null;
+  }
+  if (/\b(registro\s+famiglia|registro\s+elettronico\s+famiglia|registro\s+elettronico\s+studenti|giustificare|giustificazione|scuolanext)\b/.test(q)) {
+    return argoKnowledgeBase.find(item => item.id === "ARGO_FAMIGLIA_STUDENTI") || null;
+  }
+  if (/\b(problemi|problema|errore|non\s+funziona|orologio|fuso\s+orario|codice\s+fiscale|link\s+scaduto|90\s+minuti|classi\s+mancanti|materie\s+mancanti)\b/.test(q) && /\b(argo|didup)\b/.test(q)) {
+    return argoKnowledgeBase.find(item => item.id === "ARGO_PROBLEMATICHE_COMUNI") || null;
+  }
+
+  return argoKnowledgeBase.find(item =>
+    item.triggers.some(tr => {
+      const trNorm = normalizeFormText(tr);
+      return q === trNorm || q.includes(trNorm);
+    }) ||
+    item.matchWords.some(mw => mw.length >= 4 && new RegExp(`(^|\\s)${mw}($|\\s)`).test(q))
+  ) || null;
+}
+
 function resolveArgoConversation(cleanQuery) {
   const q = normalizeFormText(cleanQuery);
+
+  // Se l'utente scrive un nuovo argomento esplicito (es. "registro elettronico"), resettiamo lo step precedente
+  const explicitNewTopic = findDirectArgoTopicMatch(q);
+  if (argoConversationStep && explicitNewTopic && !/^(1|2|3|4|5|6|genitore|genitori|famiglia|studente|studenti|alunno|alunni|docente|docenti|personale|ata)$/.test(q)) {
+    argoConversationStep = null;
+  }
 
   // Step attivo: attesa ruolo per SPID
   if (argoConversationStep === "SPID_ROLE") {
@@ -3278,7 +3326,7 @@ function resolveArgoConversation(cleanQuery) {
     }
 
     const tokens = q.split(" ").filter(t => t.length >= 3);
-    const matchedTopic = argoKnowledgeBase.find(item =>
+    const matchedTopic = explicitNewTopic || argoKnowledgeBase.find(item =>
       item.matchWords.some(mw => tokens.includes(mw) || q.includes(mw)) ||
       item.triggers.some(tr => q.includes(normalizeFormText(tr)))
     );
@@ -3302,15 +3350,9 @@ function resolveArgoConversation(cleanQuery) {
     return detectRoleFromMap(q, argoCredentialsGuidesByRole) || buildCredentialsRolePrompt();
   }
 
-  // Richiesta diretta su Argo / didUP / Scuolanext
-  if (/\b(argo|didup|scuolanext)\b/.test(q)) {
-    const directTopic = argoKnowledgeBase.find(item =>
-      item.triggers.some(tr => {
-        const trNorm = normalizeFormText(tr);
-        return q === trNorm || q.includes(trNorm);
-      }) ||
-      item.matchWords.some(mw => mw.length >= 4 && new RegExp(`(^|\\s)${mw}($|\\s)`).test(q))
-    );
+  // Richiesta diretta su Argo / didUP / Scuolanext / Registro elettronico
+  if (/\b(argo|didup|scuolanext|registro\s+elettronico)\b/.test(q)) {
+    const directTopic = explicitNewTopic || findDirectArgoTopicMatch(q);
 
     if (directTopic) {
       if (directTopic.askRoleType === "SPID") {
@@ -3352,13 +3394,18 @@ function searchExtraSchoolResources(cleanQuery) {
   });
 }
 
-// Evita falsi positivi sui PDF quando la query riguarda credenziali/password/accesso di altri servizi
+// Evita falsi positivi sui PDF quando la query riguarda credenziali/password/accesso o registro/argo
 searchSchoolDocumentsIndex = function(cleanQuery) {
   const q = normalizeFormText(cleanQuery);
+  if (/\b(argo|didup|scuolanext|registro|spid|cie)\b/.test(q)) {
+    return [];
+  }
+
   const stopWords = new Set([
     "form", "modulo", "moduli", "documento", "documenti", "pdf", "file",
     "scarica", "scaricare", "cerca", "come", "dove", "per", "con", "del",
-    "della", "dei", "delle", "credenziali", "guida", "password", "accesso"
+    "della", "dei", "delle", "credenziali", "guida", "password", "accesso",
+    "docente", "docenti"
   ]);
 
   const specificTokens = q.split(" ").filter(w => w.length >= 3 && !stopWords.has(w));
@@ -3376,7 +3423,7 @@ processUserQuery = async function(query) {
   const cleanQuery = normalizeBasic(rawQuery);
 
   if (cleanQuery) {
-    // 1. Flusso conversazionale Argo / SPID / Recupero password
+    // 1. Flusso conversazionale Argo / SPID / Recupero password / Registro / Problematiche
     const argoReply = resolveArgoConversation(cleanQuery);
     if (argoReply) {
       rispondiBot(argoReply);
