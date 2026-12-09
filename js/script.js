@@ -2996,15 +2996,17 @@ const argoKnowledgeBase = [
   {
     id: "ARGO_CREDENZIALI",
     label: "Credenziali, primo accesso o recupero password Argo",
-    matchWords: ["credenziali", "password", "accesso", "entrare", "login", "recupero", "bloccato", "1"],
+    matchWords: ["credenziali", "password", "accesso", "entrare", "login", "recupero", "bloccato", "utente", "username", "codice", "1"],
     triggers: [
       "credenziali argo", "password argo", "recupero password argo", "accesso argo",
-      "non riesco ad entrare su argo", "primo accesso argo", "account argo", "blocco argo"
+      "non riesco ad entrare su argo", "primo accesso argo", "account argo", "blocco argo",
+      "nome utente argo", "codice scuola argo"
     ],
     response:
       "🔑 <strong>Credenziali e Accesso al Portale Argo:</strong><br><br>" +
-      "• <strong>Codice Scuola:</strong> per l'IIS \"Arturo Checchi\" il codice meccanografico/scuola è <strong>FIIS00300C</strong> (oppure <strong>SC27622</strong> se richiesto dal portale Argo).<br>" +
-      "• <strong>Recupero password:</strong> nella schermata di login di Argo clicca su <em>\"Hai dimenticato la password?\"</em> e inserisci il codice scuola e l'email registrata in segreteria.<br>" +
+      "• <strong>Codice Scuola Argo:</strong> per l'IIS \"Arturo Checchi\" il codice scuola associato ad Argo è <strong>sg19005</strong>.<br>" +
+      "• <strong>Formato Nome Utente:</strong> <strong><code>nome.cognome.sg19005</code></strong> (tutto minuscolo, separato dal punto).<br>" +
+      "• <strong>Recupero password:</strong> nella schermata di login di Argo clicca su <em>\"Hai dimenticato la password?\"</em> e inserisci il tuo nome utente (<code>nome.cognome.sg19005</code>) e l'email registrata in segreteria.<br>" +
       "• <strong>Primo accesso / Email non associata:</strong> le credenziali di Argo vengono rilasciate dalla <strong>Segreteria Didattica</strong> (per studenti/famiglie) o dalla <strong>Segreteria del Personale</strong> (per docenti/ATA) negli orari di sportello."
   },
   {
