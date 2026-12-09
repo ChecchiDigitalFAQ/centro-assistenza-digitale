@@ -2985,64 +2985,158 @@ document.addEventListener("DOMContentLoaded", () => {
   startClock();
 });
 // ============================================================================
-// PATCH ESTENSIONE: ARGO, FIX MATCHING DOCUMENTI E MODULI SITO
+// PATCH ESTENSIONE: GESTIONE CONVERSAZIONALE ARGO, FIX DOCUMENTI E MODULI SITO
 // ============================================================================
 
 const extraSchoolResources = [
-  // Aggiungi o aggiorna qui tutti i moduli e le pagine del sito dell'istituto.
-  // Esempio di struttura:
-  // {
-  //   id: "MOD_CONGEDO_PARENTALE",
-  //   title: "Modulo Congedo Parentale",
-  //   category: "Modulistica personale / Segreteria",
-  //   keywords: ["congedo parentale", "modulo congedo parentale", "congedo"],
-  //   description: "Modulo per la richiesta di congedo parentale.",
-  //   url: "INSERISCI_QUI_IL_LINK_DAL_SITO"
-  // },
-  // {
-  //   id: "MOD_MANCATE_TIMBRATURE",
-  //   title: "Modulo Mancate Timbrature",
-  //   category: "Modulistica personale / Timbrature",
-  //   keywords: ["mancate timbrature", "mancata timbratura", "timbrature", "badge", "ritardo"],
-  //   description: "Modulo per la segnalazione di mancate timbrature.",
-  //   url: "INSERISCI_QUI_IL_LINK_DAL_SITO"
-  // }
+  // Incolla qui i moduli del sito (es. Congedo parentale, Mancate timbrature, ecc.)
 ];
 
-if (typeof appConfig !== "undefined" && Array.isArray(appConfig.faqs)) {
-  const existingArgoIdx = appConfig.faqs.findIndex(f => f.id === "PORTALE_ARGO");
-  const argoFaq = {
-    id: "PORTALE_ARGO",
-    type: "scuola",
-    keywords: [
-      "argo",
-      "credenziali argo",
-      "password argo",
-      "accesso argo",
-      "portale argo",
-      "registro argo",
-      "scuola next",
-      "didup"
+const argoKnowledgeBase = [
+  {
+    id: "ARGO_CREDENZIALI",
+    label: "Credenziali, primo accesso o recupero password Argo",
+    matchWords: ["credenziali", "password", "accesso", "entrare", "login", "recupero", "bloccato", "1"],
+    triggers: [
+      "credenziali argo", "password argo", "recupero password argo", "accesso argo",
+      "non riesco ad entrare su argo", "primo accesso argo", "account argo", "blocco argo"
     ],
-    responses: [
-      "📲 <strong>Portale Argo — IIS \"Arturo Checchi\":</strong><br><br>" +
-      "Attraverso <strong>Argo</strong> vengono gestiti registro elettronico, assenze/ferie e servizi per studenti, famiglie e personale.<br>" +
-      "Se hai bisogno di assistenza su <strong>credenziali o accesso ad Argo</strong>, rivolgiti alla <strong>Segreteria</strong> negli orari di apertura oppure verifica le comunicazioni interne dell'istituto.<br><br>" +
-      "🔗 <a href='https://www.istitutochecchi.edu.it/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Vai al sito ufficiale dell'IIS \"Arturo Checchi\"</a>"
-    ]
-  };
-  if (existingArgoIdx >= 0) {
-    appConfig.faqs[existingArgoIdx] = argoFaq;
-  } else {
-    appConfig.faqs.unshift(argoFaq);
+    response:
+      "🔑 <strong>Credenziali e Accesso al Portale Argo:</strong><br><br>" +
+      "• <strong>Codice Scuola:</strong> per l'IIS \"Arturo Checchi\" il codice meccanografico/scuola è <strong>FIIS00300C</strong> (oppure <strong>SC27622</strong> se richiesto dal portale Argo).<br>" +
+      "• <strong>Recupero password:</strong> nella schermata di login di Argo clicca su <em>\"Hai dimenticato la password?\"</em> e inserisci il codice scuola e l'email registrata in segreteria.<br>" +
+      "• <strong>Primo accesso / Email non associata:</strong> le credenziali di Argo vengono rilasciate dalla <strong>Segreteria Didattica</strong> (per studenti/famiglie) o dalla <strong>Segreteria del Personale</strong> (per docenti/ATA) negli orari di sportello."
+  },
+  {
+    id: "ARGO_FERIE_PERMESSI",
+    label: "Richiesta ferie, permessi o assenze (Argo Personale)",
+    matchWords: ["ferie", "permessi", "permesso", "assenza", "assenze", "malattia", "personale", "2"],
+    triggers: [
+      "ferie argo", "ferie su argo", "permessi argo", "permessi su argo",
+      "richiedere ferie argo", "richiesta assenza argo", "argo personale", "assenza su argo"
+    ],
+    response:
+      "🗓️ <strong>Ferie, Permessi e Assenze su Argo Personale:</strong><br><br>" +
+      "1. Accedi al portale <strong>Argo Personale</strong> con le tue credenziali.<br>" +
+      "2. Vai nella sezione <strong>I miei dati / Richiesta assenza</strong> (o <em>Nuova richiesta</em>).<br>" +
+      "3. Seleziona la <strong>tipologia</strong> (Ferie, Permesso retribuito, Permesso breve, Malattia, ecc.), indica le date/ore e allega eventuale documentazione se richiesta.<br>" +
+      "4. Salva e <strong>inoltra la richiesta</strong> all'ufficio di segreteria per la protocollazione e l'approvazione del Dirigente."
+  },
+  {
+    id: "ARGO_DIDUP_DOCENTI",
+    label: "Argo DidUP Docenti (registro di classe, appello, voti, argomenti)",
+    matchWords: ["didup", "docenti", "registro", "appello", "voti", "lezioni", "3"],
+    triggers: [
+      "argo didup", "didup", "registro elettronico docenti", "appello su argo",
+      "voti su argo", "compiti su argo", "firma su argo"
+    ],
+    response:
+      "👩‍🏫 <strong>Argo DidUP — Funzioni principali per i Docenti:</strong><br><br>" +
+      "• <strong>Firma e Appello:</strong> entra in <em>Registro → Giornata / Orario</em>, seleziona la classe e l'ora, apponi la firma e registra assenze o ritardi.<br>" +
+      "• <strong>Argomenti e Compiti:</strong> nella stessa schermata compila <em>Attività svolta</em> e <em>Compiti assegnati</em>.<br>" +
+      "• <strong>Valutazioni:</strong> vai su <em>Valutazioni → Voti giornalieri</em> per inserire prove orali, scritte o pratiche.<br>" +
+      "• <strong>Bacheca e Circolari:</strong> controlla la sezione <em>Bacheca</em> per leggere e confermare la presa visione delle circolari interne."
+  },
+  {
+    id: "ARGO_FAMIGLIA_STUDENTI",
+    label: "Argo Famiglia / Scuolanext (voti, giustificazioni, comunicazioni)",
+    matchWords: ["famiglia", "genitori", "studenti", "alunni", "giustificazione", "giustificare", "scuolanext", "4"],
+    triggers: [
+      "argo famiglia", "argo genitori", "argo studenti", "scuolanext",
+      "giustificare assenza argo", "giustificazione argo", "voti argo famiglia"
+    ],
+    response:
+      "👨‍👩‍👧 <strong>Argo Famiglia / DidUP Famiglia (Studenti e Genitori):</strong><br><br>" +
+      "• <strong>Giustificazione assenze e ritardi:</strong> accedi con le credenziali <em>Genitore</em>, apri la voce <strong>Assenze</strong>, seleziona l'evento da giustificare e conferma con il PIN/password.<br>" +
+      "• <strong>Voti, Compiti e Bacheca:</strong> consultabili direttamente dalla dashboard principale o dall'app ufficiale <em>Argo DidUP Famiglia</em>.<br>" +
+      "• <strong>Smarrimento credenziali famiglia:</strong> usa il recupero password nella pagina di login oppure contatta la <strong>Segreteria Didattica</strong>."
+  },
+  {
+    id: "ARGO_LINK_PORTALE",
+    label: "Link diretti di accesso ai portali Argo",
+    matchWords: ["link", "sito", "portale", "dove", "aprire", "5"],
+    triggers: [
+      "link argo", "sito argo", "dove trovo argo", "apri argo", "portale argo"
+    ],
+    response:
+      "🌐 <strong>Accesso rapido ai Portali Argo:</strong><br><br>" +
+      "• <strong>Portale Argo (Area Scuole / Accesso unificato):</strong> <a href='https://www.portaleargo.it/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>www.portaleargo.it</a><br>" +
+      "• <strong>Sito IIS \"Arturo Checchi\":</strong> <a href='https://www.istitutochecchi.edu.it/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>www.istitutochecchi.edu.it</a>"
   }
+];
+
+let waitingForArgoTopic = false;
+
+function buildArgoClarificationPrompt() {
+  waitingForArgoTopic = true;
+  let html = `📲 Dimmi pure di cosa hai bisogno per <strong>Argo</strong>! Su quale aspetto posso aiutarti?<br><br>`;
+  argoKnowledgeBase.forEach((item, idx) => {
+    html += `<strong>${idx + 1}.</strong> ${item.label}<br>`;
+  });
+  html += `<br>Scrivimi pure la tua domanda su Argo oppure indica un numero da <strong>1</strong> a <strong>${argoKnowledgeBase.length}</strong>.`;
+  return html;
+}
+
+function resolveArgoConversation(cleanQuery) {
+  const q = normalizeFormText(cleanQuery);
+
+  // 1. Se l'utente scrive solo "argo" o una richiesta troppo generica su Argo
+  if (/^(argo|portale argo|registro argo|aiuto argo|info argo|informazioni argo|come funziona argo)$/.test(q)) {
+    return buildArgoClarificationPrompt();
+  }
+
+  // 2. Se eravamo in attesa di chiarimento su Argo
+  if (waitingForArgoTopic) {
+    waitingForArgoTopic = false;
+
+    const numMatch = q.match(/^(\d+)$/);
+    if (numMatch) {
+      const idx = parseInt(numMatch[1], 10) - 1;
+      if (argoKnowledgeBase[idx]) {
+        return argoKnowledgeBase[idx].response;
+      }
+      return `🤔 Al momento non ho ancora questa informazione specifica su <strong>Argo</strong>, ma a breve provvederò ad inserirla nel mio archivio!`;
+    }
+
+    const tokens = q.split(" ").filter(t => t.length >= 3);
+    const matchedTopic = argoKnowledgeBase.find(item =>
+      item.matchWords.some(mw => tokens.includes(mw) || q.includes(mw)) ||
+      item.triggers.some(tr => q.includes(normalizeFormText(tr)))
+    );
+
+    if (matchedTopic) {
+      return matchedTopic.response;
+    }
+
+    // Regola richiesta: se l'argomento su Argo non è ancora censito, lo dichiara esplicitamente
+    return `🤔 Al momento non ho ancora questa informazione specifica su <strong>Argo</strong>, ma a breve provvederò ad aggiungerla! Se vuoi, puoi provare a chiedermi di <em>credenziali, ferie/permessi, DidUP docenti</em> o <em>Argo famiglia</em>.`;
+  }
+
+  // 3. Domanda diretta che contiene "argo", "didup" o "scuolanext"
+  if (/\b(argo|didup|scuolanext)\b/.test(q)) {
+    const directTopic = argoKnowledgeBase.find(item =>
+      item.triggers.some(tr => {
+        const trNorm = normalizeFormText(tr);
+        return q === trNorm || q.includes(trNorm);
+      }) ||
+      item.matchWords.some(mw => mw.length >= 4 && new RegExp(`(^|\\s)${mw}($|\\s)`).test(q))
+    );
+
+    if (directTopic) {
+      return directTopic.response;
+    }
+
+    return `🤔 Al momento non ho ancora questa informazione specifica su <strong>Argo</strong>, ma a breve provvederò ad aggiungerla!`;
+  }
+
+  return null;
 }
 
 function formatExtraResourceHtml(res) {
   const descHtml = res.description ? `<br><br>${res.description}` : "";
-  const linkHtml = res.url && res.url !== "INSERISCI_QUI_IL_LINK_DAL_SITO"
+  const linkHtml = res.url
     ? `<br><br>👉 <a href='${res.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; text-decoration: none; font-weight: bold;'>📥 Apri ${res.title}</a>`
-    : `<br><br><em>⚠️ Link del sito da inserire in <code>extraSchoolResources</code>.</em>`;
+    : "";
   return `📄 <strong>${res.title}</strong> <em>(${res.category || "Modulistica"})</em>${descHtml}${linkHtml}`;
 }
 
@@ -3062,7 +3156,7 @@ function searchExtraSchoolResources(cleanQuery) {
   });
 }
 
-// Sovrascrive searchSchoolDocumentsIndex per evitare falsi positivi (es. "credenziali argo" -> guida MLOL)
+// Evita falsi positivi sui PDF quando la query riguarda credenziali/password/accesso di altri servizi
 searchSchoolDocumentsIndex = function(cleanQuery) {
   const q = normalizeFormText(cleanQuery);
   const stopWords = new Set([
@@ -3071,8 +3165,7 @@ searchSchoolDocumentsIndex = function(cleanQuery) {
     "della", "dei", "delle", "credenziali", "guida", "password", "accesso"
   ]);
 
-  const rawTokens = q.split(" ").filter(w => w.length >= 3);
-  const specificTokens = rawTokens.filter(w => !stopWords.has(w));
+  const specificTokens = q.split(" ").filter(w => w.length >= 3 && !stopWords.has(w));
   if (specificTokens.length === 0) return [];
 
   return schoolDocuments.filter(doc => {
@@ -3081,13 +3174,20 @@ searchSchoolDocumentsIndex = function(cleanQuery) {
   });
 };
 
-// Aggancia extraSchoolResources e priorità FAQ/Argo nel flusso principale
 const _prevProcessUserQuery = processUserQuery;
 processUserQuery = async function(query) {
   const rawQuery = (query || "").trim();
   const cleanQuery = normalizeBasic(rawQuery);
 
   if (cleanQuery) {
+    // 1. Flusso conversazionale Argo (ha priorità alta così non finisce su altri documenti)
+    const argoReply = resolveArgoConversation(cleanQuery);
+    if (argoReply) {
+      rispondiBot(argoReply);
+      return;
+    }
+
+    // 2. Moduli del sito inseriti in extraSchoolResources
     const extraMatches = searchExtraSchoolResources(cleanQuery);
     if (extraMatches.length === 1) {
       activeTopicContext = null;
@@ -3101,13 +3201,6 @@ processUserQuery = async function(query) {
         html += formatExtraResourceHtml(item) + "<br><hr style='border:0;border-top:1px solid #cbd5e1;margin:8px 0;'>";
       });
       rispondiBot(html);
-      return;
-    }
-
-    const directFaqs = findNonFormFaqMatches(cleanQuery);
-    if (directFaqs.length === 1 && directFaqs[0].id === "PORTALE_ARGO") {
-      activeTopicContext = null;
-      rispondiBot(getFaqResponse(directFaqs[0]));
       return;
     }
   }
