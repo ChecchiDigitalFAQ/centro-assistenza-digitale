@@ -2985,55 +2985,181 @@ document.addEventListener("DOMContentLoaded", () => {
   startClock();
 });
 // ============================================================================
-// PATCH ESTENSIONE: GESTIONE CONVERSAZIONALE ARGO, FIX DOCUMENTI E MODULI SITO
+// PATCH ESTENSIONE COMPLETA: GUIDA CONVERSAZIONALE ARGO, SPID, CREDENZIALI E MODULI
 // ============================================================================
 
 const extraSchoolResources = [
-  // Incolla qui i moduli del sito (es. Congedo parentale, Mancate timbrature, ecc.)
+  // Qui puoi aggiungere tutti i moduli del sito (es. Congedo parentale, Mancate timbrature, ecc.)
 ];
+
+const argoSpidGuidesByRole = {
+  famiglia: {
+    label: "Genitore / Famiglia (didUP Famiglia)",
+    matchWords: ["genitore", "genitori", "famiglia", "madre", "padre", "tutore", "1"],
+    html:
+      "👨‍👩‍👧 <strong>Accesso ad Argo con SPID / CIE — Genitore e Famiglia:</strong><br><br>" +
+      "Per entrare su Argo con SPID vai sul portale o sull'app <strong>didUP Famiglia</strong>, inserisci il Codice Scuola <strong><code>sg19005</code></strong>, lascia vuoti nome utente e password e clicca su <strong>SPID - CIE - eIDAS</strong>.<br><br>" +
+      "<strong>Procedura passo-passo (PC o smartphone):</strong><br>" +
+      "1. <strong>Apri il portale o l'app:</strong> vai sulla pagina web di <em>didUP Famiglia</em> oppure apri l'app <em>didUP Famiglia</em>.<br>" +
+      "2. <strong>Inserisci il Codice Scuola:</strong> digita <strong><code>sg19005</code></strong> nell'apposito campo.<br>" +
+      "3. <strong>Salta le credenziali classiche:</strong> lascia vuoti <em>Nome Utente</em> e <em>Password</em>.<br>" +
+      "4. <strong>Avvia l'accesso SPID:</strong> clicca sul pulsante <strong>SPID - CIE - eIDAS</strong> (o <em>Entra con SPID</em>).<br>" +
+      "5. <strong>Autenticati:</strong> scegli il tuo gestore SPID (es. PosteID, Aruba, Lepida, InfoCert) e autorizza dall'app o con codice OTP.<br><br>" +
+      "<strong>⚠️ Se l'accesso non va a buon fine:</strong><br>" +
+      "• <strong>Data e ora del dispositivo:</strong> verifica che orologio e fuso orario siano sincronizzati in automatico.<br>" +
+      "• <strong>Codice fiscale in segreteria:</strong> il tuo codice fiscale deve risultare correttamente associato alla scheda anagrafica in Segreteria Didattica.<br>" +
+      "• <strong>SPID personale:</strong> usa il tuo SPID di genitore/tutore, non quello dello studente minorenne.<br><br>" +
+      "📋 <strong>Non riesci ad accedere o devi richiedere/ripristinare le credenziali?</strong><br>" +
+      "👉 <a href='https://forms.cloud.microsoft/e/CtagwGNbZe' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin-top: 4px; text-decoration: none; font-weight: bold;'>Modulo Richiesta Credenziali Argo – Genitori</a>"
+  },
+  studente: {
+    label: "Studente (didUP Famiglia / Studenti)",
+    matchWords: ["studente", "studenti", "alunno", "alunni", "ragazzo", "maggiorenne", "minorenne", "2"],
+    html:
+      "🎓 <strong>Accesso ad Argo con SPID / CIE — Studente:</strong><br><br>" +
+      "Per gli studenti, l'accesso ad Argo con SPID è consentito <strong>solo ai maggiorenni</strong> e solo se la scuola ha abilitato la funzione e registrato correttamente il codice fiscale.<br><br>" +
+      "<strong>Cosa controllare prima di accedere:</strong><br>" +
+      "• <strong>Età (Maggiorenni vs Minorenni):</strong> lo SPID si può usare solo dopo aver compiuto <strong>18 anni</strong>. Se sei minorenne devi accedere con le credenziali classiche (nome utente nel formato <code>nome.cognome.sg19005</code> e password) rilasciate dalla segreteria.<br>" +
+      "• <strong>Codice Fiscale in segreteria:</strong> anche se sei maggiorenne, il sistema incrocia i dati SPID con l'anagrafica scolastica; se il codice fiscale manca o è errato l'accesso viene bloccato.<br>" +
+      "• <strong>Abilitazione dell'istituto:</strong> l'accesso SPID per gli alunni maggiorenni deve essere attivo per il profilo studente.<br><br>" +
+      "<strong>Come procedere:</strong><br>" +
+      "1. <strong>Se sei minorenne (o lo SPID non è attivo):</strong> inserisci Codice Scuola <strong><code>sg19005</code></strong>, Nome Utente (<code>nome.cognome.sg19005</code>) e Password ricevuti dalla segreteria.<br>" +
+      "2. <strong>Se sei maggiorenne:</strong> apri <em>didUP Famiglia</em>, inserisci Codice Scuola <strong><code>sg19005</code></strong>, lascia vuoti utente e password, clicca su <strong>SPID - CIE - eIDAS</strong> e usa il tuo SPID personale.<br><br>" +
+      "📋 <strong>Non riesci ad accedere o devi recuperare la password?</strong><br>" +
+      "👉 <a href='https://forms.cloud.microsoft/e/UWxxPRFgLd' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin-top: 4px; text-decoration: none; font-weight: bold;'>Modulo Richiesta Credenziali Argo – Alunni</a>"
+  },
+  docente: {
+    label: "Docente / Personale ATA (Argo didUP / Argo Personale)",
+    matchWords: ["docente", "docenti", "professore", "professoressa", "insegnante", "ata", "personale", "3"],
+    html:
+      "👩‍🏫 <strong>Accesso ad Argo con SPID / CIE — Docente e Personale:</strong><br><br>" +
+      "Per accedere come docente o personale con SPID, apri <strong>Argo didUP</strong> (per il registro elettronico) oppure <strong>Argo Personale</strong> (per ferie, permessi e assenze), inserisci il Codice Scuola <strong><code>sg19005</code></strong> e clicca direttamente su <strong>SPID - CIE - eIDAS</strong> senza compilare nome utente e password.<br><br>" +
+      "<strong>Procedura passo-passo:</strong><br>" +
+      "1. <strong>Apri il portale giusto:</strong> usa <em>Argo didUP</em> (registro) oppure <em>Argo Personale</em> (istanze/assenza), assicurandoti di <strong>non</strong> usare <em>didUP Famiglia</em>.<br>" +
+      "2. <strong>Inserisci il Codice Scuola:</strong> digita <strong><code>sg19005</code></strong> nell'apposito campo.<br>" +
+      "3. <strong>Lascia vuoti i campi credenziali:</strong> non scrivere nulla in <em>Nome Utente</em> e <em>Password</em>.<br>" +
+      "4. <strong>Avvia l'accesso SPID:</strong> clicca sul pulsante <strong>SPID - CIE - eIDAS</strong> (o <em>Entra con SPID</em>).<br>" +
+      "5. <strong>Autenticati:</strong> seleziona il tuo gestore SPID e conferma tramite app o codice OTP.<br><br>" +
+      "<strong>⚠️ Se l'accesso fallisce:</strong><br>" +
+      "• <strong>Codice Fiscale nell'anagrafica:</strong> verifica con la Segreteria del Personale che il tuo codice fiscale sia registrato correttamente.<br>" +
+      "• <strong>Primo accesso / Nuovo incarico:</strong> se hai appena preso servizio all'IIS \"Arturo Checchi\", la segreteria potrebbe dover completare l'associazione del profilo al codice scuola <code>sg19005</code>."
+  }
+};
+
+const argoCredentialsGuidesByRole = {
+  famiglia: {
+    label: "Genitore / Famiglia",
+    matchWords: ["genitore", "genitori", "famiglia", "madre", "padre", "tutore", "1"],
+    html:
+      "👨‍👩‍👧 <strong>Credenziali Argo e Recupero Password — Genitore / Famiglia:</strong><br><br>" +
+      "<strong>Dati di accesso:</strong><br>" +
+      "• <strong>Portale / App:</strong> <em>didUP Famiglia</em><br>" +
+      "• <strong>Codice Scuola:</strong> <strong><code>sg19005</code></strong><br>" +
+      "• <strong>Formato Nome Utente:</strong> <strong><code>nome.cognome.sg19005</code></strong> (oppure <strong>ArgoID</strong> se hai collegato l'email unica)<br><br>" +
+      "<strong>1. Recupero password di Argo in autonomia:</strong><br>" +
+      "1. <strong>Avvia il reset:</strong> nella schermata di accesso di <em>didUP Famiglia</em> clicca su <strong>\"Password dimenticata?\"</strong> (o <em>Recupera la password</em>) sotto i campi di accesso.<br>" +
+      "2. <strong>Scegli il profilo:</strong> seleziona <em>Genitore / Studente</em> (oppure <em>ArgoID</em> se usi l'email unica).<br>" +
+      "3. <strong>Inserisci i dati richiesti:</strong> digita il Codice Scuola <strong><code>sg19005</code></strong>, il tuo Username (<code>nome.cognome.sg19005</code>) e il tuo <strong>Codice Fiscale</strong>.<br>" +
+      "4. <strong>Conferma via email:</strong> riceverai un messaggio all'indirizzo registrato in segreteria (mittente <code>comunicazioni-scuola@portaleargo.it</code>) con il link o il codice per impostare la nuova password.<br>" +
+      "5. <strong>Se non arriva l'email:</strong> controlla nella cartella <em>Spam / Posta indesiderata</em> oppure cerca vecchie email da <code>comunicazioni-scuola@portaleargo.it</code>.<br><br>" +
+      "<strong>2. Se accedi con SPID e hai dimenticato la password dello SPID:</strong><br>" +
+      "• Il recupero non passa da Argo: vai sul sito o sull'app del tuo gestore SPID (es. <em>PosteID, Aruba, InfoCert, Lepida</em>) e usa la loro procedura di recupero password.<br><br>" +
+      "<strong>⚠️ Non riesci a recuperare la password di Argo in autonomia (email non associata, errata o username dimenticato)?</strong><br>" +
+      "Compila il modulo digitale dedicato ai genitori per richiedere il ripristino/invio delle credenziali:<br>" +
+      "👉 <a href='https://forms.cloud.microsoft/e/CtagwGNbZe' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin-top: 6px; text-decoration: none; font-weight: bold;'>📋 Modulo Recupero / Richiesta Credenziali Argo (Genitori)</a>"
+  },
+  studente: {
+    label: "Studente / Alunno",
+    matchWords: ["studente", "studenti", "alunno", "alunni", "ragazzo", "2"],
+    html:
+      "🎓 <strong>Credenziali Argo e Recupero Password — Studente / Alunno:</strong><br><br>" +
+      "<strong>Dati di accesso:</strong><br>" +
+      "• <strong>Portale / App:</strong> <em>didUP Famiglia</em> (profilo Studente)<br>" +
+      "• <strong>Codice Scuola:</strong> <strong><code>sg19005</code></strong><br>" +
+      "• <strong>Formato Nome Utente:</strong> <strong><code>nome.cognome.sg19005</code></strong> (oppure <strong>ArgoID</strong> se usi l'email unica)<br><br>" +
+      "<strong>1. Recupero password di Argo in autonomia:</strong><br>" +
+      "1. <strong>Avvia il reset:</strong> nella pagina di accesso di <em>didUP Famiglia</em> clicca su <strong>\"Password dimenticata?\"</strong> (o <em>Recupera la password</em>) sotto i campi di accesso.<br>" +
+      "2. <strong>Scegli il profilo:</strong> seleziona <em>Studente / Genitore</em> (oppure <em>ArgoID</em>).<br>" +
+      "3. <strong>Inserisci i dati richiesti:</strong> digita il Codice Scuola <strong><code>sg19005</code></strong>, il tuo Username (<code>nome.cognome.sg19005</code>) e il tuo <strong>Codice Fiscale</strong>.<br>" +
+      "4. <strong>Conferma via email:</strong> riceverai un messaggio dall'indirizzo <code>comunicazioni-scuola@portaleargo.it</code> con il link o il codice per impostare la nuova password.<br>" +
+      "5. <strong>Se non arriva l'email:</strong> controlla la cartella <em>Spam</em> o cerca email precedenti da <code>comunicazioni-scuola@portaleargo.it</code>.<br><br>" +
+      "<strong>2. Se accedi con SPID e hai dimenticato la password dello SPID:</strong><br>" +
+      "• Il recupero non passa da Argo: usa la procedura di recupero password direttamente sul sito o sull'app del tuo gestore SPID (es. <em>PosteID, Aruba, InfoCert, Lepida</em>).<br><br>" +
+      "<strong>⚠️ Non riesci a recuperare la password di Argo in autonomia (email non registrata, primo accesso o credenziali smarrite)?</strong><br>" +
+      "Compila il modulo digitale dedicato agli studenti per richiedere il ripristino delle credenziali:<br>" +
+      "👉 <a href='https://forms.cloud.microsoft/e/UWxxPRFgLd' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin-top: 6px; text-decoration: none; font-weight: bold;'>📋 Modulo Recupero / Richiesta Credenziali Argo (Alunni)</a>"
+  },
+  docente: {
+    label: "Docente / Personale ATA",
+    matchWords: ["docente", "docenti", "professore", "professoressa", "insegnante", "ata", "personale", "3"],
+    html:
+      "👩‍🏫 <strong>Credenziali Argo e Recupero Password — Docente / Personale ATA:</strong><br><br>" +
+      "<strong>Dati di accesso:</strong><br>" +
+      "• <strong>Portale:</strong> <em>Argo didUP</em> / <em>Argo Personale</em><br>" +
+      "• <strong>Codice Scuola:</strong> <strong><code>sg19005</code></strong><br>" +
+      "• <strong>Formato Nome Utente:</strong> <strong><code>nome.cognome.sg19005</code></strong> (oppure solo l'email se usi <strong>ArgoID</strong>)<br><br>" +
+      "<strong>1. Recupero password di Argo in autonomia:</strong><br>" +
+      "1. <strong>Avvia il reset:</strong> nella pagina di accesso di <em>Argo didUP</em> clicca su <strong>\"Password dimenticata?\"</strong> (o <em>Recupera la password</em>) sotto i campi di accesso.<br>" +
+      "2. <strong>Scegli il profilo:</strong> seleziona <em>Personale scolastico (docenti/ATA)</em> oppure <em>ArgoID</em> (l'email unica collegata a più profili).<br>" +
+      "3. <strong>Inserisci i dati richiesti:</strong> inserisci il Codice Scuola <strong><code>sg19005</code></strong> e il tuo Nome Utente (<code>nome.cognome.sg19005</code>), oppure solo l'email se usi <em>ArgoID</em>.<br>" +
+      "4. <strong>Conferma via email:</strong> riceverai un messaggio da <code>comunicazioni-scuola@portaleargo.it</code> con un link di reset <strong>valido 90 minuti</strong> per impostare la nuova password.<br>" +
+      "5. <strong>Se non arriva l'email o non ricordi l'username:</strong> controlla nello <em>Spam</em> o cerca email da <code>comunicazioni-scuola@portaleargo.it</code>.<br><br>" +
+      "<strong>2. Se accedi con SPID e hai dimenticato la password dello SPID:</strong><br>" +
+      "• Il recupero non passa da Argo: vai sul sito o sull'app del tuo gestore SPID (es. <em>PosteID, Aruba, InfoCert, Lepida</em>) per reimpostarla.<br><br>" +
+      "<strong>⚠️ Se l'email non è associata o è errata:</strong><br>" +
+      "Chiedi il reset delle credenziali alla <strong>Segreteria del Personale</strong> negli orari di apertura al pubblico."
+  }
+};
 
 const argoKnowledgeBase = [
   {
-    id: "ARGO_CREDENZIALI",
-    label: "Credenziali, primo accesso o recupero password Argo",
-    matchWords: ["credenziali", "password", "accesso", "entrare", "login", "recupero", "bloccato", "utente", "username", "codice", "1"],
+    id: "ARGO_SPID",
+    label: "Accesso ad Argo con SPID / CIE (Genitore, Studente o Docente)",
+    matchWords: ["spid", "cie", "eidas", "identita", "digitale", "1"],
     triggers: [
-      "credenziali argo", "password argo", "recupero password argo", "accesso argo",
-      "non riesco ad entrare su argo", "primo accesso argo", "account argo", "blocco argo",
-      "nome utente argo", "codice scuola argo"
+      "spid", "spid argo", "argo spid", "accesso spid", "accesso con spid",
+      "argo accesso con spid", "entrare con spid", "entrare su argo con spid", "cie argo"
     ],
-    response:
-      "🔑 <strong>Credenziali e Accesso al Portale Argo:</strong><br><br>" +
-      "• <strong>Codice Scuola Argo:</strong> per l'IIS \"Arturo Checchi\" il codice scuola associato ad Argo è <strong>sg19005</strong>.<br>" +
-      "• <strong>Formato Nome Utente:</strong> <strong><code>nome.cognome.sg19005</code></strong> (tutto minuscolo, separato dal punto).<br>" +
-      "• <strong>Recupero password:</strong> nella schermata di login di Argo clicca su <em>\"Hai dimenticato la password?\"</em> e inserisci il tuo nome utente (<code>nome.cognome.sg19005</code>) e l'email registrata in segreteria.<br>" +
-      "• <strong>Primo accesso / Email non associata:</strong> le credenziali di Argo vengono rilasciate dalla <strong>Segreteria Didattica</strong> (per studenti/famiglie) o dalla <strong>Segreteria del Personale</strong> (per docenti/ATA) negli orari di sportello."
+    askRoleType: "SPID"
+  },
+  {
+    id: "ARGO_CREDENZIALI",
+    label: "Credenziali classiche (nome.cognome.sg19005), recupero password e moduli assistenza",
+    matchWords: ["credenziali", "password", "accesso", "entrare", "login", "recupero", "bloccato", "utente", "username", "codice", "dimenticato", "dimenticata", "argoid", "2"],
+    triggers: [
+      "credenziali argo", "password argo", "recupero password argo", "recuperare password argo",
+      "password dimenticata argo", "se dimentico la password", "ho dimenticato la password",
+      "password dimenticata", "recupera la password", "argoid",
+      "accesso argo", "non riesco ad entrare su argo", "primo accesso argo",
+      "account argo", "blocco argo", "nome utente argo", "codice scuola argo"
+    ],
+    askRoleType: "CREDENTIALS"
   },
   {
     id: "ARGO_FERIE_PERMESSI",
     label: "Richiesta ferie, permessi o assenze (Argo Personale)",
-    matchWords: ["ferie", "permessi", "permesso", "assenza", "assenze", "malattia", "personale", "2"],
+    matchWords: ["ferie", "permessi", "permesso", "assenza", "assenze", "malattia", "personale", "3"],
     triggers: [
       "ferie argo", "ferie su argo", "permessi argo", "permessi su argo",
       "richiedere ferie argo", "richiesta assenza argo", "argo personale", "assenza su argo"
     ],
     response:
       "🗓️ <strong>Ferie, Permessi e Assenze su Argo Personale:</strong><br><br>" +
-      "1. Accedi al portale <strong>Argo Personale</strong> con le tue credenziali.<br>" +
+      "1. Accedi al portale <strong>Argo Personale</strong> con SPID (codice scuola <code>sg19005</code>) oppure con le tue credenziali <code>nome.cognome.sg19005</code>.<br>" +
       "2. Vai nella sezione <strong>I miei dati / Richiesta assenza</strong> (o <em>Nuova richiesta</em>).<br>" +
       "3. Seleziona la <strong>tipologia</strong> (Ferie, Permesso retribuito, Permesso breve, Malattia, ecc.), indica le date/ore e allega eventuale documentazione se richiesta.<br>" +
-      "4. Salva e <strong>inoltra la richiesta</strong> all'ufficio di segreteria per la protocollazione e l'approvazione del Dirigente."
+      "4. Salva e <strong>inoltra la richiesta</strong> all'ufficio di segreteria per la protocollazione e l'approvazione."
   },
   {
     id: "ARGO_DIDUP_DOCENTI",
-    label: "Argo DidUP Docenti (registro di classe, appello, voti, argomenti)",
-    matchWords: ["didup", "docenti", "registro", "appello", "voti", "lezioni", "3"],
+    label: "Argo didUP Docenti (registro di classe, appello, voti, argomenti)",
+    matchWords: ["didup", "registro", "appello", "voti", "lezioni", "4"],
     triggers: [
       "argo didup", "didup", "registro elettronico docenti", "appello su argo",
       "voti su argo", "compiti su argo", "firma su argo"
     ],
     response:
-      "👩‍🏫 <strong>Argo DidUP — Funzioni principali per i Docenti:</strong><br><br>" +
+      "👩‍🏫 <strong>Argo didUP — Funzioni principali per i Docenti:</strong><br><br>" +
       "• <strong>Firma e Appello:</strong> entra in <em>Registro → Giornata / Orario</em>, seleziona la classe e l'ora, apponi la firma e registra assenze o ritardi.<br>" +
       "• <strong>Argomenti e Compiti:</strong> nella stessa schermata compila <em>Attività svolta</em> e <em>Compiti assegnati</em>.<br>" +
       "• <strong>Valutazioni:</strong> vai su <em>Valutazioni → Voti giornalieri</em> per inserire prove orali, scritte o pratiche.<br>" +
@@ -3041,63 +3167,114 @@ const argoKnowledgeBase = [
   },
   {
     id: "ARGO_FAMIGLIA_STUDENTI",
-    label: "Argo Famiglia / Scuolanext (voti, giustificazioni, comunicazioni)",
-    matchWords: ["famiglia", "genitori", "studenti", "alunni", "giustificazione", "giustificare", "scuolanext", "4"],
+    label: "didUP Famiglia (giustificazioni assenze, voti e comunicazioni)",
+    matchWords: ["giustificazione", "giustificare", "scuolanext", "bacheca", "5"],
     triggers: [
       "argo famiglia", "argo genitori", "argo studenti", "scuolanext",
       "giustificare assenza argo", "giustificazione argo", "voti argo famiglia"
     ],
     response:
-      "👨‍👩‍👧 <strong>Argo Famiglia / DidUP Famiglia (Studenti e Genitori):</strong><br><br>" +
-      "• <strong>Giustificazione assenze e ritardi:</strong> accedi con le credenziali <em>Genitore</em>, apri la voce <strong>Assenze</strong>, seleziona l'evento da giustificare e conferma con il PIN/password.<br>" +
-      "• <strong>Voti, Compiti e Bacheca:</strong> consultabili direttamente dalla dashboard principale o dall'app ufficiale <em>Argo DidUP Famiglia</em>.<br>" +
-      "• <strong>Smarrimento credenziali famiglia:</strong> usa il recupero password nella pagina di login oppure contatta la <strong>Segreteria Didattica</strong>."
-  },
-  {
-    id: "ARGO_LINK_PORTALE",
-    label: "Link diretti di accesso ai portali Argo",
-    matchWords: ["link", "sito", "portale", "dove", "aprire", "5"],
-    triggers: [
-      "link argo", "sito argo", "dove trovo argo", "apri argo", "portale argo"
-    ],
-    response:
-      "🌐 <strong>Accesso rapido ai Portali Argo:</strong><br><br>" +
-      "• <strong>Portale Argo (Area Scuole / Accesso unificato):</strong> <a href='https://www.portaleargo.it/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>www.portaleargo.it</a><br>" +
-      "• <strong>Sito IIS \"Arturo Checchi\":</strong> <a href='https://www.istitutochecchi.edu.it/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>www.istitutochecchi.edu.it</a>"
+      "👨‍👩‍👧 <strong>didUP Famiglia — Funzioni principali (Studenti e Genitori):</strong><br><br>" +
+      "• <strong>Giustificazione assenze e ritardi:</strong> accedi con il profilo <em>Genitore</em>, apri la voce <strong>Assenze</strong>, seleziona l'evento da giustificare e conferma.<br>" +
+      "• <strong>Voti, Compiti e Bacheca:</strong> consultabili direttamente dalla schermata principale o dall'app ufficiale <em>Argo didUP Famiglia</em>.<br>" +
+      "• <strong>Accesso:</strong> usa il codice scuola <strong><code>sg19005</code></strong> con SPID/CIE oppure le credenziali nel formato <code>nome.cognome.sg19005</code>."
   }
 ];
 
-let waitingForArgoTopic = false;
+let argoConversationStep = null; // null | "TOPIC" | "SPID_ROLE" | "CRED_ROLE"
 
 function buildArgoClarificationPrompt() {
-  waitingForArgoTopic = true;
-  let html = `📲 Dimmi pure di cosa hai bisogno per <strong>Argo</strong>! Su quale aspetto posso aiutarti?<br><br>`;
+  argoConversationStep = "TOPIC";
+  let html = `📲 Dimmi pure di cosa hai bisogno per <strong>Argo</strong>! Su quale argomento posso aiutarti?<br><br>`;
   argoKnowledgeBase.forEach((item, idx) => {
     html += `<strong>${idx + 1}.</strong> ${item.label}<br>`;
   });
-  html += `<br>Scrivimi pure la tua domanda su Argo oppure indica un numero da <strong>1</strong> a <strong>${argoKnowledgeBase.length}</strong>.`;
+  html += `<br>Scrivimi la tua richiesta oppure scegli un numero da <strong>1</strong> a <strong>${argoKnowledgeBase.length}</strong>.`;
   return html;
+}
+
+function buildSpidRolePrompt() {
+  argoConversationStep = "SPID_ROLE";
+  return (
+    `🪪 Per darti la procedura esatta di <strong>accesso ad Argo con SPID / CIE</strong>, dimmi con quale profilo stai entrando:<br><br>` +
+    `<strong>1.</strong> Genitore / Famiglia (<em>didUP Famiglia</em>)<br>` +
+    `<strong>2.</strong> Studente<br>` +
+    `<strong>3.</strong> Docente / Personale ATA (<em>Argo didUP / Argo Personale</em>)<br><br>` +
+    `Scrivimi <strong>genitore</strong>, <strong>studente</strong>, <strong>docente</strong> oppure un numero da <strong>1</strong> a <strong>3</strong>.`
+  );
+}
+
+function buildCredentialsRolePrompt() {
+  argoConversationStep = "CRED_ROLE";
+  return (
+    `🔑 Per darti la guida esatta sulle <strong>credenziali Argo (<code>nome.cognome.sg19005</code>)</strong> e il <strong>recupero password</strong>, dimmi per quale profilo ti serve assistenza:<br><br>` +
+    `<strong>1.</strong> Genitore / Famiglia<br>` +
+    `<strong>2.</strong> Studente / Alunno<br>` +
+    `<strong>3.</strong> Docente / Personale ATA<br><br>` +
+    `Scrivimi <strong>genitore</strong>, <strong>studente</strong>, <strong>docente</strong> oppure un numero da <strong>1</strong> a <strong>3</strong>.`
+  );
+}
+
+function detectRoleFromMap(q, roleMap) {
+  const tokens = q.split(" ").filter(Boolean);
+  for (const roleData of Object.values(roleMap)) {
+    if (roleData.matchWords.some(mw => tokens.includes(mw) || new RegExp(`(^|\\s)${mw}($|\\s)`).test(q))) {
+      return roleData.html;
+    }
+  }
+  return null;
 }
 
 function resolveArgoConversation(cleanQuery) {
   const q = normalizeFormText(cleanQuery);
 
-  // 1. Se l'utente scrive solo "argo" o una richiesta troppo generica su Argo
+  // Step attivo: attesa ruolo per SPID
+  if (argoConversationStep === "SPID_ROLE") {
+    const roleHtml = detectRoleFromMap(q, argoSpidGuidesByRole);
+    argoConversationStep = null;
+    if (roleHtml) return roleHtml;
+    return `🤔 Non ho riconosciuto il profilo. Scrivimi <strong>genitore</strong>, <strong>studente</strong> oppure <strong>docente</strong> per ricevere la guida SPID dedicata.`;
+  }
+
+  // Step attivo: attesa ruolo per Credenziali / Recupero password
+  if (argoConversationStep === "CRED_ROLE") {
+    const roleHtml = detectRoleFromMap(q, argoCredentialsGuidesByRole);
+    argoConversationStep = null;
+    if (roleHtml) return roleHtml;
+    return `🤔 Non ho riconosciuto il profilo. Scrivimi <strong>genitore</strong>, <strong>studente</strong> oppure <strong>docente</strong> per ricevere la guida alle credenziali e il modulo di assistenza.`;
+  }
+
+  // Query generica solo "argo"
   if (/^(argo|portale argo|registro argo|aiuto argo|info argo|informazioni argo|come funziona argo)$/.test(q)) {
     return buildArgoClarificationPrompt();
   }
 
-  // 2. Se eravamo in attesa di chiarimento su Argo
-  if (waitingForArgoTopic) {
-    waitingForArgoTopic = false;
+  // Step attivo: attesa argomento Argo
+  if (argoConversationStep === "TOPIC") {
+    argoConversationStep = null;
 
     const numMatch = q.match(/^(\d+)$/);
     if (numMatch) {
       const idx = parseInt(numMatch[1], 10) - 1;
-      if (argoKnowledgeBase[idx]) {
-        return argoKnowledgeBase[idx].response;
+      const chosen = argoKnowledgeBase[idx];
+      if (!chosen) {
+        return `🤔 Al momento non ho ancora questa informazione specifica su <strong>Argo</strong>, ma a breve provvederò ad inserirla!`;
       }
-      return `🤔 Al momento non ho ancora questa informazione specifica su <strong>Argo</strong>, ma a breve provvederò ad inserirla nel mio archivio!`;
+      if (chosen.askRoleType === "SPID") {
+        return detectRoleFromMap(q, argoSpidGuidesByRole) || buildSpidRolePrompt();
+      }
+      if (chosen.askRoleType === "CREDENTIALS") {
+        return detectRoleFromMap(q, argoCredentialsGuidesByRole) || buildCredentialsRolePrompt();
+      }
+      return chosen.response;
+    }
+
+    if (/\b(spid|cie|eidas)\b/.test(q)) {
+      return detectRoleFromMap(q, argoSpidGuidesByRole) || buildSpidRolePrompt();
+    }
+
+    if (/\b(credenziali|password|recupero|recuperare|dimenticata|dimenticato|utente|username|argoid)\b/.test(q)) {
+      return detectRoleFromMap(q, argoCredentialsGuidesByRole) || buildCredentialsRolePrompt();
     }
 
     const tokens = q.split(" ").filter(t => t.length >= 3);
@@ -3107,14 +3284,25 @@ function resolveArgoConversation(cleanQuery) {
     );
 
     if (matchedTopic) {
+      if (matchedTopic.askRoleType === "SPID") return buildSpidRolePrompt();
+      if (matchedTopic.askRoleType === "CREDENTIALS") return buildCredentialsRolePrompt();
       return matchedTopic.response;
     }
 
-    // Regola richiesta: se l'argomento su Argo non è ancora censito, lo dichiara esplicitamente
-    return `🤔 Al momento non ho ancora questa informazione specifica su <strong>Argo</strong>, ma a breve provvederò ad aggiungerla! Se vuoi, puoi provare a chiedermi di <em>credenziali, ferie/permessi, DidUP docenti</em> o <em>Argo famiglia</em>.`;
+    return `🤔 Al momento non ho ancora questa informazione specifica su <strong>Argo</strong>, ma a breve provvederò ad aggiungerla!`;
   }
 
-  // 3. Domanda diretta che contiene "argo", "didup" o "scuolanext"
+  // Richiesta diretta su SPID / CIE
+  if (/\b(spid|cie|eidas)\b/.test(q)) {
+    return detectRoleFromMap(q, argoSpidGuidesByRole) || buildSpidRolePrompt();
+  }
+
+  // Richiesta diretta su password dimenticata / recupero password / ArgoID
+  if (/\b(password\s+dimenticata|dimentico\s+(la\s+)?password|dimenticato\s+(la\s+)?password|recupero\s+password|recuperare\s+password|argoid)\b/.test(q) && !/\b(teams|microsoft|m365|office|outlook)\b/.test(q)) {
+    return detectRoleFromMap(q, argoCredentialsGuidesByRole) || buildCredentialsRolePrompt();
+  }
+
+  // Richiesta diretta su Argo / didUP / Scuolanext
   if (/\b(argo|didup|scuolanext)\b/.test(q)) {
     const directTopic = argoKnowledgeBase.find(item =>
       item.triggers.some(tr => {
@@ -3125,6 +3313,12 @@ function resolveArgoConversation(cleanQuery) {
     );
 
     if (directTopic) {
+      if (directTopic.askRoleType === "SPID") {
+        return detectRoleFromMap(q, argoSpidGuidesByRole) || buildSpidRolePrompt();
+      }
+      if (directTopic.askRoleType === "CREDENTIALS") {
+        return detectRoleFromMap(q, argoCredentialsGuidesByRole) || buildCredentialsRolePrompt();
+      }
       return directTopic.response;
     }
 
@@ -3182,7 +3376,7 @@ processUserQuery = async function(query) {
   const cleanQuery = normalizeBasic(rawQuery);
 
   if (cleanQuery) {
-    // 1. Flusso conversazionale Argo (ha priorità alta così non finisce su altri documenti)
+    // 1. Flusso conversazionale Argo / SPID / Recupero password
     const argoReply = resolveArgoConversation(cleanQuery);
     if (argoReply) {
       rispondiBot(argoReply);
