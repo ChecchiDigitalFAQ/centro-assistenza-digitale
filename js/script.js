@@ -3487,140 +3487,69 @@ processUserQuery = async function(query) {
   return await _prevProcessUserQuery(query);
 };
 // ============================================================================
-// [SEZ-09] ARCHIVIO ESTESO MODULISTICA SITO, DISAMBIGUAZIONI E CONTROLLO DUBBI
+// [SEZ-09] ARCHIVIO MODULISTICA SITO (URL VERIFICATI) E ANTI-FALSI MATCH
 // ============================================================================
 const siteModulesArchive = [
   {
-    id: "MOD_DOCENTI_ATA_PORTALE",
-    title: "Modulistica Personale Docente e ATA (Archivio Sito)",
-    category: "Modulistica Docenti e ATA",
-    target: "docenti_ata",
+    id: "MOD_ATA_PORTALE",
+    title: "Modulistica Personale ATA",
+    category: "Modulistica ATA",
+    target: "ata",
     keywords: [
-      "modulistica docenti", "modulistica ata", "moduli docenti", "moduli ata",
-      "modulistica personale", "moduli personale", "archivio moduli docenti"
+      "modulistica ata", "moduli ata", "personale ata", "modulistica personale ata",
+      "mancata timbratura", "timbratura", "badge ata", "congedo parentale ata"
     ],
-    description: "Raccolta dei modelli per il personale docente e ATA (richieste, dichiarazioni, modulistica amministrativa).",
-    url: "https://www.istitutochecchi.edu.it/documento/modulistica-docenti-e-ata/"
+    description: "Sezione ufficiale della modulistica per il personale ATA sul sito dell'Istituto Checchi.",
+    url: "https://www.istitutochecchi.edu.it/documento/modulistica-personale-ata/"
   },
   {
-    id: "MOD_FAMIGLIE_STUDENTI_PORTALE",
-    title: "Modulistica Studenti e Famiglie (Archivio Sito)",
-    category: "Modulistica Studenti e Famiglie",
-    target: "famiglie_studenti",
+    id: "MOD_DOCENTI_PORTALE",
+    title: "Modulistica Personale Scolastico / Docenti",
+    category: "Modulistica Docenti",
+    target: "docenti",
     keywords: [
-      "modulistica famiglie", "modulistica genitori", "modulistica studenti",
-      "moduli famiglie", "moduli genitori", "moduli studenti"
+      "modulistica docenti", "moduli docenti", "modulistica personale scolastico",
+      "congedo parentale", "assenze docenti", "uscite didattiche", "viaggi istruzione",
+      "ptof", "progetti ptof"
     ],
-    description: "Modelli ufficiali per studenti e famiglie (deleghe, uscite, autorizzazioni, istanze alla segreteria didattica).",
-    url: "https://www.istitutochecchi.edu.it/documento/modulistica-studenti-e-famiglie/"
+    description: "Sezione ufficiale della modulistica per il personale scolastico e i docenti sul sito dell'Istituto Checchi.",
+    url: "https://www.istitutochecchi.edu.it/documento/modulistica-per-il-personale-scolastico/"
   },
   {
-    id: "MOD_DELEGA_RITIRO_ALUNNO",
-    title: "Delega per il ritiro / uscita anticipata alunno",
+    id: "MOD_STUDENTI_PORTALE",
+    title: "Modulistica Studenti",
+    category: "Modulistica Studenti",
+    target: "studenti",
+    keywords: [
+      "modulistica studenti", "moduli studenti", "uscita anticipata studenti",
+      "assemblea di classe studenti"
+    ],
+    description: "Sezione ufficiale della modulistica dedicata agli studenti sul sito dell'Istituto Checchi.",
+    url: "https://www.istitutochecchi.edu.it/documento/modulistica-studenti/"
+  },
+  {
+    id: "MOD_FAMIGLIE_PORTALE",
+    title: "Modulistica per le Famiglie",
     category: "Modulistica Famiglie",
-    target: "famiglie_studenti",
+    target: "famiglie",
     keywords: [
-      "delega ritiro", "modulo delega", "delega uscita", "delega genitore",
-      "ritiro alunno", "uscita anticipata delega"
+      "modulistica famiglie", "moduli famiglie", "modulistica genitori", "moduli genitori",
+      "uscita autonoma", "delega ritiro", "somministrazione farmaci", "accesso agli atti",
+      "rimborso", "contributi scolastici", "istruzione parentale", "istruzione domiciliare"
     ],
-    description: "Modulo per delegare persone maggiorenni al ritiro dello studente in caso di uscita anticipata.",
-    url: "https://www.istitutochecchi.edu.it/documento/modulistica-studenti-e-famiglie/"
+    description: "Sezione ufficiale della modulistica per le famiglie sul sito dell'Istituto Checchi.",
+    url: "https://www.istitutochecchi.edu.it/documento/modulistica-per-le-famiglie/"
   },
   {
-    id: "MOD_USCITA_AUTONOMA",
-    title: "Autorizzazione uscita autonoma (minorenni)",
-    category: "Modulistica Famiglie",
-    target: "famiglie_studenti",
-    keywords: [
-      "uscita autonoma", "modulo uscita autonoma", "autorizzazione uscita autonoma",
-      "uscire da solo", "tornare a casa da solo"
-    ],
-    description: "Dichiarazione dei genitori/tutori per l'uscita autonoma dell'alunno minorenne al termine delle lezioni.",
-    url: "https://www.istitutochecchi.edu.it/documento/modulistica-studenti-e-famiglie/"
-  },
-  {
-    id: "MOD_SOMMINISTRAZIONE_FARMACI",
-    title: "Richiesta somministrazione farmaci a scuola",
-    category: "Salute e Benessere",
-    target: "famiglie_studenti",
-    keywords: [
-      "somministrazione farmaci", "modulo farmaci", "farmaci a scuola",
-      "terapia a scuola", "certificato farmaci"
-    ],
-    description: "Modulistica per la richiesta di somministrazione di farmaci salvavita o indispensabili in orario scolastico.",
-    url: "https://www.istitutochecchi.edu.it/documento/modulistica-studenti-e-famiglie/"
-  },
-  {
-    id: "MOD_ENTRATA_POSTICIPATA_USCITA",
-    title: "Richiesta entrata posticipata / uscita anticipata permanente (trasporti)",
-    category: "Modulistica Famiglie",
-    target: "famiglie_studenti",
-    keywords: [
-      "entrata posticipata", "uscita anticipata permanente", "permesso permanente",
-      "orario autobus", "orario treno", "pendolari"
-    ],
-    description: "Richiesta di ingresso posticipato o uscita anticipata per motivi legati agli orari dei mezzi di trasporto pubblico.",
-    url: "https://www.istitutochecchi.edu.it/documento/modulistica-studenti-e-famiglie/"
-  },
-  {
-    id: "MOD_ACCESSO_ATTI",
-    title: "Richiesta di Accesso agli Atti (L. 241/1990)",
-    category: "Segreteria e Amministrazione",
+    id: "MOD_ARCHIVIO_GENERALE",
+    title: "Archivio Generale Modulistica",
+    category: "Archivio Modulistica",
     target: "tutti",
     keywords: [
-      "accesso agli atti", "modulo accesso agli atti", "richiesta atti",
-      "accesso documentale", "legge 241"
+      "archivio modulistica", "tutta la modulistica", "elenco modulistica", "tipologia modulistica"
     ],
-    description: "Modulo per richiedere visione o copia di documenti amministrativi detenuti dall'istituto.",
-    url: "https://www.istitutochecchi.edu.it/documento/modulistica-studenti-e-famiglie/"
-  },
-  {
-    id: "MOD_RIMBORSO_QUOTA",
-    title: "Richiesta rimborso quote / contributi versati",
-    category: "Segreteria Amministrativa",
-    target: "famiglie_studenti",
-    keywords: [
-      "rimborso", "modulo rimborso", "rimborso contributo", "rimborso viaggio",
-      "rimborso gita", "restituzione quota"
-    ],
-    description: "Modulo per richiedere il rimborso di quote versate tramite PagoPA (viaggi d'istruzione, contributi, ecc.).",
-    url: "https://www.istitutochecchi.edu.it/documento/modulistica-studenti-e-famiglie/"
-  },
-  {
-    id: "MOD_DICHIARAZIONE_SOSTITUTIVA",
-    title: "Dichiarazione sostitutiva di certificazione / atto di notorietà",
-    category: "Modulistica Generale",
-    target: "tutti",
-    keywords: [
-      "autocertificazione", "dichiarazione sostitutiva", "atto di notorieta",
-      "modulo autocertificazione"
-    ],
-    description: "Modello di autocertificazione ai sensi del D.P.R. 445/2000.",
-    url: "https://www.istitutochecchi.edu.it/documento/modulistica-docenti-e-ata/"
-  },
-  {
-    id: "MOD_VIAGGI_USCITE_DOCENTI",
-    title: "Modulistica Viaggi d'Istruzione e Uscite Didattiche (Docenti)",
-    category: "Modulistica Docenti",
-    target: "docenti_ata",
-    keywords: [
-      "viaggi istruzione", "uscite didattiche", "uscita didattica", "gita scolastica",
-      "proposta viaggio", "modulo uscita didattica", "modulo viaggio istruzione"
-    ],
-    description: "Modelli per la proposta, l'autorizzazione e la relazione finale di uscite didattiche e viaggi d'istruzione.",
-    url: "https://www.istitutochecchi.edu.it/documento/modulistica-docenti-e-ata/"
-  },
-  {
-    id: "MOD_PROGETTI_POF",
-    title: "Scheda Progetto / Attività PTOF",
-    category: "Modulistica Docenti",
-    target: "docenti_ata",
-    keywords: [
-      "scheda progetto", "progetto ptof", "modulo progetto", "presentazione progetto",
-      "rendicontazione progetto"
-    ],
-    description: "Scheda per la presentazione e la rendicontazione dei progetti da inserire nel Piano Triennale dell'Offerta Formativa.",
-    url: "https://www.istitutochecchi.edu.it/documento/modulistica-docenti-e-ata/"
+    description: "Archivio generale dei documenti e della modulistica pubblicati sul sito dell'istituto.",
+    url: "https://www.istitutochecchi.edu.it/tipologia-documento/modulistica/"
   }
 ];
 
@@ -3628,138 +3557,79 @@ function shouldWarnModuleValidity(mod, cleanQuery = "") {
   if (mod.needsVerification === true) return true;
   if (mod.needsVerification === false) return false;
 
-  const fullText = `${mod.title || ""} ${mod.url || ""} ${mod.description || ""}`.toLowerCase();
+  const fullText = `${mod.title || ""} ${mod.url || ""} ${mod.description || ""} ${(mod.keywords || []).join(" ")}`.toLowerCase();
   const qNorm = normalizeFormText(cleanQuery || "");
 
   const hasOldUploadYear = /\/uploads\/20(1\d|2[0-5])\//.test(fullText);
   const hasOldSchoolYear = /\b(202[0-5][\s/-]?202[1-6]|2[0-5][\s/-]2[1-6])\b/.test(fullText);
   const isLegacyDoc = /\.(doc|docx)(\?|$)/i.test(mod.url || "");
   const hasCurrentYear = /\b(2026|2027|26-27|26\/27)\b/.test(fullText);
-  const isGenericArchivePage = !/\.(pdf|doc|docx|xls|xlsx)(\?|$)/i.test(mod.url || "") && !hasCurrentYear;
+  const isSectionOrArchivePage = !/\.(pdf|doc|docx|xls|xlsx)(\?|$)/i.test(mod.url || "") && !hasCurrentYear;
+  const hasPossibleDigitalWorkflow = /\b(congedo|permess|assenze|timbratura|uscita|assemblea|fotocopie|esperti|piano\s+di\s+lavoro)\b/.test(
+    `${fullText} ${qNorm}`
+  );
 
-  const hasDigitalCounterpart =
-    (typeof appConfig !== "undefined" && Array.isArray(appConfig.faqs) && appConfig.faqs.some(f =>
-      (f.id.startsWith("FORM_") || f.type === "form") &&
-      (f.keywords || []).some(kw => {
-        const kwNorm = normalizeFormText(kw);
-        return kwNorm.length >= 6 && (fullText.includes(kwNorm) || (qNorm && kwNorm.includes(qNorm)));
-      })
-    )) ||
-    /\b(ferie|permess|assenze|assemblea\s+di\s+classe|credenziali|password|fotocopie|esperti|piano\s+di\s+lavoro)\b/.test(fullText);
-
-  return hasOldUploadYear || hasOldSchoolYear || isLegacyDoc || isGenericArchivePage || hasDigitalCounterpart;
+  return hasOldUploadYear || hasOldSchoolYear || isLegacyDoc || isSectionOrArchivePage || hasPossibleDigitalWorkflow;
 }
 
 function getModuleVerificationBanner() {
   return (
     `<div style="margin-top:10px;padding:9px 12px;background:#fefce8;border-left:4px solid #eab308;border-radius:6px;font-size:0.92em;color:#713f12;">` +
-    `⚠️ <strong>Nota di verifica:</strong> prima di utilizzare questo modulo, accertati che sia ancora valido e aggiornato consultando le <strong>circolari</strong> o le <strong>informazioni sul sito dell'istituto</strong> (potrebbe essere stato aggiornato o sostituito da una procedura digitale su Argo o Microsoft Forms).` +
+    `⚠️ <strong>Nota di verifica:</strong> prima di compilare o inviare il modulo, controlla nelle <strong>circolari</strong> o sulle <strong>informazioni del sito dell'istituto</strong> che sia ancora valido e aggiornato, oppure se la procedura è gestita tramite <strong>Argo</strong> o <strong>Microsoft Forms</strong>.` +
     `</div>`
   );
 }
 
 function formatSiteModuleCard(mod, cleanQuery = "") {
-  const showBanner = shouldWarnModuleValidity(mod, cleanQuery);
-  const banner = showBanner ? getModuleVerificationBanner() : "";
+  const banner = shouldWarnModuleValidity(mod, cleanQuery) ? getModuleVerificationBanner() : "";
   return (
     `📄 <strong>${mod.title}</strong> <em>(${mod.category})</em><br><br>` +
     `${mod.description}<br><br>` +
-    `👉 <a href='${mod.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; text-decoration: none; font-weight: bold;'>📥 Apri / Scarica dalla sezione ufficiale</a>` +
+    `👉 <a href='${mod.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; text-decoration: none; font-weight: bold;'>🌐 Apri la sezione ufficiale</a>` +
     banner
   );
 }
 
-function disambiguateModulesAndProcedures(cleanQuery) {
+function disambiguateSiteModules(cleanQuery) {
   const q = normalizeFormText(cleanQuery);
 
-  if (/^(modulistica|moduli scaricabili|moduli sito|scaricare moduli|cerca modulo)$/.test(q)) {
+  if (/^(modulistica|moduli|moduli sito|scaricare moduli|cerca modulo)$/.test(q)) {
     activeTopicContext = {
       candidates: [
         {
-          label: "Moduli Digitali Online (Microsoft Forms — compilazione rapida)",
+          label: "Moduli Digitali Online (Microsoft Forms)",
           matchWords: ["digitali", "form", "forms", "online", "1"],
-          responses: [renderAllClickableForms()]
+          responses: [typeof renderAllClickableForms === "function" ? renderAllClickableForms() : ""]
         },
         {
-          label: "Modulistica Personale Docente e ATA (PDF/DOC sito)",
-          matchWords: ["docenti", "ata", "personale", "2"],
-          responses: [formatSiteModuleCard(siteModulesArchive.find(m => m.id === "MOD_DOCENTI_ATA_PORTALE"), cleanQuery)]
+          label: "Modulistica Personale Scolastico / Docenti (Sito)",
+          matchWords: ["docenti", "personale", "scolastico", "2"],
+          responses: [formatSiteModuleCard(siteModulesArchive.find(m => m.id === "MOD_DOCENTI_PORTALE"), cleanQuery)]
         },
         {
-          label: "Modulistica Studenti e Famiglie (PDF/DOC sito)",
-          matchWords: ["studenti", "famiglie", "genitori", "3"],
-          responses: [formatSiteModuleCard(siteModulesArchive.find(m => m.id === "MOD_FAMIGLIE_STUDENTI_PORTALE"), cleanQuery)]
+          label: "Modulistica Personale ATA (Sito)",
+          matchWords: ["ata", "3"],
+          responses: [formatSiteModuleCard(siteModulesArchive.find(m => m.id === "MOD_ATA_PORTALE"), cleanQuery)]
+        },
+        {
+          label: "Modulistica Studenti e Famiglie (Sito)",
+          matchWords: ["studenti", "famiglie", "genitori", "4"],
+          responses: [
+            formatSiteModuleCard(siteModulesArchive.find(m => m.id === "MOD_STUDENTI_PORTALE"), cleanQuery) +
+            "<br><br>" +
+            formatSiteModuleCard(siteModulesArchive.find(m => m.id === "MOD_FAMIGLIE_PORTALE"), cleanQuery)
+          ]
         }
       ]
     };
 
     return (
-      `📂 Per <strong>modulistica</strong>, quale tipologia ti serve?<br><br>` +
+      `📂 Per <strong>modulistica</strong>, quale sezione ti serve?<br><br>` +
       `<strong>1.</strong> Moduli Digitali Online (Microsoft Forms)<br>` +
-      `<strong>2.</strong> Modulistica Personale Docente e ATA (sito istituzionale)<br>` +
-      `<strong>3.</strong> Modulistica Studenti e Famiglie (sito istituzionale)<br><br>` +
-      `Scrivimi <strong>1</strong>, <strong>2</strong> oppure <strong>3</strong>.`
-    );
-  }
-
-  if (/^(permesso|permessi|modulo permesso|richiesta permesso)$/.test(q)) {
-    const modUscita = siteModulesArchive.find(m => m.id === "MOD_ENTRATA_POSTICIPATA_USCITA");
-    const argoFerie = argoKnowledgeBase.find(a => a.id === "ARGO_FERIE_PERMESSI");
-
-    activeTopicContext = {
-      candidates: [
-        {
-          label: "Permessi / Ferie / Assenze Personale Docente e ATA (su Argo Personale)",
-          matchWords: ["docente", "ata", "personale", "argo", "lavoro", "1"],
-          responses: [argoFerie ? argoFerie.response : ""]
-        },
-        {
-          label: "Permesso entrata posticipata / uscita anticipata studenti (trasporti)",
-          matchWords: ["studente", "alunno", "famiglia", "uscita", "entrata", "trasporti", "2"],
-          responses: [modUscita ? formatSiteModuleCard(modUscita, cleanQuery) : ""]
-        }
-      ]
-    };
-
-    return (
-      `📋 Per <strong>${cleanQuery}</strong>, a chi è riferita la richiesta?<br><br>` +
-      `<strong>1.</strong> Personale Docente / ATA (richiesta digitale su <em>Argo Personale</em>)<br>` +
-      `<strong>2.</strong> Studenti / Famiglie (entrata posticipata o uscita anticipata per trasporti)<br><br>` +
-      `Scrivimi <strong>1</strong> oppure <strong>2</strong>.`
-    );
-  }
-
-  if (/^(uscita|uscite|autorizzazione uscita|modulo uscita)$/.test(q)) {
-    const modAutonoma = siteModulesArchive.find(m => m.id === "MOD_USCITA_AUTONOMA");
-    const modTrasporti = siteModulesArchive.find(m => m.id === "MOD_ENTRATA_POSTICIPATA_USCITA");
-    const modViaggi = siteModulesArchive.find(m => m.id === "MOD_VIAGGI_USCITE_DOCENTI");
-
-    activeTopicContext = {
-      candidates: [
-        {
-          label: "Autorizzazione uscita autonoma alunni minorenni (Famiglie)",
-          matchWords: ["autonoma", "minorenne", "solo", "1"],
-          responses: [modAutonoma ? formatSiteModuleCard(modAutonoma, cleanQuery) : ""]
-        },
-        {
-          label: "Uscita anticipata / entrata posticipata permanente per trasporti (Famiglie)",
-          matchWords: ["anticipata", "posticipata", "trasporti", "autobus", "2"],
-          responses: [modTrasporti ? formatSiteModuleCard(modTrasporti, cleanQuery) : ""]
-        },
-        {
-          label: "Uscite didattiche e viaggi d'istruzione (Docenti)",
-          matchWords: ["didattica", "viaggio", "gita", "docenti", "3"],
-          responses: [modViaggi ? formatSiteModuleCard(modViaggi, cleanQuery) : ""]
-        }
-      ]
-    };
-
-    return (
-      `🚪 Per <strong>${cleanQuery}</strong>, quale modulo stai cercando?<br><br>` +
-      `<strong>1.</strong> Autorizzazione uscita autonoma alunni minorenni (Famiglie)<br>` +
-      `<strong>2.</strong> Uscita anticipata / entrata posticipata per motivi di trasporto (Famiglie)<br>` +
-      `<strong>3.</strong> Uscite didattiche e viaggi d'istruzione (Docenti)<br><br>` +
-      `Scrivimi <strong>1</strong>, <strong>2</strong> oppure <strong>3</strong>.`
+      `<strong>2.</strong> Modulistica Personale Scolastico / Docenti<br>` +
+      `<strong>3.</strong> Modulistica Personale ATA<br>` +
+      `<strong>4.</strong> Modulistica Studenti e Famiglie<br><br>` +
+      `Scrivimi <strong>1</strong>, <strong>2</strong>, <strong>3</strong> oppure <strong>4</strong>.`
     );
   }
 
@@ -3771,33 +3641,33 @@ function searchSiteModulesArchive(cleanQuery) {
   if (!q) return [];
 
   const stopWords = new Set([
-    "form", "modulo", "moduli", "modulistica", "documento", "documenti",
-    "pdf", "doc", "scarica", "scaricare", "cerca", "come", "dove", "per",
-    "con", "del", "della", "dei", "delle", "richiesta", "autorizzazione"
+    "richiesta", "modulo", "moduli", "modulistica", "documento", "documenti",
+    "scarica", "scaricare", "cerca", "come", "dove", "per", "con", "del",
+    "della", "dei", "delle", "alla", "alle", "agli", "sul", "sulla", "sulle"
   ]);
 
-  const specificTokens = q.split(" ").filter(w => w.length >= 4 && !stopWords.has(w));
+  const specificTokens = q.split(" ").filter(w => w.length >= 3 && !stopWords.has(w));
+  if (specificTokens.length === 0) return [];
 
   return siteModulesArchive.filter(mod => {
     const kws = (mod.keywords || []).map(k => normalizeFormText(k));
     if (kws.some(k => k && (q === k || q.includes(k) || (k.length >= 8 && k.includes(q))))) {
       return true;
     }
-    if (specificTokens.length >= 1) {
-      const pool = normalizeFormText(`${mod.title} ${mod.category} ${kws.join(" ")}`);
-      return specificTokens.every(t => new RegExp(`(^|\\s)${t}($|\\s)`).test(pool));
-    }
-    return false;
+    const pool = normalizeFormText(`${mod.title} ${mod.category} ${kws.join(" ")}`);
+    return specificTokens.some(t => new RegExp(`(^|\\s)${t}($|\\s)`).test(pool));
   });
 }
 
+// Intercetta prima la [SEZ-09] e blocca falsi match generici su "richiesta ..."
 const _prevProcessUserQuerySez08 = processUserQuery;
 processUserQuery = async function(query) {
   const rawQuery = (query || "").trim();
   const cleanQuery = normalizeBasic(rawQuery);
+  const qNorm = normalizeFormText(cleanQuery);
 
   if (cleanQuery && !activeTopicContext && !argoConversationStep) {
-    const disambReply = disambiguateModulesAndProcedures(cleanQuery);
+    const disambReply = disambiguateSiteModules(cleanQuery);
     if (disambReply) {
       rispondiBot(disambReply);
       return;
@@ -3812,17 +3682,30 @@ processUserQuery = async function(query) {
       activeTopicContext = {
         candidates: archiveMatches.map((m, idx) => ({
           label: m.title,
-          matchWords: [String(idx + 1), ...normalizeFormText(m.title).split(" ").filter(w => w.length >= 4)],
+          matchWords: [String(idx + 1), ...normalizeFormText(m.title).split(" ").filter(w => w.length >= 3)],
           responses: [formatSiteModuleCard(m, cleanQuery)]
         }))
       };
 
-      let html = `📄 Ho trovato <strong>${archiveMatches.length} moduli</strong> collegati a <strong>"${rawQuery}"</strong>. Quale ti serve?<br><br>`;
+      let html = `📄 Ho trovato <strong>${archiveMatches.length} sezioni/moduli</strong> collegati a <strong>"${rawQuery}"</strong>. Quale ti serve?<br><br>`;
       archiveMatches.forEach((m, idx) => {
         html += `<strong>${idx + 1}.</strong> ${m.title} <em>(${m.category})</em><br>`;
       });
       html += `<br>Scrivimi il numero corrispondente (da <strong>1</strong> a <strong>${archiveMatches.length}</strong>).`;
       rispondiBot(html);
+      return;
+    }
+
+    // Se l'utente cerca "richiesta <qualcosa>" e non c'è match diretto nell'archivio,
+    // evita che una funzione precedente restituisca risultati casuali (tipo "assemblea istituto")
+    if (/^richiesta\s+\w+/.test(qNorm)) {
+      rispondiBot(
+        `ℹ️ Non ho trovato un modulo diretto per <strong>"${rawQuery}"</strong>.<br><br>` +
+        `Molte richieste del personale (come congedi, permessi, assenze o timbrature) vengono gestite tramite <strong>Argo</strong> o tramite circolari/sezioni dedicate del sito:<br>` +
+        `• <a href="https://www.istitutochecchi.edu.it/documento/modulistica-per-il-personale-scolastico/" target="_blank">Modulistica Personale Scolastico / Docenti</a><br>` +
+        `• <a href="https://www.istitutochecchi.edu.it/documento/modulistica-personale-ata/" target="_blank">Modulistica Personale ATA</a>` +
+        getModuleVerificationBanner()
+      );
       return;
     }
   }
