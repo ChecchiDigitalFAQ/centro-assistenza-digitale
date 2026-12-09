@@ -1054,153 +1054,7 @@ let appConfig = {
   ]
 };
 
-// ============================================================================
-// [SEZ-02] DOCUMENTI, ORGANIGRAMMA, RUOLI, LABORATORI E CARICHE ISTITUZIONALI
-// ============================================================================
-const schoolDocuments = [
-  { "title": "MLOL Scuola - Guida Utente", "category": "MLOL / Biblioteca Digitale", "url": "https://www.istitutochecchi.edu.it/download/812/mlol/3277/mlol-scuola-guida-utente.pdf" },
-  { "title": "Guida per ottenere credenziali MLOL Scuola", "category": "MLOL / Biblioteca Digitale", "url": "https://www.istitutochecchi.edu.it/download/812/mlol/5488/guida-per-ottenere-credenziali-mlol-scuola.pdf" },
-  { "title": "Prime informazioni per i docenti a.s. 26-27", "category": "Guide nuovi docenti", "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Prime-informazioni-per-i-docenti-a.s.-26-27.pdf" },
-  { "title": "Check list per i docenti a.s. 26-27", "category": "Guide nuovi docenti", "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Check-list-per-i-docenti-a.s.-26-27.pdf" },
-  { "title": "Vademecum per i docenti a.s. 26-27", "category": "Guide nuovi docenti", "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Vademecum-per-i-docenti-a.s.-26-27.pdf" },
-  { "title": "Presa di servizio (modulo PDF editabile)", "category": "Presa di servizio", "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/presa-di-servizio-1-1.pdf" },
-  { "title": "Procedura compilazione e invio presa di servizio A.S. 2026-27", "category": "Presa di servizio", "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/08/Procedura-compilazione-e-invio-presa-di-servizio-A.S.-2026-27.pdf" },
-  { "title": "Relazione Finale Formazione Base Sicurezza", "category": "Salute e sicurezza", "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/10/1-Relazione.-F.BASE-NEOASSUNTO.doc" },
-  { "title": "Verbale assemblea di classe studenti editabile", "category": "Modulistica studenti", "url": "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2939/verbale-assemblea-di-classe-studenti-editabile.pdf" },
-  { "title": "Richiesta assemblea istituto", "category": "Modulistica studenti", "url": "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2940/richiesta_assemblea_istituto.pdf" },
-  { "title": "Modello verbale assemblea di istituto", "category": "Modulistica studenti", "url": "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2943/modello-verbale-assemblea-di-istituto-2.pdf" },
-  { "title": "Indicazioni richiesta assemblea di istituto", "category": "Modulistica studenti", "url": "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2942/indicazioni-richiesta-assemblea-di-istituto.pdf" }
-];
-
-const schoolOrganizationDocs = [
-  { "id": "ORG_26_27_COMPLETO", "title": "Organigramma a.s. 2026-2027 (Completo)", "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/7168/organigramma-26-27-completo.pdf" },
-  { "id": "COORDINATORI_DIPARTIMENTO_26_27", "title": "Coordinatori di Dipartimento a.s. 2026-2027", "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/7167/coordinatori-dipartimento-a-s-26-27.pdf" },
-  { "id": "COORDINATORI_CLASSE_ED_CIVICA_26_27", "title": "Coordinatori di Classe ed Educazione Civica a.s. 2026-2027", "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/7169/coordinatori-di-classe-ed-civica-a-s-26-27.pdf" },
-  { "id": "TUTOR_FSL_26_27", "title": "Tutor FSL a.s. 2026-2027", "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/7166/tutor-fsl-2026-2027.pdf" },
-  { "id": "ORG_GENERALE_ISTITUTO", "title": "Organigramma Generale dell'Istituto", "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/3339/org_ist_organigramma-generale-dellistituto.pdf" },
-  { "id": "FUNZIONIGRAMMA_25_26", "title": "Funzionigramma A. Checchi con nominativi a.s. 2025-2026", "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/5730/funzionigramma-a-checchi-con-nominativi-a-s-2025-2026.pdf" },
-  { "id": "CV_PELLITTERI_GENNY", "title": "Curriculum Vitae — Dirigente Scolastica Prof.ssa Genny Pellitteri", "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/3336/cv-pellitteri-genny.pdf" }
-];
-
-const schoolRolesData = [
-  { id: "FS_INCLUSIONE", category: "Funzioni Strumentali", role: "FS Inclusione (Referenti H)", people: ["Testa", "Cillerai"], html: "🧩 <strong>Funzione Strumentale Inclusione (Referenti H):</strong><br>• <strong>Testa – Cillerai</strong>", triggers: ["fs inclusione", "referente h", "referenti h", "funzione strumentale inclusione", "chi si occupa di inclusione", "chi si occupa dell inclusione", "referente inclusione"] },
-  { id: "FS_PTOF", category: "Funzioni Strumentali", role: "FS PTOF", people: ["Freschi", "Tamberi"], html: "📘 <strong>Funzione Strumentale PTOF:</strong><br>• <strong>Freschi – Tamberi</strong>", triggers: ["ptof", "fs ptof", "funzione strumentale ptof", "chi si occupa del ptof", "chi si occupa dei ptof", "referente ptof", "referenti ptof"] },
-  { id: "FS_ORIENTAMENTO_ENTRATA", category: "Funzioni Strumentali", role: "FS Orientamento in entrata", people: ["Tafi"], html: "🧭 <strong>Funzione Strumentale Orientamento in entrata:</strong><br>• <strong>Tafi</strong>", triggers: ["fs orientamento", "funzione strumentale orientamento", "referente orientamento", "chi si occupa di orientamento", "chi si occupa dell orientamento"] },
-  { id: "FS_FLS", category: "Funzioni Strumentali", role: "FS FLS", people: ["Gennai", "Palmieri"], html: "💼 <strong>Funzione Strumentale FLS:</strong><br>• <strong>Gennai – Palmieri</strong>", triggers: ["fs fls", "funzione strumentale fls", "referente fls", "referenti fls"] },
-  { id: "PLESSO_GRAMSCI", category: "Responsabili di Plesso", role: "Responsabile di Plesso – Sede Viale Gramsci", people: ["Lalli"], html: "🏫 <strong>Responsabile di Plesso – Sede Viale Gramsci:</strong><br>• <strong>Lalli</strong>", triggers: ["responsabile plesso viale gramsci", "responsabile di plesso viale gramsci", "responsabile plesso gramsci", "responsabile di plesso gramsci", "referente plesso gramsci", "referente viale gramsci", "responsabile sede centrale", "chi e il responsabile della sede centrale"] },
-  { id: "PLESSO_CHECCHI", category: "Responsabili di Plesso", role: "Responsabili di Plesso – Sede Via Padre Checchi", people: ["Frediani", "Frati", "Canu"], html: "🏫 <strong>Responsabili di Plesso – Sede Via Padre Checchi (Liceo):</strong><br>• <strong>Frediani – Frati – Canu</strong>", triggers: ["responsabile plesso via padre checchi", "responsabile di plesso via padre checchi", "responsabile plesso liceo", "responsabile di plesso liceo", "responsabile del liceo", "chi e il responsabile del liceo", "responsabili del liceo", "responsabile plesso checchi", "responsabili plesso checchi", "referente plesso liceo", "referente via padre checchi"] },
-  { id: "PLESSO_VENETO", category: "Responsabili di Plesso", role: "Responsabili di Plesso – Sede Piazza Vittorio Veneto", people: ["Galleni", "Palmieri"], html: "🏫 <strong>Responsabili di Plesso – Sede Piazza Vittorio Veneto (Moda):</strong><br>• <strong>Galleni – Palmieri</strong>", triggers: ["responsabile plesso piazza vittorio veneto", "responsabile di plesso piazza vittorio veneto", "responsabile plesso vittorio veneto", "responsabile plesso moda", "responsabile di plesso moda", "responsabile della moda", "chi e il responsabile della moda", "referente plesso moda", "referente piazza vittorio veneto"] },
-  { id: "TEAM_DIGITALE", category: "Team Digitale", role: "Team Digitale e Animatore Digitale", people: ["Donato", "Frediani", "Bolzan", "Turini", "Vorraro", "Ziino"], html: "💻 <strong>Team Digitale:</strong><br>• <strong>Animatore Digitale:</strong> Donato<br>• <strong>Team Docenti:</strong> Frediani – Bolzan – Turini<br>• <strong>Personale ATA:</strong> Vorraro, Ziino", triggers: ["team digitale", "animatore digitale", "chi e l animatore digitale", "chi fa parte del team digitale"] },
-  { id: "TEAM_BULLISMO", category: "Team e Commissioni", role: "Team Bullismo e Cyberbullismo", people: ["Stinco", "Menale", "Frisone", "Cimmelli", "Palmieri", "Federigi"], html: "🛡️ <strong>Team Bullismo e Cyberbullismo:</strong><br>• <strong>Referente:</strong> Stinco<br>• <strong>Team:</strong> Menale, Frisone, Cimmelli, Palmieri, Federigi", triggers: ["bullismo", "cyberbullismo", "team bullismo", "team cyberbullismo", "referente bullismo", "referente cyberbullismo"] },
-  { id: "TEAM_MOBILITA", category: "Team e Commissioni", role: "Team Mobilità Internazionale", people: ["Fruci", "Frediani", "Arosio", "Orlando", "Montanelli", "Paoletti"], html: "✈️ <strong>Team Mobilità Internazionale:</strong><br>• <strong>Referente:</strong> Fruci<br>• <strong>Team:</strong> Frediani – Arosio – Orlando – Montanelli – Paoletti", triggers: ["mobilita internazionale", "team mobilita", "referente mobilita", "erasmus"] },
-  { id: "COMM_ACCOGLIENZA", category: "Team e Commissioni", role: "Commissione Accoglienza", people: ["Cerbioni", "Tosi", "Di Modica"], html: "🤝 <strong>Accoglienza:</strong><br>• <strong>Referente:</strong> Cerbioni<br>• <strong>Commissione:</strong> Tosi – Di Modica", triggers: ["accoglienza", "referente accoglienza", "commissione accoglienza"] },
-  { id: "COMM_INVALSI", category: "Team e Commissioni", role: "Referente e Commissione Invalsi", people: ["Frediani", "Tosi", "Mazzocchi"], html: "📊 <strong>Invalsi:</strong><br>• <strong>Referente:</strong> Frediani<br>• <strong>Commissione:</strong> Tosi, Mazzocchi", triggers: ["invalsi", "referente invalsi", "commissione invalsi", "prove invalsi"] },
-  { id: "COMM_SALUTE", category: "Team e Commissioni", role: "Educazione alla Salute / Benessere a scuola", people: ["Catalano", "Canneri", "Tognarelli", "Panchetti"], html: "🩺 <strong>Educazione alla Salute / Benessere a scuola:</strong><br>• <strong>Referente:</strong> Catalano<br>• <strong>Commissione:</strong> Canneri – Tognarelli – Panchetti", triggers: ["ed salute", "educazione alla salute", "educazione salute", "benessere a scuola", "benessere", "referente salute", "referente benessere", "commissione salute"] },
-  { id: "NIV", category: "Nuclei e Valutazione", role: "NIV (Nucleo Interno di Valutazione)", people: ["DS (Prof.ssa Genny Pellitteri)", "Frediani", "Bolzan", "Donato"], html: "📋 <strong>NIV (Nucleo Interno di Valutazione):</strong><br>• <strong>DS (Prof.ssa Genny Pellitteri), Frediani, Bolzan, Donato</strong>", triggers: ["niv", "nucleo interno valutazione", "nucleo interno di valutazione", "nucleo valutazione"] },
-  { id: "REF_STRANIERI", category: "Referenti", role: "Referente Alunni Stranieri", people: ["Nazzi"], html: "🌍 <strong>Referente Alunni Stranieri:</strong><br>• <strong>Nazzi</strong>", triggers: ["alunni stranieri", "studenti stranieri", "referente alunni stranieri", "referente stranieri"] },
-  { id: "REF_DSA_BES", category: "Referenti", role: "Referente DSA / BES", people: ["Canu"], html: "📘 <strong>Referente DSA / BES:</strong><br>• <strong>Canu</strong>", triggers: ["referente dsa", "referente bes", "referente dsa bes", "dsa", "chi si occupa di dsa", "chi si occupa di bes"] },
-  { id: "REF_STUDENTE_ATLETA", category: "Referenti", role: "Referente Studente-Atleta", people: ["Angelini"], html: "🏅 <strong>Referente Studente-Atleta:</strong><br>• <strong>Angelini</strong>", triggers: ["studente atleta", "studenti atleti", "referente studente atleta", "ref studente atleta"] },
-  { id: "REF_ED_CIVICA", category: "Referenti", role: "Referenti Educazione Civica", people: ["Donati", "Orsini"], html: "⚖️ <strong>Referenti Educazione Civica:</strong><br>• <strong>Donati – Orsini</strong>", triggers: ["referente educazione civica", "referenti educazione civica", "referente ed civica", "referenti ed civica", "chi si occupa di educazione civica"] },
-  { id: "REF_SCIENZE_MOTORIE", category: "Referenti", role: "Referente Scienze Motorie", people: ["Lotti"], html: "🏃 <strong>Referente Scienze Motorie:</strong><br>• <strong>Lotti</strong>", triggers: ["scienze motorie", "referente scienze motorie", "ref scienze motorie"] },
-  { id: "REF_FORMAZIONE_ADSS", category: "Referenti", role: "Referenti Formazione ADSS", people: ["Rai", "Testa"], html: "🎓 <strong>Referenti Formazione ADSS:</strong><br>• <strong>Rai – Testa</strong>", triggers: ["formazione adss", "referente formazione adss", "referenti formazione adss"] },
-  { id: "REF_FORMAZIONE", category: "Referenti", role: "Referente Formazione", people: ["Frati"], html: "🎓 <strong>Referente Formazione:</strong><br>• <strong>Frati</strong>", triggers: ["referente formazione", "referente della formazione"] },
-  { id: "COMM_ELETTORALE", category: "Commissioni", role: "Commissione Elettorale", people: ["Galleni", "Senese", "Carli", "Freschi"], html: "🗳️ <strong>Commissione Elettorale:</strong><br>• <strong>Galleni – Senese – Carli – Freschi</strong>", triggers: ["commissione elettorale", "elettorale"] },
-  { id: "COMITATO_VALUTAZIONE", category: "Commissioni", role: "Comitato di Valutazione", people: ["Vaccaro", "Cillerai", "Vincenti", "Lalli (supplente)"], html: "⚖️ <strong>Comitato di Valutazione:</strong><br>• <strong>Vaccaro – Cillerai – Vincenti – Lalli (supplente)</strong>", triggers: ["comitato di valutazione", "comitato valutazione"] },
-  { id: "COMM_COMPETIZIONI_SCIENTIFICHE", category: "Commissioni", role: "Commissione Competizioni Scientifiche", people: ["Tafi", "Tamberi"], html: "🔬 <strong>Commissione Competizioni Scientifiche:</strong><br>• <strong>Tafi – Tamberi</strong>", triggers: ["competizioni scientifiche", "commissione competizioni scientifiche", "gare scientifiche", "olimpiadi scientifiche"] },
-  { id: "COMM_FSL", category: "Commissioni", role: "Commissione FSL", people: ["Desideri", "Frediani", "Vaccaro", "Vaiani", "Forte", "Schiera", "Simoncini"], html: "💼 <strong>Commissione FSL:</strong><br>• <strong>Desideri – Frediani – Vaccaro – Vaiani – Forte – Schiera – Simoncini</strong>", triggers: ["commissione fsl"] },
-  { id: "COMM_ORARIO", category: "Commissioni", role: "Commissione Orario", people: ["Donato", "Frisone", "Menale (ADSS)"], html: "🕒 <strong>Commissione Orario:</strong><br>• <strong>Donato – Frisone / Menale (ADSS)</strong>", triggers: ["commissione orario", "chi fa l orario", "chi fa orario", "referente orario"] },
-  { id: "COMM_ORIENTAMENTO_ENTRATA", category: "Commissioni", role: "Commissione Orientamento in entrata", people: ["Paoletti", "Angelini", "Buti", "Desideri", "Lalli", "Marino", "Montanelli"], html: "🧭 <strong>Commissione Orientamento in entrata:</strong><br>• <strong>Paoletti – Angelini – Buti – Desideri – Lalli – Marino – Montanelli</strong>", triggers: ["commissione orientamento", "commissione orientamento in entrata"] },
-  { id: "ORIENTATORE_E_TUTOR", category: "Orientamento e Tutor", role: "Orientatore e Tutor", people: ["Frediani (Orientatore)", "Nazzi", "Guarino", "Vaccaro", "Tortorella", "Desideri", "Senese", "Scardaccione", "Tamberi", "Cerbioni", "Menale", "Rasori", "Faraoni", "Frisone", "Galfano", "Sibione", "Canneri", "Tognarelli"], html: "🎓 <strong>Orientatore e Tutor:</strong><br><br>• <strong>Orientatore:</strong> Frediani<br>• <strong>Tutor (17):</strong><br>1. Nazzi &nbsp;|&nbsp; 2. Guarino &nbsp;|&nbsp; 3. Vaccaro &nbsp;|&nbsp; 4. Tortorella &nbsp;|&nbsp; 5. Desideri<br>6. Senese &nbsp;|&nbsp; 7. Scardaccione &nbsp;|&nbsp; 8. Tamberi &nbsp;|&nbsp; 9. Cerbioni &nbsp;|&nbsp; 10. Menale<br>11. Rasori &nbsp;|&nbsp; 12. Faraoni &nbsp;|&nbsp; 13. Frisone &nbsp;|&nbsp; 14. Galfano &nbsp;|&nbsp; 15. Sibione<br>16. Canneri &nbsp;|&nbsp; 17. Tognarelli", triggers: ["orientatore", "orientatore e tutor", "elenco tutor", "chi sono i tutor"] },
-  { id: "FIGURE_SICUREZZA", category: "Figure Sicurezza", role: "Figure Sicurezza (ASPP e RLS)", people: ["Palmieri (ASPP)", "Diazzi (RLS)"], html: "🦺 <strong>Figure Sicurezza:</strong><br>• <strong>ASPP:</strong> Palmieri<br>• <strong>RLS:</strong> Diazzi", triggers: ["figure sicurezza", "aspp", "rls", "responsabile sicurezza", "addetto sicurezza"] }
-];
-
-const schoolLabsData = [
-  { lab: "Modellistica 1", sede: "V. Veneto", responsabile: "Mazza", keywords: ["modellistica 1"] },
-  { lab: "Modellistica 2", sede: "V. Veneto", responsabile: "Desideri", keywords: ["modellistica 2"] },
-  { lab: "Informatica", sede: "V. Veneto", responsabile: "Galleni", keywords: ["laboratorio informatica", "lab informatica", "informatica v veneto", "informatica vittorio veneto", "informatica moda"] },
-  { lab: "LIM / Calzaturiero", sede: "V. Veneto", responsabile: "Vaiani", keywords: ["lim calzaturiero", "laboratorio calzaturiero", "calzaturiero", "laboratorio lim"] },
-  { lab: "Palestra nuova", sede: "Checchi", responsabile: "Schiera", keywords: ["palestra nuova"] },
-  { lab: "Palazzetto", sede: "Checchi", responsabile: "Angelini", keywords: ["palazzetto"] },
-  { lab: "Fisica / Scienze", sede: "Checchi", responsabile: "Pennacchio", keywords: ["fisica scienze", "laboratorio fisica", "laboratorio scienze", "lab fisica", "lab scienze"] },
-  { lab: "Informatico 1", sede: "Checchi", responsabile: "Turini", keywords: ["informatico 1", "laboratorio informatico 1"] },
-  { lab: "Informatico 2", sede: "Checchi", responsabile: "Turini", keywords: ["informatico 2", "laboratorio informatico 2"] },
-  { lab: "Meccanica", sede: "Gramsci", responsabile: "Picciolo", keywords: ["meccanica", "laboratorio meccanica", "lab meccanica"] },
-  { lab: "Impianti elettrici", sede: "Gramsci", responsabile: "Cerrato", keywords: ["impianti elettrici", "laboratorio impianti elettrici"] },
-  { lab: "Misure elettriche", sede: "Gramsci", responsabile: "Miatto", keywords: ["misure elettriche", "misure elettr", "laboratorio misure"] },
-  { lab: "Elettropneumatica", sede: "Gramsci", responsabile: "Miatto", keywords: ["elettropneumatica", "laboratorio elettropneumatica"] },
-  { lab: "Autocad", sede: "Gramsci", responsabile: "Diazzi", keywords: ["autocad", "laboratorio autocad", "lab autocad"] },
-  { lab: "Linguistico / Green", sede: "Gramsci", responsabile: "D'Avico", keywords: ["linguistico green", "laboratorio linguistico"] },
-  { lab: "Palestra", sede: "Gramsci", responsabile: "Grassini", keywords: ["palestra gramsci", "palestra sede centrale"] },
-  { lab: "Aula Green", sede: "Gramsci", responsabile: "Canneri", keywords: ["aula green"] }
-];
-
-const italianStateChargesData = {
-  presidenteRepubblica: {
-    carica: "Presidente della Repubblica Italiana",
-    titolare: "Sergio Mattarella",
-    sede: "Palazzo del Quirinale",
-    dettagli: "In carica dal 3 febbraio 2015 (rieletto per il secondo mandato il 29 gennaio 2022)",
-    triggers: [
-      "presidente della repubblica", "presidente repubblica", "capo dello stato",
-      "quirinale", "chi e il presidente della repubblica", "chi e il capo dello stato"
-    ]
-  },
-  altreCariche: [
-    { carica: "Presidente del Senato della Repubblica", titolare: "Ignazio La Russa", sede: "Palazzo Madama", triggers: ["presidente del senato", "presidente senato", "chi e il presidente del senato"] },
-    { carica: "Presidente della Camera dei deputati", titolare: "Lorenzo Fontana", sede: "Palazzo Montecitorio", triggers: ["presidente della camera", "presidente camera", "chi e il presidente della camera"] },
-    { carica: "Presidente della Corte Costituzionale", titolare: "Giovanni Amoroso", sede: "Palazzo della Consulta", triggers: ["presidente corte costituzionale", "presidente della corte costituzionale", "presidente consulta"] }
-  ]
-};
-
-const italianGovernmentData = {
-  nomeGoverno: "Governo Meloni (XIX Legislatura)",
-  ultimoAggiornamento: "Aprile 2026",
-  coalizione: "Centrodestra (Fratelli d'Italia, Lega, Forza Italia)",
-  presidenteConsiglio: {
-    carica: "Presidente del Consiglio dei ministri",
-    titolare: "Giorgia Meloni",
-    partito: "FdI",
-    triggers: ["presidente del consiglio", "premier", "capo del governo", "chi guida il governo"]
-  },
-  vicepresidenti: [
-    { titolare: "Antonio Tajani", partito: "FI" },
-    { titolare: "Matteo Salvini", partito: "Lega" }
-  ],
-  sottosegretarioPresidenza: {
-    carica: "Sottosegretario alla Presidenza del Consiglio (Segretario del CdM)",
-    titolare: "Alfredo Mantovano",
-    partito: "Ind."
-  },
-  ministriConPortafoglio: [
-    { dicastero: "Affari esteri e cooperazione internazionale", titolare: "Antonio Tajani", partito: "FI", triggers: ["ministro esteri", "ministro affari esteri", "ministro degli esteri"] },
-    { dicastero: "Interno", titolare: "Matteo Piantedosi", partito: "Ind.", triggers: ["ministro interno", "ministro dell interno", "ministro degli interni"] },
-    { dicastero: "Giustizia", titolare: "Carlo Nordio", partito: "FdI", triggers: ["ministro giustizia", "ministro della giustizia", "guardasigilli"] },
-    { dicastero: "Difesa", titolare: "Guido Crosetto", partito: "FdI", triggers: ["ministro difesa", "ministro della difesa"] },
-    { dicastero: "Economia e finanze", titolare: "Giancarlo Giorgetti", partito: "Lega", triggers: ["ministro economia", "ministro finanze", "ministro economia e finanze", "mef"] },
-    { dicastero: "Imprese e Made in Italy", titolare: "Adolfo Urso", partito: "FdI", triggers: ["ministro imprese", "ministro made in italy", "ministro sviluppo economico", "mimit"] },
-    { dicastero: "Agricoltura, sovranità alimentare e foreste", titolare: "Francesco Lollobrigida", partito: "FdI", triggers: ["ministro agricoltura", "ministro sovranita alimentare", "masaf"] },
-    { dicastero: "Ambiente e sicurezza energetica", titolare: "Gilberto Pichetto Fratin", partito: "FI", triggers: ["ministro ambiente", "ministro energia", "ministro sicurezza energetica", "mase"] },
-    { dicastero: "Infrastrutture e trasporti", titolare: "Matteo Salvini", partito: "Lega", triggers: ["ministro infrastrutture", "ministro trasporti", "mit"] },
-    { dicastero: "Lavoro e politiche sociali", titolare: "Marina Elvira Calderone", partito: "Ind.", triggers: ["ministro lavoro", "ministra lavoro", "ministro politiche sociali"] },
-    { dicastero: "Istruzione e merito", titolare: "Giuseppe Valditara", partito: "Lega", triggers: ["ministro istruzione", "ministro dell istruzione", "ministro scuola", "mim"] },
-    { dicastero: "Università e ricerca", titolare: "Anna Maria Bernini", partito: "FI", triggers: ["ministro universita", "ministra universita", "ministro ricerca", "mur"] },
-    { dicastero: "Cultura", titolare: "Alessandro Giuli", partito: "Ind.", triggers: ["ministro cultura", "ministro della cultura", "mic"] },
-    { dicastero: "Salute", titolare: "Orazio Schillaci", partito: "Ind.", triggers: ["ministro salute", "ministro della salute", "ministro sanita"] },
-    { dicastero: "Turismo", titolare: "Gianmarco Mazzi", partito: "FdI", triggers: ["ministro turismo", "ministro del turismo"] }
-  ],
-  ministriSenzaPortafoglio: [
-    { dicastero: "Rapporti con il Parlamento", titolare: "Luca Ciriani", partito: "FdI", triggers: ["ministro rapporti parlamento", "rapporti con il parlamento"] },
-    { dicastero: "Pubblica amministrazione", titolare: "Paolo Zangrillo", partito: "FI", triggers: ["ministro pubblica amministrazione"] },
-    { dicastero: "Affari regionali e autonomie", titolare: "Roberto Calderoli", partito: "Lega", triggers: ["ministro affari regionali", "ministro autonomie"] },
-    { dicastero: "Protezione civile e politiche del mare", titolare: "Nello Musumeci", partito: "FdI", triggers: ["ministro protezione civile", "ministro politiche del mare", "ministro mare"] },
-    { dicastero: "Affari europei, PNRR e politiche di coesione", titolare: "Tommaso Foti", partito: "FdI", triggers: ["ministro affari europei", "ministro pnrr", "ministro coesione"] },
-    { dicastero: "Sport e giovani", titolare: "Andrea Abodi", partito: "Ind.", triggers: ["ministro sport", "ministro giovani", "ministro sport e giovani"] },
-    { dicastero: "Famiglia, natalità e pari opportunità", titolare: "Eugenia Maria Roccella", partito: "FdI", triggers: ["ministro famiglia", "ministra famiglia", "ministro pari opportunita"] },
-    { dicastero: "Disabilità", titolare: "Alessandra Locatelli", partito: "Lega", triggers: ["ministro disabilita", "ministra disabilita"] },
-    { dicastero: "Riforme istituzionali e semplificazione normativa", titolare: "Maria Elisabetta Alberti Casellati", partito: "FI", triggers: ["ministro riforme", "ministra riforme", "ministro riforme istituzionali"] }
-  ]
-};
-
+[SEZ-02]
 // ============================================================================
 // [SEZ-03] CORREZIONE REFUSI, ARCHIVIO RICETTE E STATO DI CONVERSAZIONE
 // ============================================================================
@@ -1233,6 +1087,8 @@ const commonTyposMap = {
   "donat": "donato", "palmirei": "palmieri", "palmeiri": "palmieri", "cilerai": "cillerai",
   "tamber": "tamberi", "fresch": "freschi", "cerboni": "cerbioni", "desidri": "desideri",
   "tognareli": "tognarelli", "panchtti": "panchetti", "diaz": "diazzi", "diazi": "diazzi", "davico": "d avico",
+  "responsabiuli": "responsabili", "responsabli": "responsabili",
+  "lico": "liceo", "calzaturero": "calzaturiero",
   "govenro": "governo", "govreno": "governo", "minstro": "ministro", "minstri": "ministri",
   "valditra": "valditara", "giorgeti": "giorgetti", "tajni": "tajani", "salivni": "salvini",
   "croseto": "crosetto", "piantedsi": "piantedosi", "schilaci": "schillaci",
@@ -1343,14 +1199,16 @@ function buildKnownVocabulary() {
     "dsga", "pepe", "alessandro", "vicepreside", "collaboratori", "donato", "frediani",
     "segreteria", "uffici", "orari", "organigramma", "funzionigramma", "coordinatori",
     "dipartimento", "classe", "educazione", "civica", "tutor", "fsl", "fls",
-    "funzioni", "strumentali", "inclusione", "ptof", "orientamento", "entrata",
-    "plesso", "plessi", "gramsci", "veneto", "liceo", "moda", "digitale", "animatore",
+    "funzioni", "strumentali", "inclusione", "sostegno", "frisone", "federica", "gaetani", "cristian",
+    "ptof", "orientamento", "entrata",
+    "plesso", "plessi", "centrale", "gramsci", "veneto", "liceo", "moda", "calzaturiero",
+    "digitale", "animatore",
     "bullismo", "cyberbullismo", "mobilita", "internazionale", "accoglienza", "invalsi",
     "salute", "benessere", "niv", "valutazione", "stranieri", "dsa", "bes", "atleta",
     "motorie", "formazione", "adss", "elettorale", "comitato", "competizioni",
     "scientifiche", "orario", "orientatore", "sicurezza", "aspp", "rls",
     "laboratorio", "laboratori", "modellistica", "informatica", "informatico",
-    "calzaturiero", "palestra", "palazzetto", "fisica", "scienze", "meccanica",
+    "palestra", "palazzetto", "fisica", "scienze", "meccanica",
     "impianti", "elettrici", "misure", "elettriche", "elettropneumatica", "autocad",
     "linguistico", "green", "aula", "assemblea", "istituto", "verbale", "piano",
     "lavoro", "passaggio", "indirizzo", "indirizzi", "sezione", "trasferimento", "sportello",
