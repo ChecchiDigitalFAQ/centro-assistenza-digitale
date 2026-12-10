@@ -4326,3 +4326,445 @@ processUserQuery = async function(query) {
 
   return await _prevProcessUserQuerySez08(query);
 };
+// ============================================================================
+// [SEZ-10] CATALOGO MICROSOFT FORMS ISTITUZIONALI (CON AVVISI E DISAMBIGUAZIONE)
+// ============================================================================
+const microsoftFormsCatalog = [
+  {
+    id: "FORM_MATURITA",
+    titolo: "PRESENTAZIONE DOMANDA ESAMI DI MATURITÀ",
+    descrizione: "Form per la presentazione della domanda relativa agli esami di Maturità.",
+    avviso: "",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLp7rTwZSfwpHiX-_ph9lLhZUN0hDQjNaRlIyS0RSWlNFNlRaS0lUSkpXWi4u",
+    keywords: ["domanda esami di maturita", "esami di maturita", "domanda maturita", "maturita", "presentazione domanda maturita"]
+  },
+  {
+    id: "FORM_ISCRIZIONI_PRIME",
+    titolo: "COMPLETAMENTO ISCRIZIONI CLASSI PRIME",
+    descrizione: "Form per il completamento delle iscrizioni alle classi prime.",
+    avviso: "",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLp7rTwZSfwpHiX-_ph9lLhZUQzhNNEZRNEZIR05QQTc3RTlFNFFIUFUxVS4u",
+    keywords: ["completamento iscrizioni classi prime", "iscrizioni classi prime", "iscrizioni prime", "classi prime", "completamento iscrizioni"]
+  },
+  {
+    id: "FORM_ELABORATO_COMPORTAMENTO",
+    titolo: "CONSEGNA ELABORATO SOSPENSIONE GIUDIZIO PER COMPORTAMENTO",
+    descrizione: "Form per la consegna dell'elaborato in caso di sospensione del giudizio per comportamento.",
+    avviso: "",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLp7rTwZSfwpHiX-_ph9lLhZUQ0JVWlkzNlUzSkU5Q1g1S0o4Sk1XVkZRMi4u",
+    keywords: ["elaborato sospensione giudizio comportamento", "sospensione giudizio comportamento", "consegna elaborato comportamento", "elaborato comportamento"]
+  },
+  {
+    id: "FORM_RIEPILOGO_ESITI_SOSP_PFI",
+    titolo: "SCHEDA RIEPILOGATIVA ESITI ESAMI SOSP. GIUDIZIO / PROVE REC. AMMESSI CON REV. PFI",
+    descrizione: "Scheda riepilogativa degli esiti per esami con giudizio sospeso e prove di recupero per alunni ammessi con revisione PFI.",
+    avviso: "",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLp7rTwZSfwpHiX-_ph9lLhZUNlY1UEhOVEM0NURFUTZNQVlKMUE5QUU5NS4u",
+    keywords: ["scheda riepilogativa esiti", "esiti sospensione giudizio", "esiti revisione pfi", "riepilogativa esiti pfi", "esiti prove recupero pfi"]
+  },
+  {
+    id: "FORM_ESITI_INTEGRATIVI",
+    titolo: "SCHEDA ESITI PROVE ESAMI INTEGRATIVI",
+    descrizione: "Scheda per la registrazione/invio degli esiti delle prove relative agli esami integrativi.",
+    avviso: "",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLp7rTwZSfwpHiX-_ph9lLhZUQ0VQWTZQTDRUQTRJVVpJTVMxVThLR1RZSy4u",
+    keywords: ["scheda esiti prove esami integrativi", "esiti esami integrativi", "prove esami integrativi", "esiti integrativi"]
+  },
+  {
+    id: "FORM_INSERIMENTO_PROVE_PFI",
+    titolo: "INSERIMENTO PROVE DI VERIFICA Giudizio Sospeso / Revisione PFI",
+    descrizione: "Form per l'inserimento delle prove di verifica relative a giudizio sospeso o revisione PFI.",
+    avviso: "",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLp7rTwZSfwpHiX-_ph9lLhZUNTlCNThXU1lRTDcwVkNUMlg3UDVIM1dTMC4u",
+    keywords: ["inserimento prove di verifica", "prove di verifica giudizio sospeso", "prove di verifica revisione pfi", "prove verifica pfi", "prove giudizio sospeso"]
+  },
+  {
+    id: "FORM_USCITA_DIDATTICA_ORIENTAMENTO",
+    titolo: "RICHIESTA DI AUTORIZZAZIONE PER USCITA DIDATTICA ORIENTAMENTO",
+    descrizione: "Form per richiedere l'autorizzazione allo svolgimento di un'uscita didattica di orientamento.",
+    avviso: "",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUOEFINDRZT0gxWTZIUFJZNDFGNlQwRUFCQi4u",
+    keywords: ["autorizzazione uscita didattica orientamento", "uscita didattica orientamento", "richiesta uscita orientamento", "uscita orientamento"]
+  },
+  {
+    id: "FORM_ENTRATA_POST_USCITA_ANT_PERM",
+    titolo: "RICHIESTA PERMANENTE ENTRATA POST. / USCITA ANT.",
+    descrizione: "Form per la richiesta permanente di entrata posticipata o uscita anticipata.",
+    avviso: "",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUQlo2NUQzQ1BCRU9LR1hCNFlYTThOVExKUS4u",
+    keywords: ["richiesta permanente entrata posticipata uscita anticipata", "permanente entrata posticipata", "permanente uscita anticipata", "entrata posticipata permanente", "uscita anticipata permanente"]
+  },
+  {
+    id: "FORM_COMUNICAZIONI_INTERNE",
+    titolo: "COMUNICAZIONI INTERNE",
+    descrizione: "Form per la gestione delle comunicazioni interne.",
+    avviso: "🔒 Form utilizzabile <strong>solo dai responsabili di plesso</strong>.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUQUdaNDM2N0VNUlJTUzhWMUFTVkxGNTg3Vy4u",
+    keywords: ["comunicazioni interne", "comunicazione interna", "form comunicazioni interne"]
+  },
+  {
+    id: "FORM_REGISTRO_DISPOSITIVI_LICEO",
+    titolo: "REGISTRO CONSEGNA DISPOSITIVI DIGITALI",
+    descrizione: "Registro per la consegna/utilizzo dei dispositivi digitali.",
+    avviso: "🔒 Form utilizzabile <strong>solo dai docenti che hanno prenotato e utilizzato i carrelli con PC Sede Liceo</strong>.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUQ01BUVdZUTNOWEJINUtXVDlZQ1hOVDhMVC4u",
+    keywords: ["registro consegna dispositivi digitali", "consegna dispositivi digitali", "dispositivi digitali liceo", "carrelli pc liceo", "pc sede liceo"]
+  },
+  {
+    id: "FORM_SOSTITUZIONI_DOCENTI",
+    titolo: "SOSTITUZIONI DOCENTI ASSENTI",
+    descrizione: "Form per la segnalazione/gestione delle sostituzioni dei docenti assenti.",
+    avviso: "🔒 Form utilizzabile <strong>solo dai responsabili di plesso</strong>.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUODJDMFAyOVlLSjlUODc2MjZEVjNJT1lDUi4u",
+    keywords: ["sostituzioni docenti assenti", "sostituzione docenti assenti", "sostituzioni docenti", "docenti assenti"]
+  },
+  {
+    id: "FORM_INGRESSO_ESPERTI_ESTERNI",
+    titolo: "RICHIESTA AUTORIZZAZIONE INGRESSO ESPERTI ESTERNI",
+    descrizione: "Form per richiedere l'autorizzazione all'ingresso di esperti esterni.",
+    avviso: "",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tURFBSNUJPUjQ3U1VFVUtTMkZBU1Q4OEtITC4u",
+    keywords: ["autorizzazione ingresso esperti esterni", "ingresso esperti esterni", "esperti esterni", "richiesta esperti esterni"]
+  },
+  {
+    id: "FORM_VISITATORI_LICEO",
+    titolo: "REGISTRO VISITATORI PLESSO LICEO",
+    descrizione: "Registro per la registrazione dei visitatori presso il plesso Liceo.",
+    avviso: "🔒 Form utilizzabile <strong>solo dal personale di portineria Liceo autorizzato</strong>.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUN1ZKV1NWSElWV1pEMk4xNlNQUE1SV1VTWi4u",
+    keywords: ["registro visitatori plesso liceo", "registro visitatori liceo", "visitatori plesso liceo", "visitatori liceo", "portineria liceo"]
+  },
+  {
+    id: "FORM_USCITA_ANTICIPATA_SALTUARIA",
+    titolo: "RICHIESTA USCITA ANTICIPATA SALTUARIA — IIS \"A. Checchi\"",
+    descrizione: "Form per la richiesta di uscita anticipata saltuaria presso l'IIS \"A. Checchi\".",
+    avviso: "⚠️ <strong>Attenzione — Modulo non più in uso:</strong> da non confondere con il vecchio modulo. Il modulo cartaceo/precedente <strong>non è più utilizzato ed è sostituito da questo form</strong>.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUQ1M4WU8wRVdSRlJLOURTRUxLQTRYQ1c5Ni4u",
+    keywords: ["richiesta uscita anticipata saltuaria", "uscita anticipata saltuaria", "uscita anticipata", "modulo uscita anticipata saltuaria"]
+  },
+  {
+    id: "FORM_VISITATORI_CENTRALE",
+    titolo: "REGISTRO VISITATORI SEDE CENTRALE",
+    descrizione: "Registro per la registrazione dei visitatori presso la Sede Centrale.",
+    avviso: "🔒 Form utilizzabile <strong>solo per il personale autorizzato di portineria Sede Centrale</strong>.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUMUlVSkdLTVVUMUhPQzBCSEk5Vk1PWTFCTC4u",
+    keywords: ["registro visitatori sede centrale", "visitatori sede centrale", "visitatori centrale", "portineria sede centrale"]
+  },
+  {
+    id: "FORM_VISITATORI_MODA",
+    titolo: "REGISTRO VISITATORI PLESSO MODA E CALZATURIERO",
+    descrizione: "Registro per la registrazione dei visitatori presso il plesso Moda e Calzaturiero.",
+    avviso: "🔒 Form utilizzabile <strong>solo dal personale autorizzato portineria Moda e Calzaturiero</strong>.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUM1Q3Q1hFUVVPUktRUk0wREg3VUxDUUQyQy4u",
+    keywords: ["registro visitatori plesso moda e calzaturiero", "registro visitatori moda", "visitatori moda e calzaturiero", "visitatori moda", "portineria moda"]
+  },
+  {
+    id: "FORM_SOSTITUZIONI_SCRUTINI",
+    titolo: "SOSTITUZIONI DOCENTI ASSENTI SCRUTINI",
+    descrizione: "Form per la gestione delle sostituzioni dei docenti assenti durante gli scrutini.",
+    avviso: "🔒 Form utilizzabile <strong>solo dai Responsabili di plesso</strong>.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUNDJMVlcyMFFaSU8wUjk5TjhWRFBYRTRaQi4u",
+    keywords: ["sostituzioni docenti assenti scrutini", "sostituzioni scrutini", "docenti assenti scrutini", "sostituzione scrutini"]
+  },
+  {
+    id: "FORM_COMUNICAZIONI_USCITE_DIDATTICHE",
+    titolo: "COMUNICAZIONI USCITE DIDATTICHE",
+    descrizione: "Form per le comunicazioni relative alle uscite didattiche.",
+    avviso: "🔒 Form <strong>riservato all'Ufficio Amministrativo</strong>.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUQjFXVUNKMlRJWlVFSjlYWkdXRUc3TDc2Ni4u",
+    keywords: ["comunicazioni uscite didattiche", "comunicazione uscite didattiche", "uscite didattiche ufficio amministrativo"]
+  },
+  {
+    id: "FORM_INSERIMENTO_PEI",
+    titolo: "INSERIMENTO DOCUMENTI PEI",
+    descrizione: "Form per l'inserimento dei documenti relativi al PEI (Piano Educativo Individualizzato).",
+    avviso: "",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLpi1rwVX-_lNgYcE2uvkPlBUODVNN1g2UTFCVEFGUDNBOFY0QktMQTZVTC4u",
+    keywords: ["inserimento documenti pei", "documenti pei", "inserimento pei", "pei"]
+  },
+  {
+    id: "FORM_ASSENZA_IMPEGNI_COLLEGIALI",
+    titolo: "COMUNICAZIONE ASSENZA IMPEGNI COLLEGIALI",
+    descrizione: "Form per comunicare l'assenza agli impegni collegiali.",
+    avviso: "",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLgNtJA83Pw9CtpaEz7jdg3VUM1hLWFpCMUg2STFQTEhMN1dPSzhIQ1g3Ti4u",
+    keywords: ["comunicazione assenza impegni collegiali", "assenza impegni collegiali", "impegni collegiali", "assenza collegiali"]
+  },
+  {
+    id: "FORM_ATTESTATI_ORIENTAMENTO",
+    titolo: "Invio Attestati Attività di Orientamento",
+    descrizione: "Form per l'invio degli attestati relativi alle attività di orientamento.",
+    avviso: "",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLgt2vFjV6s5GqRAs33LvlnxUQkMwU1pQODJCOE9ZREtOVjZRWVFMTzFSUS4u",
+    keywords: ["invio attestati attivita di orientamento", "attestati attivita orientamento", "attestati orientamento", "invio attestati orientamento"]
+  },
+  {
+    id: "FORM_ATTESTATI_CREDITO_SCOLASTICO",
+    titolo: "Invio attestati e certificazioni per attribuzione credito scolastico",
+    descrizione: "Form per l'invio di attestati e certificazioni utili all'attribuzione del credito scolastico.",
+    avviso: "",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLgt2vFjV6s5GqRAs33LvlnxURUFFS1BYNzNFTTRaWlZWMjNaTElXQVFWVC4u",
+    keywords: ["invio attestati e certificazioni credito scolastico", "attestati credito scolastico", "certificazioni credito scolastico", "attribuzione credito scolastico", "credito scolastico"]
+  }
+];
+
+function formatMicrosoftFormCard(formItem) {
+  const warningHtml = formItem.avviso
+    ? `<br><div style="margin-top:10px;padding:9px 12px;background:#fefce8;border-left:4px solid #eab308;border-radius:6px;font-size:0.92em;color:#713f12;">${formItem.avviso}</div>`
+    : "";
+
+  return (
+    `📝 <strong>${formItem.titolo}</strong><br><br>` +
+    `${formItem.descrizione}<br><br>` +
+    `👉 <a href='${formItem.url}' target='_blank' rel='noopener noreferrer' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; text-decoration: none; font-weight: bold;'>🔗 Apri il Form</a>` +
+    warningHtml
+  );
+}
+
+function normalizeFormCatalogToken(str) {
+  return (typeof normalizeFormText === "function" ? normalizeFormText(str || "") : (str || "").toLowerCase())
+    .replace(/[èé]/g, "e")
+    .replace(/[àá]/g, "a")
+    .replace(/[ìí]/g, "i")
+    .replace(/[òó]/g, "o")
+    .replace(/[ùú]/g, "u")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function searchMicrosoftFormsCatalog(cleanQuery) {
+  const q = normalizeFormCatalogToken(cleanQuery);
+  if (!q) return [];
+
+  const stopWords = new Set([
+    "form", "modulo", "moduli", "link", "apri", "compila", "compilare", "invia", "inviare",
+    "richiesta", "richiedere", "comunicazione", "comunicare", "per", "di", "del", "della",
+    "dello", "dei", "delle", "da", "dal", "dalla", "in", "su", "sul", "sulla", "a", "ad",
+    "il", "lo", "la", "i", "gli", "le", "un", "uno", "una", "mi", "serve", "vorrei", "dove", "trovo"
+  ]);
+
+  const tokens = q.split(" ").filter(t => t && t.length >= 2 && !stopWords.has(t));
+  if (tokens.length === 0) return [];
+
+  // Controllo prioritario su frasi chiave specifiche per evitare confusioni tra form simili
+  const specificRules = [
+    {
+      test: /\bscrutin[io]\b.*\bsostituzion|\bsostituzion.*\bscrutin[io]\b/,
+      ids: ["FORM_SOSTITUZIONI_SCRUTINI"]
+    },
+    {
+      test: /\bsostituzion/,
+      ids: ["FORM_SOSTITUZIONI_DOCENTI", "FORM_SOSTITUZIONI_SCRUTINI"]
+    },
+    {
+      test: /\bvisitator|\bportineria/,
+      ids: ["FORM_VISITATORI_LICEO", "FORM_VISITATORI_CENTRALE", "FORM_VISITATORI_MODA"]
+    },
+    {
+      test: /\buscita\s+didattica\s+orientamento|\borientamento\b.*\buscita/,
+      ids: ["FORM_USCITA_DIDATTICA_ORIENTAMENTO"]
+    },
+    {
+      test: /\bcomunicazion[ei]\s+uscite\s+didattiche|\bufficio\s+amministrativo\b.*\buscite/,
+      ids: ["FORM_COMUNICAZIONI_USCITE_DIDATTICHE"]
+    },
+    {
+      test: /\buscite\s+didattiche|\buscita\s+didattica/,
+      ids: ["FORM_USCITA_DIDATTICA_ORIENTAMENTO", "FORM_COMUNICAZIONI_USCITE_DIDATTICHE"]
+    },
+    {
+      test: /\bsaltuar/,
+      ids: ["FORM_USCITA_ANTICIPATA_SALTUARIA"]
+    },
+    {
+      test: /\bpermanent.*\b(entrata|uscita)|\b(entrata|uscita).*\bpermanent/,
+      ids: ["FORM_ENTRATA_POST_USCITA_ANT_PERM"]
+    },
+    {
+      test: /\besami\s+integrativ|\bintegrativ/,
+      ids: ["FORM_ESITI_INTEGRATIVI"]
+    },
+    {
+      test: /\bcredito\s+scolastic/,
+      ids: ["FORM_ATTESTATI_CREDITO_SCOLASTICO"]
+    },
+    {
+      test: /\battestat.*orientament|\borientament.*attestat/,
+      ids: ["FORM_ATTESTATI_ORIENTAMENTO"]
+    }
+  ];
+
+  for (const rule of specificRules) {
+    if (rule.test.test(q)) {
+      return rule.ids
+        .map(id => microsoftFormsCatalog.find(item => item.id === id))
+        .filter(Boolean);
+    }
+  }
+
+  const scored = [];
+  for (const item of microsoftFormsCatalog) {
+    const kws = (item.keywords || []).map(k => normalizeFormCatalogToken(k));
+    const pool = normalizeFormCatalogToken(`${item.titolo} ${item.descrizione} ${item.avviso} ${kws.join(" ")}`);
+    const poolTokens = new Set(pool.split(" ").filter(Boolean));
+
+    let hits = 0;
+    for (const tok of tokens) {
+      if (poolTokens.has(tok) || pool.includes(tok)) {
+        hits++;
+      }
+    }
+
+    if (hits > 0) {
+      scored.push({
+        item,
+        score: hits / tokens.length,
+        hits
+      });
+    }
+  }
+
+  scored.sort((a, b) => b.score - a.score || b.hits - a.hits);
+
+  const strong = scored.filter(s => s.score >= 0.65 || s.hits >= 2).map(s => s.item);
+  if (strong.length > 0) return strong;
+
+  return scored.filter(s => s.score >= 0.4).map(s => s.item);
+}
+
+function openFormDisambiguationMenu(matches, rawQuery) {
+  if (typeof activeTopicContext !== "undefined") {
+    activeTopicContext = {
+      candidates: matches.map((m, idx) => ({
+        label: m.titolo,
+        matchWords: [
+          String(idx + 1),
+          ...normalizeFormCatalogToken(`${m.titolo} ${(m.keywords || []).join(" ")}`).split(" ").filter(w => w.length >= 3)
+        ],
+        responses: [formatMicrosoftFormCard(m)]
+      }))
+    };
+  }
+
+  let html = `🤔 Ho trovato <strong>${matches.length} form Microsoft</strong> collegati a <strong>"${rawQuery}"</strong>. Quale ti serve?<br><br>`;
+  matches.forEach((m, idx) => {
+    html += `<strong>${idx + 1}.</strong> ${m.titolo}<br>`;
+  });
+  html += `<br>Scrivimi il <strong>numero</strong> (da <strong>1</strong> a <strong>${matches.length}</strong>) per aprire il link.`;
+  return html;
+}
+
+const _prevProcessUserQuerySez10 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+if (_prevProcessUserQuerySez10) {
+  processUserQuery = async function(query) {
+    const rawQuery = (query || "").trim();
+    const cleanQuery = typeof normalizeBasic === "function" ? normalizeBasic(rawQuery) : rawQuery.toLowerCase();
+    const qNorm = normalizeFormCatalogToken(cleanQuery);
+
+    const isInActiveContext = typeof activeTopicContext !== "undefined" && Boolean(activeTopicContext);
+    const isInArgoStep = typeof argoConversationStep !== "undefined" && Boolean(argoConversationStep);
+    const isRoleOrPersonQuery = /^(responsabil[ei]|referent[ei]|chi\s+e|chi\s+sono)\b/.test(qNorm);
+
+    if (qNorm && !isInActiveContext && !isInArgoStep && !isRoleOrPersonQuery) {
+      const formMatches = searchMicrosoftFormsCatalog(cleanQuery);
+
+      // Se l'utente chiede esplicitamente un "form" (o una voce chiara dei 22 form)
+      const explicitFormIntent = /\b(form|microsoft\s+forms|link\s+form)\b/.test(qNorm);
+
+      if (formMatches.length === 1 && (explicitFormIntent || formMatches[0].keywords.some(k => {
+        const kn = normalizeFormCatalogToken(k);
+        return kn.length >= 6 && qNorm.includes(kn);
+      }))) {
+        const cardHtml = formatMicrosoftFormCard(formMatches[0]);
+        if (typeof rispondiBot === "function") {
+          rispondiBot(cardHtml);
+          return;
+        }
+        return cardHtml;
+      }
+
+      if (formMatches.length > 1 && explicitFormIntent) {
+        const menuHtml = openFormDisambiguationMenu(formMatches, rawQuery);
+        if (typeof rispondiBot === "function") {
+          rispondiBot(menuHtml);
+          return;
+        }
+        return menuHtml;
+      }
+
+      // Se ci sono sia form Microsoft sia moduli PDF/Word in siteModulesArchive (senza richiesta esplicita del tipo di file)
+      const pdfMatches = typeof searchSiteModulesArchive === "function"
+        ? (() => {
+            const res = searchSiteModulesArchive(cleanQuery);
+            return res.exact.length > 0 ? res.exact : res.suggested;
+          })()
+        : [];
+
+      if (formMatches.length > 0 && pdfMatches.length > 0 && !explicitFormIntent) {
+        const combinedCandidates = [];
+
+        formMatches.forEach(fm => {
+          combinedCandidates.push({
+            label: `Form Microsoft: ${fm.titolo}`,
+            matchWords: [
+              String(combinedCandidates.length + 1),
+              "form",
+              ...normalizeFormCatalogToken(fm.titolo).split(" ").filter(w => w.length >= 3)
+            ],
+            responses: [formatMicrosoftFormCard(fm)]
+          });
+        });
+
+        pdfMatches.forEach(pm => {
+          combinedCandidates.push({
+            label: `Modulo / Documento: ${pm.title}`,
+            matchWords: [
+              String(combinedCandidates.length + 1),
+              "modulo",
+              "pdf",
+              ...normalizeFormCatalogToken(pm.title).split(" ").filter(w => w.length >= 3)
+            ],
+            responses: [typeof formatSiteModuleCard === "function" ? formatSiteModuleCard(pm, cleanQuery) : pm.url]
+          });
+        });
+
+        if (combinedCandidates.length > 1 && typeof activeTopicContext !== "undefined") {
+          activeTopicContext = { candidates: combinedCandidates };
+          let html = `🤔 Su <strong>"${rawQuery}"</strong> ho trovato sia <strong>form Microsoft</strong> sia <strong>moduli/documenti</strong>. Quale ti serve?<br><br>`;
+          combinedCandidates.forEach((c, idx) => {
+            const icon = c.label.startsWith("Form Microsoft:") ? "📝" : "📄";
+            html += `<strong>${idx + 1}.</strong> ${icon} ${c.label}<br>`;
+          });
+          html += `<br>Scrivimi il <strong>numero</strong> corrispondente (da <strong>1</strong> a <strong>${combinedCandidates.length}</strong>).`;
+          if (typeof rispondiBot === "function") {
+            rispondiBot(html);
+            return;
+          }
+          return html;
+        }
+      }
+
+      if (formMatches.length === 1) {
+        const cardHtml = formatMicrosoftFormCard(formMatches[0]);
+        if (typeof rispondiBot === "function") {
+          rispondiBot(cardHtml);
+          return;
+        }
+        return cardHtml;
+      }
+
+      if (formMatches.length > 1) {
+        const menuHtml = openFormDisambiguationMenu(formMatches, rawQuery);
+        if (typeof rispondiBot === "function") {
+          rispondiBot(menuHtml);
+          return;
+        }
+        return menuHtml;
+      }
+    }
+
+    return await _prevProcessUserQuerySez10(query);
+  };
+}
