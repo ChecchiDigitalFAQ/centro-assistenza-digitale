@@ -3487,69 +3487,710 @@ processUserQuery = async function(query) {
   return await _prevProcessUserQuery(query);
 };
 // ============================================================================
-// [SEZ-09] ARCHIVIO MODULISTICA SITO (URL VERIFICATI) E ANTI-FALSI MATCH
+// [SEZ-09] ARCHIVIO MODULISTICA DIRETTA, DISAMBIGUAZIONI E CONTROLLO DUBBI
 // ============================================================================
 const siteModulesArchive = [
+  // --- 1. COLLOQUI INTEGRATIVI ---
   {
-    id: "MOD_ATA_PORTALE",
-    title: "Modulistica Personale ATA",
-    category: "Modulistica ATA",
-    target: "ata",
-    keywords: [
-      "modulistica ata", "moduli ata", "personale ata", "modulistica personale ata",
-      "mancata timbratura", "timbratura", "badge ata", "congedo parentale ata"
-    ],
-    description: "Sezione ufficiale della modulistica per il personale ATA sul sito dell'Istituto Checchi.",
-    url: "https://www.istitutochecchi.edu.it/documento/modulistica-personale-ata/"
-  },
-  {
-    id: "MOD_DOCENTI_PORTALE",
-    title: "Modulistica Personale Scolastico / Docenti",
-    category: "Modulistica Docenti",
+    id: "DOC_COLL_INT_3_SCRUTINIO",
+    title: "3. Verbale scrutinio colloqui integrativi",
+    category: "Colloqui integrativi",
     target: "docenti",
-    keywords: [
-      "modulistica docenti", "moduli docenti", "modulistica personale scolastico",
-      "congedo parentale", "assenze docenti", "uscite didattiche", "viaggi istruzione",
-      "ptof", "progetti ptof"
-    ],
-    description: "Sezione ufficiale della modulistica per il personale scolastico e i docenti sul sito dell'Istituto Checchi.",
-    url: "https://www.istitutochecchi.edu.it/documento/modulistica-per-il-personale-scolastico/"
+    keywords: ["colloqui integrativi", "verbale scrutinio colloqui integrativi", "scrutinio integrativi"],
+    description: "Modello verbale di scrutinio per i colloqui integrativi.",
+    url: "https://www.istitutochecchi.edu.it/download/785/colloqui-integrativi/4307/3-verbale-scrutinio-colloqui-integrativi.docx"
   },
   {
-    id: "MOD_STUDENTI_PORTALE",
-    title: "Modulistica Studenti",
+    id: "DOC_COLL_INT_2_COLLOQUIO",
+    title: "2. Verbale colloquio integrativo",
+    category: "Colloqui integrativi",
+    target: "docenti",
+    keywords: ["colloqui integrativi", "verbale colloquio integrativo", "colloquio integrativo"],
+    description: "Modello verbale per lo svolgimento del colloquio integrativo.",
+    url: "https://www.istitutochecchi.edu.it/download/785/colloqui-integrativi/4306/2-verbale-colloquio-integrativo.docx"
+  },
+  {
+    id: "DOC_COLL_INT_1_PRELIMINARE",
+    title: "1. Verbale riunione preliminare colloqui integrativi",
+    category: "Colloqui integrativi",
+    target: "docenti",
+    keywords: ["colloqui integrativi", "verbale preliminare colloqui integrativi", "riunione preliminare colloqui"],
+    description: "Modello verbale della riunione preliminare per i colloqui integrativi.",
+    url: "https://www.istitutochecchi.edu.it/download/785/colloqui-integrativi/2914/1-verbale-riunione-preliminare-colloqui-integrativi.doc"
+  },
+
+  // --- 2. ESAMI INTEGRATIVI ---
+  {
+    id: "DOC_ES_INT_SCRUTINIO",
+    title: "Verbale scrutinio esami integrativi",
+    category: "Esami integrativi",
+    target: "docenti",
+    keywords: ["esami integrativi", "verbale scrutinio esami integrativi", "scrutinio esami integrativi"],
+    description: "Modello verbale di scrutinio per gli esami integrativi.",
+    url: "https://www.istitutochecchi.edu.it/download/786/esami-integrativi/3665/verbale_scrutinio_esami_integrativi.docx"
+  },
+  {
+    id: "DOC_ES_INT_4_ORALI",
+    title: "4. Verbale prove orali esami integrativi",
+    category: "Esami integrativi",
+    target: "docenti",
+    keywords: ["esami integrativi", "prove orali esami integrativi", "orale esami integrativi"],
+    description: "Modello verbale per le prove orali degli esami integrativi.",
+    url: "https://www.istitutochecchi.edu.it/download/786/esami-integrativi/3663/4-verbale-prove-orali-esami-integrativied30.docx"
+  },
+  {
+    id: "DOC_ES_INT_3_CORREZIONE_SCRITTA",
+    title: "3. Verbale correzione prova scritta esami integrativi",
+    category: "Esami integrativi",
+    target: "docenti",
+    keywords: ["esami integrativi", "correzione prova scritta esami integrativi"],
+    description: "Modello verbale di correzione della prova scritta per gli esami integrativi.",
+    url: "https://www.istitutochecchi.edu.it/download/786/esami-integrativi/3659/3-verbale-correzione-prova-scritta-esami-integrativi9340.docx"
+  },
+  {
+    id: "DOC_ES_INT_2_SCRITTA",
+    title: "2. Verbale prova scritta esami integrativi",
+    category: "Esami integrativi",
+    target: "docenti",
+    keywords: ["esami integrativi", "prova scritta esami integrativi", "scritta esami integrativi"],
+    description: "Modello verbale per la prova scritta degli esami integrativi.",
+    url: "https://www.istitutochecchi.edu.it/download/786/esami-integrativi/3664/2-verbale-prova-scritta-esami-integrativif466.doc"
+  },
+  {
+    id: "DOC_ES_INT_1_PRELIMINARE",
+    title: "1. Verbale riunione preliminare esami integrativi",
+    category: "Esami integrativi",
+    target: "docenti",
+    keywords: ["esami integrativi", "riunione preliminare esami integrativi", "preliminare esami integrativi"],
+    description: "Modello verbale della riunione preliminare per gli esami integrativi.",
+    url: "https://www.istitutochecchi.edu.it/download/786/esami-integrativi/3661/1-verbale-riunione-preliminare-esami-integrativi8f33.doc"
+  },
+
+  // --- 3. COLLOQUI RIENTRO DALL'ESTERO ---
+  {
+    id: "DOC_RIENTRO_ESTERO_3_SCRUTINIO",
+    title: "3. Verbale scrutinio colloqui rientro estero",
+    category: "Colloqui rientro dall'estero",
+    target: "docenti",
+    keywords: ["rientro estero", "colloqui rientro estero", "scrutinio rientro estero"],
+    description: "Modello verbale di scrutinio per i colloqui di rientro dall'estero.",
+    url: "https://www.istitutochecchi.edu.it/download/787/colloqui-rientro-dallestero/2920/3-verbale-scrutinio-colloqui-rientro-estero.docx"
+  },
+  {
+    id: "DOC_RIENTRO_ESTERO_2_COLLOQUIO",
+    title: "2. Verbale colloquio rientro estero",
+    category: "Colloqui rientro dall'estero",
+    target: "docenti",
+    keywords: ["rientro estero", "colloqui rientro estero", "verbale colloquio rientro estero"],
+    description: "Modello verbale per il colloquio di rientro dall'estero.",
+    url: "https://www.istitutochecchi.edu.it/download/787/colloqui-rientro-dallestero/2922/2-verbale-colloquio-rientro-estero.docx"
+  },
+  {
+    id: "DOC_RIENTRO_ESTERO_1_PRELIMINARE",
+    title: "1. Verbale preliminare colloqui rientro estero",
+    category: "Colloqui rientro dall'estero",
+    target: "docenti",
+    keywords: ["rientro estero", "colloqui rientro estero", "preliminare rientro estero"],
+    description: "Modello verbale preliminare per i colloqui di rientro dall'estero.",
+    url: "https://www.istitutochecchi.edu.it/download/787/colloqui-rientro-dallestero/2921/1-verbale-preliminare-colloqui-rientro-estero.doc"
+  },
+
+  // --- 4. ESAMI IDONEITÀ ---
+  {
+    id: "DOC_IDONEITA_5_SCRUTINIO",
+    title: "5. Verbale scrutinio esami idoneità",
+    category: "Esami idoneità",
+    target: "docenti",
+    keywords: ["esami idoneita", "idoneita", "scrutinio esami idoneita"],
+    description: "Modello verbale di scrutinio per gli esami di idoneità.",
+    url: "https://www.istitutochecchi.edu.it/download/788/esami-idoneita/2923/5-verbale-scrutinio-esami-idoneita.docx"
+  },
+  {
+    id: "DOC_IDONEITA_4_ORALE",
+    title: "4. Verbale prova orale esami idoneità",
+    category: "Esami idoneità",
+    target: "docenti",
+    keywords: ["esami idoneita", "idoneita", "prova orale esami idoneita"],
+    description: "Modello verbale per la prova orale degli esami di idoneità.",
+    url: "https://www.istitutochecchi.edu.it/download/788/esami-idoneita/2927/4-verbale-prova-orale-esami-idoneita.docx"
+  },
+  {
+    id: "DOC_IDONEITA_3_CORREZIONE_SCRITTE",
+    title: "3. Verbale correzione prove scritte esami idoneità",
+    category: "Esami idoneità",
+    target: "docenti",
+    keywords: ["esami idoneita", "idoneita", "correzione prove scritte esami idoneita"],
+    description: "Modello verbale di correzione delle prove scritte per gli esami di idoneità.",
+    url: "https://www.istitutochecchi.edu.it/download/788/esami-idoneita/2924/3-verbale-correzione-prove-scritte-esami-idoneita-1.docx"
+  },
+  {
+    id: "DOC_IDONEITA_2_SCRITTE",
+    title: "2. Verbale prove scritte esami idoneità",
+    category: "Esami idoneità",
+    target: "docenti",
+    keywords: ["esami idoneita", "idoneita", "prove scritte esami idoneita"],
+    description: "Modello verbale per le prove scritte degli esami di idoneità.",
+    url: "https://www.istitutochecchi.edu.it/download/788/esami-idoneita/2926/2-verbale-prove-scritte-esami-idoneita.doc"
+  },
+  {
+    id: "DOC_IDONEITA_1_PRELIMINARE",
+    title: "1. Verbale preliminare esami idoneità",
+    category: "Esami idoneità",
+    target: "docenti",
+    keywords: ["esami idoneita", "idoneita", "preliminare esami idoneita"],
+    description: "Modello verbale preliminare per gli esami di idoneità.",
+    url: "https://www.istitutochecchi.edu.it/download/788/esami-idoneita/2925/1-verbale-preliminare-esami-idoneita.doc"
+  },
+
+  // --- 5. MODELLI VERBALI GIUDIZIO SOSPESO ---
+  {
+    id: "DOC_SOSPESO_4_ORALE",
+    title: "4. Verbale prova orale esami giudizio sospeso",
+    category: "Giudizio sospeso",
+    target: "docenti",
+    keywords: ["giudizio sospeso", "esami giudizio sospeso", "prova orale giudizio sospeso"],
+    description: "Modello verbale per la prova orale degli esami con giudizio sospeso.",
+    url: "https://www.istitutochecchi.edu.it/download/789/modelli-verbali-giudizio-sospeso/2928/4-verbale-prova-orale-esami-giudizio-sospeso.docx"
+  },
+  {
+    id: "DOC_SOSPESO_3_CORREZIONE_SCRITTE",
+    title: "3. Verbale correzione prove scritte esami giudizio sospeso",
+    category: "Giudizio sospeso",
+    target: "docenti",
+    keywords: ["giudizio sospeso", "esami giudizio sospeso", "correzione prove scritte giudizio sospeso"],
+    description: "Modello verbale di correzione delle prove scritte per giudizio sospeso.",
+    url: "https://www.istitutochecchi.edu.it/download/789/modelli-verbali-giudizio-sospeso/2930/3-verbale-correzione-prove-scritte-esami-giudizio-sospeso.docx"
+  },
+  {
+    id: "DOC_SOSPESO_2_SCRITTA",
+    title: "2. Verbale prova scritta esami giudizio sospeso",
+    category: "Giudizio sospeso",
+    target: "docenti",
+    keywords: ["giudizio sospeso", "esami giudizio sospeso", "prova scritta giudizio sospeso"],
+    description: "Modello verbale per la prova scritta degli esami con giudizio sospeso.",
+    url: "https://www.istitutochecchi.edu.it/download/789/modelli-verbali-giudizio-sospeso/2929/2-verbale-prova-scritta-esami-giudizio-sospeso.doc"
+  },
+  {
+    id: "DOC_SOSPESO_1_PRELIMINARE",
+    title: "1. Verbale preliminare esami giudizio sospeso",
+    category: "Giudizio sospeso",
+    target: "docenti",
+    keywords: ["giudizio sospeso", "esami giudizio sospeso", "preliminare giudizio sospeso"],
+    description: "Modello verbale preliminare per gli esami con giudizio sospeso.",
+    url: "https://www.istitutochecchi.edu.it/download/789/modelli-verbali-giudizio-sospeso/2931/1-verbale-preliminare-esami-giudizio-sospeso.doc"
+  },
+
+  // --- 6. PROVE E REVISIONE PFI ---
+  {
+    id: "DOC_PFI_4_ORALE",
+    title: "4. Verbale prova orale per recupero studenti ammessi con revisione PFI",
+    category: "Prove e revisione PFI",
+    target: "docenti",
+    keywords: ["revisione pfi", "pfi", "prova orale pfi", "recupero pfi"],
+    description: "Modello verbale prova orale per il recupero carenze con revisione PFI.",
+    url: "https://www.istitutochecchi.edu.it/download/790/prove-e-revisione-pfi/2932/4-verbale-prova-orale-per-recupero-studenti-ammessi-con-revisione-pfi.docx"
+  },
+  {
+    id: "DOC_PFI_3_CORREZIONE_SCRITTE",
+    title: "3. Verbale correzione prove scritte per recupero studenti ammessi con revisione PFI",
+    category: "Prove e revisione PFI",
+    target: "docenti",
+    keywords: ["revisione pfi", "pfi", "correzione prove scritte pfi"],
+    description: "Modello verbale correzione prove scritte per recupero con revisione PFI.",
+    url: "https://www.istitutochecchi.edu.it/download/790/prove-e-revisione-pfi/2933/3-verbale-correzione-prove-scritte-per-recupero-studenti-ammessi-con-revisione-pfi-1.doc"
+  },
+  {
+    id: "DOC_PFI_2_SCRITTA",
+    title: "2. Verbale prova scritta per recupero carenze alunni con revisione PFI",
+    category: "Prove e revisione PFI",
+    target: "docenti",
+    keywords: ["revisione pfi", "pfi", "prova scritta pfi"],
+    description: "Modello verbale prova scritta per recupero carenze con revisione PFI.",
+    url: "https://www.istitutochecchi.edu.it/download/790/prove-e-revisione-pfi/2934/2-verbale-prova-scritta-per-recupero-carenze-alunni-con-revisione-pfi.doc"
+  },
+  {
+    id: "DOC_PFI_1_PRELIMINARE",
+    title: "1. Verbale riunione preliminare prove di recupero carenze alunni con revisione PFI",
+    category: "Prove e revisione PFI",
+    target: "docenti",
+    keywords: ["revisione pfi", "pfi", "preliminare pfi"],
+    description: "Modello verbale riunione preliminare per prove di recupero con revisione PFI.",
+    url: "https://www.istitutochecchi.edu.it/download/790/prove-e-revisione-pfi/2935/1-verbale-riunione-preliminare-prove-di-recupero-carenze-alunni-con-revisione-pfi.doc"
+  },
+
+  // --- 7. DOCUMENTI PER GRADUATORIE ISTITUTO ---
+  {
+    id: "DOC_GRAD_TITOLI_ATA",
+    title: "Scheda di valutazione dei titoli personale ATA",
+    category: "Graduatorie d'istituto",
+    target: "ata",
+    keywords: ["valutazione titoli ata", "scheda titoli ata", "graduatorie ata", "graduatorie istituto"],
+    description: "Scheda per la valutazione dei titoli del personale ATA per le graduatorie d'istituto.",
+    url: "https://www.istitutochecchi.edu.it/download/767/documenti-per-graduatorie-istituto/5796/scheda-di-valutazione-dei-titoli-personale-ata-2.pdf"
+  },
+  {
+    id: "DOC_GRAD_TITOLI_DOCENTI",
+    title: "Scheda di valutazione dei titoli docenti Scuola Secondaria di II grado",
+    category: "Graduatorie d'istituto",
+    target: "docenti",
+    keywords: ["valutazione titoli docenti", "scheda titoli docenti", "graduatorie docenti", "graduatorie istituto"],
+    description: "Scheda per la valutazione dei titoli dei docenti di II grado per le graduatorie d'istituto.",
+    url: "https://www.istitutochecchi.edu.it/download/767/documenti-per-graduatorie-istituto/5795/scheda-di-valutazione-dei-titoli-docenti-scuola-secondaria-di-ii-grado-2.pdf"
+  },
+  {
+    id: "DOC_GRAD_ESCLUSIONE_TUTELE",
+    title: "Richiesta esclusione graduatorie di istituto per tutele",
+    category: "Graduatorie d'istituto",
+    target: "docenti_ata",
+    keywords: ["esclusione graduatorie", "tutele graduatorie", "graduatorie istituto"],
+    description: "Modello per la richiesta di esclusione dalle graduatorie d'istituto per tutele.",
+    url: "https://www.istitutochecchi.edu.it/download/767/documenti-per-graduatorie-istituto/5797/richiesta-eslcusione-graduatorie-di-istituto-per-tutele-2.docx"
+  },
+  {
+    id: "DOC_GRAD_VARIAZIONI_FAMIGLIA",
+    title: "Dichiarazione conferma o variazioni esigenze famiglia e dati generali",
+    category: "Graduatorie d'istituto",
+    target: "docenti_ata",
+    keywords: ["esigenze famiglia", "dati generali graduatorie", "variazioni famiglia", "graduatorie istituto"],
+    description: "Dichiarazione per conferma o variazione delle esigenze di famiglia e dati generali.",
+    url: "https://www.istitutochecchi.edu.it/download/767/documenti-per-graduatorie-istituto/5793/dichiarazione-conferma-o-variazioni-esigenze-famiglia-e-dati-generali-2.docx"
+  },
+  {
+    id: "DOC_GRAD_L104",
+    title: "Dichiarazione L.104",
+    category: "Graduatorie d'istituto",
+    target: "docenti_ata",
+    keywords: ["dichiarazione 104", "legge 104", "l 104", "graduatorie 104"],
+    description: "Modello di dichiarazione Legge 104.",
+    url: "https://www.istitutochecchi.edu.it/download/767/documenti-per-graduatorie-istituto/5792/dichiarazione-l-104-2.doc"
+  },
+  {
+    id: "DOC_GRAD_AUTOCERT_FAMIGLIA",
+    title: "Autocertificazione titoli e esigenze di famiglia",
+    category: "Graduatorie d'istituto",
+    target: "docenti_ata",
+    keywords: ["autocertificazione titoli", "autocertificazione famiglia", "esigenze di famiglia"],
+    description: "Modello di autocertificazione per titoli ed esigenze di famiglia.",
+    url: "https://www.istitutochecchi.edu.it/download/767/documenti-per-graduatorie-istituto/5794/autocertificazione-titoli-e-esigenze-di-famiglia-2.doc"
+  },
+
+  // --- 8. RICHIESTE E DICHIARAZIONI PERSONALE ATA ---
+  {
+    id: "MOD_LIBERA_PROFESSIONE",
+    title: "Richiesta libera professione o altro impiego",
+    category: "Richieste e dichiarazioni ATA",
+    target: "ata",
+    keywords: ["libera professione", "altro impiego", "doppio lavoro", "incarico esterno"],
+    description: "Modulo per la richiesta di autorizzazione a libera professione o altro impiego.",
+    url: "https://www.istitutochecchi.edu.it/download/766/richieste-e-dichiarazioni/2832/richiesta-libera-professione-o-altro-impiego.pdf"
+  },
+  {
+    id: "MOD_PART_TIME_ATA",
+    title: "Modello di domanda part time ATA ed educativo",
+    category: "Richieste e dichiarazioni ATA",
+    target: "ata",
+    keywords: ["part time", "part time ata", "domanda part time", "tempo parziale"],
+    description: "Modello di domanda per part time personale ATA ed educativo.",
+    url: "https://www.istitutochecchi.edu.it/download/766/richieste-e-dichiarazioni/2830/modelo-di-domanda-part-time-ata-ed-educativo.pdf"
+  },
+  {
+    id: "MOD_MEDIAZIONE",
+    title: "Modello richiesta mediazione",
+    category: "Richieste e dichiarazioni ATA",
+    target: "ata",
+    keywords: ["richiesta mediazione", "mediazione", "modello mediazione"],
+    description: "Modello per la richiesta di mediazione.",
+    url: "https://www.istitutochecchi.edu.it/download/766/richieste-e-dichiarazioni/2833/modello-richiesta-mediazione.docx"
+  },
+  {
+    id: "MOD_RIENTRO_TEMPO_PIENO",
+    title: "Modello di domanda rientro tempo pieno",
+    category: "Richieste e dichiarazioni ATA",
+    target: "ata",
+    keywords: ["rientro tempo pieno", "tempo pieno", "domanda tempo pieno"],
+    description: "Modello di domanda per il rientro a tempo pieno.",
+    url: "https://www.istitutochecchi.edu.it/download/766/richieste-e-dichiarazioni/2828/modello-di-domanda-rientro-tempo-pieno.pdf"
+  },
+  {
+    id: "MOD_MD40_CONSEGNA_CHIAVI",
+    title: "Md_40 Modulo consegna chiavi",
+    category: "Richieste e dichiarazioni ATA",
+    target: "ata",
+    keywords: ["consegna chiavi", "modulo chiavi", "chiavi scuola", "md 40", "md40"],
+    description: "Modulo Md_40 per la consegna/restituzione delle chiavi.",
+    url: "https://www.istitutochecchi.edu.it/download/766/richieste-e-dichiarazioni/7087/md_-40-_modulo-consegna-chiavi.pdf"
+  },
+  {
+    id: "MOD_MD16_MANCATA_TIMBRATURA",
+    title: "Md_16 Mancata Timbratura",
+    category: "Richieste e dichiarazioni ATA",
+    target: "ata",
+    keywords: ["mancata timbratura", "timbratura", "md 16", "md16", "badge"],
+    description: "Modulo Md_16 per la segnalazione/giustificazione di mancata timbratura.",
+    url: "https://www.istitutochecchi.edu.it/download/766/richieste-e-dichiarazioni/2829/md_16_mancata-timbratura.pdf"
+  },
+  {
+    id: "MOD_MD13_ACQUISTO_MATERIALE",
+    title: "Md_13 Richiesta Acquisto Materiale",
+    category: "Richieste e dichiarazioni ATA",
+    target: "ata",
+    keywords: ["acquisto materiale", "richiesta acquisto", "materiale laboratorio", "md 13", "md13"],
+    description: "Modulo Md_13 per la richiesta di acquisto materiale.",
+    url: "https://www.istitutochecchi.edu.it/download/766/richieste-e-dichiarazioni/7011/md_13-richiesta-acquisto-materiale.pdf"
+  },
+
+  // --- 9. MODULI RELATIVI AL PTOF (ATA) ---
+  {
+    id: "MOD_MD32_INCARICO_SPECIFICO",
+    title: "Md_32 Relazione Personale ATA Incarico Specifico",
+    category: "Moduli PTOF ATA",
+    target: "ata",
+    keywords: ["incarico specifico", "relazione incarico specifico", "md 32", "md32"],
+    description: "Modulo Md_32 di relazione per il personale ATA con incarico specifico.",
+    url: "https://www.istitutochecchi.edu.it/download/768/moduli-relativi-al-ptof/6169/md_32_relazione-personale-ata-incarico-specifico.pdf"
+  },
+  {
+    id: "MOD_MD31_RELAZIONE_AT",
+    title: "Md_31 Relazione Assistente Tecnico Attività Aggiuntive",
+    category: "Moduli PTOF ATA",
+    target: "ata",
+    keywords: ["assistente tecnico", "attivita aggiuntive at", "relazione tecnico", "md 31", "md31"],
+    description: "Modulo Md_31 di relazione attività aggiuntive per assistente tecnico.",
+    url: "https://www.istitutochecchi.edu.it/download/768/moduli-relativi-al-ptof/6170/md_31_relazione-assistente-tecnico-attivita-aggiuntive.pdf"
+  },
+  {
+    id: "MOD_MD30_RELAZIONE_AA",
+    title: "Md_30 Relazione Assistente Amministrativo Attività Aggiuntive",
+    category: "Moduli PTOF ATA",
+    target: "ata",
+    keywords: ["assistente amministrativo", "attivita aggiuntive aa", "relazione amministrativo", "md 30", "md30"],
+    description: "Modulo Md_30 di relazione attività aggiuntive per assistente amministrativo.",
+    url: "https://www.istitutochecchi.edu.it/download/768/moduli-relativi-al-ptof/6171/md_30_relazione-assistente-amministrativo-attivita-aggiuntive.pdf"
+  },
+  {
+    id: "MOD_MD29_RELAZIONE_CS",
+    title: "Md_29 Relazione Collaboratore Scolastico Attività Aggiuntive",
+    category: "Moduli PTOF ATA",
+    target: "ata",
+    keywords: ["collaboratore scolastico", "attivita aggiuntive cs", "relazione collaboratore", "md 29", "md29"],
+    description: "Modulo Md_29 di relazione attività aggiuntive per collaboratore scolastico.",
+    url: "https://www.istitutochecchi.edu.it/download/768/moduli-relativi-al-ptof/6172/md_29_relazione-collaboratore-scolastico-attivita-aggiuntive.pdf"
+  },
+  {
+    id: "MOD_MD21_TIMECARD",
+    title: "Md_21 Timecard",
+    category: "Moduli PTOF ATA",
+    target: "ata",
+    keywords: ["timecard", "md 21", "md21", "ore aggiuntive timecard"],
+    description: "Modulo Md_21 Timecard per il riepilogo ore/attività.",
+    url: "https://www.istitutochecchi.edu.it/download/768/moduli-relativi-al-ptof/2803/md_21_timecard.xlsx"
+  },
+  {
+    id: "MOD_MD18_PROGETTO_ATA",
+    title: "Md_18 Relazione Progetto Personale ATA",
+    category: "Moduli PTOF ATA",
+    target: "ata",
+    keywords: ["relazione progetto ata", "progetto personale ata", "md 18", "md18"],
+    description: "Modulo Md_18 di relazione progetto per il personale ATA.",
+    url: "https://www.istitutochecchi.edu.it/download/768/moduli-relativi-al-ptof/2804/md_18_relazione-progetto-personale-ata.pdf"
+  },
+
+  // --- 10. MODULISTICA STUDENTI ---
+  {
+    id: "DOC_CERT_SPORTIVA_NON_AGONISTICA_STUD",
+    title: "Richiesta di certificazione per attività sportiva non agonistica (Studenti)",
     category: "Modulistica Studenti",
     target: "studenti",
-    keywords: [
-      "modulistica studenti", "moduli studenti", "uscita anticipata studenti",
-      "assemblea di classe studenti"
-    ],
-    description: "Sezione ufficiale della modulistica dedicata agli studenti sul sito dell'Istituto Checchi.",
-    url: "https://www.istitutochecchi.edu.it/documento/modulistica-studenti/"
+    keywords: ["attivita sportiva non agonistica", "certificazione sportiva", "sportiva non agonistica"],
+    description: "Modulo per la richiesta di certificazione per attività sportiva non agonistica.",
+    url: "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/5733/richiesta-di-certificazione-per-attivita-sportiva-non-agonistica.pdf"
   },
   {
-    id: "MOD_FAMIGLIE_PORTALE",
-    title: "Modulistica per le Famiglie",
-    category: "Modulistica Famiglie",
+    id: "DOC_RICHIESTA_ASS_ISTITUTO_DOCX",
+    title: "Richiesta assemblea istituto (.docx)",
+    category: "Modulistica Studenti",
+    target: "studenti",
+    keywords: ["richiesta assemblea istituto", "assemblea di istituto", "modulo assemblea istituto"],
+    description: "Modello Word (.docx) per la richiesta di assemblea d'istituto.",
+    url: "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2941/richiesta_assemblea_istituto-2.docx"
+  },
+  {
+    id: "DOC_RICHIESTA_ASS_ISTITUTO_PDF",
+    title: "Richiesta assemblea istituto (.pdf)",
+    category: "Modulistica Studenti",
+    target: "studenti",
+    keywords: ["richiesta assemblea istituto", "assemblea di istituto", "modulo assemblea istituto pdf"],
+    description: "Modello PDF per la richiesta di assemblea d'istituto.",
+    url: "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2940/richiesta_assemblea_istituto.pdf"
+  },
+  {
+    id: "DOC_VERBALE_ASS_ISTITUTO_PDF",
+    title: "Modello verbale assemblea di istituto (.pdf)",
+    category: "Modulistica Studenti",
+    target: "studenti",
+    keywords: ["verbale assemblea istituto", "verbale assemblea di istituto"],
+    description: "Modello PDF per il verbale dell'assemblea d'istituto.",
+    url: "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2943/modello-verbale-assemblea-di-istituto-2.pdf"
+  },
+  {
+    id: "DOC_VERBALE_ASS_ISTITUTO_DOCX",
+    title: "Modello verbale assemblea di istituto (.docx)",
+    category: "Modulistica Studenti",
+    target: "studenti",
+    keywords: ["verbale assemblea istituto", "verbale assemblea di istituto word"],
+    description: "Modello Word (.docx) per il verbale dell'assemblea d'istituto.",
+    url: "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2938/modello-verbale-assemblea-di-istituto.docx"
+  },
+  {
+    id: "DOC_MD20_RIMBORSO_ALUNNI_STUD",
+    title: "Md_20 Richiesta Rimborso Alunni (Studenti)",
+    category: "Modulistica Studenti",
+    target: "studenti",
+    keywords: ["rimborso alunni", "richiesta rimborso alunni", "md 20", "md20"],
+    description: "Modulo Md_20 per la richiesta di rimborso alunni.",
+    url: "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2936/md_20_richiesta-rimborso-alunni-2.pdf"
+  },
+  {
+    id: "DOC_INDICAZIONI_ASS_ISTITUTO",
+    title: "Indicazioni richiesta assemblea di istituto",
+    category: "Modulistica Studenti",
+    target: "studenti",
+    keywords: ["indicazioni assemblea istituto", "istruzioni assemblea istituto"],
+    description: "Indicazioni per la presentazione della richiesta di assemblea d'istituto.",
+    url: "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2942/indicazioni-richiesta-assemblea-di-istituto.pdf"
+  },
+
+  // --- 11. MODULISTICA FAMIGLIE - GENERALE ---
+  {
+    id: "DOC_CERT_SPORTIVA_NON_AGONISTICA_FAM",
+    title: "Richiesta di certificazione per attività sportiva non agonistica (Famiglie)",
+    category: "Modulistica Famiglie · Generale",
     target: "famiglie",
-    keywords: [
-      "modulistica famiglie", "moduli famiglie", "modulistica genitori", "moduli genitori",
-      "uscita autonoma", "delega ritiro", "somministrazione farmaci", "accesso agli atti",
-      "rimborso", "contributi scolastici", "istruzione parentale", "istruzione domiciliare"
-    ],
-    description: "Sezione ufficiale della modulistica per le famiglie sul sito dell'Istituto Checchi.",
-    url: "https://www.istitutochecchi.edu.it/documento/modulistica-per-le-famiglie/"
+    keywords: ["attivita sportiva non agonistica", "certificazione sportiva", "sportiva non agonistica"],
+    description: "Modulo per la richiesta di certificazione per attività sportiva non agonistica.",
+    url: "https://www.istitutochecchi.edu.it/download/811/generale/5734/richiesta-di-certificazione-per-attivita-sportiva-non-agonistica-2.pdf"
   },
   {
-    id: "MOD_ARCHIVIO_GENERALE",
-    title: "Archivio Generale Modulistica",
-    category: "Archivio Modulistica",
-    target: "tutti",
-    keywords: [
-      "archivio modulistica", "tutta la modulistica", "elenco modulistica", "tipologia modulistica"
-    ],
-    description: "Archivio generale dei documenti e della modulistica pubblicati sul sito dell'istituto.",
-    url: "https://www.istitutochecchi.edu.it/tipologia-documento/modulistica/"
+    id: "MOD_USCITA_ANTICIPATA_SPORT",
+    title: "Modulo richiesta di uscita anticipata per motivi sportivi",
+    category: "Modulistica Famiglie · Generale",
+    target: "famiglie",
+    keywords: ["uscita anticipata motivi sportivi", "uscita anticipata sport", "motivi sportivi"],
+    description: "Modulo per la richiesta di uscita anticipata per motivi sportivi.",
+    url: "https://www.istitutochecchi.edu.it/download/811/generale/7276/modulo-richiesta-di-uscita-anticipata-per-motivi-sportivi.pdf"
+  },
+  {
+    id: "MOD_MD34_RITIRO_LEZIONI",
+    title: "Md_34_Ritiro dalle lezioni",
+    category: "Modulistica Famiglie · Generale",
+    target: "famiglie",
+    keywords: ["ritiro dalle lezioni", "ritiro scuola", "md 34", "md34"],
+    description: "Modulo Md_34 per la comunicazione/richiesta di ritiro dalle lezioni.",
+    url: "https://www.istitutochecchi.edu.it/download/811/generale/2783/md_34_ritiro-dalle-lezioni.pdf"
+  },
+  {
+    id: "MOD_MD33_NULLA_OSTA",
+    title: "Md_33_Richiesta Nulla Osta per Trasferimento ad altro Istituto",
+    category: "Modulistica Famiglie · Generale",
+    target: "famiglie",
+    keywords: ["nulla osta", "trasferimento altro istituto", "trasferimento scuola", "md 33", "md33"],
+    description: "Modulo Md_33 per la richiesta di nulla osta per trasferimento ad altro istituto.",
+    url: "https://www.istitutochecchi.edu.it/download/811/generale/2782/md_33_richiesta-nulla-osta-per-trasferimento-ad-altro-istituto.pdf"
+  },
+  {
+    id: "DOC_MD20_RIMBORSO_ALUNNI_FAM",
+    title: "Md_20_Richiesta Rimborso Alunni (Famiglie)",
+    category: "Modulistica Famiglie · Generale",
+    target: "famiglie",
+    keywords: ["rimborso alunni", "richiesta rimborso alunni", "md 20", "md20"],
+    description: "Modulo Md_20 per la richiesta di rimborso alunni.",
+    url: "https://www.istitutochecchi.edu.it/download/811/generale/2784/md_20_richiesta-rimborso-alunni.pdf"
+  },
+  {
+    id: "MOD_SEGNALAZIONE_BULLISMO",
+    title: "MODULO SEGNALAZIONE ATTI BULLISMO CHECCHI",
+    category: "Modulistica Famiglie · Generale",
+    target: "famiglie",
+    keywords: ["segnalazione atti bullismo", "bullismo", "cyberbullismo", "segnalazione bullismo"],
+    description: "Modulo per la segnalazione di atti di bullismo presso l'istituto.",
+    url: "https://www.istitutochecchi.edu.it/download/811/generale/2791/modulo-segnalazione-atti-bullismo-checchi.docx"
+  },
+  {
+    id: "DOC_LINEE_INDIRIZZO_GEN",
+    title: "Linee_di_indirizzo_nazionali",
+    category: "Modulistica Famiglie · Generale",
+    target: "famiglie",
+    keywords: ["linee di indirizzo nazionali", "linee indirizzo"],
+    description: "Documento di linee di indirizzo nazionali.",
+    url: "https://www.istitutochecchi.edu.it/download/811/generale/2796/linee_di_indirizzo_nazionali-2.pdf"
+  },
+  {
+    id: "DOC_INFORTUNIO_CONSEGNA",
+    title: "Infortunio - dichiarazione di consegna",
+    category: "Modulistica Famiglie · Generale",
+    target: "famiglie",
+    keywords: ["infortunio", "dichiarazione di consegna infortunio", "denuncia infortunio"],
+    description: "Dichiarazione di consegna relativa a infortunio.",
+    url: "https://www.istitutochecchi.edu.it/download/811/generale/2793/infortunio-dichiarazione-di-consegna.pdf"
+  },
+  {
+    id: "DOC_INDICAZIONI_OPERATIVE_GEN",
+    title: "INDICAZIONI OPERATIVE",
+    category: "Modulistica Famiglie · Generale",
+    target: "famiglie",
+    keywords: ["indicazioni operative"],
+    description: "Indicazioni operative per le famiglie.",
+    url: "https://www.istitutochecchi.edu.it/download/811/generale/2794/indicazioni-operative-2.pdf"
+  },
+  {
+    id: "MOD_G12_VISITA_GUIDATA_MINORENNI",
+    title: "G_12_Autorizzazione a Visita guidata - Uscita didattica per Alunni minorenni",
+    category: "Modulistica Famiglie · Generale",
+    target: "famiglie",
+    keywords: ["visita guidata", "uscita didattica", "alunni minorenni", "autorizzazione uscita", "g 12", "g12"],
+    description: "Modulo G_12 di autorizzazione a visita guidata o uscita didattica per alunni minorenni.",
+    url: "https://www.istitutochecchi.edu.it/download/811/generale/2792/g_12_autorizzazione-a-visita-guidata-uscita-didattica-per-alunni-minorenni.pdf"
+  },
+
+  // --- 12. MODULISTICA FAMIGLIE - ISTRUZIONE PARENTALE ---
+  {
+    id: "DOC_NOTE_ISTRUZIONE_PARENTALE",
+    title: "NOTE PER IL RICHIEDENTE Istruzione parentale",
+    category: "Modulistica Famiglie · Istruzione parentale",
+    target: "famiglie",
+    keywords: ["istruzione parentale", "note istruzione parentale"],
+    description: "Note informative per il richiedente relative all'istruzione parentale.",
+    url: "https://www.istitutochecchi.edu.it/download/762/istruzione-parentale/2767/note-per-il-richiedente-istruzione-parentale.pdf"
+  },
+  {
+    id: "MOD_ISTRUZIONE_PARENTALE",
+    title: "MODULO Istruzione parentale",
+    category: "Modulistica Famiglie · Istruzione parentale",
+    target: "famiglie",
+    keywords: ["istruzione parentale", "modulo istruzione parentale"],
+    description: "Modulo per la richiesta/comunicazione di istruzione parentale.",
+    url: "https://www.istitutochecchi.edu.it/download/762/istruzione-parentale/2766/modulo-istruzione-parentale.pdf"
+  },
+
+  // --- 13. MODULISTICA FAMIGLIE - ISTRUZIONE DOMICILIARE ---
+  {
+    id: "MOD_ISTRUZIONE_DOMICILIARE",
+    title: "Modulo_Istruzione_domiciliare",
+    category: "Modulistica Famiglie · Istruzione domiciliare",
+    target: "famiglie",
+    keywords: ["istruzione domiciliare", "modulo istruzione domiciliare"],
+    description: "Modulo per la richiesta di istruzione domiciliare.",
+    url: "https://www.istitutochecchi.edu.it/download/763/istruzione-domiciliare/2768/modulo_istruzione_domiciliare.pdf"
+  },
+  {
+    id: "DOC_LINEE_INDIRIZZO_DOMICILIARE",
+    title: "Linee_di_indirizzo_nazionali (Istruzione domiciliare)",
+    category: "Modulistica Famiglie · Istruzione domiciliare",
+    target: "famiglie",
+    keywords: ["istruzione domiciliare", "linee di indirizzo nazionali"],
+    description: "Linee di indirizzo nazionali per l'istruzione domiciliare.",
+    url: "https://www.istitutochecchi.edu.it/download/763/istruzione-domiciliare/2771/linee_di_indirizzo_nazionali.pdf"
+  },
+  {
+    id: "DOC_ISTRUZIONE_DOMICILIARE_INFO",
+    title: "Istruzione_domiciliare",
+    category: "Modulistica Famiglie · Istruzione domiciliare",
+    target: "famiglie",
+    keywords: ["istruzione domiciliare", "info istruzione domiciliare"],
+    description: "Documento informativo sull'istruzione domiciliare.",
+    url: "https://www.istitutochecchi.edu.it/download/763/istruzione-domiciliare/2770/istruzione_domiciliare.pdf"
+  },
+  {
+    id: "DOC_INDICAZIONI_OPERATIVE_DOMICILIARE",
+    title: "INDICAZIONI OPERATIVE (Istruzione domiciliare)",
+    category: "Modulistica Famiglie · Istruzione domiciliare",
+    target: "famiglie",
+    keywords: ["istruzione domiciliare", "indicazioni operative domiciliare"],
+    description: "Indicazioni operative per l'istruzione domiciliare.",
+    url: "https://www.istitutochecchi.edu.it/download/763/istruzione-domiciliare/2769/indicazioni-operative.pdf"
+  },
+
+  // --- 14. MODULISTICA FAMIGLIE - CONTRIBUTI SCOLASTICI E TASSE ERARIALI ---
+  {
+    id: "DOC_PROSPETTO_CONTRIBUTI",
+    title: "PROSPETTO CONTRIBUTI",
+    category: "Modulistica Famiglie · Contributi e Tasse",
+    target: "famiglie",
+    keywords: ["prospetto contributi", "contributi scolastici", "contributo scolastico"],
+    description: "Prospetto dei contributi scolastici.",
+    url: "https://www.istitutochecchi.edu.it/download/764/contributi-scolastici-tasse-erariali/2776/prospetto-contributi.pdf"
+  },
+  {
+    id: "DOC_ISTRUZIONI_TASSA_F24",
+    title: "ISTRUZIONI TASSA ERARIALE F24",
+    category: "Modulistica Famiglie · Contributi e Tasse",
+    target: "famiglie",
+    keywords: ["istruzioni tassa erariale", "tassa erariale f24", "tasse scolastiche f24"],
+    description: "Istruzioni per il pagamento della tassa erariale tramite F24.",
+    url: "https://www.istitutochecchi.edu.it/download/764/contributi-scolastici-tasse-erariali/2772/istruzioni-tassa-erariale-f24.pdf"
+  },
+  {
+    id: "DOC_GUIDA_PAGONLINE",
+    title: "GUIDA PAGAM. CONTRIBUTI CON PAGONLINE",
+    category: "Modulistica Famiglie · Contributi e Tasse",
+    target: "famiglie",
+    keywords: ["pagam contributi pagonline", "guida pagonline", "pag online", "pagamento contributi"],
+    description: "Guida al pagamento dei contributi scolastici con PagoOnline.",
+    url: "https://www.istitutochecchi.edu.it/download/764/contributi-scolastici-tasse-erariali/2775/guida-pagam-contributi-con-pagonline.pdf"
+  },
+  {
+    id: "DOC_GUIDA_DIDUP_FAMIGLIA",
+    title: "GUIDA PAGAM. CONTRIBUTI CON DIDUP FAMIGLIA",
+    category: "Modulistica Famiglie · Contributi e Tasse",
+    target: "famiglie",
+    keywords: ["pagam contributi didup famiglia", "guida didup famiglia", "didup", "pagamento contributi"],
+    description: "Guida al pagamento dei contributi scolastici con DidUp Famiglia.",
+    url: "https://www.istitutochecchi.edu.it/download/764/contributi-scolastici-tasse-erariali/2774/guida-pagam-contributi-con-didup-famiglia.pdf"
+  },
+  {
+    id: "DOC_F24_CLASSE_5",
+    title: "F24 (iscriz.classe 5)",
+    category: "Modulistica Famiglie · Contributi e Tasse",
+    target: "famiglie",
+    keywords: ["f24 classe 5", "f24 iscrizione classe 5", "tassa classe quinta", "f24"],
+    description: "Modello F24 per iscrizione classe quinta.",
+    url: "https://www.istitutochecchi.edu.it/download/764/contributi-scolastici-tasse-erariali/2780/f24-iscriz-classe-5.pdf"
+  },
+  {
+    id: "DOC_F24_CLASSE_4",
+    title: "F24 (iscriz.classe 4)",
+    category: "Modulistica Famiglie · Contributi e Tasse",
+    target: "famiglie",
+    keywords: ["f24 classe 4", "f24 iscrizione classe 4", "tassa classe quarta", "f24"],
+    description: "Modello F24 per iscrizione classe quarta.",
+    url: "https://www.istitutochecchi.edu.it/download/764/contributi-scolastici-tasse-erariali/2779/f24-iscriz-classe-4.pdf"
+  },
+  {
+    id: "DOC_F24_ESAMI",
+    title: "F24 (esami)",
+    category: "Modulistica Famiglie · Contributi e Tasse",
+    target: "famiglie",
+    keywords: ["f24 esami", "tassa esami f24", "esami di stato f24"],
+    description: "Modello F24 per gli esami.",
+    url: "https://www.istitutochecchi.edu.it/download/764/contributi-scolastici-tasse-erariali/2777/f24-esami.pdf"
+  },
+  {
+    id: "DOC_F24_DIPLOMI",
+    title: "F24 (diplomi)",
+    category: "Modulistica Famiglie · Contributi e Tasse",
+    target: "famiglie",
+    keywords: ["f24 diplomi", "tassa diploma f24", "ritiro diploma f24"],
+    description: "Modello F24 per i diplomi.",
+    url: "https://www.istitutochecchi.edu.it/download/764/contributi-scolastici-tasse-erariali/2778/f24-diplomi.pdf"
+  },
+  {
+    id: "MOD_AUTORIZZAZIONE_MICROSOFT",
+    title: "Autorizzazione genitori per utilizzo Microsoft",
+    category: "Modulistica Famiglie · Contributi e Tasse",
+    target: "famiglie",
+    keywords: ["autorizzazione genitori microsoft", "utilizzo microsoft", "account microsoft genitori"],
+    description: "Modulo di autorizzazione dei genitori per l'utilizzo di Microsoft.",
+    url: "https://www.istitutochecchi.edu.it/download/764/contributi-scolastici-tasse-erariali/2773/autorizzazione-genitori-per-utilizzo-microsoft.docx"
   }
 ];
 
@@ -3560,80 +4201,35 @@ function shouldWarnModuleValidity(mod, cleanQuery = "") {
   const fullText = `${mod.title || ""} ${mod.url || ""} ${mod.description || ""} ${(mod.keywords || []).join(" ")}`.toLowerCase();
   const qNorm = normalizeFormText(cleanQuery || "");
 
-  const hasOldUploadYear = /\/uploads\/20(1\d|2[0-5])\//.test(fullText);
-  const hasOldSchoolYear = /\b(202[0-5][\s/-]?202[1-6]|2[0-5][\s/-]2[1-6])\b/.test(fullText);
-  const isLegacyDoc = /\.(doc|docx)(\?|$)/i.test(mod.url || "");
-  const hasCurrentYear = /\b(2026|2027|26-27|26\/27)\b/.test(fullText);
-  const isSectionOrArchivePage = !/\.(pdf|doc|docx|xls|xlsx)(\?|$)/i.test(mod.url || "") && !hasCurrentYear;
-  const hasPossibleDigitalWorkflow = /\b(congedo|permess|assenze|timbratura|uscita|assemblea|fotocopie|esperti|piano\s+di\s+lavoro)\b/.test(
-    `${fullText} ${qNorm}`
-  );
+  const isEditableOfficeFile = /\.(doc|docx|xls|xlsx)(\?|$)/i.test(mod.url || "");
+  const hasPossibleUpdateOrDigital =
+    /\b(mancata\s+timbratura|timbratura|rimborso|assemblea|graduatorie|congedo|permess|assenze|pfi|idoneita|giudizio\s+sospeso|integrativ|nulla\s+osta|ritiro|f24|contribut)\b/.test(
+      `${fullText} ${qNorm}`
+    );
 
-  return hasOldUploadYear || hasOldSchoolYear || isLegacyDoc || isSectionOrArchivePage || hasPossibleDigitalWorkflow;
+  return isEditableOfficeFile || hasPossibleUpdateOrDigital;
 }
 
 function getModuleVerificationBanner() {
   return (
     `<div style="margin-top:10px;padding:9px 12px;background:#fefce8;border-left:4px solid #eab308;border-radius:6px;font-size:0.92em;color:#713f12;">` +
-    `⚠️ <strong>Nota di verifica:</strong> prima di compilare o inviare il modulo, controlla nelle <strong>circolari</strong> o sulle <strong>informazioni del sito dell'istituto</strong> che sia ancora valido e aggiornato, oppure se la procedura è gestita tramite <strong>Argo</strong> o <strong>Microsoft Forms</strong>.` +
+    `⚠️ <strong>Nota di verifica:</strong> prima di compilare o inviare il modulo, accertati consultando le <strong>circolari</strong> o le <strong>informazioni sul sito dell'istituto</strong> che sia ancora valido e aggiornato o che non sia stato sostituito da una procedura digitale su Argo o Microsoft Forms.` +
     `</div>`
   );
 }
 
 function formatSiteModuleCard(mod, cleanQuery = "") {
   const banner = shouldWarnModuleValidity(mod, cleanQuery) ? getModuleVerificationBanner() : "";
+  const isDirectFile = /\.(pdf|doc|docx|xls|xlsx)(\?|$)/i.test(mod.url || "");
+  const downloadAttr = isDirectFile ? " download" : "";
+  const btnLabel = isDirectFile ? "📥 Scarica modulo" : "🌐 Apri risorsa";
+
   return (
     `📄 <strong>${mod.title}</strong> <em>(${mod.category})</em><br><br>` +
     `${mod.description}<br><br>` +
-    `👉 <a href='${mod.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; text-decoration: none; font-weight: bold;'>🌐 Apri la sezione ufficiale</a>` +
+    `👉 <a href='${mod.url}' target='_blank'${downloadAttr} style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; text-decoration: none; font-weight: bold;'>${btnLabel}</a>` +
     banner
   );
-}
-
-function disambiguateSiteModules(cleanQuery) {
-  const q = normalizeFormText(cleanQuery);
-
-  if (/^(modulistica|moduli|moduli sito|scaricare moduli|cerca modulo)$/.test(q)) {
-    activeTopicContext = {
-      candidates: [
-        {
-          label: "Moduli Digitali Online (Microsoft Forms)",
-          matchWords: ["digitali", "form", "forms", "online", "1"],
-          responses: [typeof renderAllClickableForms === "function" ? renderAllClickableForms() : ""]
-        },
-        {
-          label: "Modulistica Personale Scolastico / Docenti (Sito)",
-          matchWords: ["docenti", "personale", "scolastico", "2"],
-          responses: [formatSiteModuleCard(siteModulesArchive.find(m => m.id === "MOD_DOCENTI_PORTALE"), cleanQuery)]
-        },
-        {
-          label: "Modulistica Personale ATA (Sito)",
-          matchWords: ["ata", "3"],
-          responses: [formatSiteModuleCard(siteModulesArchive.find(m => m.id === "MOD_ATA_PORTALE"), cleanQuery)]
-        },
-        {
-          label: "Modulistica Studenti e Famiglie (Sito)",
-          matchWords: ["studenti", "famiglie", "genitori", "4"],
-          responses: [
-            formatSiteModuleCard(siteModulesArchive.find(m => m.id === "MOD_STUDENTI_PORTALE"), cleanQuery) +
-            "<br><br>" +
-            formatSiteModuleCard(siteModulesArchive.find(m => m.id === "MOD_FAMIGLIE_PORTALE"), cleanQuery)
-          ]
-        }
-      ]
-    };
-
-    return (
-      `📂 Per <strong>modulistica</strong>, quale sezione ti serve?<br><br>` +
-      `<strong>1.</strong> Moduli Digitali Online (Microsoft Forms)<br>` +
-      `<strong>2.</strong> Modulistica Personale Scolastico / Docenti<br>` +
-      `<strong>3.</strong> Modulistica Personale ATA<br>` +
-      `<strong>4.</strong> Modulistica Studenti e Famiglie<br><br>` +
-      `Scrivimi <strong>1</strong>, <strong>2</strong>, <strong>3</strong> oppure <strong>4</strong>.`
-    );
-  }
-
-  return null;
 }
 
 function searchSiteModulesArchive(cleanQuery) {
@@ -3643,7 +4239,8 @@ function searchSiteModulesArchive(cleanQuery) {
   const stopWords = new Set([
     "richiesta", "modulo", "moduli", "modulistica", "documento", "documenti",
     "scarica", "scaricare", "cerca", "come", "dove", "per", "con", "del",
-    "della", "dei", "delle", "alla", "alle", "agli", "sul", "sulla", "sulle"
+    "della", "dei", "delle", "alla", "alle", "agli", "sul", "sulla", "sulle",
+    "verbale", "verbali", "modello", "scheda", "dichiarazione"
   ]);
 
   const specificTokens = q.split(" ").filter(w => w.length >= 3 && !stopWords.has(w));
@@ -3651,15 +4248,16 @@ function searchSiteModulesArchive(cleanQuery) {
 
   return siteModulesArchive.filter(mod => {
     const kws = (mod.keywords || []).map(k => normalizeFormText(k));
-    if (kws.some(k => k && (q === k || q.includes(k) || (k.length >= 8 && k.includes(q))))) {
+    if (kws.some(k => k && (q === k || q.includes(k) || (k.length >= 7 && k.includes(q))))) {
       return true;
     }
     const pool = normalizeFormText(`${mod.title} ${mod.category} ${kws.join(" ")}`);
-    return specificTokens.some(t => new RegExp(`(^|\\s)${t}($|\\s)`).test(pool));
+    return specificTokens.every(t => new RegExp(`(^|\\s)${t}($|\\s)`).test(pool)) ||
+           specificTokens.some(t => t.length >= 6 && new RegExp(`(^|\\s)${t}($|\\s)`).test(pool));
   });
 }
 
-// Intercetta prima la [SEZ-09] e blocca falsi match generici su "richiesta ..."
+// Intercetta prima la [SEZ-09] e impedisce i falsi match generici su "richiesta ..."
 const _prevProcessUserQuerySez08 = processUserQuery;
 processUserQuery = async function(query) {
   const rawQuery = (query || "").trim();
@@ -3667,17 +4265,13 @@ processUserQuery = async function(query) {
   const qNorm = normalizeFormText(cleanQuery);
 
   if (cleanQuery && !activeTopicContext && !argoConversationStep) {
-    const disambReply = disambiguateSiteModules(cleanQuery);
-    if (disambReply) {
-      rispondiBot(disambReply);
-      return;
-    }
-
     const archiveMatches = searchSiteModulesArchive(cleanQuery);
+
     if (archiveMatches.length === 1) {
       rispondiBot(formatSiteModuleCard(archiveMatches[0], cleanQuery));
       return;
     }
+
     if (archiveMatches.length > 1) {
       activeTopicContext = {
         candidates: archiveMatches.map((m, idx) => ({
@@ -3687,7 +4281,7 @@ processUserQuery = async function(query) {
         }))
       };
 
-      let html = `📄 Ho trovato <strong>${archiveMatches.length} sezioni/moduli</strong> collegati a <strong>"${rawQuery}"</strong>. Quale ti serve?<br><br>`;
+      let html = `📄 Ho trovato <strong>${archiveMatches.length} moduli</strong> collegati a <strong>"${rawQuery}"</strong>. Quale ti serve?<br><br>`;
       archiveMatches.forEach((m, idx) => {
         html += `<strong>${idx + 1}.</strong> ${m.title} <em>(${m.category})</em><br>`;
       });
@@ -3696,19 +4290,16 @@ processUserQuery = async function(query) {
       return;
     }
 
-    // Se l'utente cerca "richiesta <qualcosa>" e non c'è match diretto nell'archivio,
-    // evita che una funzione precedente restituisca risultati casuali (tipo "assemblea istituto")
+    // Evita che parole generiche come "richiesta ..." restituiscano moduli scollegati
     if (/^richiesta\s+\w+/.test(qNorm)) {
       rispondiBot(
         `ℹ️ Non ho trovato un modulo diretto per <strong>"${rawQuery}"</strong>.<br><br>` +
-        `Molte richieste del personale (come congedi, permessi, assenze o timbrature) vengono gestite tramite <strong>Argo</strong> o tramite circolari/sezioni dedicate del sito:<br>` +
-        `• <a href="https://www.istitutochecchi.edu.it/documento/modulistica-per-il-personale-scolastico/" target="_blank">Modulistica Personale Scolastico / Docenti</a><br>` +
-        `• <a href="https://www.istitutochecchi.edu.it/documento/modulistica-personale-ata/" target="_blank">Modulistica Personale ATA</a>` +
-        getModuleVerificationBanner()
+        `Ti consiglio di verificare sulle <strong>circolari</strong> o sulle <strong>informazioni sul sito dell'istituto</strong> se esiste una procedura digitale dedicata (su Argo o Microsoft Forms) oppure se il modulo è presente nella sezione modulistica del sito.`
       );
       return;
     }
   }
 
   return await _prevProcessUserQuerySez08(query);
+};
 };
