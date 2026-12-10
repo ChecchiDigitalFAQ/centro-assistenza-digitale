@@ -4722,46 +4722,33 @@ function formatScrutiniFormCard(item) {
 function resolveScrutiniForms(qNorm) {
   if (!qNorm) return null;
 
-  // Se l'utente chiede in generale moduli su programmi svolti / relazioni finali / scrutini
-  if (/^(?:form|moduli|modulo)\s+(?:programmi\s+svolti|programma\s+svolto|relazioni\s+finali|relazione\s+finale|scrutini|fine\s+anno)$/.test(qNorm)) {
-    let html = `📋 <strong>Moduli disponibili per Programmi Svolti, Relazioni Finali e Presa Visione:</strong><br><br>`;
-    arturoFormsScrutini.forEach((f, idx) => {
-      html += `${idx + 1}. <strong>${f.title}</strong> — <a href="${f.url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri Form</a><br>`;
-    });
-    return html;
-  }
+  // Non intercettare richieste generiche "relazione finale" lasciate ai 10 modelli del sito
+  const mentionsFormOrModulo = /\b(form|modulo|moduli|link\s+form|compila\s+form|invia\s+programma|invia\s+relazione|presa\s+visione|visione\s+programmi)\b/.test(qNorm);
 
-  // Distinzione mirata tra Classi V e Classi I-IV / I-V prima del match generico
-  const asksFifth = /\b(quinta|quinte|classe\s*v|classi\s*v|5\s*[a-z]*|quinti)\b/.test(qNorm);
-  const asksRelazione = /\b(relazione|relazioni)\b/.test(qNorm);
-  const asksProgramma = /\b(programma|programmi)\b/.test(qNorm);
-  const asksPresaVisione = /\b(presa\s+visione|visione)\b/.test(qNorm);
-
-  if (asksPresaVisione) {
+  // 1. Presa visione programmi svolti
+  if (/\b(presa\s+visione|file\s+presa\s+visione|visione\s+programmi)\b/.test(qNorm)) {
     return formatScrutiniFormCard(arturoFormsScrutini[4]);
   }
 
-  if (asksRelazione && asksFifth) {
+  // 2. Relazione finale docente Classi V (solo se esplicitamente legato a form/modulo/classi v/quinta)
+  if (/\b(relazione\s+finale\s+(?:del\s+docente\s+)?classi\s*v|relazione\s+finale\s+quinta|relazione\s+finale\s+quinte)\b/.test(qNorm)) {
     return formatScrutiniFormCard(arturoFormsScrutini[2]);
   }
 
-  if (asksRelazione) {
-    return formatScrutiniFormCard(arturoFormsScrutini[3]);
+  // 3. Relazione finale Classi I - II - III - IV (solo se chiede esplicitamente il form/modulo per classi 1-4)
+  if (mentionsFormOrModulo && /\b(relazione\s+finale|relazioni\s+finali)\b/.test(qNorm)) {
+    const asksFifth = /\b(quinta|quinte|classe\s*v|classi\s*v)\b/.test(qNorm);
+    return formatScrutiniFormCard(asksFifth ? arturoFormsScrutini[2] : arturoFormsScrutini[3]);
   }
 
-  if (asksProgramma && asksFifth) {
+  // 4. Programma svolto Classi V
+  if (/\b(programma\s+svolto\s+classi\s*v|programma\s+svolto\s+quinta|programma\s+svolto\s+quinte|programmi\s+svolti\s+classi\s*v)\b/.test(qNorm)) {
     return formatScrutiniFormCard(arturoFormsScrutini[1]);
   }
 
-  if (asksProgramma) {
+  // 5. Programma svolto Classi I-II-III-IV-V
+  if (/\b(programma\s+svolto|programmi\s+svolti|file\s+presa\s+visione\s+programmi\s+svolti)\b/.test(qNorm)) {
     return formatScrutiniFormCard(arturoFormsScrutini[0]);
-  }
-
-  // Match per parole chiave esatte
-  for (const item of arturoFormsScrutini) {
-    if (item.keys.some(k => qNorm.includes(k))) {
-      return formatScrutiniFormCard(item);
-    }
   }
 
   return null;
