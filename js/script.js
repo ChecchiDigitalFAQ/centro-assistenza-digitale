@@ -144,7 +144,151 @@ const digitalFormsCatalog = [
       "ospite esterno", "relatore esterno"
     ],
     description: "Modulo digitale per richiedere l'autorizzazione all'ingresso di esperti esterni per attività didattiche.",
-    url: "https://forms.cloud.microsoft/e/jvGm4wwcz4"
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tURFBSNUJPUjQ3U1VFVUtTMkZBU1Q4OEtITC4u"
+  },
+  {
+    id: "FORM_ESAMI_MATURITA",
+    title: "Presentazione Domanda Esami di Maturità",
+    category: "Studenti e Segreteria · Esami di Stato",
+    keywords: [
+      "domanda esami maturita", "domanda maturita", "esami di maturita",
+      "presentazione domanda esami", "iscrizione esame di stato", "domanda esame di stato"
+    ],
+    description: "Modulo digitale ufficiale per la presentazione della domanda agli Esami di Stato / Maturità.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLp7rTwZSfwpHiX-_ph9lLhZUN0hDQjNaRlIyS0RSWlNFNlRaS0lUSkpXWi4u"
+  },
+  {
+    id: "FORM_COMPLETAMENTO_ISCRIZIONI_PRIME",
+    title: "Completamento Iscrizioni Classi Prime",
+    category: "Famiglie · Iscrizioni",
+    keywords: [
+      "completamento iscrizioni", "completamento iscrizioni classi prime",
+      "perfezionamento iscrizione", "iscrizioni classi prime form"
+    ],
+    description: "Modulo digitale per il completamento/perfezionamento delle iscrizioni alle classi prime.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLp7rTwZSfwpHiX-_ph9lLhZUQzhNNEZRNEZIR05QQTc3RTlFNFFIUFUxVS4u"
+  },
+  {
+    id: "FORM_ELABORATO_COMPORTAMENTO",
+    title: "Consegna Elaborato Sospensione Giudizio per Comportamento",
+    category: "Studenti · Valutazione e Recupero",
+    keywords: [
+      "consegna elaborato", "elaborato comportamento", "sospensione giudizio comportamento",
+      "elaborato sospensione giudizio", "voto condotta elaborato"
+    ],
+    description: "Modulo digitale per la consegna dell'elaborato relativo alla sospensione del giudizio per comportamento.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLp7rTwZSfwpHiX-_ph9lLhZUQ0JVWlkzNlUzSkU5Q1g1S0o4Sk1XVkZRMi4u"
+  },
+  {
+    id: "FORM_ESITI_SOSPENSIONE_PFI",
+    title: "Scheda Riepilogativa Esiti Esami Sospensione Giudizio / Prove Recupero PFI",
+    category: "Docenti · Scrutini ed Esami",
+    keywords: [
+      "scheda riepilogativa esiti", "esiti esami sospensione giudizio",
+      "esiti prove recupero", "esiti revisione pfi", "scheda esiti giudizio sospeso"
+    ],
+    description: "Modulo per l'inserimento della scheda riepilogativa degli esiti degli esami di sospensione giudizio e prove di recupero ammessi con revisione PFI.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLp7rTwZSfwpHiX-_ph9lLhZUNlY1UEhOVEM0NURFUTZNQVlKMUE5QUU5NS4u"
+  },
+  {
+    id: "FORM_ESITI_ESAMI_INTEGRATIVI",
+    title: "Scheda Esiti Prove Esami Integrativi",
+    category: "Docenti · Esami Integrativi",
+    keywords: [
+      "scheda esiti esami integrativi", "esiti prove esami integrativi",
+      "esiti esami integrativi", "risultati esami integrativi"
+    ],
+    description: "Modulo digitale per la registrazione della scheda esiti delle prove degli esami integrativi.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLp7rTwZSfwpHiX-_ph9lLhZUQ0VQWTZQTDRUQTRJVVpJTVMxVThLR1RZSy4u"
+  },
+  {
+    id: "FORM_INSERIMENTO_PROVE_VERIFICA_PFI",
+    title: "Inserimento Prove di Verifica Giudizio Sospeso / Revisione PFI",
+    category: "Docenti · Prove di Recupero",
+    keywords: [
+      "inserimento prove di verifica", "prove di verifica giudizio sospeso",
+      "prove verifica revisione pfi", "caricamento prove giudizio sospeso"
+    ],
+    description: "Modulo per l'inserimento delle prove di verifica relative a Giudizio Sospeso / Revisione PFI.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLp7rTwZSfwpHiX-_ph9lLhZUNTlCNThXU1lRTDcwVkNUMlg3UDVIM1dTMC4u"
+  },
+  {
+    id: "FORM_USCITA_DIDATTICA_ORIENTAMENTO",
+    title: "Richiesta di Autorizzazione per Uscita Didattica Orientamento",
+    category: "Docenti · Orientamento e Uscite",
+    keywords: [
+      "uscita didattica orientamento", "autorizzazione uscita orientamento",
+      "richiesta uscita orientamento", "form uscita orientamento"
+    ],
+    description: "Modulo digitale per la richiesta di autorizzazione per uscite didattiche legate all'orientamento.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUOEFINDRZT0gxWTZIUFJZNDFGNlQwRUFCQi4u"
+  },
+  {
+    id: "FORM_PERMANENTE_ENTRATA_USCITA",
+    title: "Richiesta Permanente Entrata Posticipata / Uscita Anticipata",
+    category: "Famiglie e Studenti · Orario",
+    keywords: [
+      "richiesta permanente entrata", "entrata posticipata permanente",
+      "uscita anticipata permanente", "permesso permanente entrata uscita",
+      "entrata posticipata uscita anticipata"
+    ],
+    description: "Modulo digitale per la richiesta permanente di entrata posticipata o uscita anticipata.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUQlo2NUQzQ1BCRU9LR1hCNFlYTThOVExKUS4u"
+  },
+  {
+    id: "FORM_USCITA_ANTICIPATA_SALTUARIA",
+    title: "Richiesta Uscita Anticipata Saltuaria (Sostituisce il vecchio modulo)",
+    category: "Famiglie e Studenti · Orario",
+    keywords: [
+      "uscita anticipata saltuaria", "modulo uscita anticipata", "uscita anticipata",
+      "permesso uscita anticipata", "richiesta uscita anticipata"
+    ],
+    description: "⚠️ <strong>Attenzione:</strong> il vecchio modulo cartaceo/PDF di uscita anticipata saltuaria <strong>non è più utilizzato</strong> ed è stato sostituito da questo form digitale.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUQ1M4WU8wRVdSRlJLOURTRUxLQTRYQ1c5Ni4u"
+  },
+  {
+    id: "FORM_INSERIMENTO_PEI",
+    title: "Inserimento Documenti PEI",
+    category: "Docenti · Inclusione e Sostegno",
+    keywords: [
+      "inserimento documenti pei", "documenti pei", "caricamento pei",
+      "form pei", "consegna pei", "pei"
+    ],
+    description: "Modulo digitale dedicato al caricamento e inserimento dei documenti PEI.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLpi1rwVX-_lNgYcE2uvkPlBUODVNN1g2UTFCVEFGUDNBOFY0QktMQTZVTC4u"
+  },
+  {
+    id: "FORM_ASSENZA_IMPEGNI_COLLEGIALI",
+    title: "Comunicazione Assenza Impegni Collegiali",
+    category: "Docenti · Organi Collegiali",
+    keywords: [
+      "assenza impegni collegiali", "comunicazione assenza collegio",
+      "assenza consiglio di classe", "assenza riunione", "impegni collegiali"
+    ],
+    description: "Modulo digitale per comunicare l'assenza agli impegni collegiali.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLgNtJA83Pw9CtpaEz7jdg3VUM1hLWFpCMUg2STFQTEhMN1dPSzhIQ1g3Ti4u"
+  },
+  {
+    id: "FORM_ATTESTATI_ORIENTAMENTO",
+    title: "Invio Attestati Attività di Orientamento",
+    category: "Studenti · Orientamento",
+    keywords: [
+      "attestati orientamento", "invio attestati orientamento",
+      "attestati attivita orientamento", "form attestati orientamento"
+    ],
+    description: "Modulo digitale per l'invio degli attestati relativi alle attività di orientamento svolte.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLgt2vFjV6s5GqRAs33LvlnxUQkMwU1pQODJCOE9ZREtOVjZRWVFMTzFSUS4u"
+  },
+  {
+    id: "FORM_ATTESTATI_CREDITO_SCOLASTICO",
+    title: "Invio Attestati e Certificazioni per Attribuzione Credito Scolastico",
+    category: "Studenti · Credito Scolastico",
+    keywords: [
+      "credito scolastico", "attestati credito scolastico", "certificazioni credito",
+      "invio attestati credito", "credito formativo"
+    ],
+    description: "Modulo digitale per inviare attestati e certificazioni utili all'attribuzione del credito scolastico.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLgt2vFjV6s5GqRAs33LvlnxURUFFS1BYNzNFTTRaWlZWMjNaTElXQVFWVC4u"
   }
 ];
 
@@ -154,12 +298,12 @@ function renderAllClickableForms() {
     : [];
   const allForms = [...digitalFormsCatalog, ...extraForms];
 
-  let html = "📋 <strong>Elenco Moduli Digitali (Microsoft Forms) dell'Istituto:</strong><br><br>";
+  let html = `📋 <strong>Elenco Moduli Digitali (Microsoft Forms) dell'Istituto (${allForms.length} moduli):</strong><br><br>`;
   allForms.forEach((f, idx) => {
     html +=
       `<strong>${idx + 1}. ${f.title}</strong> <em>(${f.category})</em><br>` +
       `<span style="color:#334155;">${f.description}</span><br>` +
-      `👉 <a href='${f.url}' target='_blank' style='background:#1e3a8a;color:#ffffff;padding:6px 12px;border-radius:6px;display:inline-block;margin:5px 0 10px 0;text-decoration:none;font-weight:bold;'>🔗 Apri Modulo</a><br>`;
+      `👉 <a href='${f.url}' target='_blank' style='background:#1e3a8a;color:#ffffff;padding:6px 12px;border-radius:6px;display:inline-block;margin:5px 0 12px 0;text-decoration:none;font-weight:bold;'>🔗 Apri Modulo</a><br>`;
   });
   return html;
 }
