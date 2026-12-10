@@ -91,7 +91,7 @@ const appConfig = {
       id: "MICROSOFT365",
       label: "Moduli Digitali (Microsoft Forms)",
       keywords: [
-        "moduli digitali", "microsoft forms", "forms", "form", "elenco moduli",
+        "moduli digitali", "microsoft forms", "elenco moduli",
         "tutti i moduli", "moduli online", "microsoft 365"
       ],
       responses: ["__RENDER_ALL_FORMS__"]
@@ -149,8 +149,13 @@ const digitalFormsCatalog = [
 ];
 
 function renderAllClickableForms() {
+  const extraForms = (typeof sez10DigitalForms !== "undefined" && Array.isArray(sez10DigitalForms))
+    ? sez10DigitalForms
+    : [];
+  const allForms = [...digitalFormsCatalog, ...extraForms];
+
   let html = "📋 <strong>Elenco Moduli Digitali (Microsoft Forms) dell'Istituto:</strong><br><br>";
-  digitalFormsCatalog.forEach((f, idx) => {
+  allForms.forEach((f, idx) => {
     html +=
       `<strong>${idx + 1}. ${f.title}</strong> <em>(${f.category})</em><br>` +
       `<span style="color:#334155;">${f.description}</span><br>` +
@@ -158,7 +163,6 @@ function renderAllClickableForms() {
   });
   return html;
 }
-
 // ============================================================================
 // [SEZ-03] UTILITY DI NORMALIZZAZIONE, SIMILARITÀ (LEVENSHTEIN) E CALCOLO
 // ============================================================================
@@ -637,12 +641,21 @@ function matchSchoolRolesAndLabs(qNorm) {
 
 function matchAppConfigFaq(qNorm) {
   if (typeof appConfig === "undefined" || !Array.isArray(appConfig.faqs)) return null;
+
+  const asksGenericFormsList = /^(moduli\s+digitali|microsoft\s+forms|microsoft\s+365|elenco\s+moduli|tutti\s+i\s+moduli|moduli\s+online|form|forms)$/.test(qNorm);
+
   for (const faq of appConfig.faqs) {
+    if (faq.id === "MICROSOFT365" && !asksGenericFormsList) {
+      continue;
+    }
+
     const kws = Array.isArray(faq.keywords) ? faq.keywords : [];
     const hit = kws.some(kw => {
       const kNorm = normalizeFormText(kw);
-      return kNorm && (qNorm === kNorm || new RegExp(`(^|\\b)${kNorm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(qNorm));
+      if (!kNorm) return false;
+      return qNorm === kNorm || new RegExp(`(^|\\b)${kNorm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(qNorm);
     });
+
     if (hit) {
       const resp = Array.isArray(faq.responses) ? faq.responses[0] : "";
       if (resp === "__RENDER_ALL_FORMS__") return renderAllClickableForms();
@@ -653,12 +666,18 @@ function matchAppConfigFaq(qNorm) {
 }
 
 function matchDigitalFormsCatalog(qNorm) {
-  const hits = digitalFormsCatalog.filter(f =>
+  const extraForms = (typeof sez10DigitalForms !== "undefined" && Array.isArray(sez10DigitalForms))
+    ? sez10DigitalForms
+    : [];
+  const fullCatalog = [...digitalFormsCatalog, ...extraForms];
+
+  const hits = fullCatalog.filter(f =>
     (f.keywords || []).some(kw => {
       const kNorm = normalizeFormText(kw);
-      return kNorm && (qNorm === kNorm || qNorm.includes(kNorm));
+      return kNorm && (qNorm === kNorm || new RegExp(`(^|\\b)${kNorm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(qNorm));
     })
   );
+
   if (hits.length === 1) {
     const f = hits[0];
     return (
