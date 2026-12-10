@@ -4435,3 +4435,238 @@ processUserQuery = async function(query) {
     return await _prevProcessUserQueryPlus(query);
   }
 };
+// ============================================================================
+// [SEZ-ARTURO-EDU] API DIDATTICHE E SCOLASTICHE (TESINE, CLASSICI, LINGUE, FONTI STORICHE, INFORMATICA)
+// ============================================================================
+const _arturoEduCache = (typeof _arturoPlusCache !== "undefined" && _arturoPlusCache instanceof Map)
+  ? _arturoPlusCache
+  : new Map();
+
+async function fetchJsonEdu(url, timeoutMs = 4500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const resp = await fetch(url, { signal: controller.signal });
+    clearTimeout(timer);
+    if (!resp.ok) return null;
+    return await resp.json();
+  } catch (e) {
+    clearTimeout(timer);
+    return null;
+  }
+}
+
+// ----------------------------------------------------------------------------
+// 1. RICERCA ACCADEMICA E TESINE (OpenAlex API - Pubblicazioni e Fonti)
+// ----------------------------------------------------------------------------
+async function resolveAcademicPapersEdu(qNorm) {
+  const m = qNorm.match(/^(?:ricerca\s+accademica|articolo\s+scientifico|articoli\s+scientifici|paper|bibliografia|tesina\s+su|tesina)\s+(.{3,50})$/);
+  if (!m) return null;
+
+  const topic = m[1].trim();
+  const cacheKey = `openalex_${topic}`;
+  if (_arturoEduCache.has(cacheKey)) return _arturoEduCache.get(cacheKey);
+
+  const data = await fetchJsonEdu(
+    `https://api.openalex.org/works?search=${encodeURIComponent(topic)}&per-page=3&sort=cited_by_count:desc`
+  );
+  const works = data && Array.isArray(data.results) ? data.results : [];
+  if (!works.length) {
+    return `🎓 Non ho trovato pubblicazioni accademiche pertinenti per <strong>"${topic}"</strong> su OpenAlex.`;
+  }
+
+  let html = `🎓 <strong>Fonti Accademiche e Bibliografia per "${topic}" (OpenAlex):</strong><br><br>`;
+  works.forEach((w, i) => {
+    const authors = Array.isArray(w.authorships)
+      ? w.authorships.slice(0, 2).map(a => a.author && a.author.display_name).filter(Boolean).join(", ")
+      : "Autori n.d.";
+    const year = w.publication_year ? ` (${w.publication_year})` : "";
+    const link = w.doi || (w.primary_location && w.primary_location.landing_page_url) || w.id;
+    html += `<strong>${i + 1}. ${w.title}</strong>${year}<br>• <em>${authors}</em> · <a href="${link}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri scheda/fonte</a><br><br>`;
+  });
+
+  _arturoEduCache.set(cacheKey, html);
+  return html;
+}
+
+// ----------------------------------------------------------------------------
+// 2. CLASSICI DELLA LETTERATURA GRATUITI (Gutendex / Project Gutenberg)
+// ----------------------------------------------------------------------------
+async function resolveClassicBooksEdu(qNorm) {
+  const m = qNorm.match(/^(?:classico|libro\s+classico|letteratura|opera\s+letteraria|testo\s+integrale)\s+(.{3,45})$/);
+  if (!m) return null;
+
+  const queryBook = m[1].trim();
+  const cacheKey = `gutenberg_${queryBook}`;
+  if (_arturoEduCache.has(cacheKey)) return _arturoEduCache.get(cacheKey);
+
+  const data = await fetchJsonEdu(`https://gutendex.com/books/?search=${encodeURIComponent(queryBook)}`);
+  const books = data && Array.isArray(data.results) ? data.results.slice(0, 3) : [];
+  if (!books.length) {
+    return `📜 Non ho trovato testi di pubblico dominio per <strong>"${queryBook}"</strong> nell'archivio Project Gutenberg.`;
+  }
+
+  let html = `📜 <strong>Classici della Letteratura (Project Gutenberg) per "${queryBook}":</strong><br><br>`;
+  books.forEach((b, i) => {
+    const authors = Array.isArray(b.authors) && b.authors.length
+      ? b.authors.map(a => a.name).join(", ")
+      : "Autore n.d.";
+    const readUrl = (b.formats && (b.formats["text/html"] || b.formats["application/epub+zip"] || b.formats["text/plain; charset=utf-8"]))
+      || `https://www.gutenberg.org/ebooks/${b.id}`;
+    html += `<strong>${i + 1}. ${b.title}</strong> — <em>${authors}</em><br>• 🔗 <a href="${readUrl}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Leggi / Scarica testo gratuito</a><br><br>`;
+  });
+
+  _arturoEduCache.set(cacheKey, html);
+  return html;
+}
+
+// ----------------------------------------------------------------------------
+// 3. SINONIMI, CONTRARI E RIME (Datamuse API - Italiano / Inglese / Spagnolo)
+// ----------------------------------------------------------------------------
+async function resolveThesaurusEdu(rawQuery, qNorm) {
+  const m = rawQuery.match(/^(sinonimi|sinonimo|contrari|contrario|rime|rima)\s+(?:inglese\s+|spagnolo\s+)?(?:di\s+|con\s+|per\s+)?([a-zA-ZÀ-ÿ'-]{2,30})$/i);
+  if (!m) return null;
+
+  const mode = m[1].toLowerCase();
+  const word = m[2].trim().toLowerCase();
+  const isEn = /\binglese\b/i.test(rawQuery);
+  const isEs = /\bspagnolo\b/i.test(rawQuery);
+  const vocabParam = isEn ? "" : (isEs ? "&v=es" : "&v=it");
+
+  let relParam = `ml=${encodeURIComponent(word)}`;
+  let label = "Sinonimi e termini affini";
+  if (mode.startsWith("contrari")) {
+    relParam = `rel_ant=${encodeURIComponent(word)}`;
+    label = "Contrari";
+  } else if (mode.startsWith("rim")) {
+    relParam = `rel_rhy=${encodeURIComponent(word)}`;
+    label = "Parole in rima";
+  }
+
+  const cacheKey = `dm_${mode}_${isEn ? "en" : (isEs ? "es" : "it")}_${word}`;
+  if (_arturoEduCache.has(cacheKey)) return _arturoEduCache.get(cacheKey);
+
+  const list = await fetchJsonEdu(`https://api.datamuse.com/words?${relParam}${vocabParam}&max=10`);
+  if (!Array.isArray(list) || !list.length) {
+    return `✍️ Nessun risultato trovato per <strong>${label.toLowerCase()}</strong> di <strong>"${word}"</strong>.`;
+  }
+
+  const wordsStr = list.map(item => `<code>${item.word}</code>`).join(", ");
+  const out = `✍️ <strong>${label} per "${word}":</strong><br><br>${wordsStr}`;
+
+  _arturoEduCache.set(cacheKey, out);
+  return out;
+}
+
+// ----------------------------------------------------------------------------
+// 4. FONTI STORICHE E IMMAGINI DIDATTICHE (Wikimedia Commons API)
+// ----------------------------------------------------------------------------
+async function resolveEducationalMediaEdu(rawQuery, qNorm) {
+  const m = rawQuery.match(/^(?:fonte\s+storica|immagine\s+didattica|schema\s+didattico|mappa\s+storica|illustrazione)\s+(?:di\s+|del\s+|della\s+|su\s+)?(.{3,45})$/i);
+  if (!m) return null;
+
+  const subject = m[1].trim();
+  const cacheKey = `commons_${subject.toLowerCase()}`;
+  if (_arturoEduCache.has(cacheKey)) return _arturoEduCache.get(cacheKey);
+
+  const data = await fetchJsonEdu(
+    `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(subject)}&gsrnamespace=6&gsrlimit=1&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=320&format=json&origin=*`
+  );
+  const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+  const page = pages[0];
+  const info = page && Array.isArray(page.imageinfo) ? page.imageinfo[0] : null;
+
+  if (!info || !info.thumburl) {
+    return `🖼️ Non ho trovato immagini o fonti didattiche verificate per <strong>"${subject}"</strong> su Wikimedia Commons.`;
+  }
+
+  const cleanTitle = (page.title || "").replace(/^File:/i, "").replace(/\.[^.]+$/, "");
+  const out =
+    `🖼️ <strong>Risorsa Didattica (Wikimedia Commons) — ${cleanTitle}:</strong><br><br>` +
+    `<img src="${info.thumburl}" alt="${cleanTitle}" style="max-width:260px;border-radius:8px;border:1px solid #cbd5e1;"><br><br>` +
+    `🔗 <a href="${info.descriptionurl || info.url}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri scheda e licenza didattica</a>`;
+
+  _arturoEduCache.set(cacheKey, out);
+  return out;
+}
+
+// ----------------------------------------------------------------------------
+// 5. LABORATORIO INFORMATICA: CONVERSIONE BASI NUMERICHE & CODICE ASCII
+// ----------------------------------------------------------------------------
+function resolveComputerScienceEdu(rawQuery, qNorm) {
+  // Decimale -> Binario / Esadecimale / Ottale
+  const mDec = qNorm.match(/^(\d{1,9})\s+(?:in|to|converti\s+in)\s+(binario|esadecimale|hex|ottale)$/);
+  if (mDec) {
+    const num = parseInt(mDec[1], 10);
+    const target = mDec[2];
+    if (!Number.isSafeInteger(num)) return null;
+    if (target === "binario") {
+      return `💻 <strong>${num}</strong> (base 10) = <code>${num.toString(2)}</code> <strong>(binario, base 2)</strong>`;
+    }
+    if (target === "esadecimale" || target === "hex") {
+      return `💻 <strong>${num}</strong> (base 10) = <code>0x${num.toString(16).toUpperCase()}</code> <strong>(esadecimale, base 16)</strong>`;
+    }
+    if (target === "ottale") {
+      return `💻 <strong>${num}</strong> (base 10) = <code>${num.toString(8)}</code> <strong>(ottale, base 8)</strong>`;
+    }
+  }
+
+  // Binario -> Decimale
+  const mBin = qNorm.match(/^([01]{1,32})\s+(?:binario\s+)?(?:in|to|converti\s+in)\s+decimale$/);
+  if (mBin) {
+    const dec = parseInt(mBin[1], 2);
+    return `💻 <code>${mBin[1]}</code> (binario) = <strong>${dec}</strong> <strong>(decimale, base 10)</strong>`;
+  }
+
+  // Codice ASCII di un carattere
+  const mAscii = rawQuery.match(/^(?:codice\s+ascii|ascii)\s+(?:di\s+)?(.)$/i);
+  if (mAscii) {
+    const ch = mAscii[1];
+    const code = ch.charCodeAt(0);
+    return (
+      `💻 <strong>Codice ASCII del carattere <code>${ch}</code>:</strong><br><br>` +
+      `• <strong>Decimale:</strong> <code>${code}</code><br>` +
+      `• <strong>Binario (8 bit):</strong> <code>${code.toString(2).padStart(8, "0")}</code><br>` +
+      `• <strong>Esadecimale:</strong> <code>0x${code.toString(16).toUpperCase()}</code>`
+    );
+  }
+
+  return null;
+}
+
+// ============================================================================
+// AGGANCIO PROTETTO A processUserQuery
+// ============================================================================
+const _prevProcessUserQueryEdu = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+  const cleanQuery = typeof normalizeBasic === "function" ? normalizeBasic(rawQuery) : rawQuery.toLowerCase();
+  const qNorm = typeof normalizeFormText === "function" ? normalizeFormText(cleanQuery) : cleanQuery;
+
+  if (qNorm && typeof rispondiBot === "function") {
+    // 1. Laboratorio Informatica (Basi numeriche e ASCII)
+    const csReply = resolveComputerScienceEdu(rawQuery, qNorm);
+    if (csReply) { rispondiBot(csReply); return; }
+
+    // 2. Ricerca Accademica e Tesine (OpenAlex)
+    const paperReply = await resolveAcademicPapersEdu(qNorm);
+    if (paperReply) { rispondiBot(paperReply); return; }
+
+    // 3. Classici della Letteratura (Project Gutenberg)
+    const classicReply = await resolveClassicBooksEdu(qNorm);
+    if (classicReply) { rispondiBot(classicReply); return; }
+
+    // 4. Sinonimi, Contrari e Rime (Datamuse)
+    const thesaurusReply = await resolveThesaurusEdu(rawQuery, qNorm);
+    if (thesaurusReply) { rispondiBot(thesaurusReply); return; }
+
+    // 5. Fonti Storiche e Immagini Didattiche (Wikimedia Commons)
+    const mediaReply = await resolveEducationalMediaEdu(rawQuery, qNorm);
+    if (mediaReply) { rispondiBot(mediaReply); return; }
+  }
+
+  if (_prevProcessUserQueryEdu) {
+    return await _prevProcessUserQueryEdu(query);
+  }
+};
