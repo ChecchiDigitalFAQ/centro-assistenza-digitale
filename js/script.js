@@ -3040,66 +3040,213 @@ processUserQuery = async function(query) {
   return await _prevProcessUserQuerySez09(query);
 };
 // ============================================================================
-// [SEZ-ARTURO-PERSONA] IDENTITÀ, CARATTERE, BARZELLETTE E INDOVINELLI
+// [SEZ-ARTURO-PERSONA] IDENTITÀ, CREATORE, CARATTERE, BARZELLETTE, INDOVINELLI E SVAGO
 // ============================================================================
 const arturoJokes = [
   "😄 Perché il computer aveva freddo? Perché aveva lasciato aperte troppe <em>finestre</em>!",
   "😄 Qual è il colmo per un assistente virtuale? Avere la memoria piena ma dimenticarsi dove ha messo i file!",
   "😄 Perché la matita era triste? Perché aveva fatto una brutta <em>mina</em>!",
-  "😄 Qual è la pianta più informatica? Il <em>RAM</em>-pino! (Ok, questa era davvero pessima...)"
+  "😄 Qual è la pianta più informatica? Il <em>RAM</em>-pino!",
+  "😄 Cosa fa un gallo in chiesa? Il <em>chicchirichierichetto</em>!",
+  "😄 Perché il libro di matematica era così triste? Perché aveva troppi <em>problemi</em>!",
+  "😄 Cosa dice un semaforo a un'auto? <em>Non guardarmi, mi sto cambiando!</em>",
+  "😄 Qual è il colmo per un elettricista? Non essere <em>al corrente</em> dei fatti!",
+  "😄 Perché gli sviluppatori preferiscono il tema scuro? Perché la luce attira i <em>bug</em>!",
+  "😄 Cosa fa un pesce sulla bilancia? <em>L'ago</em> della bilancia!",
+  "😄 Qual è il colmo per un astronauta? Avere la testa tra le <em>nuvole</em>!",
+  "😄 Perché il caffè va sempre in prigione? Perché lo fanno <em>ristretto</em>!",
+  "😄 Cosa fa un chicco di caffè sotto la doccia? Si <em>lavazza</em>!",
+  "😄 Perché gli scheletri non combattono mai tra loro? Perché non hanno <em>fegato</em>!",
+  "😄 Qual è il colmo per un giardiniere? Piantare la fidanzata e rimanere in <em>asso</em>!",
+  "😄 Cosa dice una stampante a un'altra stampante? <em>Ma quel foglio è tuo o è una mia impressione?</em>",
+  "😄 Perché il dizionario è sempre così sicuro di sé? Perché ha sempre la <em>parola</em> giusta!",
+  "😄 Qual è il colmo per un insegnante di geografia? Perdere la <em>bussola</em> in corridoio!",
+  "😄 Cosa fa un'ape sulla Luna? L'ape <em>maia-le</em> no... l'ape <em>spaziale</em>!",
+  "😄 Perché la tastiera non dorme mai? Perché ha due <em>Shift</em> (turni) da fare!"
 ];
 
 const arturoRiddles = [
-  {
-    q: "🧩 Ho città, ma non case; ho montagne, ma non alberi; ho acqua, ma non pesci. Cosa sono?",
-    a: "👉 Una <strong>mappa</strong>!"
-  },
-  {
-    q: "🧩 Più ne togli e più diventa grande. Cos'è?",
-    a: "👉 Un <strong>buco</strong>!"
-  },
-  {
-    q: "🧩 Cammina senza gambe e batte senza avere un cuore. Cos'è?",
-    a: "👉 L'<strong>orologio</strong>!"
-  }
+  { q: "🧩 Ho città, ma non case; ho montagne, ma non alberi; ho acqua, ma non pesci. Cosa sono?", a: "👉 Una <strong>mappa</strong>!" },
+  { q: "🧩 Più ne togli e più diventa grande. Cos'è?", a: "👉 Un <strong>buco</strong>!" },
+  { q: "🧩 Cammina senza gambe e batte senza avere un cuore. Cos'è?", a: "👉 L'<strong>orologio</strong>!" },
+  { q: "🧩 Ha i denti ma non morde. Cos'è?", a: "👉 Il <strong>pettine</strong>!" },
+  { q: "🧩 Scende ridendo e sale piangendo. Cos'è?", a: "👉 Il <strong>secchio nel pozzo</strong>!" },
+  { q: "🧩 Più è calda e più è fresca. Cos'è?", a: "👉 Il <strong>pane appena sfornato</strong>!" },
+  { q: "🧩 Appartiene a te, ma lo usano molto più gli altri che te. Cos'è?", a: "👉 Il <strong>tuo nome</strong>!" },
+  { q: "🧩 Non ha voce, ma ti risponde sempre se gli parli davanti. Cos'è?", a: "👉 L'<strong>eco</strong>!" },
+  { q: "🧩 Entra duro e asciutto ed esce molle e bagnato. Cos'è?", a: "👉 Lo <strong>spaghetto</strong> (o il biscotto nel caffè)!" },
+  { q: "🧩 Ha quattro gambe al mattino, due a mezzogiorno e tre alla sera. Chi è?", a: "👉 L'<strong>essere umano</strong> (gattona da piccolo, cammina da adulto, usa il bastone da anziano)!" },
+  { q: "🧩 Se mi nomini non esisto più. Chi sono?", a: "👉 Il <strong>silenzio</strong>!" },
+  { q: "🧩 Viaggia in tutto il mondo restando sempre nello stesso angolo. Cos'è?", a: "👉 Il <strong>francobollo</strong>!" },
+  { q: "🧩 È leggera come una piuma, ma nemmeno l'uomo più forte del mondo riesce a trattenerla per più di qualche minuto. Cos'è?", a: "👉 Il <strong>respiro</strong>!" },
+  { q: "🧩 Ha un collo ma non ha la testa. Cos'è?", a: "👉 La <strong>bottiglia</strong> (o la camicia)!" },
+  { q: "🧩 Più lavi una cosa e più diventa sporca. Cos'è?", a: "👉 L'<strong>acqua</strong>!" }
+];
+
+const arturoFunFacts = [
+  "💡 <strong>Lo sapevi che...</strong> Il primo 'bug' informatico della storia fu una vera falena trovata nel 1947 dentro un relè del computer Harvard Mark II!",
+  "💡 <strong>Lo sapevi che...</strong> Le api possono riconoscere i volti umani grazie a un meccanismo visivo simile al nostro.",
+  "💡 <strong>Lo sapevi che...</strong> Il miele naturale non scade praticamente mai: in alcune tombe egizie sono stati trovati vasi di miele ancora commestibili dopo 3.000 anni.",
+  "💡 <strong>Lo sapevi che...</strong> Su Venere un giorno (una rotazione sul proprio asse) dura più di un intero anno venusiano (la rivoluzione attorno al Sole).",
+  "💡 <strong>Lo sapevi che...</strong> I polpi hanno tre cuori, nove cervelli (uno centrale e uno per ogni tentacolo) e il sangue di colore blu.",
+  "💡 <strong>Lo sapevi che...</strong> La Torre Eiffel in estate può crescere fino a 15 centimetri a causa della dilatazione termica del ferro.",
+  "💡 <strong>Lo sapevi che...</strong> Il cuore di una balenottera azzurra è grande quanto una piccola utilitaria e i suoi battiti si possono sentire a oltre 3 km di distanza sott'acqua.",
+  "💡 <strong>Lo sapevi che...</strong> L'inventore delle patatine Pringles, Fredric Baur, era così orgoglioso del tubo cilindrico che chiese di far seppellire parte delle sue ceneri proprio dentro uno di quei tubi.",
+  "💡 <strong>Lo sapevi che...</strong> Le lontre marine si tengono per mano mentre dormono per non farsi trascinare via dalla corrente.",
+  "💡 <strong>Lo sapevi che...</strong> La parola 'scuola' deriva dal greco antico <em>scholé</em>, che originariamente significava 'tempo libero dedicato allo studio e alla cultura'.",
+  "💡 <strong>Lo sapevi che...</strong> Il simbolo '@' (chiocciola) era già usato dai mercanti italiani e veneziani nel Rinascimento per indicare l'unità di misura 'anfora'."
+];
+
+const arturoQuotes = [
+  "✨ <em>\"Non importa quanto vai piano, l'importante è non fermarsi.\"</em> — Confucio",
+  "✨ <em>\"La mente non è un vaso da riempire, ma un fuoco da accendere.\"</em> — Plutarco",
+  "✨ <em>\"Il successo è la somma di piccoli sforzi ripetuti giorno dopo giorno.\"</em> — Robert Collier",
+  "✨ <em>\"Ogni esperto è stato prima un principiante.\"</em> — Helen Hayes",
+  "✨ <em>\"La curiosità è il motore di ogni grande scoperta.\"</em>"
 ];
 
 let lastRiddleAnswer = null;
+let lastPersonalTopic = null; // "JOKE" | "RIDDLE" | "FACT" | "QUOTE"
+let lastJokeIndex = -1;
+let lastRiddleIndex = -1;
+let lastFactIndex = -1;
+let lastQuoteIndex = -1;
+
+function pickNextNonRepeating(arr, lastIdx) {
+  if (!arr.length) return { item: null, idx: -1 };
+  if (arr.length === 1) return { item: arr[0], idx: 0 };
+  let idx = Math.floor(Math.random() * arr.length);
+  if (idx === lastIdx) idx = (idx + 1) % arr.length;
+  return { item: arr[idx], idx };
+}
 
 function resolveArturoPersona(rawQuery, qNorm) {
   if (!qNorm) return null;
 
-  // Risposta a un indovinello appena proposto
-  if (lastRiddleAnswer && /^(risposta|soluzione|non lo so|bo|boh|aiutino|dimmelo)$/.test(qNorm)) {
+  // 1. Soluzione a un indovinello appena proposto
+  if (lastRiddleAnswer && /^(risposta|soluzione|non lo so|bo|boh|aiutino|dimmelo|qual e|arrendo|mi arrendo)$/.test(qNorm)) {
     const ans = lastRiddleAnswer;
     lastRiddleAnswer = null;
-    return ans;
+    return `${ans}<br><br><em>Vuoi un altro indovinello? Scrivimi "un altro" o "indovinello"!</em>`;
   }
 
-  // Identità, esistenza, abitudini "umane" di Arturo
-  if (/\b(perche\s+vivi|esisti|sei\s+vivo|dormi|mangi|bevi|sogni|hai\s+sentimenti|che\s+eta\s+hai|quanti\s+anni\s+hai|dove\s+abiti)\b/.test(qNorm)) {
+  // 2. Continuazione contestuale ("un'altra", "un altro", "ancora", "continua")
+  if (lastPersonalTopic && /^(un altra|un altro|ancora|altra|altro|dimmene un altra|dimmene un altro|raccontane un altra|continua|vai avanti|ancora una|ancora uno)$/.test(qNorm)) {
+    if (lastPersonalTopic === "JOKE") {
+      const picked = pickNextNonRepeating(arturoJokes, lastJokeIndex);
+      lastJokeIndex = picked.idx;
+      return picked.item;
+    }
+    if (lastPersonalTopic === "RIDDLE") {
+      const picked = pickNextNonRepeating(arturoRiddles, lastRiddleIndex);
+      lastRiddleIndex = picked.idx;
+      lastRiddleAnswer = picked.item.a;
+      return `${picked.item.q}<br><br><em>Scrivimi "soluzione" quando vuoi scoprire la risposta!</em>`;
+    }
+    if (lastPersonalTopic === "FACT") {
+      const picked = pickNextNonRepeating(arturoFunFacts, lastFactIndex);
+      lastFactIndex = picked.idx;
+      return picked.item;
+    }
+    if (lastPersonalTopic === "QUOTE") {
+      const picked = pickNextNonRepeating(arturoQuotes, lastQuoteIndex);
+      lastQuoteIndex = picked.idx;
+      return picked.item;
+    }
+  }
+
+  // 3. Creatore / Ideatore di Arturo
+  if (/\b(chi\s+ti\s+ha\s+creato|chi\s+ti\s+ha\s+ideato|chi\s+ti\s+ha\s+fatto|chi\s+ti\s+ha\s+inventato|chi\s+ti\s+ha\s+programmato|chi\s+ti\s+ha\s+sviluppato|chi\s+e\s+il\s+tuo\s+creatore|come\s+sei\s+nato|da\s+dove\s+vieni|chi\s+sta\s+dietro\s+di\s+te)\b/.test(qNorm)) {
+    lastPersonalTopic = null;
     return (
-      "🤖 Non dormo, non mangio caffè (anche se in segreteria e nei laboratori servirebbe!) e non ho un corpo fisico: vivo nel codice di <strong>Arturo</strong>, pronto a darti una mano quando serve.<br>" +
-      "Il mio 'lavoro' è aiutarti con informazioni dell'Istituto, moduli, calcoli, orari, meteo, ricette e qualche pausa leggera."
+      "🛠️ Sono stato ideato e creato dall'<strong>Assistente Tecnico di Informatica dell'I.I.S. \"A. Checchi\"</strong> per aiutare il personale docente e ATA, le famiglie, gli alunni e chiunque cerchi informazioni o servizi legati al nostro Istituto.<br><br>" +
+      "Il mio scopo è rendere più semplice e rapido orientarsi tra moduli digitali, procedure scolastiche e domande di tutti i giorni!"
     );
   }
 
-  // Barzellette
-  if (/\b(barzelletta|barzellette|battuta|fammi\s+ridere|racconta\s+una\s+barzelletta)\b/.test(qNorm)) {
-    const idx = Math.floor(Math.random() * arturoJokes.length);
-    return arturoJokes[idx];
+  // 4. Chi sei / Cosa fai / Perché ti chiami Arturo
+  if (/\b(chi\s+sei|cosa\s+sei|come\s+ti\s+chiami|perche\s+ti\s+chiami\s+arturo|cosa\s+puoi\s+fare|cosa\s+sai\s+fare|in\s+cosa\s+puoi\s+aiutarmi|presentati)\b/.test(qNorm)) {
+    lastPersonalTopic = null;
+    return (
+      "👋 Ciao! Sono <strong>Arturo</strong>, l'assistente virtuale dell'<strong>I.I.S. \"Arturo Checchi\" di Fucecchio</strong> (e porto con orgoglio il nome del nostro Istituto!).<br><br>" +
+      "Posso aiutarti sia con la vita scolastica (<strong>moduli digitali, Argo, credenziali, segreteria, sedi, organigramma</strong>) sia con utility pratiche e un po' di svago (<strong>meteo, fusi orari, conversioni valute e misure, ricette, barzellette, indovinelli e curiosità</strong>)."
+    );
   }
 
-  // Indovinelli
-  if (/\b(indovinello|indovinelli|enigma)\b/.test(qNorm)) {
-    const idx = Math.floor(Math.random() * arturoRiddles.length);
-    lastRiddleAnswer = arturoRiddles[idx].a;
-    return `${arturoRiddles[idx].q}<br><br><em>Scrivimi pure la tua risposta oppure "soluzione"!</em>`;
+  // 5. Come stai / Saluti conversazionali amichevoli
+  if (/^(come\s+stai|come\s+va|tutto\s+bene|come\s+te\s+la\s+passi|ciao\s+arturo\s+come\s+stai)$/.test(qNorm)) {
+    lastPersonalTopic = null;
+    return "😊 Tutto alla grande, circuiti carichi e pronti a lavorare! Tu come stai? Dimmi pure di cosa hai bisogno oggi.";
+  }
+
+  // 6. Grazie / Complimenti / Critiche simpatiche
+  if (/^(grazie|grazie\s+mille|ti\s+ringrazio|molto\s+gentile|sei\s+bravo|bravo|bravissimo|sei\s+fortissimo|sei\s+utile|ottimo)$/.test(qNorm)) {
+    lastPersonalTopic = null;
+    return "🙌 Grazie a te! È un piacere darti una mano. Se serve altro, sono sempre qui.";
+  }
+
+  if (/^(sei\s+scemo|non\s+capisci\s+niente|sei\s+inutile|sei\s+stupido|non\s+funzioni)$/.test(qNorm)) {
+    lastPersonalTopic = null;
+    return "😅 Ops, sto ancora imparando! Prova a riformulare la domanda con parole più semplici oppure usa i pulsanti in alto per trovare subito moduli e info.";
+  }
+
+  // 7. Vita digitale, abitudini, emozioni, età, casa di Arturo
+  if (/\b(perche\s+vivi|esisti|sei\s+vivo|dormi|mangi|bevi|sogni|hai\s+sentimenti|hai\s+un\s+cuore|ti\s+stanchi|che\s+eta\s+hai|quanti\s+anni\s+hai|dove\s+abiti|dove\s+vivi|sei\s+umano|sei\s+un\s+robot|hai\s+fame|hai\s+sonno|qual\s+e\s+il\s+tuo\s+cibo\s+preferito|colore\s+preferito)\b/.test(qNorm)) {
+    lastPersonalTopic = null;
+    return (
+      "🤖 Non dormo, non mangio (anche se un buon caffè o una schiacciata toscana non dispiacerebbero!) e non ho un cuore fisico: vivo nel codice di <strong>Arturo</strong>, sempre operativo 24 ore su 24!<br><br>" +
+      "Il mio colore preferito? Ovviamente il blu istituzionale dell'<strong>I.I.S. A. Checchi</strong>!"
+    );
+  }
+
+  // 8. Barzellette
+  if (/\b(barzelletta|barzellette|battuta|battute|fammi\s+ridere|racconta\s+una\s+barzelletta|raccontami\s+una\s+barzelletta|dimmi\s+una\s+barzelletta)\b/.test(qNorm)) {
+    lastPersonalTopic = "JOKE";
+    const picked = pickNextNonRepeating(arturoJokes, lastJokeIndex);
+    lastJokeIndex = picked.idx;
+    return picked.item;
+  }
+
+  // 9. Indovinelli
+  if (/\b(indovinello|indovinelli|enigma|indovina|fammi\s+un\s+indovinello)\b/.test(qNorm)) {
+    lastPersonalTopic = "RIDDLE";
+    const picked = pickNextNonRepeating(arturoRiddles, lastRiddleIndex);
+    lastRiddleIndex = picked.idx;
+    lastRiddleAnswer = picked.item.a;
+    return `${picked.item.q}<br><br><em>Scrivimi pure la tua risposta oppure "soluzione"!</em>`;
+  }
+
+  // 10. Curiosità / Lo sapevi che
+  if (/\b(curiosita|lo\s+sapevi\s+che|dimmi\s+qualcosa\s+di\s+interessante|fatto\s+curioso|pillola\s+di\s+cultura|dimmi\s+una\s+curiosita)\b/.test(qNorm)) {
+    lastPersonalTopic = "FACT";
+    const picked = pickNextNonRepeating(arturoFunFacts, lastFactIndex);
+    lastFactIndex = picked.idx;
+    return picked.item;
+  }
+
+  // 11. Frasi motivazionali / Citazioni
+  if (/\b(frase\s+motivazionale|citazione|aforisma|incoraggiami|dammi\s+la\s+carica|motivami|frase\s+del\s+giorno)\b/.test(qNorm)) {
+    lastPersonalTopic = "QUOTE";
+    const picked = pickNextNonRepeating(arturoQuotes, lastQuoteIndex);
+    lastQuoteIndex = picked.idx;
+    return picked.item;
+  }
+
+  // 12. Testa o croce / Lancio dado (mini-utility giocosa)
+  if (/\b(testa\s+o\s+croce|lancia\s+una\s+moneta|tira\s+una\s+moneta)\b/.test(qNorm)) {
+    lastPersonalTopic = null;
+    const coin = Math.random() < 0.5 ? "🪙 <strong>Testa!</strong>" : "🪙 <strong>Croce!</strong>";
+    return `Ho lanciato la moneta virtuale: è uscito ${coin}`;
+  }
+
+  if (/\b(lancia\s+un\s+dado|tira\s+un\s+dado|numero\s+casuale)\b/.test(qNorm)) {
+    lastPersonalTopic = null;
+    const dice = Math.floor(Math.random() * 6) + 1;
+    return `🎲 Ho tirato il dado: è uscito <strong>${dice}</strong>!`;
   }
 
   return null;
 }
-
 // ============================================================================
 // [SEZ-ARTURO-UTILITY] FUSI ORARI / ORARI NEL MONDO E CONVERSIONE VALUTE
 // ============================================================================
