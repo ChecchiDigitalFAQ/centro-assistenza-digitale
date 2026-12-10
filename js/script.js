@@ -4329,7 +4329,7 @@ processUserQuery = async function(query) {
 // ============================================================================
 // [SEZ-10] CATALOGO MICROSOFT FORMS ISTITUZIONALI (CON AVVISI E DISAMBIGUAZIONE)
 // ============================================================================
-const microsoftFormsCatalog = [
+var microsoftFormsCatalog = [
   {
     id: "FORM_MATURITA",
     titolo: "PRESENTAZIONE DOMANDA ESAMI DI MATURITÀ",
@@ -4509,20 +4509,21 @@ const microsoftFormsCatalog = [
 ];
 
 function formatMicrosoftFormCard(formItem) {
-  const warningHtml = formItem.avviso
-    ? `<br><div style="margin-top:10px;padding:9px 12px;background:#fefce8;border-left:4px solid #eab308;border-radius:6px;font-size:0.92em;color:#713f12;">${formItem.avviso}</div>`
+  var warningHtml = formItem.avviso
+    ? "<br><div style='margin-top:10px;padding:9px 12px;background:#fefce8;border-left:4px solid #eab308;border-radius:6px;font-size:0.92em;color:#713f12;'>" + formItem.avviso + "</div>"
     : "";
 
   return (
-    `📝 <strong>${formItem.titolo}</strong><br><br>` +
-    `${formItem.descrizione}<br><br>` +
-    `👉 <a href='${formItem.url}' target='_blank' rel='noopener noreferrer' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; text-decoration: none; font-weight: bold;'>🔗 Apri il Form</a>` +
+    "📝 <strong>" + formItem.titolo + "</strong><br><br>" +
+    formItem.descrizione + "<br><br>" +
+    "👉 <a href='" + formItem.url + "' target='_blank' rel='noopener noreferrer' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; text-decoration: none; font-weight: bold;'>🔗 Apri il Form</a>" +
     warningHtml
   );
 }
 
 function normalizeFormCatalogToken(str) {
-  return (typeof normalizeFormText === "function" ? normalizeFormText(str || "") : (str || "").toLowerCase())
+  return String(str || "")
+    .toLowerCase()
     .replace(/[èé]/g, "e")
     .replace(/[àá]/g, "a")
     .replace(/[ìí]/g, "i")
@@ -4534,237 +4535,131 @@ function normalizeFormCatalogToken(str) {
 }
 
 function searchMicrosoftFormsCatalog(cleanQuery) {
-  const q = normalizeFormCatalogToken(cleanQuery);
+  var q = normalizeFormCatalogToken(cleanQuery);
   if (!q) return [];
 
-  const stopWords = new Set([
-    "form", "modulo", "moduli", "link", "apri", "compila", "compilare", "invia", "inviare",
-    "richiesta", "richiedere", "comunicazione", "comunicare", "per", "di", "del", "della",
-    "dello", "dei", "delle", "da", "dal", "dalla", "in", "su", "sul", "sulla", "a", "ad",
-    "il", "lo", "la", "i", "gli", "le", "un", "uno", "una", "mi", "serve", "vorrei", "dove", "trovo"
-  ]);
-
-  const tokens = q.split(" ").filter(t => t && t.length >= 2 && !stopWords.has(t));
-  if (tokens.length === 0) return [];
-
-  // Controllo prioritario su frasi chiave specifiche per evitare confusioni tra form simili
-  const specificRules = [
-    {
-      test: /\bscrutin[io]\b.*\bsostituzion|\bsostituzion.*\bscrutin[io]\b/,
-      ids: ["FORM_SOSTITUZIONI_SCRUTINI"]
-    },
-    {
-      test: /\bsostituzion/,
-      ids: ["FORM_SOSTITUZIONI_DOCENTI", "FORM_SOSTITUZIONI_SCRUTINI"]
-    },
-    {
-      test: /\bvisitator|\bportineria/,
-      ids: ["FORM_VISITATORI_LICEO", "FORM_VISITATORI_CENTRALE", "FORM_VISITATORI_MODA"]
-    },
-    {
-      test: /\buscita\s+didattica\s+orientamento|\borientamento\b.*\buscita/,
-      ids: ["FORM_USCITA_DIDATTICA_ORIENTAMENTO"]
-    },
-    {
-      test: /\bcomunicazion[ei]\s+uscite\s+didattiche|\bufficio\s+amministrativo\b.*\buscite/,
-      ids: ["FORM_COMUNICAZIONI_USCITE_DIDATTICHE"]
-    },
-    {
-      test: /\buscite\s+didattiche|\buscita\s+didattica/,
-      ids: ["FORM_USCITA_DIDATTICA_ORIENTAMENTO", "FORM_COMUNICAZIONI_USCITE_DIDATTICHE"]
-    },
-    {
-      test: /\bsaltuar/,
-      ids: ["FORM_USCITA_ANTICIPATA_SALTUARIA"]
-    },
-    {
-      test: /\bpermanent.*\b(entrata|uscita)|\b(entrata|uscita).*\bpermanent/,
-      ids: ["FORM_ENTRATA_POST_USCITA_ANT_PERM"]
-    },
-    {
-      test: /\besami\s+integrativ|\bintegrativ/,
-      ids: ["FORM_ESITI_INTEGRATIVI"]
-    },
-    {
-      test: /\bcredito\s+scolastic/,
-      ids: ["FORM_ATTESTATI_CREDITO_SCOLASTICO"]
-    },
-    {
-      test: /\battestat.*orientament|\borientament.*attestat/,
-      ids: ["FORM_ATTESTATI_ORIENTAMENTO"]
+  // Regole specifiche per evitare confusioni tra form simili
+  if (/\bscrutin[io]\b/.test(q) && /\bsostituzion/.test(q)) {
+    return microsoftFormsCatalog.filter(function(i) { return i.id === "FORM_SOSTITUZIONI_SCRUTINI"; });
+  }
+  if (/\bsostituzion/.test(q)) {
+    return microsoftFormsCatalog.filter(function(i) {
+      return i.id === "FORM_SOSTITUZIONI_DOCENTI" || i.id === "FORM_SOSTITUZIONI_SCRUTINI";
+    });
+  }
+  if (/\bvisitator|\bportineria/.test(q)) {
+    if (/\bliceo|\bchecchi/.test(q)) {
+      return microsoftFormsCatalog.filter(function(i) { return i.id === "FORM_VISITATORI_LICEO"; });
     }
-  ];
-
-  for (const rule of specificRules) {
-    if (rule.test.test(q)) {
-      return rule.ids
-        .map(id => microsoftFormsCatalog.find(item => item.id === id))
-        .filter(Boolean);
+    if (/\bcentrale|\bgramsci/.test(q)) {
+      return microsoftFormsCatalog.filter(function(i) { return i.id === "FORM_VISITATORI_CENTRALE"; });
     }
+    if (/\bmoda|\bcalzaturiero|\bveneto/.test(q)) {
+      return microsoftFormsCatalog.filter(function(i) { return i.id === "FORM_VISITATORI_MODA"; });
+    }
+    return microsoftFormsCatalog.filter(function(i) {
+      return i.id === "FORM_VISITATORI_LICEO" || i.id === "FORM_VISITATORI_CENTRALE" || i.id === "FORM_VISITATORI_MODA";
+    });
+  }
+  if (/\bsaltuar/.test(q) || /\buscita\s+anticipata\b/.test(q)) {
+    if (/\bpermanent/.test(q)) {
+      return microsoftFormsCatalog.filter(function(i) { return i.id === "FORM_ENTRATA_POST_USCITA_ANT_PERM"; });
+    }
+    return microsoftFormsCatalog.filter(function(i) { return i.id === "FORM_USCITA_ANTICIPATA_SALTUARIA"; });
+  }
+  if (/\bpermanent/.test(q) && /\b(entrata|uscita)\b/.test(q)) {
+    return microsoftFormsCatalog.filter(function(i) { return i.id === "FORM_ENTRATA_POST_USCITA_ANT_PERM"; });
+  }
+  if (/\buscit[ae]\s+didattic/.test(q)) {
+    if (/\borientament/.test(q)) {
+      return microsoftFormsCatalog.filter(function(i) { return i.id === "FORM_USCITA_DIDATTICA_ORIENTAMENTO"; });
+    }
+    if (/\bcomunicazion|\bufficio\s+amministrativo/.test(q)) {
+      return microsoftFormsCatalog.filter(function(i) { return i.id === "FORM_COMUNICAZIONI_USCITE_DIDATTICHE"; });
+    }
+    return microsoftFormsCatalog.filter(function(i) {
+      return i.id === "FORM_USCITA_DIDATTICA_ORIENTAMENTO" || i.id === "FORM_COMUNICAZIONI_USCITE_DIDATTICHE";
+    });
+  }
+  if (/\bcredito\s+scolastic/.test(q)) {
+    return microsoftFormsCatalog.filter(function(i) { return i.id === "FORM_ATTESTATI_CREDITO_SCOLASTICO"; });
+  }
+  if (/\battestat/.test(q) && /\borientament/.test(q)) {
+    return microsoftFormsCatalog.filter(function(i) { return i.id === "FORM_ATTESTATI_ORIENTAMENTO"; });
   }
 
-  const scored = [];
-  for (const item of microsoftFormsCatalog) {
-    const kws = (item.keywords || []).map(k => normalizeFormCatalogToken(k));
-    const pool = normalizeFormCatalogToken(`${item.titolo} ${item.descrizione} ${item.avviso} ${kws.join(" ")}`);
-    const poolTokens = new Set(pool.split(" ").filter(Boolean));
-
-    let hits = 0;
-    for (const tok of tokens) {
-      if (poolTokens.has(tok) || pool.includes(tok)) {
-        hits++;
+  // Match per frase chiave contenuta nella domanda
+  var matches = [];
+  for (var idx = 0; idx < microsoftFormsCatalog.length; idx++) {
+    var item = microsoftFormsCatalog[idx];
+    var found = false;
+    for (var k = 0; k < item.keywords.length; k++) {
+      var kn = normalizeFormCatalogToken(item.keywords[k]);
+      if (kn && kn.length >= 4 && q.indexOf(kn) !== -1) {
+        found = true;
+        break;
       }
     }
-
-    if (hits > 0) {
-      scored.push({
-        item,
-        score: hits / tokens.length,
-        hits
-      });
+    if (found) {
+      matches.push(item);
     }
   }
-
-  scored.sort((a, b) => b.score - a.score || b.hits - a.hits);
-
-  const strong = scored.filter(s => s.score >= 0.65 || s.hits >= 2).map(s => s.item);
-  if (strong.length > 0) return strong;
-
-  return scored.filter(s => s.score >= 0.4).map(s => s.item);
+  return matches;
 }
 
 function openFormDisambiguationMenu(matches, rawQuery) {
   if (typeof activeTopicContext !== "undefined") {
     activeTopicContext = {
-      candidates: matches.map((m, idx) => ({
-        label: m.titolo,
-        matchWords: [
-          String(idx + 1),
-          ...normalizeFormCatalogToken(`${m.titolo} ${(m.keywords || []).join(" ")}`).split(" ").filter(w => w.length >= 3)
-        ],
-        responses: [formatMicrosoftFormCard(m)]
-      }))
+      candidates: matches.map(function(m, idx) {
+        return {
+          label: m.titolo,
+          matchWords: [String(idx + 1)].concat(
+            normalizeFormCatalogToken(m.titolo).split(" ").filter(function(w) { return w.length >= 3; })
+          ),
+          responses: [formatMicrosoftFormCard(m)]
+        };
+      })
     };
   }
 
-  let html = `🤔 Ho trovato <strong>${matches.length} form Microsoft</strong> collegati a <strong>"${rawQuery}"</strong>. Quale ti serve?<br><br>`;
-  matches.forEach((m, idx) => {
-    html += `<strong>${idx + 1}.</strong> ${m.titolo}<br>`;
-  });
-  html += `<br>Scrivimi il <strong>numero</strong> (da <strong>1</strong> a <strong>${matches.length}</strong>) per aprire il link.`;
+  var html = "🤔 Ho trovato <strong>" + matches.length + " form Microsoft</strong> collegati a <strong>\"" + rawQuery + "\"</strong>. Quale ti serve?<br><br>";
+  for (var i = 0; i < matches.length; i++) {
+    html += "<strong>" + (i + 1) + ".</strong> " + matches[i].titolo + "<br>";
+  }
+  html += "<br>Scrivimi il <strong>numero</strong> (da <strong>1</strong> a <strong>" + matches.length + "</strong>) per aprire il link.";
   return html;
 }
 
-const _prevProcessUserQuerySez10 = typeof processUserQuery === "function" ? processUserQuery : null;
+var _prevProcessUserQuerySez10 = typeof processUserQuery === "function" ? processUserQuery : null;
 
 if (_prevProcessUserQuerySez10) {
   processUserQuery = async function(query) {
-    const rawQuery = (query || "").trim();
-    const cleanQuery = typeof normalizeBasic === "function" ? normalizeBasic(rawQuery) : rawQuery.toLowerCase();
-    const qNorm = normalizeFormCatalogToken(cleanQuery);
+    try {
+      var rawQuery = String(query || "").trim();
+      var qNorm = normalizeFormCatalogToken(rawQuery);
+      var hasContext = typeof activeTopicContext !== "undefined" && Boolean(activeTopicContext);
+      var hasArgo = typeof argoConversationStep !== "undefined" && Boolean(argoConversationStep);
+      var isRoleQuery = /^(responsabil[ei]|referent[ei]|chi\s+e|chi\s+sono)\b/.test(qNorm);
 
-    const isInActiveContext = typeof activeTopicContext !== "undefined" && Boolean(activeTopicContext);
-    const isInArgoStep = typeof argoConversationStep !== "undefined" && Boolean(argoConversationStep);
-    const isRoleOrPersonQuery = /^(responsabil[ei]|referent[ei]|chi\s+e|chi\s+sono)\b/.test(qNorm);
-
-    if (qNorm && !isInActiveContext && !isInArgoStep && !isRoleOrPersonQuery) {
-      const formMatches = searchMicrosoftFormsCatalog(cleanQuery);
-
-      // Se l'utente chiede esplicitamente un "form" (o una voce chiara dei 22 form)
-      const explicitFormIntent = /\b(form|microsoft\s+forms|link\s+form)\b/.test(qNorm);
-
-      if (formMatches.length === 1 && (explicitFormIntent || formMatches[0].keywords.some(k => {
-        const kn = normalizeFormCatalogToken(k);
-        return kn.length >= 6 && qNorm.includes(kn);
-      }))) {
-        const cardHtml = formatMicrosoftFormCard(formMatches[0]);
-        if (typeof rispondiBot === "function") {
-          rispondiBot(cardHtml);
-          return;
-        }
-        return cardHtml;
-      }
-
-      if (formMatches.length > 1 && explicitFormIntent) {
-        const menuHtml = openFormDisambiguationMenu(formMatches, rawQuery);
-        if (typeof rispondiBot === "function") {
-          rispondiBot(menuHtml);
-          return;
-        }
-        return menuHtml;
-      }
-
-      // Se ci sono sia form Microsoft sia moduli PDF/Word in siteModulesArchive (senza richiesta esplicita del tipo di file)
-      const pdfMatches = typeof searchSiteModulesArchive === "function"
-        ? (() => {
-            const res = searchSiteModulesArchive(cleanQuery);
-            return res.exact.length > 0 ? res.exact : res.suggested;
-          })()
-        : [];
-
-      if (formMatches.length > 0 && pdfMatches.length > 0 && !explicitFormIntent) {
-        const combinedCandidates = [];
-
-        formMatches.forEach(fm => {
-          combinedCandidates.push({
-            label: `Form Microsoft: ${fm.titolo}`,
-            matchWords: [
-              String(combinedCandidates.length + 1),
-              "form",
-              ...normalizeFormCatalogToken(fm.titolo).split(" ").filter(w => w.length >= 3)
-            ],
-            responses: [formatMicrosoftFormCard(fm)]
-          });
-        });
-
-        pdfMatches.forEach(pm => {
-          combinedCandidates.push({
-            label: `Modulo / Documento: ${pm.title}`,
-            matchWords: [
-              String(combinedCandidates.length + 1),
-              "modulo",
-              "pdf",
-              ...normalizeFormCatalogToken(pm.title).split(" ").filter(w => w.length >= 3)
-            ],
-            responses: [typeof formatSiteModuleCard === "function" ? formatSiteModuleCard(pm, cleanQuery) : pm.url]
-          });
-        });
-
-        if (combinedCandidates.length > 1 && typeof activeTopicContext !== "undefined") {
-          activeTopicContext = { candidates: combinedCandidates };
-          let html = `🤔 Su <strong>"${rawQuery}"</strong> ho trovato sia <strong>form Microsoft</strong> sia <strong>moduli/documenti</strong>. Quale ti serve?<br><br>`;
-          combinedCandidates.forEach((c, idx) => {
-            const icon = c.label.startsWith("Form Microsoft:") ? "📝" : "📄";
-            html += `<strong>${idx + 1}.</strong> ${icon} ${c.label}<br>`;
-          });
-          html += `<br>Scrivimi il <strong>numero</strong> corrispondente (da <strong>1</strong> a <strong>${combinedCandidates.length}</strong>).`;
+      if (qNorm && !hasContext && !hasArgo && !isRoleQuery) {
+        var formMatches = searchMicrosoftFormsCatalog(qNorm);
+        if (formMatches.length === 1) {
           if (typeof rispondiBot === "function") {
-            rispondiBot(html);
+            rispondiBot(formatMicrosoftFormCard(formMatches[0]));
             return;
           }
-          return html;
+        } else if (formMatches.length > 1) {
+          if (typeof rispondiBot === "function") {
+            rispondiBot(openFormDisambiguationMenu(formMatches, rawQuery));
+            return;
+          }
         }
       }
-
-      if (formMatches.length === 1) {
-        const cardHtml = formatMicrosoftFormCard(formMatches[0]);
-        if (typeof rispondiBot === "function") {
-          rispondiBot(cardHtml);
-          return;
-        }
-        return cardHtml;
-      }
-
-      if (formMatches.length > 1) {
-        const menuHtml = openFormDisambiguationMenu(formMatches, rawQuery);
-        if (typeof rispondiBot === "function") {
-          rispondiBot(menuHtml);
-          return;
-        }
-        return menuHtml;
-      }
+    } catch (err) {
+      console.error("Errore SEZ-10:", err);
     }
 
     return await _prevProcessUserQuerySez10(query);
   };
+}
 
