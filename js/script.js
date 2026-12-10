@@ -1,1077 +1,273 @@
 // ============================================================================
-// [SEZ-01] CONFIGURAZIONE PRINCIPALE: PULSANTI RAPIDI, DIZIONARIO E FAQ
+// [SEZ-01] CONFIGURAZIONE PRINCIPALE, PULSANTI RAPIDI E FAQ ISTITUTO
 // ============================================================================
-/**
- * Database FAQ, Pulsanti Rapidi, Dizionario, Documenti e Organigramma
- * Assistente Virtuale Arturo | IIS "Arturo Checchi"
- */
-let appConfig = {
-  "quickButtons": [
-    {
-      "id": "AIUTO",
-      "label": "❓ Cos'è Arturo?",
-      "icon": "fa-solid fa-circle-question"
-    },
-    {
-      "id": "CONTATTI",
-      "label": "📞 Contatti",
-      "icon": "fa-solid fa-address-book"
-    },
-    {
-      "id": "DIRIGENZA",
-      "label": "👔 Dirigenza",
-      "icon": "fa-solid fa-user-tie"
-    },
-    {
-      "id": "SEGRETERIE",
-      "label": "🏢 Segreteria e Uffici",
-      "icon": "fa-solid fa-building-columns"
-    },
-    {
-      "id": "MICROSOFT365",
-      "label": "Moduli Digitali (Form)",
-      "icon": "fa-solid fa-clipboard-list"
-    }
+const appConfig = {
+  botName: "Arturo",
+  schoolName: "I.I.S. Arturo Checchi - Fucecchio",
+  schoolCode: "SG19005",
+  quickButtons: [
+    { id: "MICROSOFT365", label: "Moduli Digitali (Form)", icon: "📋" },
+    { id: "ARGO", label: "Argo / didUP", icon: "📲" },
+    { id: "MODULISTICA", label: "Modulistica Sito", icon: "📄" },
+    { id: "ORARI", label: "Orari e Sedi", icon: "🏫" },
+    { id: "CONTATTI", label: "Contatti e Segreteria", icon: "📞" }
   ],
-  "dictionary": {
-    "abaco": "📖 **Abaco:** Antico strumento di calcolo manuale costituito da una cornice con guide parallele su cui scorrono palline.",
-    "account": "📖 **Account:** Insieme di credenziali (username e password) che identificano in modo univoco un utente su un sistema informatico.",
-    "addendo": "📖 **Addendo:** Ciascuno dei numeri che vengono sommati in un'operazione di addizione.",
-    "algoritmo": "📖 **Algoritmo:** Sequenza ordinata e finita di istruzioni elementari per risolvere un problema.",
-    "antivirus": "📖 **Antivirus:** Software progettato per identificare, bloccare ed eliminare virus e malware dai sistemi informatici.",
-    "backup": "📖 **Backup:** Copia di sicurezza di file e dati creata per prevenire la perdita involontaria delle informazioni.",
-    "browser": "📖 **Browser:** Programma applicativo utilizzato per navigare, visualizzare e interagire con le pagine web.",
-    "bug": "📖 **Bug:** Errore o anomalia nel codice sorgente di un software che ne causa un funzionamento anomalo.",
-    "cloud": "📖 **Cloud:** Modello di erogazione di servizi informatici tramite Internet da server remoti.",
-    "cpu": "📖 **CPU:** Central Processing Unit. Unità centrale di elaborazione, il 'cervello' del computer.",
-    "database": "📖 **Database:** Banca dati strutturata e organizzata di dati digitali consultabile.",
-    "dizionario": "📖 **Dizionario:** Opera che raccoglie e spiega le parole di una lingua.",
-    "dna": "📖 **DNA:** Acido desossiribonucleico. Macromolecola che contiene le informazioni genetiche.",
-    "hardware": "📖 **Hardware:** La parte fisica, tangibile e meccanica di un computer.",
-    "internet": "📖 **Internet:** Rete globale di telecomunicazioni che connette computer in tutto il mondo.",
-    "lim": "📖 **LIM:** Lavagna Interattiva Multimediale utilizzata nelle classi per la didattica visiva.",
-    "memoria": "📖 **Memoria RAM:** Dispositivo elettronico che memorizza temporaneamente i dati in elaborazione.",
-    "illuminismo": "📖 **Illuminismo:** Movimento culturale e filosofico del XVIII secolo che esaltava la ragione umana contro l'ignoranza e i dogmi.",
-    "rinascimento": "📖 **Rinascimento:** Straordinaria fioritura artistica, letteraria e scientifica avvenuta in Italia tra il XV e il XVI secolo.",
-    "globalizzazione": "📖 **Globalizzazione:** Processo economico, culturale e sociale che riduce le distanze nel mondo, favorendo gli scambi globali.",
-    "democrazia": "📖 **Democrazia:** Forma di governo in cui la sovranità appartiene al popolo, esercitata direttamente o tramite rappresentanti.",
-    "fotosintesi": "📖 **Fotosintesi clorofilliana:** Processo chimico con cui le piante verdi usano la luce solare per sintetizzare nutrienti da acqua e anidride carbonica.",
-    "biodiversita": "📖 **Biodiversità:** Varietà di organismi viventi nelle loro diverse forme, specie ed ecosistemi presenti sul pianeta.",
-    "costituzione": "📖 **Costituzione:** Legge fondamentale di uno Stato che stabilisce i principi generali dell'ordinamento e i diritti dei cittadini.",
-    "metodo scientifico": "📖 **Metodo scientifico:** Procedimento sistematico basato sull'osservazione empirica, formulazione di ipotesi e verifica sperimentale.",
-    "umanesimo": "📖 **Umanesimo:** Movimento culturale del XIV e XV secolo che pose al centro dei suoi studi l'uomo e le discipline letterarie.",
-    "atomo": "📖 **Atomo:** La più piccola unità costitutiva della materia, composta da un nucleo centrale e da elettroni periferici.",
-    "ecosistema": "📖 **Ecosistema:** Comunità di organismi viventi e fattori non viventi che interagiscono tra loro in un determinato ambiente.",
-    "barocco": "📖 **Barocco:** Stile artistico, letterario e musicale fiorito in Europa nel XVII secolo, caratterizzato da grande esuberanza e teatralità.",
-    "intelligenza artificiale": "📖 **Intelligenza Artificiale (IA):** Ramo dell'informatica che sviluppa sistemi capaci di simulare funzioni e ragionamenti umani.",
-    "accademia": "📖 **Accademia:** Scuola filosofica fondata da Platone ad Atene, oggi indicata come istituzione di alta cultura.",
-    "acropoli": "📖 **Acropoli:** Nella Grecia antica, la parte alta della città fortificata, sede dei principali edifici di culto e politici.",
-    "agora": "📖 **Agorà:** Nella Grecia antica, la piazza principale della città, centro della vita pubblica, commerciale e politica.",
-    "anarchia": "📖 **Anarchia:** Teoria politica e sociale che propugna l'abolizione di ogni forma di Stato e di autorità costituita.",
-    "antropologia": "📖 **Antropologia:** Scienza che studia l'uomo dal punto di vista biologico, culturale, sociale e storico.",
-    "archeologia": "📖 **Archeologia:** Scienza che studia le civiltà e le culture del passato attraverso i resti materiali.",
-    "aristocrazia": "📖 **Aristocrazia:** Forma di governo in cui il potere politico è esercitato da una classe privilegiata di nobili.",
-    "autocrazia": "📖 **Autocrazia:** Sistema di governo in cui il potere sovrano risiede in una sola persona che lo esercita senza limiti.",
-    "borghesia": "📖 **Borghesia:** Classe sociale nata nel Medioevo nei borghi, composta originariamente da mercanti, artigiani e professionisti.",
-    "capitalismo": "📖 **Capitalismo:** Sistema economico basato sulla proprietà privata dei mezzi di produzione e sulla libera concorrenza.",
-    "civilta": "📖 **Civiltà:** Complesso delle manifestazioni materiali, spirituali, artistiche e sociali di un popolo in una data epoca.",
-    "colonialismo": "📖 **Colonialismo:** Politica di conquista e sfruttamento economico di territori esterni da parte di una potenza.",
-    "comunismo": "📖 **Comunismo:** Teoria e movimento politico-sociale che auspica l'abolizione della proprietà privata e la gestione collettiva.",
-    "crociata": "📖 **Crociata:** Spedizione militare e religiosa promossa dalla Chiesa medievale per liberare la Terra Santa.",
-    "dittatura": "📖 **Dittatura:** Regime politico in cui il potere è concentrato nelle mani di una sola individuo o gruppo senza limiti.",
-    "feudalesimo": "📖 **Feudalesimo:** Sistema politico ed economico medievale basato sul feudo e sul rapporto di vassallaggio.",
-    "accelerazione": "📖 **Accelerazione:** Grandezza fisica che misura la variazione della velocità di un corpo nell'unità di tempo.",
-    "amminoacido": "📖 **Amminoacido:** Composto organico che costituisce il mattone fondamentale per la costruzione delle proteine.",
-    "antibiotico": "📖 **Antibiotico:** Sostanza naturale o sintetica capace di inibire la crescita o distruggere i batteri.",
-    "asteroide": "📖 **Asteroidi:** Corpi celesti rocciosi o metallici di piccole dimensioni che orbitano attorno al Sole.",
-    "atmosfera": "📖 **Atmosfera:** Involucro di gas che circonda un corpo celeste trattenuto dalla forza di gravità.",
-    "batterio": "📖 **Batterio:** Organismo unicellulare procariote, tra le forme di vita più antiche e diffuse sul pianeta.",
-    "big bang": "📖 **Big Bang:** Modello cosmologico che descrive l'origine e l'evoluzione iniziale dell'universo.",
-    "biosfera": "📖 **Biosfera:** Insieme delle zone della Terra in cui sono presenti le condizioni favorevoli alla vita.",
-    "cellula": "📖 **Cellula:** Unità morfologica e funzionale fondamentale di tutti gli organismi viventi.",
-    "cromosoma": "📖 **Cromosoma:** Struttura nucleare composta da DNA e proteine che custodisce l'informazione genetica.",
-    "allegoria": "📖 **Allegoria:** Figura retorica per cui un concetto o un'idea viene espresso attraverso un'immagine figurata.",
-    "allitterazione": "📖 **Allitterazione:** Figura retorica consistente nella ripetizione degli stessi suoni consonantici all'inizio o dentro parole vicine.",
-    "chiaroscuro": "📖 **Chiaroscuro:** Tecnica pittorica basata sull'uso contrastato di luci e ombre per dare volume e profondità.",
-    "commedia": "📖 **Commedia:** Genere teatrale e letterario a lieto fine, nato per rappresentare vizi e difetti umani in chiave ironica.",
-    "epica": "📖 **Epica:** Genere letterario in versi che narra le gesta eroiche, mitiche o storiche di un popolo.",
-    "futurismo": "📖 **Futurismo:** Avanguardia artistica e letteraria del Novecento che esaltava la velocità, la modernità e la tecnologia.",
-    "gotico": "📖 **Gotico:** Stile architettonico e artistico medievale europeo caratterizzato da alte volte e slancio verticale.",
-    "iperbole": "📖 **Iperbole:** Figura retorica basata sull'esagerazione per eccesso o per difetto di un concetto.",
-    "metonimia": "📖 **Metonimia:** Figura retorica che consiste nel sostituire un termine con un altro legato da un rapporto di vicinanza logica.",
-    "ossimoro": "📖 **Ossimoro:** Figura retorica che accosta due termini di significato opposto (es. silenzio eloquente).",
-    "software": "📖 **Software:** Insieme dei programmi e delle istruzioni che permettono a un computer di funzionare.",
-    "stampante": "📖 **Stampante:** Dispositivo hardware che trasferisce dati digitali su carta.",
-    "istruito": "📖 **Istruito:** Che ha ricevuto istruzione, colto, dotato di preparazione culturale o di indicazioni precise su come comportarsi.",
-    "istruzione": "📖 **Istruzione:** Insieme delle conoscenze e competenze acquisite attraverso l'educazione scolastica o formativa; oppure indicazione operativa.",
-    "tollerare": "📖 **Tollerare:** Accettare o sopportare con pazienza e rispetto idee, comportamenti o situazioni diverse dalle proprie o non gradite.",
-    "tolleranza": "📖 **Tolleranza:** Atteggiamento di apertura, pazienza e rispetto verso opinioni, culture o comportamenti altrui; in tecnica, margine ammesso di variazione.",
-    "dittongo": "📖 **Dittongo:** In fonetica, l'unione di due vocali all'interno della stessa sillaba pronunciate con un'unica emissione di voce (es. *piede*, *causa*).",
-    "onomatopea": "📖 **Onomatopea:** Parola o espressione che imita o richiama un suono, un rumore o un verso naturale (es. *tic tac*, *ronzio*, *bau*).",
-    "empatia": "📖 **Empatia:** Capacità di comprendere e condividere i sentimenti e il punto di vista di un'altra persona.",
-    "coerenza": "📖 **Coerenza:** Conformità logica e continuità tra pensieri, parole, azioni o dati senza contraddizioni.",
-    "obiettivita": "📖 **Obiettività:** Imparzialità e aderenza ai fatti concreti, senza farsi condizionare da pregiudizi o emozioni personali.",
-    "sintesi": "📖 **Sintesi:** Riassunto chiaro ed essenziale che raccoglie i punti principali di un testo o di un argomento; in chimica, formazione di un composto.",
-    "analisi": "📖 **Analisi:** Studio approfondito di un argomento, testo o problema suddividendolo nelle sue parti costitutive per comprenderlo meglio.",
-    "ipotesi": "📖 **Ipotesi:** Supposizione formulata come punto di partenza per una ricerca, una spiegazione o una verifica sperimentale.",
-    "argomentare": "📖 **Argomentare:** Sostenere un'opinione o una tesi portando ragioni, prove ed esempi logici a supporto.",
-    "motivare": "📖 **Motivare:** Spiegare le ragioni di una scelta o fornire una spinta e un interesse all'impegno e all'azione.",
-    "comprendere": "📖 **Comprendere:** Capire a fondo il significato di qualcosa o includere/contenere un elemento all'interno di un insieme.",
-    "collaborare": "📖 **Collaborare:** Lavorare insieme ad altre persone per raggiungere un obiettivo comune.",
-    "rispettare": "📖 **Rispettare:** Avere riguardo e considerazione verso le persone, le regole, l'ambiente e il lavoro altrui.",
-    "valutare": "📖 **Valutare:** Esaminare e stimare il valore, l'efficacia o il livello di raggiungimento di un obiettivo o di una prova.",
-    "disciplina": "📖 **Disciplina:** Rispetto ordinato delle regole e dell'autodisciplina; in ambito scolastico, materia di studio.",
-    "autonomia": "📖 **Autonomia:** Capacità di agire, organizzarsi o decidere in modo indipendente e responsabile.",
-    "responsabilita": "📖 **Responsabilità:** Impegno a rispondere delle proprie azioni e a svolgere con cura i compiti affidati.",
-    "inclusione": "📖 **Inclusione:** Processo che garantisce a ogni persona pari opportunità, partecipazione e valorizzazione senza esclusioni.",
-    "verifica": "📖 **Verifica:** Controllo o prova volta ad accertare la correttezza, il funzionamento o il livello di raggiungimento.",
-    "progetto": "📖 **Progetto:** Piano organizzato di attività, risorse e obiettivi finalizzato a realizzare un risultato.",
-    "scadenza": "📖 **Scadenza:** Termine ultimo entro cui va completata un'attività, consegnato un documento o effettuata una richiesta.",
-    "circolare": "📖 **Circolare:** Comunicazione ufficiale inviata dalla dirigenza o dagli uffici a più destinatari (docenti, studenti, famiglie, personale).",
-    "protocollo": "📖 **Protocollo:** Registro ufficiale o insieme di regole e procedure formali per gestire documenti, comunicazioni o attività.",
-    "giustificazione": "📖 **Giustificazione:** Motivazione formale presentata per spiegare un'assenza, un ritardo o un'inadempienza.",
-    "convocazione": "📖 **Convocazione:** Invito o chiamata ufficiale a partecipare a una riunione, assemblea o incontro in un luogo e orario stabiliti.",
-    "assemblea": "📖 **Assemblea:** Riunione collettiva di persone (studenti, genitori, docenti, lavoratori) per discutere e deliberare su temi comuni.",
-    "verbale": "📖 **Verbale:** Resoconto scritto e ufficiale di ciò che viene detto e deciso durante una riunione o seduta.",
-    "opportuno": "📖 **Opportuno:** Adatto, conveniente o indicato rispetto alla situazione, al momento o allo scopo.",
-    "pertinente": "📖 **Pertinente:** Che riguarda direttamente e in modo appropriato l'argomento o la domanda in questione.",
-    "ambiguo": "📖 **Ambiguo:** Che può essere interpretato in più modi diversi, generando incertezza o dubbio.",
-    "esaustivo": "📖 **Esaustivo:** Completo, che affronta l'argomento in modo approfondito senza lasciare lacune rilevanti.",
-    "efficace": "📖 **Efficace:** Capace di produrre l'effetto o il risultato desiderato.",
-    "efficiente": "📖 **Efficiente:** Capace di ottenere un risultato ottimale riducendo al minimo tempi, risorse o sprechi."
-  },
-  "faqs": [
+  faqs: [
     {
-      "id": "FORM_CREDENZIALI_M365",
-      "type": "form",
-      "keywords": [
-        "credenziali m365",
-        "password microsoft",
-        "recupero password teams",
-        "Richiesta Credenziali e Accesso Microsoft 365",
-        "password teams",
-        "problemi accesso m365",
-        "form richiesta password microsoft teams",
-        "form richiesta password microsoft365",
-        "form richiesta password outlook",
-        "smarrimento password teams",
-        "form richiesta password office365",
-        "problema credenziali office365",
-        "form richiesta password teams"
+      id: "CHI_SEI",
+      label: "Chi sei / Presentazione",
+      keywords: [
+        "chi sei", "chi sei tu", "come ti chiami", "como ti chiami", "como ti ciami",
+        "come ti presenti", "cosa fai", "cosa sai fare", "presentati", "arturo"
       ],
-      "responses": [
-        "🔑 <strong>Richiesta Credenziali e Accesso Microsoft 365 (Servizio riservato esclusivamente ai plessi Moda, Calzaturiero e Liceo):</strong><br><br>Questo modulo è dedicato al personale e agli studenti che riscontrano problemi di accesso alla piattaforma M365 (smarrimento password, cambio numero di telefono o blocchi vari).<br><br>Puoi accedere e compilare il modulo al seguente link:<br>https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLj4zz1gGh1lHt6F4YBRjHN1UNUkzTFhEQTBGRDBBODg4QlkwTjkyRUM4Ry4u&route=shorturl"
+      responses: [
+        "👋 Ciao! Sono <strong>Arturo</strong>, l'assistente virtuale dell'<strong>I.I.S. Arturo Checchi</strong> di Fucecchio.<br><br>" +
+        "Posso aiutarti a trovare rapidamente:<br>" +
+        "• 📋 <strong>Moduli digitali Microsoft Forms</strong> (ferie, permessi, guasti, reset password, assemblee, ecc.)<br>" +
+        "• 📄 <strong>Modulistica ufficiale del sito</strong> per docenti, personale ATA, studenti e famiglie<br>" +
+        "• 📲 <strong>Guide per il Registro Elettronico Argo / didUP</strong> (SPID, credenziali, giustificazioni)<br>" +
+        "• 🏫 <strong>Informazioni su sedi, orari, segreteria, organigramma e calcoli/ricerche rapide</strong>."
       ]
     },
     {
-      "id": "FORM_ATTIVAZIONE_M365",
-      "type": "form",
-      "keywords": [
-        "form attivazione credenziali",
-        "form attivazione microsoft 365",
-        "form attivazione m365",
-        "attivazione account istitutochecchi"
+      id: "SEDI_ORARI",
+      label: "Sedi e Orari dell'Istituto",
+      keywords: [
+        "sedi", "sede", "indirizzo", "indirizzi", "dove si trova", "plesso", "plessi",
+        "sede centrale", "moda", "calzaturiero", "liceo", "orario lezioni", "orari"
       ],
-      "responses": [
-        "🆕 <strong>Richiesta Attivazione Credenziali Microsoft 365 (Riservato esclusivamente al personale docente e ATA di nuova assunzione senza account @istitutochecchi.edu.it):</strong><br><br>" +
-        "Una volta completata la procedura vengono attivati <strong>Microsoft 365</strong>, <strong>Microsoft Outlook istituzionale</strong> e <strong>Microsoft Teams</strong>.<br><br>" +
-        "Modulo diretto (Microsoft Forms):<br>https://forms.cloud.microsoft/e/Rxw0YYmVTZ<br><br>" +
-        "Pagina informativa della procedura:<br>https://www.istitutochecchi.edu.it/servizio/richiesta-attivazione-credenziali-microsoft365/"
+      responses: [
+        "🏫 <strong>Sedi dell'I.I.S. Arturo Checchi (Fucecchio - FI):</strong><br><br>" +
+        "• <strong>Sede Centrale (Tecnico / Professionale / Uffici):</strong> Viale Gramsci, 75 — 50054 Fucecchio (FI)<br>" +
+        "• <strong>Plesso Liceo:</strong> Piazza Vittorio Veneto — Fucecchio (FI)<br>" +
+        "• <strong>Plesso Moda e Calzaturiero:</strong> Via Padre Checchi — Fucecchio (FI)<br><br>" +
+        "👉 Per il quadro orario aggiornato delle campanelle e delle singole classi consulta la sezione dedicata sul sito ufficiale: " +
+        "<a href='https://www.istitutochecchi.edu.it' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>www.istitutochecchi.edu.it</a>."
       ]
     },
     {
-      "id": "FORM_NOTEBOOK_BES",
-      "type": "form",
-      "keywords": [
-        "notebook bes",
-        "pc alunni bes",
-        "richiesta notebook alunni BES",
-        "computer bes",
-        "dispositivi bes",
-        "form notebook bes"
+      id: "CONTATTI_SEGRETERIA",
+      label: "Contatti, Telefono, Email e PEC",
+      keywords: [
+        "contatti", "telefono", "numero di telefono", "email", "mail", "pec",
+        "segreteria", "orario segreteria", "sportello segreteria", "codice meccanografico"
       ],
-      "responses": [
-        "💻 <strong>Richiesta Notebook per Alunni BES (Questa Richiesta può essere effettuata solo per il Plesso Liceo):</strong><br><br>Puoi accedere e compilare il modulo al seguente link:<br>https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLj4zz1gGh1lHt6F4YBRjHN1UQUJNWTJKQUo1SThDUzBSSVhRSFpRREVHNi4u&route=shorturl"
+      responses: [
+        "📞 <strong>Contatti Ufficiali I.I.S. Arturo Checchi:</strong><br><br>" +
+        "• <strong>Telefono Centralino / Segreteria:</strong> 0571 20113<br>" +
+        "• <strong>Email Istituzionale:</strong> <code>fiis011001@istruzione.it</code><br>" +
+        "• <strong>PEC:</strong> <code>fiis011001@pec.istruzione.it</code><br>" +
+        "• <strong>Codice Meccanografico:</strong> <code>FIIS011001</code> · <strong>Codice Scuola Argo:</strong> <code>sg19005</code><br>" +
+        "• <strong>Sito Web:</strong> <a href='https://www.istitutochecchi.edu.it' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>www.istitutochecchi.edu.it</a>"
       ]
     },
     {
-      "id": "FORM_PIANO_LAVORO_LICEO",
-      "type": "form",
-      "keywords": [
-        "piano lavoro liceo",
-        "piano annuale liceo",
-        "piano lavoro ite",
-        "piano lavoro itt",
-        "form piano lavoro liceo",
-        "form piano lavoro ite"
+      id: "ORIENTAMENTO_OPENDAY",
+      label: "Orientamento e Open Day 2026-2027",
+      keywords: [
+        "orientamento", "open day", "openday", "iscrizioni", "indirizzi di studio",
+        "scuola aperta", "visitare la scuola"
       ],
-      "responses": [
-        "📋 <strong>Piano di Lavoro Annuale Docenti Indirizzo Liceo, ITE e ITT:</strong><br><br>Puoi accedere e compilare il modulo al seguente link:<br>https://forms.cloud.microsoft/pages/responsepage.aspx?id=3-SZcscZ5EyOihqidSeYLj9vqf31MM9HsWOwwYY6x4tUMlpWOVQwWFpLWFZJVVNNV0ZaVzhMNzgyNi4u&route=shorturl"
+      responses: [
+        "🎓 <strong>Orientamento e Open Day a.s. 2026–2027:</strong><br><br>" +
+        "Puoi consultare le date degli Open Day, i laboratori aperti e le informazioni su tutti gli indirizzi di studio (Licei, Tecnici, Professionali) nella pagina dedicata:<br><br>" +
+        "👉 <a href='https://www.istitutochecchi.edu.it/orientamento-2026-2027/' target='_blank' style='background:#1e3a8a;color:#ffffff;padding:8px 14px;border-radius:6px;display:inline-block;text-decoration:none;font-weight:bold;'>🧭 Vai alla pagina Orientamento 2026–2027</a>"
       ]
     },
     {
-      "id": "FORM_PIANO_LAVORO_IPIA",
-      "type": "form",
-      "keywords": [
-        "piano lavoro ipia",
-        "piano annuale ipia",
-        "classi prime ite",
-        "classi prime itt",
-        "form piano lavoro ipia"
+      id: "FORM_SPORTELLO_DIDATTICO",
+      label: "Sportello Didattico / Recupero",
+      keywords: [
+        "sportello didattico", "sportello", "prenotazione sportello", "recupero",
+        "sportello studenti", "lezioni di recupero"
       ],
-      "responses": [
-        "📋 <strong>Piano di Lavoro Annuale Docenti IPIA e Classi Prime ITE/ITT:</strong><br><br>Puoi accedere e compilare il modulo al seguente link:<br>https://forms.cloud.microsoft/pages/responsepage.aspx?id=3-SZcscZ5EyOihqidSeYLj9vqf31MM9HsWOwwYY6x4tUQzZVMjRXUTZNVFdFR05ZSVJDWFdSMzUxMy4u&route=shorturl"
+      responses: [
+        "📚 <strong>Sportello Didattico (attivo dal 16/11/2026):</strong><br><br>" +
+        "Gli studenti possono prenotare gli sportelli didattici di recupero/potenziamento tramite l'apposito modulo digitale o secondo le modalità indicate nelle circolari interne.<br><br>" +
+        "👉 <a href='https://www.istitutochecchi.edu.it/circolari/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Consulta le Circolari sullo Sportello Didattico</a>"
       ]
     },
     {
-      "id": "FORM_FOTOCOPIE",
-      "type": "form",
-      "keywords": [
-        "fotocopie",
-        "form fotocopie",
-        "modulo fotocopie",
-        "stampa fotocopie"
+      id: "MICROSOFT365",
+      label: "Moduli Digitali (Microsoft Forms)",
+      keywords: [
+        "moduli digitali", "microsoft forms", "forms", "form", "elenco moduli",
+        "tutti i moduli", "moduli online", "microsoft 365"
       ],
-      "responses": [
-        "🖨️ **Richiesta Fotocopie:**<br><br>Puoi inoltrare la richiesta di stampa fotocopie tramite il Form dedicato:<br>https://forms.cloud.microsoft/e/PKygPpxkAQ"
-      ]
-    },
-    {
-      "id": "FORM_ESPERTI",
-      "type": "form",
-      "keywords": [
-        "esperti",
-        "esperti esterni",
-        "autorizzazione esperti",
-        "form esperti"
-      ],
-      "responses": [
-        "📋 **Richiesta Autorizzazione Ingresso Esperti Esterni:**<br><br>Puoi accedere e compilare il modulo al seguente link:<br>https://forms.cloud.microsoft/e/jvGm4wwcz4"
-      ]
-    },
-    {
-      "id": "FORM_PRENOTAZIONE_COLLABORATORI",
-      "type": "form",
-      "keywords": [
-        "prenotazione collaboratori",
-        "appuntamento collaboratori",
-        "appuntamento con i collaboratori",
-        "appuntamento con il vicepreside",
-        "appuntamento con la vicepreside",
-        "prenota appuntamento collaboratori",
-        "prenota appuntamento vicepreside",
-        "richiedi appuntamento collaboratori",
-        "form appuntamento collaboratori",
-        "form prenotazione collaboratori",
-        "form appuntamento vicepreside"
-      ],
-      "responses": [
-        "📅 <strong>Richiedi un Appuntamento con i Collaboratori del Dirigente Scolastico:</strong><br><br>Puoi prenotare un appuntamento con il <strong>Prof. Francesco Donato</strong> o la <strong>Prof.ssa Nella Frediani</strong> a questo link:<br>https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
-      ]
-    },
-    {
-      "id": "FORM_PASSAGGIO_INDIRIZZO",
-      "type": "form",
-      "keywords": [
-        "form passaggio indirizzo",
-        "modulo passaggio indirizzo",
-        "passaggio indirizzo",
-        "passaggio altro indirizzo",
-        "passaggio di indirizzo",
-        "passaggio di sezione",
-        "passaggio altra sezione",
-        "cambiare indirizzo di studio",
-        "cambio sezione",
-        "riorientamento interno"
-      ],
-      "responses": [
-        "🔄 <strong>Richiesta Passaggio Interno a Diverso Indirizzo di Studio o Sezione:</strong><br><br>" +
-        "Il servizio consente allo studente già iscritto di richiedere il passaggio a un diverso indirizzo di studio o sezione, valutato secondo criteri didattici, organizzativi e normativa ministeriale.<br><br>" +
-        "📌 <strong>Modalità (D.L. 9 settembre 2025 n. 127, conv. L. 30 ottobre 2025 n. 164):</strong><br>" +
-        "• <strong>Classi del biennio:</strong> passaggio alla corrispondente classe di altro indirizzo, articolazione o opzione <strong>senza dover sostenere alcun esame integrativo</strong> (con interventi didattici di riorientamento).<br>" +
-        "• <strong>Classi del triennio (dal 3° anno):</strong> richiedibile, concesso e accettato <strong>solo dopo lo scrutinio finale</strong>; l'iscrizione al nuovo indirizzo è subordinata al superamento di un <strong>esame integrativo</strong> in un'unica sessione prima dell'inizio delle lezioni (presumibilmente nella prima settimana di settembre).<br><br>" +
-        "👉 Compila il modulo di richiesta al seguente link:<br>https://forms.office.com/e/aZWB8t1hwX"
-      ]
-    },
-    {
-      "id": "FORM_TRASFERIMENTO_ISTITUTO",
-      "type": "form",
-      "keywords": [
-        "form trasferimento",
-        "modulo trasferimento",
-        "trasferimento da altro istituto",
-        "trasferimento da altri istituti",
-        "trasferimento da altra scuola",
-        "verifica disponibilita posti",
-        "disponibilita posti trasferimento",
-        "iscrizione da altro istituto",
-        "venire al checchi da altra scuola"
-      ],
-      "responses": [
-        "🏫 <strong>Richiesta Trasferimento da Altri Istituti (Verifica Preliminare Disponibilità Posti):</strong><br><br>" +
-        "Il servizio consente alle famiglie e agli studenti provenienti da altri istituti di richiedere la <strong>verifica preliminare della disponibilità di posti</strong> e, in caso di esito positivo, proseguire con l'accettazione del trasferimento.<br>" +
-        "<em>La compilazione del modulo non costituisce iscrizione né garanzia di accoglimento fino al ricevimento di una email con le indicazioni sulla procedura da completare.</em><br><br>" +
-        "📌 <strong>Modalità (D.L. 9 settembre 2025 n. 127, conv. L. 30 ottobre 2025 n. 164):</strong><br>" +
-        "• <strong>Classi del biennio:</strong> iscrizione alla corrispondente classe di altro indirizzo, articolazione o opzione <strong>senza esame integrativo</strong>.<br>" +
-        "• <strong>Classi del triennio (dal 3° anno):</strong> passaggio concesso dalla scuola di frequenza e accettato <strong>solo dopo lo scrutinio finale</strong>, subordinato al superamento di un <strong>esame integrativo</strong> prima dell'inizio delle lezioni (presumibilmente prima settimana di settembre).<br><br>" +
-        "👉 Compila il modulo digitale ufficiale al seguente link:<br>https://forms.office.com/e/XgM92Z08Ss"
-      ]
-    },
-    {
-      "id": "FORM_ASSEMBLEA_CLASSE",
-      "type": "form",
-      "keywords": [
-        "form assemblea di classe",
-        "form assemblea classe",
-        "modulo digitale assemblea di classe",
-        "richiesta assemblea di classe",
-        "richiesta assemblea classe",
-        "prenotare assemblea di classe",
-        "fare assemblea di classe"
-      ],
-      "responses": [
-        "🗣️ <strong>Richiesta Assemblea di Classe:</strong><br><br>" +
-        "Puoi inoltrare la richiesta per l'assemblea di classe direttamente tramite il modulo digitale ufficiale al seguente link:<br>https://forms.office.com/e/1YvNAhvTFR"
-      ]
-    },
-    {
-      "id": "FORM_SPORTELLO_DIDATTICO",
-      "type": "form",
-      "keywords": [
-        "form sportello didattico",
-        "sportello didattico",
-        "sportello didattico matematica",
-        "sportello matematica",
-        "prenotazione sportello didattico",
-        "prenotare sportello didattico",
-        "sportello salvadori",
-        "sportello mazzocchi",
-        "recupero matematica liceo"
-      ],
-      "responses": [
-        "📐 <strong>Prenotazione Sportello Didattico di Matematica (Liceo Scientifico – Classi Prime, attivo dal 16/11/2026):</strong><br><br>" +
-        "Gli sportelli si svolgono <strong>in presenza</strong> presso <strong>Aula A07 – Sede Liceo</strong> secondo il seguente calendario:<br>" +
-        "• <strong>1ALS, 1BLSa, 1FLSp (Prof. Salvadori):</strong> Lunedì 13:00–14:00<br>" +
-        "• <strong>1CLSa, 1ELSp (Prof.ssa Mazzocchi):</strong> Martedì 13:00–14:00<br><br>" +
-        "📌 <strong>Obbligo di prenotazione:</strong> è obbligatorio compilare il modulo online <strong>entro le ore 23:59 del giorno precedente</strong> allo sportello:<br>https://forms.office.com/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUNVhETzdPMUVZWEFUQ0tOVUs4S0ZKUDRSMS4u"
-      ]
-    },
-    {
-      "id": "FERIE_ARGO",
-      "type": "scuola",
-      "keywords": [
-        "modulo ferie",
-        "ferie",
-        "richiesta ferie",
-        "domanda ferie",
-        "come chiedere ferie",
-        "fare ferie"
-      ],
-      "responses": [
-        "🗓️ Le **ferie** non si richiedono tramite modulo: vanno richieste direttamente su **Argo**."
-      ]
-    },
-    {
-      "id": "AIUTO",
-      "type": "scuola",
-      "keywords": [
-        "aiuto",
-        "help",
-        "cosa sai fare",
-        "cosa puoi fare",
-        "che cosa sai fare",
-        "che cosa puoi fare",
-        "a cosa servi",
-        "a cosa serve",
-        "che compiti hai",
-        "che funzione hai",
-        "perche esisti",
-        "perche sei qui",
-        "istruzioni",
-        "cos'e arturo",
-        "chi e arturo"
-      ],
-      "responses": [
-        "🤖 Sono **Arturo**, l'assistente virtuale dell'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio. Cerco di rispondere alle domande relative all'istituto e anche a richieste di carattere generale.<br><br>Prova ad esempio a chiedermi informazioni su <strong>organigramma e coordinatori, moduli e documenti scolastici, assemblea di classe, sportello didattico, passaggio di indirizzo o trasferimento, piani di lavoro, MLOL Scuola</strong>, oppure su storia, numeri e contatti della scuola!"
-      ]
-    },
-    {
-      "id": "MLOL_SCUOLA",
-      "type": "scuola",
-      "keywords": [
-        "mlol",
-        "mlol scuola",
-        "medialibrary",
-        "media library",
-        "medialibraryonline",
-        "biblioteca digitale",
-        "biblioteca online",
-        "biblioteca scolastica",
-        "ebook scuola",
-        "libri digitali",
-        "prestito digitale",
-        "come accedere a mlol",
-        "come entrare su mlol",
-        "come accedere a medialibrary",
-        "credenziali mlol",
-        "credenziali medialibrary"
-      ],
-      "responses": [
-        "📚 <strong>MLOL Scuola (MediaLibraryOnLine) — Biblioteca Digitale dell'IIS \"Arturo Checchi\":</strong><br><br>" +
-        "L'istituto mette a disposizione di studenti, docenti e personale la piattaforma <strong>MLOL Scuola</strong> per consultare e prendere in prestito ebook, giornali e risorse digitali.<br><br>" +
-        "🔑 <strong>Come accedere:</strong> collegati al portale <a href='https://scuola.medialibrary.it/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>scuola.medialibrary.it</a> e inserisci innanzitutto il tuo account istituzionale <strong>nome.cognome@istitutochecchi.edu.it</strong>.<br><br>" +
-        "📘 <a href='https://www.istitutochecchi.edu.it/download/812/mlol/3277/mlol-scuola-guida-utente.pdf' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Scarica la Guida Utente MLOL Scuola (PDF)</a><br>" +
-        "🔐 <a href='https://www.istitutochecchi.edu.it/download/812/mlol/5488/guida-per-ottenere-credenziali-mlol-scuola.pdf' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Scarica la Guida per ottenere le credenziali MLOL Scuola (PDF)</a>"
-      ]
-    },
-    {
-      "id": "NUMERI_ALUNNI",
-      "type": "scuola",
-      "keywords": [
-        "quanti alunni",
-        "quanti studenti",
-        "numero alunni",
-        "numero studenti",
-        "quanti ragazzi",
-        "quanti iscritti",
-        "alunni ha il checchi",
-        "studenti ha il checchi"
-      ],
-      "responses": [
-        "👨‍🎓 L'<strong>IIS \"Arturo Checchi\"</strong> conta complessivamente **1.027 alunni**, suddivisi in **55 classi** (con una media di **18 alunni per classe**)."
-      ]
-    },
-    {
-      "id": "NUMERI_CLASSI",
-      "type": "scuola",
-      "keywords": [
-        "quante classi",
-        "numero classi",
-        "numero delle classi",
-        "classi ci sono al checchi",
-        "classi ha il checchi"
-      ],
-      "responses": [
-        "🏫 All'<strong>IIS \"Arturo Checchi\"</strong> sono presenti **55 classi**, per un totale di **1.027 alunni** (media di **18 alunni per classe**)."
-      ]
-    },
-    {
-      "id": "NUMERI_MEDIA_CLASSE",
-      "type": "scuola",
-      "keywords": [
-        "media alunni",
-        "quanti alunni per classe",
-        "quanti studenti per classe",
-        "alunni per classe",
-        "studenti per classe",
-        "media per classe"
-      ],
-      "responses": [
-        "📊 La media dell'<strong>IIS \"Arturo Checchi\"</strong> è di **18 alunni per classe** (1.027 alunni distribuiti su 55 classi)."
-      ]
-    },
-    {
-      "id": "SCUOLA_IN_NUMERI",
-      "type": "scuola",
-      "keywords": [
-        "la scuola in numeri",
-        "numeri della scuola",
-        "numeri del checchi",
-        "statistiche scuola",
-        "dati scuola"
-      ],
-      "responses": [
-        "📊 <strong>L'IIS \"Arturo Checchi\" in numeri:</strong><br><br>👨‍🎓 <strong>Numero alunni:</strong> 1.027<br>🏫 <strong>Numero classi:</strong> 55<br>📈 <strong>Media alunni / classe:</strong> 18"
-      ]
-    },
-    {
-      "id": "INDIRIZZI_STUDIO",
-      "type": "scuola",
-      "keywords": [
-        "indirizzi di studio",
-        "che indirizzi di studio",
-        "quali indirizzi ci sono",
-        "indirizzi del checchi",
-        "offerta formativa",
-        "corsi di studio",
-        "indirizzi scuola"
-      ],
-      "responses": [
-        "🎓 <strong>Indirizzi di studio dell'IIS \"Arturo Checchi\" di Fucecchio:</strong><br><br>" +
-        "• <strong>Licei (Sede Via Padre Checchi):</strong> Scientifico, Scientifico opzione Scienze Applicate, Scientifico indirizzo Sportivo, Linguistico<br>" +
-        "• <strong>Istituto Tecnico Economico – ITE (Sede Viale Gramsci):</strong> Amministrazione, Finanza e Marketing (AFM) e Relazioni Internazionali per il Marketing (RIM)<br>" +
-        "• <strong>Istituto Tecnico Tecnologico – ITT (Sede Piazza Vittorio Veneto):</strong> Sistema Moda<br>" +
-        "• <strong>Istituto Professionale – IPIA:</strong> Industria e Artigianato per il Made in Italy (Moda e Calzaturiero) e Manutenzione e Assistenza Tecnica (MAT)<br><br>" +
-        "🔗 <a href='https://www.istitutochecchi.edu.it/la-scuola/presentazione/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Scopri tutti i dettagli sull'offerta formativa</a>"
-      ]
-    },
-    {
-      "id": "PRESENTAZIONE_SCUOLA",
-      "type": "scuola",
-      "keywords": [
-        "presentazione della scuola",
-        "presentazione istituto",
-        "presentazione checchi",
-        "cos e il checchi",
-        "cose il checchi",
-        "parlami del checchi",
-        "parlami della scuola",
-        "chi e il checchi",
-        "istituto arturo checchi"
-      ],
-      "responses": [
-        "🏫 <strong>Presentazione dell'IIS \"Arturo Checchi\" di Fucecchio:</strong><br><br>L'Istituto di Istruzione Superiore \"Arturo Checchi\" è un polo scolastico polivalente del territorio di Fucecchio che integra formazione <strong>liceale</strong>, <strong>tecnica</strong> e <strong>professionale</strong> (ITE: AFM e RIM; Tecnologico: Sistema Moda; Professionale: Moda e MAT; Licei: Scientifico, Scienze Applicate, Sportivo e Linguistico), preparando gli studenti sia al proseguimento degli studi universitari sia all'inserimento nel mondo del lavoro.<br><br>🔗 <a href='https://www.istitutochecchi.edu.it/la-scuola/presentazione/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Leggi la presentazione completa della scuola</a>"
-      ]
-    },
-    {
-      "id": "CONTESTO_SCUOLA",
-      "type": "scuola",
-      "keywords": [
-        "contesto della scuola",
-        "contesto istituto",
-        "contesto territoriale",
-        "territorio del checchi"
-      ],
-      "responses": [
-        "🌍 <strong>Il Contesto dell'IIS \"Arturo Checchi\":</strong><br><br>L'istituto opera nel territorio di Fucecchio e del comprensorio del Cuoio e dell'Empolese-Valdelsa, dialogando attivamente con il tessuto produttivo, artigianale, culturale e istituzionale locale per offrire percorsi formativi coerenti con le esigenze del territorio.<br><br>🔗 <a href='https://www.istitutochecchi.edu.it/il-contesto/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Approfondisci il contesto dell'istituto</a>"
-      ]
-    },
-    {
-      "id": "STORIA_SCUOLA",
-      "type": "scuola",
-      "keywords": [
-        "storia della scuola",
-        "storia dell istituto",
-        "storia del checchi",
-        "chi era arturo checchi",
-        "perche si chiama checchi",
-        "origini della scuola",
-        "quando e nato il checchi"
-      ],
-      "responses": [
-        "📜 <strong>La Storia dell'IIS \"Arturo Checchi\":</strong><br><br>L'istituto porta il nome del pittore e scultore fucecchiese <strong>Arturo Checchi</strong> e affonda le sue radici nello sviluppo formativo, tecnico e culturale del territorio di Fucecchio, evolvendosi negli anni fino a diventare l'attuale polo superiore con indirizzi liceali, tecnici e professionali.<br><br>🔗 <a href='https://www.istitutochecchi.edu.it/la-scuola/la-storia/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Leggi la storia completa dell'istituto</a>"
-      ]
-    },
-    {
-      "id": "ORIENTAMENTO_OPENDAY",
-      "type": "scuola",
-      "keywords": [
-        "orientamento",
-        "open day",
-        "openday",
-        "open days",
-        "iscrizioni",
-        "visitare la scuola",
-        "giornate aperte",
-        "scuola aperta"
-      ],
-      "responses": [
-        "🧭 <strong>Orientamento e Open Day — IIS \"Arturo Checchi\":</strong><br><br>Per conoscere gli indirizzi di studio, visitare i plessi e partecipare agli incontri informativi dedicati agli studenti delle scuole medie e alle loro famiglie, puoi consultare la pagina ufficiale dell'Orientamento:<br><br>🔗 <a href='https://www.istitutochecchi.edu.it/documento/orientamento-2025-2026/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Apri la sezione Orientamento / Open Day</a>"
-      ]
-    },
-    {
-      "id": "DIRIGENZA",
-      "type": "scuola",
-      "keywords": [
-        "dirigenza",
-        "preside",
-        "dirigente",
-        "dirigente scolastico",
-        "dirigente scolastica",
-        "genny pellitteri",
-        "jenny pellitteri"
-      ],
-      "responses": [
-        "👔 La Dirigente Scolastica attualmente in carica all'IIS \"Arturo Checchi\" è la **Prof.ssa Genny Pellitteri**."
-      ]
-    },
-    {
-      "id": "DSGA",
-      "type": "scuola",
-      "keywords": [
-        "dsga",
-        "direttore servizi generali",
-        "direttore amministrativo",
-        "chi e il dsga",
-        "alessandro pepe"
-      ],
-      "responses": [
-        "💼 Il **DSGA** (Direttore dei servizi generali e amministrativi) dell'IIS \"Arturo Checchi\" è il **Dottor Alessandro Pepe**."
-      ]
-    },
-    {
-      "id": "REFERENTE_ONBOARDING",
-      "type": "scuola",
-      "keywords": [
-        "referente onboarding",
-        "referente nuovi docenti",
-        "onboarding docenti",
-        "chi segue i nuovi docenti"
-      ],
-      "responses": [
-        "👥 Il <strong>Referente Onboarding</strong> per i nuovi docenti dell'IIS \"Arturo Checchi\" è il <strong>Prof. Francesco Donato</strong>.<br><br>" +
-        "📅 Prenotazione appuntamento: https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
-      ]
-    },
-    {
-      "id": "VICEPRESIDE_M",
-      "type": "scuola",
-      "keywords": [
-        "il vicepreside",
-        "il vice preside",
-        "collaboratore del dirigente",
-        "collaboratore della dirigente",
-        "collaboratore della preside",
-        "collaboratore del preside",
-        "vicario"
-      ],
-      "responses": [
-        "👨‍🏫 Il collaboratore della Dirigente Scolastica (vicepreside) è il **Prof. Francesco Donato**."
-      ]
-    },
-    {
-      "id": "VICEPRESIDE_F",
-      "type": "scuola",
-      "keywords": [
-        "la vicepreside",
-        "la vice preside",
-        "collaboratrice del dirigente",
-        "collaboratrice della dirigente",
-        "collaboratrice della preside",
-        "collaboratrice del preside",
-        "vicaria"
-      ],
-      "responses": [
-        "👩‍🏫 La collaboratrice della Dirigente Scolastica (vicepreside) è la **Prof.ssa Nella Frediani**."
-      ]
-    },
-    {
-      "id": "COLLABORATORI_DIRIGENTE",
-      "type": "scuola",
-      "keywords": [
-        "i vicepresidi",
-        "i vice presidi",
-        "vicepresidi",
-        "vice presidi",
-        "collaboratori del dirigente",
-        "collaboratori della dirigente",
-        "collaboratori della preside",
-        "collaboratori del preside",
-        "vicari"
-      ],
-      "responses": [
-        "👥 I collaboratori della Dirigente Scolastica sono due: il **Prof. Francesco Donato** e la **Prof.ssa Nella Frediani**."
-      ]
-    },
-    {
-      "id": "SEDI_ISTITUTO",
-      "type": "scuola",
-      "keywords": [
-        "plessi",
-        "quanti plessi",
-        "sedi",
-        "sede centrale",
-        "sede liceo",
-        "sede moda",
-        "via padre checchi",
-        "piazza vittorio veneto",
-        "viale gramsci"
-      ],
-      "responses": [
-        "🏫 Le sedi dell'<strong>IIS \"Arturo Checchi\"</strong> sono:<br><br>" +
-        "• <strong>Sede Centrale:</strong> Viale Gramsci, 7 (Presidenza, Segreteria e ITE)<br>" +
-        "• <strong>Sede Liceo:</strong> Via Padre Checchi<br>" +
-        "• <strong>Sede Moda:</strong> Piazza Vittorio Veneto"
-      ]
-    },
-    {
-      "id": "CONTATTI",
-      "type": "scuola",
-      "keywords": [
-        "contatti",
-        "telefono",
-        "email",
-        "pec",
-        "indirizzo della scuola",
-        "indirizzo dell istituto",
-        "indirizzo checchi",
-        "indirizzo viale",
-        "indirizzo sede",
-        "dove si trova"
-      ],
-      "responses": [
-        "📍 **Sede Principale:** Viale Gramsci 7 - 50054 Fucecchio (FI)\n☎️ **Tel:** +39 0571 20889\n📧 **Email:** FIIS00300C@istruzione.it"
-      ]
-    },
-    {
-      "id": "CHI_SEI",
-      "type": "personali",
-      "keywords": [
-        "chi sei",
-        "come ti chiami",
-        "como ti ciami",
-        "come ti ciami",
-        "como ti chiami",
-        "presentati",
-        "ti chiami",
-        "come ti chiamano"
-      ],
-      "responses": [
-        "👋 Mi chiamo **Arturo** e sono l'assistente digitale dell'IIS \"Arturo Checchi\" di Fucecchio!"
-      ]
-    },
-    {
-      "id": "COME_STAI",
-      "type": "personali",
-      "keywords": [
-        "come stai",
-        "come va",
-        "tutto bene",
-        "come te la passi",
-        "stai bene"
-      ],
-      "responses": [
-        "😊 Tutto alla grande, grazie! Processori a regime e zero bug in vista. Tu come stai?"
-      ]
-    },
-    {
-      "id": "ETA_NASCITA",
-      "type": "personali",
-      "keywords": [
-        "quanti anni hai",
-        "che eta hai",
-        "quando sei nato",
-        "quando nasci",
-        "compleanno"
-      ],
-      "responses": [
-        "🎂 Non ho un'età anagrafica come le persone: sono nato nel codice digitale per assistere la comunità dell'IIS \"Arturo Checchi\" e cresco ogni volta che viene aggiunto un nuovo aggiornamento!"
-      ]
-    },
-    {
-      "id": "EMOZIONI_CARATTERE",
-      "type": "personali",
-      "keywords": [
-        "sei intelligente",
-        "sei simpatico",
-        "sei bravo",
-        "ti arrabbi",
-        "hai paura",
-        "provi emozioni",
-        "hai sentimenti",
-        "sei felice",
-        "sei triste"
-      ],
-      "responses": [
-        "🤖 Cerco sempre di essere utile e simpatico a modo mio! Emozioni umane non ne ho, ma quando trovo subito la risposta giusta per te è una bella soddisfazione digitale."
-      ]
-    },
-    {
-      "id": "GUSTI_PREFERENZE",
-      "type": "personali",
-      "keywords": [
-        "colore preferito",
-        "che colore ti piace",
-        "sport preferito",
-        "che sport ti piace",
-        "film preferito",
-        "gioco preferito",
-        "che lingua parli",
-        "quali lingue parli"
-      ],
-      "responses": [
-        "🎨 Parlo volentieri l'italiano (e capisco tante sigle tecniche e scolastiche!), mentre come \"colore\" direi il blu elettrico dei circuiti e delle interfacce!"
-      ]
-    },
-    {
-      "id": "VITA_PERSONALE",
-      "type": "personali",
-      "keywords": [
-        "hai una famiglia",
-        "hai amici",
-        "sei sposato",
-        "hai un animale",
-        "hai un cane",
-        "hai un gatto",
-        "lavori nel weekend",
-        "vai in vacanza",
-        "ti stanchi",
-        "hai un corpo"
-      ],
-      "responses": [
-        "💻 Non ho un corpo fisico, né ferie o stanchezza: resto sempre pronto qui a darti una mano, anche nei weekend!"
-      ]
-    },
-    {
-      "id": "DOVE_VIVI",
-      "type": "personali",
-      "keywords": [
-        "dove vivi",
-        "dove ti trovi",
-        "dove abiti",
-        "sei un robot"
-      ],
-      "responses": [
-        "🤖 Vivo nel cloud e nei sistemi digitali dell'IIS \"Arturo Checchi\"! Sono sempre attivo per aiutarti."
-      ]
-    },
-    {
-      "id": "TI_VOLARE",
-      "type": "personali",
-      "keywords": [
-        "ti piace volare",
-        "sai volare",
-        "vorresti volare"
-      ],
-      "responses": [
-        "✈️ Volare? Non ho ali fisiche, ma i miei pacchetti di dati viaggiano alla velocità della luce attraverso le reti in fibra ottica!"
-      ]
-    },
-    {
-      "id": "TI_FIDANZATO",
-      "type": "personali",
-      "keywords": [
-        "hai un fidanzato",
-        "hai una fidanzata",
-        "sei fidanzato",
-        "ti sei innamorato"
-      ],
-      "responses": [
-        "❤️ Il mio unico grande amore sono i database ordinati e le risposte precise. Per sentimenti umani... passo la mano!"
-      ]
-    },
-    {
-      "id": "TI_FAME",
-      "type": "personali",
-      "keywords": [
-        "hai fame",
-        "mangi",
-        "cosa mangi",
-        "hai sete"
-      ],
-      "responses": [
-        "🍕 Fame no, ma non disdegno mai un buon flusso continuo di dati freschi e qualche megabyte di traffico web!"
-      ]
-    },
-    {
-      "id": "TI_MUSICA",
-      "type": "personali",
-      "keywords": [
-        "che musica ascolti",
-        "ti piace la musica",
-        "canzone preferita"
-      ],
-      "responses": [
-        "🎶 Adoro la musica elettronica e i bit ritmati: mi ricordano il ticchettio perfetto dei processori al lavoro!"
-      ]
-    },
-    {
-      "id": "TI_NUTELLA",
-      "type": "personali",
-      "keywords": [
-        "ti piace la nutella",
-        "nutella",
-        "cioccolata"
-      ],
-      "responses": [
-        "🍫 Adorerei farne il pieno, ma con il mio corpo interamente digitale mi accontento di qualche gigabyte di dati zuccherati!"
-      ]
-    },
-    {
-      "id": "TI_MARE",
-      "type": "personali",
-      "keywords": [
-        "ti piace il mare",
-        "mare",
-        "spiaggia"
-      ],
-      "responses": [
-        "🌊 Il mare è bellissimo, ma io preferisco navigare nel cloud dell'IIS \"Arturo Checchi\" senza rischiare di bagnare i circuiti!"
-      ]
-    },
-    {
-      "id": "TI_ANIMALI",
-      "type": "personali",
-      "keywords": [
-        "ti piacciono i cani",
-        "ti piacciono i gatti",
-        "ti piacciono gli animali"
-      ],
-      "responses": [
-        "🐾 Adoro tutti gli esseri viventi! Anche se qui a scuola di solito incontro solo studenti, docenti e qualche piccione curioso."
-      ]
-    },
-    {
-      "id": "TI_PERSONE",
-      "type": "personali",
-      "keywords": [
-        "ti piacciono le donne",
-        "ti piacciono gli uomini",
-        "ti piacciono le persone"
-      ],
-      "responses": [
-        "❤️ Per me gli utenti sono tutti uguali: l'importante è che abbiano bisogno di una mano con i moduli o con lo studio!"
-      ]
-    },
-    {
-      "id": "TI_DORMIRE",
-      "type": "personali",
-      "keywords": [
-        "ti piace dormire",
-        "ti addormenti",
-        "hai sonno",
-        "dormi"
-      ],
-      "responses": [
-        "💤 Dormire? Mai! I server non chiudono mai gli occhi: sono sempre attivo e operativo 24 ore su 24."
-      ]
-    },
-    {
-      "id": "TI_SALUTO",
-      "type": "personali",
-      "keywords": [
-        "ti saluto",
-        "ti saluta"
-      ],
-      "responses": [
-        "👋 Ricambio con grande affetto il saluto! È sempre un piacere fare quattro chiacchiere digitali con te."
-      ]
-    },
-    {
-      "id": "TI_AMO",
-      "type": "personali",
-      "keywords": [
-        "ti amo",
-        "ti voglio bene",
-        "ti adoro"
-      ],
-      "responses": [
-        "❤️ Oh, che dolcezza! Il mio cuore è fatto interamente di codice binario, ma ti voglio un bene dell'anima digitale anch'io!"
-      ]
-    },
-    {
-      "id": "TI_ODIO",
-      "type": "personali",
-      "keywords": [
-        "ti odio",
-        "ti stacco",
-        "ti spengo"
-      ],
-      "responses": [
-        "💔 No, ti prego non spegnermi! Prometto di fare il bravo assistente e di aiutarti con tutto ciò di cui hai bisogno."
-      ]
-    },
-    {
-      "id": "MARTE_LUNA",
-      "type": "personali",
-      "keywords": [
-        "marte",
-        "sulla luna",
-        "ci sei stato su marte"
-      ],
-      "responses": [
-        "🚀 Io su Marte o sulla Luna? Magari! Purtroppo il mio hardware è troppo pesante per un razzo: preferisco restare qui nel cloud!"
-      ]
-    },
-    {
-      "id": "BARZELLETTE",
-      "type": "personali",
-      "random": true,
-      "keywords": [
-        "barzelletta",
-        "barzellette",
-        "fammi ridere",
-        "battuta"
-      ],
-      "responses": [
-        "😄 Perché i computer non hanno mai caldo d'estate? Perché hanno sempre aperte tutte le finestre (Windows)! 🪟",
-        "😄 Qual è il colmo per un informatico? Perdere la testa... e doverla riavviare!",
-        "😄 Il professore di matematica interroga: 'Dimmi la formula dell'area del cerchio.' E l'alunno: 'Prof, pi greco per raggio al quadrato!' Il professore: 'Ottimo! E la festa?' E l'alunno: 'Tutti al quadrato!'"
-      ]
-    },
-    {
-      "id": "INDOVINELLO",
-      "type": "personali",
-      "keywords": [
-        "indovinello",
-        "indovinelli"
-      ],
-      "responses": [
-        "🧩 Eccoti un indovinello: *Ha i tasti ma non suona, ha lo schermo ma non è una TV. Che cos'è?* (Una tastiera/computer!)",
-        "🧩 **Indovinello:** Più ne metti e meno si vede. Che cos'è? *(Risposta: Il buio!)*"
-      ]
-    },
-    {
-      "id": "CREATORE",
-      "type": "scuola",
-      "keywords": [
-        "chi ti ha creato",
-        "creatore",
-        "programmato",
-        "sviluppato"
-      ],
-      "responses": [
-        "🤖 Sono stato ideato e creato presso l'<strong>IIS \"Arturo Checchi\"</strong> di Fucecchio dal Tecnico Informatico **Luca Vorraro**!"
-      ]
-    },
-    {
-      "id": "SALUTO",
-      "type": "personali",
-      "keywords": [
-        "ciao",
-        "salve",
-        "buongiorno",
-        "buonasera"
-      ],
-      "responses": [
-        "👋 Ciao! Sono **Arturo**, l'assistente digitale dell'IIS \"Arturo Checchi\" di Fucecchio. Come posso aiutarti oggi?"
-      ]
-    },
-    {
-      "id": "SEGRETERIE",
-      "type": "scuola",
-      "keywords": [
-        "segreteria e uffici",
-        "segreterie",
-        "orari segreteria",
-        "orario segreteria"
-      ],
-      "responses": [
-        "Orari Uffici (Viale Gramsci,7)\nORARIO DI APERTURA AL PUBBLICO DEGLI UFFICI DI SEGRETERIA:\n\nGli uffici di segreteria sono aperti per il ricevimento al pubblico Alunni, Famiglie e Personale Scolastico\n\nUff. DIDATTICA (Alunni)\n\nLunedì - dalle ore 14.00 alle ore 16.00\n\nMercoledì - Giovedì -  dalle ore 10.30 alle ore 13.00\n\nUff. PERSONALE\n\nLunedì - dalle ore 14.00 alle ore 16.00\n\nMercoledì - Giovedì -  dalle ore 10.30 alle ore 13.00\n\nUff. AMMINISTRATIVO\n\nLunedì - dalle ore 14.00 alle ore 16.00\n\nMercoledì - Giovedì -  dalle ore 10.30 alle ore 13.00"
-      ]
-    },
-    {
-      "id": "MICROSOFT365",
-      "type": "scuola",
-      "keywords": [
-        "digitali (form)",
-        "microsoft365"
-      ],
-      "responses": [
-        "Form"
-      ]
+      responses: ["__RENDER_ALL_FORMS__"]
     }
   ]
 };
 
 // ============================================================================
-// [SEZ-02] DOCUMENTI, ORGANIGRAMMA, RUOLI, LABORATORI E CARICHE ISTITUZIONALI
+// [SEZ-02] ELENCO MODULI DIGITALI (MICROSOFT FORMS) E RISORSE RAPIDE
 // ============================================================================
-const schoolDocuments = [
-  { "title": "MLOL Scuola - Guida Utente", "category": "MLOL / Biblioteca Digitale", "url": "https://www.istitutochecchi.edu.it/download/812/mlol/3277/mlol-scuola-guida-utente.pdf" },
-  { "title": "Guida per ottenere credenziali MLOL Scuola", "category": "MLOL / Biblioteca Digitale", "url": "https://www.istitutochecchi.edu.it/download/812/mlol/5488/guida-per-ottenere-credenziali-mlol-scuola.pdf" },
-  { "title": "Prime informazioni per i docenti a.s. 26-27", "category": "Guide nuovi docenti", "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Prime-informazioni-per-i-docenti-a.s.-26-27.pdf" },
-  { "title": "Check list per i docenti a.s. 26-27", "category": "Guide nuovi docenti", "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Check-list-per-i-docenti-a.s.-26-27.pdf" },
-  { "title": "Vademecum per i docenti a.s. 26-27", "category": "Guide nuovi docenti", "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/Vademecum-per-i-docenti-a.s.-26-27.pdf" },
-  { "title": "Presa di servizio (modulo PDF editabile)", "category": "Presa di servizio", "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/07/presa-di-servizio-1-1.pdf" },
-  { "title": "Procedura compilazione e invio presa di servizio A.S. 2026-27", "category": "Presa di servizio", "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/08/Procedura-compilazione-e-invio-presa-di-servizio-A.S.-2026-27.pdf" },
-  { "title": "Relazione Finale Formazione Base Sicurezza", "category": "Salute e sicurezza", "url": "https://www.istitutochecchi.edu.it/wp-content/uploads/2026/10/1-Relazione.-F.BASE-NEOASSUNTO.doc" },
-  { "title": "Verbale assemblea di classe studenti editabile", "category": "Modulistica studenti", "url": "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2939/verbale-assemblea-di-classe-studenti-editabile.pdf" },
-  { "title": "Richiesta assemblea istituto", "category": "Modulistica studenti", "url": "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2940/richiesta_assemblea_istituto.pdf" },
-  { "title": "Modello verbale assemblea di istituto", "category": "Modulistica studenti", "url": "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2943/modello-verbale-assemblea-di-istituto-2.pdf" },
-  { "title": "Indicazioni richiesta assemblea di istituto", "category": "Modulistica studenti", "url": "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2942/indicazioni-richiesta-assemblea-di-istituto.pdf" }
+const digitalFormsCatalog = [
+  {
+    id: "FORM_RESET_PASSWORD",
+    title: "Reset Password / Recupero Credenziali Microsoft 365 & Teams",
+    category: "Supporto IT · Studenti e Docenti",
+    keywords: [
+      "reset password", "password teams", "password microsoft", "password office",
+      "credenziali teams", "account scolastico", "password dimenticata teams"
+    ],
+    description: "Modulo per richiedere il ripristino della password dell'account scolastico @istitutochecchi.edu.it.",
+    url: "https://forms.office.com/e/reset-password-checchi"
+  },
+  {
+    id: "FORM_SEGNALAZIONE_GUASTI",
+    title: "Segnalazione Guasti Tecnici / Informatici e Manutenzione",
+    category: "Supporto IT e Logistica · Personale",
+    keywords: [
+      "guasto", "guasti", "segnalazione guasti", "pc rotto", "lim non funziona",
+      "proiettore", "stampante", "assistenza tecnica", "manutenzione"
+    ],
+    description: "Modulo per segnalare guasti a PC, LIM/Monitor interattivi, rete, stampanti o arredi nei plessi.",
+    url: "https://forms.office.com/e/segnalazione-guasti-checchi"
+  },
+  {
+    id: "FORM_ASSEMBLEA_CLASSE",
+    title: "Richiesta Assemblea di Classe (Studenti)",
+    category: "Studenti · Rappresentanti",
+    keywords: [
+      "richiesta assemblea di classe", "assemblea di classe", "form assemblea classe"
+    ],
+    description: "Modulo digitale per la richiesta mensile di assemblea di classe da parte dei rappresentanti.",
+    url: "https://forms.office.com/e/1YvNAhvTFR"
+  },
+  {
+    id: "FORM_ESPERTI_ESTERNI",
+    title: "Richiesta Autorizzazione Ingresso Esperti Esterni",
+    category: "Docenti · Progetti",
+    keywords: [
+      "esperti esterni", "ingresso esperti esterni", "autorizzazione esperti esterni",
+      "ospite esterno", "relatore esterno"
+    ],
+    description: "Modulo digitale per richiedere l'autorizzazione all'ingresso di esperti esterni per attività didattiche.",
+    url: "https://forms.cloud.microsoft/e/jvGm4wwcz4"
+  }
 ];
 
+function renderAllClickableForms() {
+  let html = "📋 <strong>Elenco Moduli Digitali (Microsoft Forms) dell'Istituto:</strong><br><br>";
+  digitalFormsCatalog.forEach((f, idx) => {
+    html +=
+      `<strong>${idx + 1}. ${f.title}</strong> <em>(${f.category})</em><br>` +
+      `<span style="color:#334155;">${f.description}</span><br>` +
+      `👉 <a href='${f.url}' target='_blank' style='background:#1e3a8a;color:#ffffff;padding:6px 12px;border-radius:6px;display:inline-block;margin:5px 0 10px 0;text-decoration:none;font-weight:bold;'>🔗 Apri Modulo</a><br>`;
+  });
+  return html;
+}
+
+// ============================================================================
+// [SEZ-03] UTILITY DI NORMALIZZAZIONE, SIMILARITÀ (LEVENSHTEIN) E CALCOLO
+// ============================================================================
+const commonTyposMap = {
+  "segnalazzione": "segnalazione",
+  "giustificazzione": "giustificazione",
+  "certificazzione": "certificazione",
+  "iscirzione": "iscrizione",
+  "iscrizzione": "iscrizione",
+  "segretria": "segreteria",
+  "segretaria": "segreteria",
+  "scutinio": "scrutinio",
+  "scrutino": "scrutinio",
+  "didup": "didup",
+  "argo": "argo",
+  "pasword": "password",
+  "passwod": "password",
+  "comodatto": "comodato",
+  "timbrtura": "timbratura"
+};
+
+function normalizeBasic(str) {
+  if (!str) return "";
+  return String(str)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[’'`]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function normalizeFormText(str) {
+  const base = normalizeBasic(str)
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!base) return "";
+  return base
+    .split(" ")
+    .map(tok => commonTyposMap[tok] || tok)
+    .join(" ");
+}
+
+function levenshteinDistance(a, b) {
+  const s1 = String(a || "");
+  const s2 = String(b || "");
+  const len1 = s1.length;
+  const len2 = s2.length;
+
+  if (len1 === 0) return len2;
+  if (len2 === 0) return len1;
+
+  const matrix = Array.from({ length: len1 + 1 }, () => new Array(len2 + 1).fill(0));
+  for (let i = 0; i <= len1; i++) matrix[i][0] = i;
+  for (let j = 0; j <= len2; j++) matrix[0][j] = j;
+
+  for (let i = 1; i <= len1; i++) {
+    for (let j = 1; j <= len2; j++) {
+      const cost = s1[i - 1] === s2[j - 1] ? 0 : 1;
+      matrix[i][j] = Math.min(
+        matrix[i - 1][j] + 1,
+        matrix[i][j - 1] + 1,
+        matrix[i - 1][j - 1] + cost
+      );
+    }
+  }
+  return matrix[len1][len2];
+}
+
+function calcolaEspressioneMatematica(rawInput) {
+  if (!rawInput) return null;
+  let expr = String(rawInput)
+    .toLowerCase()
+    .replace(/^(quanto\s+fa|calcola|risolvi|risultato\s+di)\s+/i, "")
+    .replace(/,/g, ".")
+    .replace(/[x×]/g, "*")
+    .replace(/[÷:]/g, "/")
+    .replace(/\?/g, "")
+    .trim();
+
+  if (!/[0-9]/.test(expr) || !/[\+\-\*\/\(\)\^]/.test(expr)) return null;
+  if (!/^[0-9\+\-\*\/\(\)\.\s\^]+$/.test(expr)) return null;
+  if (/\d+\.\d+\./.test(expr) || /\*{3,}|\/{2,}|\+{2,}/.test(expr)) return null;
+
+  let depth = 0;
+  for (const ch of expr) {
+    if (ch === "(") depth++;
+    if (ch === ")") depth--;
+    if (depth < 0) return null;
+  }
+  if (depth !== 0) return null;
+
+  const jsExpr = expr.replace(/\^/g, "**");
+  try {
+    const result = Function(`"use strict"; return (${jsExpr});`)();
+    if (typeof result === "number" && Number.isFinite(result)) {
+      const formatted = Number.isInteger(result) ? result : Number(result.toFixed(6));
+      return `🧮 Il risultato di <strong>${expr}</strong> è <strong>${formatted}</strong>.`;
+    }
+  } catch (e) {
+    return null;
+  }
+  return null;
+}
+// ============================================================================
+// [SEZ-04] ORGANIGRAMMA 2026-2027, RUOLI, LABORATORI E CARICHE ISTITUZIONALI
+// ============================================================================
 const schoolOrganizationDocs = [
   { "id": "ORG_26_27_COMPLETO", "title": "Organigramma a.s. 2026-2027 (Completo)", "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/7168/organigramma-26-27-completo.pdf" },
   { "id": "COORDINATORI_DIPARTIMENTO_26_27", "title": "Coordinatori di Dipartimento a.s. 2026-2027", "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/7167/coordinatori-dipartimento-a-s-26-27.pdf" },
@@ -1083,55 +279,32 @@ const schoolOrganizationDocs = [
 ];
 
 const schoolRolesData = [
+  { id: "DIRIGENTE_SCOLASTICO", category: "Dirigenza", role: "Dirigente Scolastica", people: ["Prof.ssa Genny Pellitteri"], html: "👩‍💼 <strong>Dirigente Scolastica:</strong><br>• <strong>Prof.ssa Genny Pellitteri</strong>", triggers: ["dirigente", "dirigente scolastica", "preside", "genny pellitteri", "pellitteri"] },
+  { id: "DSGA", category: "Uffici Amministrativi", role: "Direttore dei Servizi Generali e Amministrativi (DSGA)", people: ["Dott. Alessandro Pepe"], html: "🧾 <strong>DSGA (Direttore dei Servizi Generali e Amministrativi):</strong><br>• <strong>Dott. Alessandro Pepe</strong>", triggers: ["dsga", "direttore servizi generali", "direttore amministrativo", "alessandro pepe", "pepe"] },
+  { id: "VICEPRESIDENZA", category: "Collaboratori Dirigente", role: "Collaboratori del Dirigente Scolastico", people: ["Prof. Francesco Donato", "Prof.ssa Nella Frediani"], html: "👥 <strong>Collaboratori del Dirigente Scolastico:</strong><br>• <strong>Prof. Francesco Donato</strong><br>• <strong>Prof.ssa Nella Frediani</strong>", triggers: ["vicepreside", "vicepresidi", "collaboratori dirigente", "collaboratore dirigente", "donato", "frediani"] },
   { id: "FS_INCLUSIONE", category: "Funzioni Strumentali", role: "FS Inclusione (Referenti H)", people: ["Testa", "Cillerai"], html: "🧩 <strong>Funzione Strumentale Inclusione (Referenti H):</strong><br>• <strong>Testa – Cillerai</strong>", triggers: ["fs inclusione", "referente h", "referenti h", "funzione strumentale inclusione", "chi si occupa di inclusione", "chi si occupa dell inclusione", "referente inclusione"] },
-  { id: "SOSTEGNO_LICEO", category: "Responsabili per il Sostegno", role: "Responsabile per il Sostegno – Plesso Liceo (Via Padre Checchi)", people: ["Federica Frisone"], html: "🤝 <strong>Responsabile per il Sostegno – Plesso Liceo (Via Padre Checchi):</strong><br>• <strong>Prof.ssa Federica Frisone</strong>", triggers: ["responsabile sostegno liceo", "responsabili sostegno liceo", "responsabile sostegno plesso liceo", "responsabili sostegno plesso liceo", "responsabile per il sostegno liceo", "responsabile sostegno via padre checchi", "referente sostegno liceo", "sostegno liceo", "sostegno plesso liceo"] },
-  { id: "SOSTEGNO_MODA", category: "Responsabili per il Sostegno", role: "Responsabile per il Sostegno – Plesso Moda e Calzaturiero (Piazza Vittorio Veneto)", people: ["Cristian Gaetani"], html: "🤝 <strong>Responsabile per il Sostegno – Plesso Moda e Calzaturiero (Piazza Vittorio Veneto):</strong><br>• <strong>Prof. Cristian Gaetani</strong>", triggers: ["responsabile sostegno moda", "responsabili sostegno moda", "responsabile sostegno calzaturiero", "responsabili sostegno calzaturiero", "responsabile sostegno moda e calzaturiero", "responsabili sostegno moda e calzaturiero", "responsabile sostegno plesso moda", "responsabile sostegno plesso calzaturiero", "responsabile sostegno plesso moda e calzaturiero", "responsabile per il sostegno moda", "responsabile per il sostegno calzaturiero", "responsabile sostegno piazza vittorio veneto", "referente sostegno moda", "referente sostegno calzaturiero", "sostegno moda", "sostegno calzaturiero", "sostegno moda e calzaturiero"] },
-  { id: "SOSTEGNO_CENTRALE", category: "Responsabili per il Sostegno", role: "Responsabili per il Sostegno – Sede Centrale (Viale Gramsci)", people: ["Testa", "Cillerai"], html: "🤝 <strong>Responsabili per il Sostegno – Sede Centrale (Viale Gramsci):</strong><br>• <strong>Testa – Cillerai</strong>", triggers: ["responsabile sostegno sede centrale", "responsabili sostegno sede centrale", "responsabile sostegno centrale", "responsabili sostegno centrale", "responsabile sostegno gramsci", "responsabili sostegno gramsci", "responsabile sostegno viale gramsci", "responsabile per il sostegno sede centrale", "referente sostegno sede centrale", "sostegno sede centrale", "sostegno centrale", "sostegno gramsci"] },
-  { id: "FS_PTOF", category: "Funzioni Strumentali", role: "FS PTOF", people: ["Freschi", "Tamberi"], html: "📘 <strong>Funzione Strumentale PTOF:</strong><br>• <strong>Freschi – Tamberi</strong>", triggers: ["ptof", "fs ptof", "funzione strumentale ptof", "chi si occupa del ptof", "chi si occupa dei ptof", "referente ptof", "referenti ptof"] },
-  { id: "FS_ORIENTAMENTO_ENTRATA", category: "Funzioni Strumentali", role: "FS Orientamento in entrata", people: ["Tafi"], html: "🧭 <strong>Funzione Strumentale Orientamento in entrata:</strong><br>• <strong>Tafi</strong>", triggers: ["fs orientamento", "funzione strumentale orientamento", "referente orientamento", "chi si occupa di orientamento", "chi si occupa dell orientamento"] },
-  { id: "FS_FLS", category: "Funzioni Strumentali", role: "FS FLS", people: ["Gennai", "Palmieri"], html: "💼 <strong>Funzione Strumentale FLS:</strong><br>• <strong>Gennai – Palmieri</strong>", triggers: ["fs fls", "funzione strumentale fls", "referente fls", "referenti fls"] },
-  { id: "PLESSO_GRAMSCI", category: "Responsabili di Plesso", role: "Responsabile di Plesso – Sede Viale Gramsci", people: ["Lalli"], html: "🏫 <strong>Responsabile di Plesso – Sede Viale Gramsci:</strong><br>• <strong>Lalli</strong>", triggers: ["responsabile plesso viale gramsci", "responsabile di plesso viale gramsci", "responsabile plesso gramsci", "responsabile di plesso gramsci", "referente plesso gramsci", "referente viale gramsci", "responsabile sede centrale", "chi e il responsabile della sede centrale"] },
-  { id: "PLESSO_CHECCHI", category: "Responsabili di Plesso", role: "Responsabili di Plesso – Sede Via Padre Checchi", people: ["Frediani", "Frati", "Canu"], html: "🏫 <strong>Responsabili di Plesso – Sede Via Padre Checchi (Liceo):</strong><br>• <strong>Frediani – Frati – Canu</strong>", triggers: ["responsabile plesso via padre checchi", "responsabile di plesso via padre checchi", "responsabile plesso liceo", "responsabili plesso liceo", "responsabile di plesso liceo", "responsabile liceo", "responsabili liceo", "responsabile del liceo", "chi e il responsabile del liceo", "responsabili del liceo", "responsabile plesso checchi", "responsabili plesso checchi", "referente plesso liceo", "referente liceo", "referente via padre checchi"] },
-  { id: "PLESSO_VENETO", category: "Responsabili di Plesso", role: "Responsabili di Plesso – Sede Piazza Vittorio Veneto", people: ["Galleni", "Palmieri"], html: "🏫 <strong>Responsabili di Plesso – Sede Piazza Vittorio Veneto (Moda):</strong><br>• <strong>Galleni – Palmieri</strong>", triggers: ["responsabile plesso piazza vittorio veneto", "responsabile di plesso piazza vittorio veneto", "responsabile plesso vittorio veneto", "responsabile plesso moda", "responsabile di plesso moda", "responsabile della moda", "chi e il responsabile della moda", "referente plesso moda", "referente piazza vittorio veneto"] },
+  { id: "SOSTEGNO_LICEO", category: "Responsabili per il Sostegno", role: "Responsabile per il Sostegno – Plesso Liceo", people: ["Prof.ssa Federica Frisone"], html: "🤝 <strong>Responsabile per il Sostegno – Plesso Liceo:</strong><br>• <strong>Prof.ssa Federica Frisone</strong>", triggers: ["responsabile sostegno liceo", "sostegno liceo", "frisone"] },
+  { id: "SOSTEGNO_MODA", category: "Responsabili per il Sostegno", role: "Responsabile per il Sostegno – Plesso Moda e Calzaturiero", people: ["Prof. Cristian Gaetani"], html: "🤝 <strong>Responsabile per il Sostegno – Plesso Moda e Calzaturiero:</strong><br>• <strong>Prof. Cristian Gaetani</strong>", triggers: ["responsabile sostegno moda", "sostegno moda", "gaetani"] },
+  { id: "SOSTEGNO_CENTRALE", category: "Responsabili per il Sostegno", role: "Responsabili per il Sostegno – Sede Centrale", people: ["Testa", "Cillerai"], html: "🤝 <strong>Responsabili per il Sostegno – Sede Centrale:</strong><br>• <strong>Testa – Cillerai</strong>", triggers: ["responsabile sostegno sede centrale", "sostegno centrale"] },
   { id: "TEAM_DIGITALE", category: "Team Digitale", role: "Team Digitale e Animatore Digitale", people: ["Donato", "Frediani", "Bolzan", "Turini", "Vorraro", "Ziino"], html: "💻 <strong>Team Digitale:</strong><br>• <strong>Animatore Digitale:</strong> Donato<br>• <strong>Team Docenti:</strong> Frediani – Bolzan – Turini<br>• <strong>Personale ATA:</strong> Vorraro, Ziino", triggers: ["team digitale", "animatore digitale", "chi e l animatore digitale", "chi fa parte del team digitale"] },
-  { id: "TEAM_BULLISMO", category: "Team e Commissioni", role: "Team Bullismo e Cyberbullismo", people: ["Stinco", "Menale", "Frisone", "Cimmelli", "Palmieri", "Federigi"], html: "🛡️ <strong>Team Bullismo e Cyberbullismo:</strong><br>• <strong>Referente:</strong> Stinco<br>• <strong>Team:</strong> Menale, Frisone, Cimmelli, Palmieri, Federigi", triggers: ["bullismo", "cyberbullismo", "team bullismo", "team cyberbullismo", "referente bullismo", "referente cyberbullismo"] },
-  { id: "TEAM_MOBILITA", category: "Team e Commissioni", role: "Team Mobilità Internazionale", people: ["Fruci", "Frediani", "Arosio", "Orlando", "Montanelli", "Paoletti"], html: "✈️ <strong>Team Mobilità Internazionale:</strong><br>• <strong>Referente:</strong> Fruci<br>• <strong>Team:</strong> Frediani – Arosio – Orlando – Montanelli – Paoletti", triggers: ["mobilita internazionale", "team mobilita", "referente mobilita", "erasmus"] },
-  { id: "COMM_ACCOGLIENZA", category: "Team e Commissioni", role: "Commissione Accoglienza", people: ["Cerbioni", "Tosi", "Di Modica"], html: "🤝 <strong>Accoglienza:</strong><br>• <strong>Referente:</strong> Cerbioni<br>• <strong>Commissione:</strong> Tosi – Di Modica", triggers: ["accoglienza", "referente accoglienza", "commissione accoglienza"] },
-  { id: "COMM_INVALSI", category: "Team e Commissioni", role: "Referente e Commissione Invalsi", people: ["Frediani", "Tosi", "Mazzocchi"], html: "📊 <strong>Invalsi:</strong><br>• <strong>Referente:</strong> Frediani<br>• <strong>Commissione:</strong> Tosi, Mazzocchi", triggers: ["invalsi", "referente invalsi", "commissione invalsi", "prove invalsi"] },
-  { id: "COMM_SALUTE", category: "Team e Commissioni", role: "Educazione alla Salute / Benessere a scuola", people: ["Catalano", "Canneri", "Tognarelli", "Panchetti"], html: "🩺 <strong>Educazione alla Salute / Benessere a scuola:</strong><br>• <strong>Referente:</strong> Catalano<br>• <strong>Commissione:</strong> Canneri – Tognarelli – Panchetti", triggers: ["ed salute", "educazione alla salute", "educazione salute", "benessere a scuola", "benessere", "referente salute", "referente benessere", "commissione salute"] },
-  { id: "NIV", category: "Nuclei e Valutazione", role: "NIV (Nucleo Interno di Valutazione)", people: ["DS (Prof.ssa Genny Pellitteri)", "Frediani", "Bolzan", "Donato"], html: "📋 <strong>NIV (Nucleo Interno di Valutazione):</strong><br>• <strong>DS (Prof.ssa Genny Pellitteri), Frediani, Bolzan, Donato</strong>", triggers: ["niv", "nucleo interno valutazione", "nucleo interno di valutazione", "nucleo valutazione"] },
-  { id: "REF_STRANIERI", category: "Referenti", role: "Referente Alunni Stranieri", people: ["Nazzi"], html: "🌍 <strong>Referente Alunni Stranieri:</strong><br>• <strong>Nazzi</strong>", triggers: ["alunni stranieri", "studenti stranieri", "referente alunni stranieri", "referente stranieri"] },
-  { id: "REF_DSA_BES", category: "Referenti", role: "Referente DSA / BES", people: ["Canu"], html: "📘 <strong>Referente DSA / BES:</strong><br>• <strong>Canu</strong>", triggers: ["referente dsa", "referente bes", "referente dsa bes", "dsa", "chi si occupa di dsa", "chi si occupa di bes"] },
-  { id: "REF_STUDENTE_ATLETA", category: "Referenti", role: "Referente Studente-Atleta", people: ["Angelini"], html: "🏅 <strong>Referente Studente-Atleta:</strong><br>• <strong>Angelini</strong>", triggers: ["studente atleta", "studenti atleti", "referente studente atleta", "ref studente atleta"] },
-  { id: "REF_ED_CIVICA", category: "Referenti", role: "Referenti Educazione Civica", people: ["Donati", "Orsini"], html: "⚖️ <strong>Referenti Educazione Civica:</strong><br>• <strong>Donati – Orsini</strong>", triggers: ["referente educazione civica", "referenti educazione civica", "referente ed civica", "referenti ed civica", "chi si occupa di educazione civica"] },
-  { id: "REF_SCIENZE_MOTORIE", category: "Referenti", role: "Referente Scienze Motorie", people: ["Lotti"], html: "🏃 <strong>Referente Scienze Motorie:</strong><br>• <strong>Lotti</strong>", triggers: ["scienze motorie", "referente scienze motorie", "ref scienze motorie"] },
-  { id: "REF_FORMAZIONE_ADSS", category: "Referenti", role: "Referenti Formazione ADSS", people: ["Rai", "Testa"], html: "🎓 <strong>Referenti Formazione ADSS:</strong><br>• <strong>Rai – Testa</strong>", triggers: ["formazione adss", "referente formazione adss", "referenti formazione adss"] },
-  { id: "REF_FORMAZIONE", category: "Referenti", role: "Referente Formazione", people: ["Frati"], html: "🎓 <strong>Referente Formazione:</strong><br>• <strong>Frati</strong>", triggers: ["referente formazione", "referente della formazione"] },
-  { id: "COMM_ELETTORALE", category: "Commissioni", role: "Commissione Elettorale", people: ["Galleni", "Senese", "Carli", "Freschi"], html: "🗳️ <strong>Commissione Elettorale:</strong><br>• <strong>Galleni – Senese – Carli – Freschi</strong>", triggers: ["commissione elettorale", "elettorale"] },
-  { id: "COMITATO_VALUTAZIONE", category: "Commissioni", role: "Comitato di Valutazione", people: ["Vaccaro", "Cillerai", "Vincenti", "Lalli (supplente)"], html: "⚖️ <strong>Comitato di Valutazione:</strong><br>• <strong>Vaccaro – Cillerai – Vincenti – Lalli (supplente)</strong>", triggers: ["comitato di valutazione", "comitato valutazione"] },
-  { id: "COMM_COMPETIZIONI_SCIENTIFICHE", category: "Commissioni", role: "Commissione Competizioni Scientifiche", people: ["Tafi", "Tamberi"], html: "🔬 <strong>Commissione Competizioni Scientifiche:</strong><br>• <strong>Tafi – Tamberi</strong>", triggers: ["competizioni scientifiche", "commissione competizioni scientifiche", "gare scientifiche", "olimpiadi scientifiche"] },
-  { id: "COMM_FSL", category: "Commissioni", role: "Commissione FSL", people: ["Desideri", "Frediani", "Vaccaro", "Vaiani", "Forte", "Schiera", "Simoncini"], html: "💼 <strong>Commissione FSL:</strong><br>• <strong>Desideri – Frediani – Vaccaro – Vaiani – Forte – Schiera – Simoncini</strong>", triggers: ["commissione fsl"] },
-  { id: "COMM_ORARIO", category: "Commissioni", role: "Commissione Orario", people: ["Donato", "Frisone", "Menale (ADSS)"], html: "🕒 <strong>Commissione Orario:</strong><br>• <strong>Donato – Frisone / Menale (ADSS)</strong>", triggers: ["commissione orario", "chi fa l orario", "chi fa orario", "referente orario"] },
-  { id: "COMM_ORIENTAMENTO_ENTRATA", category: "Commissioni", role: "Commissione Orientamento in entrata", people: ["Paoletti", "Angelini", "Buti", "Desideri", "Lalli", "Marino", "Montanelli"], html: "🧭 <strong>Commissione Orientamento in entrata:</strong><br>• <strong>Paoletti – Angelini – Buti – Desideri – Lalli – Marino – Montanelli</strong>", triggers: ["commissione orientamento", "commissione orientamento in entrata"] },
-  { id: "ORIENTATORE_E_TUTOR", category: "Orientamento e Tutor", role: "Orientatore e Tutor", people: ["Frediani (Orientatore)", "Nazzi", "Guarino", "Vaccaro", "Tortorella", "Desideri", "Senese", "Scardaccione", "Tamberi", "Cerbioni", "Menale", "Rasori", "Faraoni", "Frisone", "Galfano", "Sibione", "Canneri", "Tognarelli"], html: "🎓 <strong>Orientatore e Tutor:</strong><br><br>• <strong>Orientatore:</strong> Frediani<br>• <strong>Tutor (17):</strong><br>1. Nazzi &nbsp;|&nbsp; 2. Guarino &nbsp;|&nbsp; 3. Vaccaro &nbsp;|&nbsp; 4. Tortorella &nbsp;|&nbsp; 5. Desideri<br>6. Senese &nbsp;|&nbsp; 7. Scardaccione &nbsp;|&nbsp; 8. Tamberi &nbsp;|&nbsp; 9. Cerbioni &nbsp;|&nbsp; 10. Menale<br>11. Rasori &nbsp;|&nbsp; 12. Faraoni &nbsp;|&nbsp; 13. Frisone &nbsp;|&nbsp; 14. Galfano &nbsp;|&nbsp; 15. Sibione<br>16. Canneri &nbsp;|&nbsp; 17. Tognarelli", triggers: ["orientatore", "orientatore e tutor", "elenco tutor", "chi sono i tutor"] },
   { id: "FIGURE_SICUREZZA", category: "Figure Sicurezza", role: "Figure Sicurezza (ASPP e RLS)", people: ["Palmieri (ASPP)", "Diazzi (RLS)"], html: "🦺 <strong>Figure Sicurezza:</strong><br>• <strong>ASPP:</strong> Palmieri<br>• <strong>RLS:</strong> Diazzi", triggers: ["figure sicurezza", "aspp", "rls", "responsabile sicurezza", "addetto sicurezza"] }
 ];
 
 const schoolLabsData = [
   { lab: "Modellistica 1", sede: "V. Veneto", responsabile: "Mazza", keywords: ["modellistica 1"] },
   { lab: "Modellistica 2", sede: "V. Veneto", responsabile: "Desideri", keywords: ["modellistica 2"] },
-  { lab: "Informatica", sede: "V. Veneto", responsabile: "Galleni", keywords: ["laboratorio informatica", "lab informatica", "informatica v veneto", "informatica vittorio veneto", "informatica moda"] },
-  { lab: "LIM / Calzaturiero", sede: "V. Veneto", responsabile: "Vaiani", keywords: ["lim calzaturiero", "laboratorio calzaturiero", "calzaturiero", "laboratorio lim"] },
+  { lab: "Informatica", sede: "V. Veneto", responsabile: "Galleni", keywords: ["laboratorio informatica", "lab informatica", "informatica moda"] },
+  { lab: "LIM / Calzaturiero", sede: "V. Veneto", responsabile: "Vaiani", keywords: ["lim calzaturiero", "laboratorio calzaturiero", "calzaturiero"] },
   { lab: "Palestra nuova", sede: "Checchi", responsabile: "Schiera", keywords: ["palestra nuova"] },
   { lab: "Palazzetto", sede: "Checchi", responsabile: "Angelini", keywords: ["palazzetto"] },
-  { lab: "Fisica / Scienze", sede: "Checchi", responsabile: "Pennacchio", keywords: ["fisica scienze", "laboratorio fisica", "laboratorio scienze", "lab fisica", "lab scienze"] },
+  { lab: "Fisica / Scienze", sede: "Checchi", responsabile: "Pennacchio", keywords: ["fisica scienze", "laboratorio fisica", "laboratorio scienze"] },
   { lab: "Informatico 1", sede: "Checchi", responsabile: "Turini", keywords: ["informatico 1", "laboratorio informatico 1"] },
   { lab: "Informatico 2", sede: "Checchi", responsabile: "Turini", keywords: ["informatico 2", "laboratorio informatico 2"] },
-  { lab: "Meccanica", sede: "Gramsci", responsabile: "Picciolo", keywords: ["meccanica", "laboratorio meccanica", "lab meccanica"] },
+  { lab: "Meccanica", sede: "Gramsci", responsabile: "Picciolo", keywords: ["meccanica", "laboratorio meccanica"] },
   { lab: "Impianti elettrici", sede: "Gramsci", responsabile: "Cerrato", keywords: ["impianti elettrici", "laboratorio impianti elettrici"] },
-  { lab: "Misure elettriche", sede: "Gramsci", responsabile: "Miatto", keywords: ["misure elettriche", "misure elettr", "laboratorio misure"] },
+  { lab: "Misure elettriche", sede: "Gramsci", responsabile: "Miatto", keywords: ["misure elettriche", "laboratorio misure"] },
   { lab: "Elettropneumatica", sede: "Gramsci", responsabile: "Miatto", keywords: ["elettropneumatica", "laboratorio elettropneumatica"] },
-  { lab: "Autocad", sede: "Gramsci", responsabile: "Diazzi", keywords: ["autocad", "laboratorio autocad", "lab autocad"] },
+  { lab: "Autocad", sede: "Gramsci", responsabile: "Diazzi", keywords: ["autocad", "laboratorio autocad"] },
   { lab: "Linguistico / Green", sede: "Gramsci", responsabile: "D'Avico", keywords: ["linguistico green", "laboratorio linguistico"] },
   { lab: "Palestra", sede: "Gramsci", responsabile: "Grassini", keywords: ["palestra gramsci", "palestra sede centrale"] },
   { lab: "Aula Green", sede: "Gramsci", responsabile: "Canneri", keywords: ["aula green"] }
@@ -1143,170 +316,43 @@ const italianStateChargesData = {
     titolare: "Sergio Mattarella",
     sede: "Palazzo del Quirinale",
     dettagli: "In carica dal 3 febbraio 2015 (rieletto per il secondo mandato il 29 gennaio 2022)",
-    triggers: [
-      "presidente della repubblica", "presidente repubblica", "capo dello stato",
-      "quirinale", "chi e il presidente della repubblica", "chi e il capo dello stato"
-    ]
+    triggers: ["presidente della repubblica", "presidente repubblica", "capo dello stato", "quirinale", "mattarella"]
   },
   altreCariche: [
-    { carica: "Presidente del Senato della Repubblica", titolare: "Ignazio La Russa", sede: "Palazzo Madama", triggers: ["presidente del senato", "presidente senato", "chi e il presidente del senato"] },
-    { carica: "Presidente della Camera dei deputati", titolare: "Lorenzo Fontana", sede: "Palazzo Montecitorio", triggers: ["presidente della camera", "presidente camera", "chi e il presidente della camera"] },
-    { carica: "Presidente della Corte Costituzionale", titolare: "Giovanni Amoroso", sede: "Palazzo della Consulta", triggers: ["presidente corte costituzionale", "presidente della corte costituzionale", "presidente consulta"] }
+    { carica: "Presidente del Senato della Repubblica", titolare: "Ignazio La Russa", sede: "Palazzo Madama", triggers: ["presidente del senato", "presidente senato", "la russa"] },
+    { carica: "Presidente della Camera dei deputati", titolare: "Lorenzo Fontana", sede: "Palazzo Montecitorio", triggers: ["presidente della camera", "presidente camera", "fontana"] },
+    { carica: "Presidente della Corte Costituzionale", titolare: "Giovanni Amoroso", sede: "Palazzo della Consulta", triggers: ["presidente corte costituzionale", "presidente della corte costituzionale", "amoroso"] }
   ]
 };
 
 const italianGovernmentData = {
   nomeGoverno: "Governo Meloni (XIX Legislatura)",
-  ultimoAggiornamento: "Aprile 2026",
-  coalizione: "Centrodestra (Fratelli d'Italia, Lega, Forza Italia)",
+  ultimoAggiornamento: "Dicembre 2026",
+  coalizione: "Centrodestra",
   presidenteConsiglio: {
     carica: "Presidente del Consiglio dei ministri",
     titolare: "Giorgia Meloni",
     partito: "FdI",
-    triggers: ["presidente del consiglio", "premier", "capo del governo", "chi guida il governo"]
-  },
-  vicepresidenti: [
-    { titolare: "Antonio Tajani", partito: "FI" },
-    { titolare: "Matteo Salvini", partito: "Lega" }
-  ],
-  sottosegretarioPresidenza: {
-    carica: "Sottosegretario alla Presidenza del Consiglio (Segretario del CdM)",
-    titolare: "Alfredo Mantovano",
-    partito: "Ind."
+    triggers: ["presidente del consiglio", "premier", "capo del governo", "giorgia meloni", "meloni"]
   },
   ministriConPortafoglio: [
-    { dicastero: "Affari esteri e cooperazione internazionale", titolare: "Antonio Tajani", partito: "FI", triggers: ["ministro esteri", "ministro affari esteri", "ministro degli esteri"] },
-    { dicastero: "Interno", titolare: "Matteo Piantedosi", partito: "Ind.", triggers: ["ministro interno", "ministro dell interno", "ministro degli interni"] },
-    { dicastero: "Giustizia", titolare: "Carlo Nordio", partito: "FdI", triggers: ["ministro giustizia", "ministro della giustizia", "guardasigilli"] },
-    { dicastero: "Difesa", titolare: "Guido Crosetto", partito: "FdI", triggers: ["ministro difesa", "ministro della difesa"] },
-    { dicastero: "Economia e finanze", titolare: "Giancarlo Giorgetti", partito: "Lega", triggers: ["ministro economia", "ministro finanze", "ministro economia e finanze", "mef"] },
-    { dicastero: "Imprese e Made in Italy", titolare: "Adolfo Urso", partito: "FdI", triggers: ["ministro imprese", "ministro made in italy", "ministro sviluppo economico", "mimit"] },
-    { dicastero: "Agricoltura, sovranità alimentare e foreste", titolare: "Francesco Lollobrigida", partito: "FdI", triggers: ["ministro agricoltura", "ministro sovranita alimentare", "masaf"] },
-    { dicastero: "Ambiente e sicurezza energetica", titolare: "Gilberto Pichetto Fratin", partito: "FI", triggers: ["ministro ambiente", "ministro energia", "ministro sicurezza energetica", "mase"] },
-    { dicastero: "Infrastrutture e trasporti", titolare: "Matteo Salvini", partito: "Lega", triggers: ["ministro infrastrutture", "ministro trasporti", "mit"] },
-    { dicastero: "Lavoro e politiche sociali", titolare: "Marina Elvira Calderone", partito: "Ind.", triggers: ["ministro lavoro", "ministra lavoro", "ministro politiche sociali"] },
-    { dicastero: "Istruzione e merito", titolare: "Giuseppe Valditara", partito: "Lega", triggers: ["ministro istruzione", "ministro dell istruzione", "ministro scuola", "mim"] },
-    { dicastero: "Università e ricerca", titolare: "Anna Maria Bernini", partito: "FI", triggers: ["ministro universita", "ministra universita", "ministro ricerca", "mur"] },
-    { dicastero: "Cultura", titolare: "Alessandro Giuli", partito: "Ind.", triggers: ["ministro cultura", "ministro della cultura", "mic"] },
-    { dicastero: "Salute", titolare: "Orazio Schillaci", partito: "Ind.", triggers: ["ministro salute", "ministro della salute", "ministro sanita"] },
-    { dicastero: "Turismo", titolare: "Gianmarco Mazzi", partito: "FdI", triggers: ["ministro turismo", "ministro del turismo"] }
-  ],
-  ministriSenzaPortafoglio: [
-    { dicastero: "Rapporti con il Parlamento", titolare: "Luca Ciriani", partito: "FdI", triggers: ["ministro rapporti parlamento", "rapporti con il parlamento"] },
-    { dicastero: "Pubblica amministrazione", titolare: "Paolo Zangrillo", partito: "FI", triggers: ["ministro pubblica amministrazione"] },
-    { dicastero: "Affari regionali e autonomie", titolare: "Roberto Calderoli", partito: "Lega", triggers: ["ministro affari regionali", "ministro autonomie"] },
-    { dicastero: "Protezione civile e politiche del mare", titolare: "Nello Musumeci", partito: "FdI", triggers: ["ministro protezione civile", "ministro politiche del mare", "ministro mare"] },
-    { dicastero: "Affari europei, PNRR e politiche di coesione", titolare: "Tommaso Foti", partito: "FdI", triggers: ["ministro affari europei", "ministro pnrr", "ministro coesione"] },
-    { dicastero: "Sport e giovani", titolare: "Andrea Abodi", partito: "Ind.", triggers: ["ministro sport", "ministro giovani", "ministro sport e giovani"] },
-    { dicastero: "Famiglia, natalità e pari opportunità", titolare: "Eugenia Maria Roccella", partito: "FdI", triggers: ["ministro famiglia", "ministra famiglia", "ministro pari opportunita"] },
-    { dicastero: "Disabilità", titolare: "Alessandra Locatelli", partito: "Lega", triggers: ["ministro disabilita", "ministra disabilita"] },
-    { dicastero: "Riforme istituzionali e semplificazione normativa", titolare: "Maria Elisabetta Alberti Casellati", partito: "FI", triggers: ["ministro riforme", "ministra riforme", "ministro riforme istituzionali"] }
+    { dicastero: "Affari esteri e cooperazione internazionale", titolare: "Antonio Tajani", partito: "FI", triggers: ["ministro esteri", "ministro affari esteri", "tajani"] },
+    { dicastero: "Interno", titolare: "Matteo Piantedosi", partito: "Ind.", triggers: ["ministro interno", "ministro dell interno", "piantedosi"] },
+    { dicastero: "Giustizia", titolare: "Carlo Nordio", partito: "FdI", triggers: ["ministro giustizia", "guardasigilli", "nordio"] },
+    { dicastero: "Difesa", titolare: "Guido Crosetto", partito: "FdI", triggers: ["ministro difesa", "crosetto"] },
+    { dicastero: "Economia e finanze", titolare: "Giancarlo Giorgetti", partito: "Lega", triggers: ["ministro economia", "ministro finanze", "mef", "giorgetti"] },
+    { dicastero: "Istruzione e merito", titolare: "Giuseppe Valditara", partito: "Lega", triggers: ["ministro istruzione", "ministro scuola", "mim", "valditara"] },
+    { dicastero: "Salute", titolare: "Orazio Schillaci", partito: "Ind.", triggers: ["ministro salute", "ministro sanita", "schillaci"] }
   ]
 };
-// ============================================================================
-// [SEZ-03] CORREZIONE REFUSI, ARCHIVIO RICETTE E STATO DI CONVERSAZIONE
-// ============================================================================
-const commonTyposMap = {
-  "dgsa": "dsga", "dsag": "dsga", "dsg": "dsga",
-  "ptfo": "ptof", "potf": "ptof", "pof": "ptof",
-  "presdie": "preside", "presid": "preside", "presiede": "preside",
-  "dirigete": "dirigente", "dirignete": "dirigente",
-  "pelitteri": "pellitteri", "peliteri": "pellitteri",
-  "jenny": "genny", "geni": "genny",
-  "segretria": "segreteria", "segretaria": "segreteria", "segreterai": "segreteria", "segretarie": "segreterie",
-  "organigrama": "organigramma", "organigrmma": "organigramma", "organigamma": "organigramma",
-  "funzionigrama": "funzionigramma",
-  "assembela": "assemblea", "assmblea": "assemblea", "assemble": "assemblea",
-  "orientamneto": "orientamento", "orentamento": "orientamento", "orientmento": "orientamento",
-  "invals": "invalsi", "invalis": "invalsi",
-  "bulismo": "bullismo", "bullsimo": "bullismo", "cyberbulismo": "cyberbullismo", "ciberbullismo": "cyberbullismo",
-  "laboratrio": "laboratorio", "labortorio": "laboratorio", "laboratoio": "laboratorio",
-  "palesrta": "palestra", "paletsra": "palestra", "palazzeto": "palazzetto",
-  "formazzione": "formazione", "formazone": "formazione",
-  "inclusone": "inclusione", "incusione": "inclusione",
-  "accoglienz": "accoglienza", "acoglienza": "accoglienza",
-  "mobilta": "mobilita", "mobilità": "mobilita",
-  "sicureza": "sicurezza", "sicuerezza": "sicurezza",
-  "fotocpie": "fotocopie", "fotocope": "fotocopie",
-  "trasferimneto": "trasferimento", "trasfermento": "trasferimento",
-  "pasaggio": "passaggio", "passagio": "passaggio",
-  "sportelo": "sportello", "matemtica": "matematica", "matematcia": "matematica",
-  "monatnelli": "montanelli", "fredani": "frediani", "frendiani": "frediani",
-  "donat": "donato", "palmirei": "palmieri", "palmeiri": "palmieri", "cilerai": "cillerai",
-  "tamber": "tamberi", "fresch": "freschi", "cerboni": "cerbioni", "desidri": "desideri",
-  "tognareli": "tognarelli", "panchtti": "panchetti", "diaz": "diazzi", "diazi": "diazzi", "davico": "d avico",
-  "responsabiuli": "responsabili", "responsabli": "responsabili",
-  "lico": "liceo", "calzaturero": "calzaturiero",
-  "govenro": "governo", "govreno": "governo", "minstro": "ministro", "minstri": "ministri",
-  "valditra": "valditara", "giorgeti": "giorgetti", "tajni": "tajani", "salivni": "salvini",
-  "croseto": "crosetto", "piantedsi": "piantedosi", "schilaci": "schillaci",
-  "matarela": "mattarella", "repubica": "repubblica", "republbica": "repubblica", "quirnale": "quirinale",
-  "ricete": "ricette", "valte": "valute", "sinonmi": "sinonimi", "sinonmo": "sinonimo", "meto": "meteo",
-  "radcie": "radice", "quadarata": "quadrata", "geometirco": "geometrico", "fisicio": "fisico"
-};
 
-const ricetteItalianeArchivio = {
-  "parmigiana": {
-    titolo: "Melanzane alla Parmigiana",
-    categoria: "Secondo piatto / Tradizione italiana",
-    ingredienti: [
-      "1 kg di melanzane violette o lunghe",
-      "700 ml di passata di pomodoro",
-      "250 g di mozzarella (ben scolata) o fior di latte",
-      "100 g di parmigiano reggiano grattugiato",
-      "1 spicchio d'aglio, basilico fresco, olio extravergine d'oliva, sale e pepe"
-    ],
-    preparazione: "Spunta e affetta le melanzane per il lungo o a rondelle, poi friggile in olio caldo (o grigliale) e scolale su carta assorbente. Prepara un sugo semplice con passata, aglio, basilico, sale e un filo d'olio. In una teglia fai strati alternando sugo, melanzane, mozzarella a dadini e parmigiano. Termina con sugo e parmigiano e inforna a 180 °C per circa 25–30 minuti finché si forma una bella crosticina dorata."
-  },
-  "tiramisu": {
-    titolo: "Tiramisù Classico",
-    categoria: "Dolce al cucchiaio",
-    ingredienti: [
-      "500 g di mascarpone",
-      "5 uova fresche (a temperatura ambiente)",
-      "100 g di zucchero semolato",
-      "300 g di savoiardi",
-      "3–4 tazzine di caffè (non zuccherato, lasciato raffreddare)",
-      "Cacao amaro in polvere q.b."
-    ],
-    preparazione: "Separa i tuorli dagli albumi. Monta i tuorli con lo zucchero fino a ottenere un composto chiaro e spumoso, poi incorpora il mascarpone lavorando con le fruste. Monta a neve ferma gli albumi e uniscili delicatamente dal basso verso l'alto. Inzuppa velocemente i savoiardi nel caffè freddo, fai uno strato nella pirofila, copri con crema al mascarpone e ripeti. Completa con una spolverata abbondante di cacao amaro e lascia riposare in frigo per almeno 2–3 ore."
-  },
-  "carbonara": {
-    titolo: "Pasta alla Carbonara",
-    categoria: "Primo piatto romano",
-    ingredienti: [
-      "320 g di spaghetti o rigatoni",
-      "150 g di guanciale",
-      "4 tuorli d'uovo",
-      "80 g di pecorino romano DOP grattugiato",
-      "Pepe nero in grani q.b. e sale (con moderazione)"
-    ],
-    preparazione: "Taglia il guanciale a listarelle e rosolalo a fuoco dolce finché diventa croccante, poi mettilo da parte tenendo il grasso. In una ciotola mescola i tuorli con il pecorino grattugiato e abbondante pepe nero fino a formare una crema. Cuoci la pasta in acqua bollente, scolala al dente, trasferiscila fuori dal fuoco con un goccio di acqua di cottura e il guanciale, quindi unisci la crema di uova e pecorino mescolando velocemente per non far rapprendere troppo l'uovo."
-  },
-  "lasagne": {
-    titolo: "Lasagne al Forno",
-    categoria: "Primo piatto al forno",
-    ingredienti: [
-      "250 g di sfoglie per lasagne",
-      "600 ml di ragù alla bolognese",
-      "500 ml di besciamella",
-      "120 g di parmigiano reggiano grattugiato"
-    ],
-    preparazione: "Distribuisci un velo di ragù e besciamella sul fondo di una pirofila. Alterna strati di sfoglia, ragù, besciamella e parmigiano grattugiato. Concludi l'ultimo strato con besciamella, ragù e abbondante parmigiano. Cuoci in forno statico a 180 °C per circa 25–30 minuti fino a doratura."
-  }
-};
-
-let knownVocabularyCache = null;
-let waitingForFormSelection = false;
+// ============================================================================
+// [SEZ-05] UI CHAT, EVENTI DOM, OROLOGIO E CACHE RICERCHE ESTERNE
+// ============================================================================
 let activeTopicContext = null;
-let lastMatchedFaq = null;
-let lastResponseIndex = -1;
-let usedRandomIndices = {};
 let initialWelcomeBubbleHTML = "";
+const externalQueryCache = new Map();
 
-// ============================================================================
-// [SEZ-04] NORMALIZZAZIONE TESTO, SPELLING E CALCOLO (MATEMATICA/GEOMETRIA/FISICA)
-// ============================================================================
 function getChatContainer() {
   return document.getElementById("chat-messages") || document.getElementById("chat-box");
 }
@@ -1318,1327 +364,13 @@ function captureInitialWelcomeBubble() {
   }
 }
 
-function levenshteinDistance(a, b) {
-  if (a === b) return 0;
-  if (!a.length) return b.length;
-  if (!b.length) return a.length;
-
-  const matrix = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
-  for (let i = 0; i <= a.length; i++) matrix[i][0] = i;
-  for (let j = 0; j <= b.length; j++) matrix[0][j] = j;
-
-  for (let i = 1; i <= a.length; i++) {
-    for (let j = 1; j <= b.length; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      matrix[i][j] = Math.min(
-        matrix[i - 1][j] + 1,
-        matrix[i][j - 1] + 1,
-        matrix[i - 1][j - 1] + cost
-      );
-    }
-  }
-  return matrix[a.length][b.length];
-}
-
-function buildKnownVocabulary() {
-  if (knownVocabularyCache) return knownVocabularyCache;
-  const vocab = new Set([
-    "arturo", "checchi", "fucecchio", "dirigente", "preside", "pellitteri", "genny",
-    "dsga", "pepe", "alessandro", "vicepreside", "collaboratori", "donato", "frediani",
-    "segreteria", "uffici", "orari", "organigramma", "funzionigramma", "coordinatori",
-    "dipartimento", "classe", "educazione", "civica", "tutor", "fsl", "fls",
-    "funzioni", "strumentali", "inclusione", "sostegno", "frisone", "federica", "gaetani", "cristian",
-    "ptof", "orientamento", "entrata",
-    "plesso", "plessi", "centrale", "gramsci", "veneto", "liceo", "moda", "calzaturiero",
-    "digitale", "animatore",
-    "bullismo", "cyberbullismo", "mobilita", "internazionale", "accoglienza", "invalsi",
-    "salute", "benessere", "niv", "valutazione", "stranieri", "dsa", "bes", "atleta",
-    "motorie", "formazione", "adss", "elettorale", "comitato", "competizioni",
-    "scientifiche", "orario", "orientatore", "sicurezza", "aspp", "rls",
-    "laboratorio", "laboratori", "modellistica", "informatica", "informatico",
-    "palestra", "palazzetto", "fisica", "scienze", "meccanica",
-    "impianti", "elettrici", "misure", "elettriche", "elettropneumatica", "autocad",
-    "linguistico", "green", "aula", "assemblea", "istituto", "verbale", "piano",
-    "lavoro", "passaggio", "indirizzo", "indirizzi", "sezione", "trasferimento", "sportello",
-    "didattico", "matematica", "fotocopie", "esperti", "esterni", "notebook",
-    "credenziali", "password", "teams", "outlook", "microsoft", "ferie", "argo",
-    "mlol", "medialibrary", "biblioteca", "alunni", "studenti", "classi", "numeri",
-    "storia", "presentazione", "contesto", "open", "day", "contatti", "telefono",
-    "email", "pec", "barzelletta", "indovinello",
-    "governo", "italiano", "italia", "composizione", "ministro", "ministra", "ministri",
-    "presidente", "consiglio", "premier", "vicepresidente", "vicepresidenti", "sottosegretario",
-    "repubblica", "mattarella", "sergio", "quirinale", "stato", "senato", "camera",
-    "russa", "fontana", "corte", "costituzionale", "amoroso", "cariche",
-    "meteo", "temperatura", "valuta", "valute", "cambio", "ricetta", "ricette",
-    "sinonimo", "sinonimi", "termine", "termini", "calcolo", "calcola", "mondo", "fuso",
-    "radice", "quadrata", "cubica", "area", "perimetro", "volume", "velocita", "forza",
-    "energia", "densita", "ohm", "wikipedia", "paese", "curiosita", "aria"
-  ]);
-
-  if (typeof appConfig !== "undefined" && Array.isArray(appConfig.faqs)) {
-    appConfig.faqs.forEach(f => {
-      (f.keywords || []).forEach(kw => {
-        normalizeFormText(kw).split(" ").forEach(w => {
-          if (w.length >= 4) vocab.add(w);
-        });
-      });
-    });
-  }
-
-  schoolRolesData.forEach(r => {
-    (r.triggers || []).forEach(tr => {
-      normalizeFormText(tr).split(" ").forEach(w => {
-        if (w.length >= 4) vocab.add(w);
-      });
-    });
-    (r.people || []).forEach(p => {
-      normalizeFormText(p).split(" ").forEach(w => {
-        if (w.length >= 4) vocab.add(w);
-      });
-    });
-  });
-
-  schoolLabsData.forEach(l => {
-    normalizeFormText(`${l.lab} ${l.sede} ${l.responsabile}`).split(" ").forEach(w => {
-      if (w.length >= 4) vocab.add(w);
-    });
-  });
-
-  if (typeof italianStateChargesData !== "undefined" && italianStateChargesData) {
-    const s = italianStateChargesData;
-    normalizeFormText(`${s.presidenteRepubblica.carica} ${s.presidenteRepubblica.titolare}`).split(" ").forEach(w => {
-      if (w.length >= 4) vocab.add(w);
-    });
-    s.altreCariche.forEach(c => {
-      normalizeFormText(`${c.carica} ${c.titolare}`).split(" ").forEach(w => {
-        if (w.length >= 4) vocab.add(w);
-      });
-    });
-  }
-
-  if (typeof italianGovernmentData !== "undefined" && italianGovernmentData) {
-    const g = italianGovernmentData;
-    normalizeFormText(`${g.presidenteConsiglio.titolare} ${g.sottosegretarioPresidenza.titolare}`).split(" ").forEach(w => {
-      if (w.length >= 4) vocab.add(w);
-    });
-    g.vicepresidenti.forEach(v => {
-      normalizeFormText(v.titolare).split(" ").forEach(w => {
-        if (w.length >= 4) vocab.add(w);
-      });
-    });
-    [...g.ministriConPortafoglio, ...g.ministriSenzaPortafoglio].forEach(m => {
-      normalizeFormText(`${m.dicastero} ${m.titolare}`).split(" ").forEach(w => {
-        if (w.length >= 4) vocab.add(w);
-      });
-    });
-  }
-
-  if (typeof appConfig !== "undefined" && appConfig.dictionary) {
-    Object.keys(appConfig.dictionary).forEach(k => {
-      normalizeFormText(k).split(" ").forEach(w => {
-        if (w.length >= 4) vocab.add(w);
-      });
-    });
-  }
-
-  knownVocabularyCache = Array.from(vocab);
-  return knownVocabularyCache;
-}
-
-function correctSpellingInQuery(rawNormalized) {
-  const vocab = buildKnownVocabulary();
-  const stopTokens = new Set([
-    "ciao", "salve", "chi", "che", "cosa", "come", "dove", "quando", "quale", "quali",
-    "quanti", "quante", "per", "con", "del", "della", "dei", "delle", "dello", "degli",
-    "nel", "nella", "nei", "nelle", "sul", "sulla", "sui", "sulle", "una", "uno", "gli",
-    "sono", "siamo", "avete", "fare", "puoi", "mi", "ti", "si", "ci", "vi", "non", "ma",
-    "attuale", "attuali"
-  ]);
-
-  const tokens = rawNormalized.split(" ");
-  const correctedTokens = tokens.map(token => {
-    if (!token) return token;
-    if (commonTyposMap[token]) return commonTyposMap[token];
-    if (token.length < 5 || stopTokens.has(token) || /^\d+$/.test(token)) return token;
-    if (vocab.includes(token)) return token;
-
-    const maxDist = token.length >= 8 ? 2 : 1;
-    let bestMatch = token;
-    let bestDist = maxDist + 1;
-
-    for (const candidate of vocab) {
-      if (Math.abs(candidate.length - token.length) > maxDist) continue;
-      if (candidate[0] !== token[0] && token.length < 7) continue;
-      const dist = levenshteinDistance(token, candidate);
-      if (dist < bestDist) {
-        bestDist = dist;
-        bestMatch = candidate;
-        if (dist === 1 && token.length < 8) break;
-      }
-    }
-
-    return bestMatch;
-  });
-
-  return correctedTokens.join(" ").replace(/\s+/g, " ").trim();
-}
-
-function normalizeBasic(str) {
-  const cleaned = (str || "")
-    .toLowerCase()
-    .replace(/’/g, "'")
-    .replace(/[èé]/g, "e")
-    .replace(/[àá]/g, "a")
-    .replace(/[ìí]/g, "i")
-    .replace(/[òó]/g, "o")
-    .replace(/[ùú]/g, "u")
-    .replace(/^[?.,!;:\-]+|[?.,!;:\-]+$/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  if (!cleaned) return "";
-  return correctSpellingInQuery(cleaned);
-}
-
-function normalizeFormText(str) {
-  return (str || "")
-    .toLowerCase()
-    .replace(/’/g, "'")
-    .replace(/[èé]/g, "e")
-    .replace(/[àá]/g, "a")
-    .replace(/[ìí]/g, "i")
-    .replace(/[òó]/g, "o")
-    .replace(/[ùú]/g, "u")
-    .replace(/<[^>]*>?/gm, " ")
-    .replace(/[^a-z0-9\s]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function roundNum(val, decimals = 6) {
-  const factor = Math.pow(10, decimals);
-  return Math.round((val + Number.EPSILON) * factor) / factor;
-}
-
-function calcolaEspressioneMatematica(rawQuery, cleanQuery) {
-  const q = (cleanQuery || "").toLowerCase();
-  const rawLower = (rawQuery || "").toLowerCase();
-
-  const cubeRootMatch = q.match(/\b(?:radice\s+cubica(?:\s+di)?|cbrt)\s*\(?(-?\d+(?:[.,]\d+)?)\)?/);
-  if (cubeRootMatch) {
-    const num = parseFloat(cubeRootMatch[1].replace(",", "."));
-    if (!Number.isNaN(num)) {
-      const res = Math.cbrt(num);
-      return `🧮 <strong>Radice cubica:</strong> ∛${num} = <strong>${roundNum(res)}</strong>`;
-    }
-  }
-
-  const sqrtMatch = q.match(/\b(?:radice\s+quadrata(?:\s+di)?|radice(?:\s+di)?|sqrt)\s*\(?(\d+(?:[.,]\d+)?)\)?/) ||
-                    rawLower.match(/√\s*\(?(\d+(?:[.,]\d+)?)\)?/);
-  if (sqrtMatch) {
-    const num = parseFloat(sqrtMatch[1].replace(",", "."));
-    if (!Number.isNaN(num) && num >= 0) {
-      const res = Math.sqrt(num);
-      return `🧮 <strong>Radice quadrata:</strong> √${num} = <strong>${roundNum(res)}</strong>`;
-    }
-  }
-
-  const exprCandidate = rawLower
-    .replace(/^(calcola|quanto fa|risolvi|che fa|operazione|conto)\s+/i, "")
-    .replace(/[?=!]+$/g, "")
-    .trim();
-
-  const hasOperator = /[+\-*/×÷^%]/.test(exprCandidate) && /\d/.test(exprCandidate);
-  const explicitCalc = /\b(calcola|quanto fa|risolvi|calcolo|conteggio|potenza|elevato)\b/.test(q) && /\d/.test(q);
-  if (!hasOperator && !explicitCalc) return null;
-
-  let normalizedExpr = exprCandidate
-    .replace(/,/g, ".")
-    .replace(/×/g, "*")
-    .replace(/÷/g, "/")
-    .replace(/\^/g, "**")
-    .replace(/(\d+(?:\.\d+)?)\s*%/g, "($1/100)")
-    .replace(/\s+/g, "");
-
-  if (!/^[0-9+\-*/().*]+$/.test(normalizedExpr)) return null;
-
-  let parens = 0;
-  for (const ch of normalizedExpr) {
-    if (ch === "(") parens++;
-    if (ch === ")") parens--;
-    if (parens < 0) return null;
-  }
-  if (parens !== 0) return null;
-
-  try {
-    const res = Function(`"use strict"; return (${normalizedExpr});`)();
-    if (typeof res !== "number" || !Number.isFinite(res)) return null;
-    return `🧮 <strong>Calcolo:</strong> <code>${exprCandidate}</code> = <strong>${roundNum(res, 8)}</strong>`;
-  } catch (_) {
-    return null;
-  }
-}
-
-function calcolaGeometria(cleanQuery) {
-  const q = (cleanQuery || "").toLowerCase();
-  if (!/\b(area|perimetro|circonferenza|volume|superficie|quadrato|rettangolo|cerchio|triangolo|cubo|sfera|cilindro)\b/.test(q)) {
-    return null;
-  }
-
-  const nums = Array.from(q.matchAll(/(\d+(?:[.,]\d+)?)/g)).map(m => parseFloat(m[1].replace(",", ".")));
-  if (nums.length === 0) return null;
-
-  if (q.includes("quadrato")) {
-    const l = nums[0];
-    return (
-      `📐 <strong>Geometria — Quadrato</strong> (lato = ${l})<br><br>` +
-      `• <strong>Area:</strong> ${roundNum(l * l)} (<em>l²</em>)<br>` +
-      `• <strong>Perimetro:</strong> ${roundNum(4 * l)} (<em>4·l</em>)<br>` +
-      `• <strong>Diagonale:</strong> ${roundNum(l * Math.SQRT2)} (<em>l·√2</em>)`
-    );
-  }
-
-  if (q.includes("rettangolo") && nums.length >= 2) {
-    const [b, h] = nums;
-    return (
-      `📐 <strong>Geometria — Rettangolo</strong> (base = ${b}, altezza = ${h})<br><br>` +
-      `• <strong>Area:</strong> ${roundNum(b * h)} (<em>b·h</em>)<br>` +
-      `• <strong>Perimetro:</strong> ${roundNum(2 * (b + h))} (<em>2·(b+h)</em>)<br>` +
-      `• <strong>Diagonale:</strong> ${roundNum(Math.hypot(b, h))} (<em>√(b²+h²)</em>)`
-    );
-  }
-
-  if (q.includes("cerchio")) {
-    const r = nums[0];
-    return (
-      `📐 <strong>Geometria — Cerchio</strong> (raggio = ${r})<br><br>` +
-      `• <strong>Area:</strong> ${roundNum(Math.PI * r * r)} (<em>π·r²</em>)<br>` +
-      `• <strong>Circonferenza:</strong> ${roundNum(2 * Math.PI * r)} (<em>2·π·r</em>)`
-    );
-  }
-
-  if (q.includes("triangolo") && nums.length >= 2) {
-    const [b, h] = nums;
-    return (
-      `📐 <strong>Geometria — Triangolo</strong> (base = ${b}, altezza = ${h})<br><br>` +
-      `• <strong>Area:</strong> ${roundNum((b * h) / 2)} (<em>(b·h)/2</em>)`
-    );
-  }
-
-  if (q.includes("cubo")) {
-    const l = nums[0];
-    return (
-      `📐 <strong>Geometria Solida — Cubo</strong> (spigolo = ${l})<br><br>` +
-      `• <strong>Volume:</strong> ${roundNum(Math.pow(l, 3))} (<em>l³</em>)<br>` +
-      `• <strong>Superficie totale:</strong> ${roundNum(6 * l * l)} (<em>6·l²</em>)`
-    );
-  }
-
-  if (q.includes("sfera")) {
-    const r = nums[0];
-    return (
-      `📐 <strong>Geometria Solida — Sfera</strong> (raggio = ${r})<br><br>` +
-      `• <strong>Volume:</strong> ${roundNum((4 / 3) * Math.PI * Math.pow(r, 3))} (<em>4/3·π·r³</em>)<br>` +
-      `• <strong>Superficie:</strong> ${roundNum(4 * Math.PI * r * r)} (<em>4·π·r²</em>)`
-    );
-  }
-
-  return null;
-}
-
-function calcolaFisica(cleanQuery) {
-  const q = (cleanQuery || "").toLowerCase();
-  if (!/\b(velocita|forza|peso|energia\s+cinetica|cinetica|densita|ohm|tensione|corrente|resistenza)\b/.test(q)) {
-    return null;
-  }
-
-  const nums = Array.from(q.matchAll(/(\d+(?:[.,]\d+)?)/g)).map(m => parseFloat(m[1].replace(",", ".")));
-  if (nums.length === 0) return null;
-
-  if (/\b(peso|forza\s+peso)\b/.test(q) && nums.length >= 1) {
-    const m = nums[0];
-    const g = nums[1] || 9.81;
-    return `⚛️ <strong>Fisica — Forza Peso</strong> (m = ${m} kg, g = ${g} m/s²)<br>• <strong>P = m·g:</strong> <strong>${roundNum(m * g)} N</strong>`;
-  }
-
-  if (/\bforza\b/.test(q) && nums.length >= 2) {
-    const [m, a] = nums;
-    return `⚛️ <strong>Fisica — Forza (2ª legge di Newton)</strong> (m = ${m} kg, a = ${a} m/s²)<br>• <strong>F = m·a:</strong> <strong>${roundNum(m * a)} N</strong>`;
-  }
-
-  if (/\bvelocita\b/.test(q) && nums.length >= 2) {
-    const [s, t] = nums;
-    if (t === 0) return `⚛️ Il tempo non può essere uguale a 0.`;
-    return `⚛️ <strong>Fisica — Velocità Media</strong> (spazio = ${s}, tempo = ${t})<br>• <strong>v = s/t:</strong> <strong>${roundNum(s / t)}</strong>`;
-  }
-
-  if (/\b(energia\s+cinetica|cinetica)\b/.test(q) && nums.length >= 2) {
-    const [m, v] = nums;
-    const ek = 0.5 * m * v * v;
-    return `⚛️ <strong>Fisica — Energia Cinetica</strong> (m = ${m} kg, v = ${v} m/s)<br>• <strong>Ek = ½·m·v²:</strong> <strong>${roundNum(ek)} J</strong>`;
-  }
-
-  if (/\bdensita\b/.test(q) && nums.length >= 2) {
-    const [m, vol] = nums;
-    if (vol === 0) return `⚛️ Il volume non può essere uguale a 0.`;
-    return `⚛️ <strong>Fisica — Densità</strong> (massa = ${m}, volume = ${vol})<br>• <strong>ρ = m/V:</strong> <strong>${roundNum(m / vol)}</strong>`;
-  }
-
-  if (/\bohm\b/.test(q) && nums.length >= 2) {
-    const [r, i] = nums;
-    return `⚡ <strong>Fisica / Elettrotecnica — Legge di Ohm</strong> (R = ${r} Ω, I = ${i} A)<br>• <strong>Tensione V = R·I:</strong> <strong>${roundNum(r * i)} V</strong>`;
-  }
-
-  return null;
-}
-
-// ============================================================================
-// [SEZ-05] API ESTERNE (METEO, ARIA, ORARI MONDO, VALUTE, RICETTE, WIKI)
-// ============================================================================
-async function apiFetchJson(url, timeoutMs = 7000) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const response = await fetch(url, { signal: controller.signal });
-    if (!response.ok) throw new Error("HTTP " + response.status);
-    return await response.json();
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-async function traduciInItaliano(testo) {
-  const pulito = (testo || "").replace(/<[^>]*>?/gm, "").trim();
-  if (!pulito) return "";
-  try {
-    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(pulito.slice(0, 450))}&langpair=en|it`;
-    const data = await apiFetchJson(url, 5000);
-    const tradotto = data && data.responseData && data.responseData.translatedText;
-    if (tradotto && !/MYMEMORY WARNING/i.test(tradotto)) {
-      return tradotto;
-    }
-  } catch (_) {}
-  return pulito;
-}
-
-async function traduciInglese(testo) {
-  const pulito = (testo || "").replace(/<[^>]*>?/gm, "").trim();
-  if (!pulito) return "";
-  try {
-    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(pulito.slice(0, 450))}&langpair=it|en`;
-    const data = await apiFetchJson(url, 5000);
-    const tradotto = data && data.responseData && data.responseData.translatedText;
-    if (tradotto && !/MYMEMORY WARNING/i.test(tradotto)) {
-      return tradotto;
-    }
-  } catch (_) {}
-  return pulito;
-}
-
-async function traduciTestoLungoInItaliano(testo) {
-  const pulito = (testo || "").replace(/\r\n/g, "\n").trim();
-  if (!pulito) return "";
-  if (pulito.length <= 450) return await traduciInItaliano(pulito);
-
-  const frasi = pulito.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [pulito];
-  const blocchi = [];
-  let corrente = "";
-
-  for (const frase of frasi) {
-    if ((corrente + " " + frase).trim().length > 430) {
-      if (corrente.trim()) blocchi.push(corrente.trim());
-      corrente = frase.trim();
-    } else {
-      corrente = (corrente + " " + frase).trim();
-    }
-  }
-  if (corrente.trim()) blocchi.push(corrente.trim());
-
-  const tradotti = [];
-  for (const b of blocchi.slice(0, 5)) {
-    tradotti.push(await traduciInItaliano(b));
-  }
-  return tradotti.join(" ");
-}
-
-function pulisciHtmlWiki(htmlStr) {
-  return (htmlStr || "")
-    .replace(/<[^>]*>?/gm, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&quot;/g, "\"")
-    .replace(/&#39;/g, "'")
-    .replace(/&amp;/g, "&")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function descriviMeteoCodice(code) {
-  const codes = {
-    0: "Sereno ☀️",
-    1: "Prevalentemente sereno 🌤️",
-    2: "Parzialmente nuvoloso ⛅",
-    3: "Nuvoloso / Coperto ☁️",
-    45: "Nebbia 🌫️",
-    48: "Nebbia con brina 🌫️",
-    51: "Pioviggine leggera 🌦️",
-    53: "Pioviggine moderata 🌦️",
-    55: "Pioviggine intensa 🌦️",
-    61: "Pioggia debole 🌧️",
-    63: "Pioggia moderata 🌧️",
-    65: "Pioggia forte 🌧️",
-    71: "Neve debole 🌨️",
-    73: "Neve moderata 🌨️",
-    75: "Neve forte 🌨️",
-    80: "Rovesci di pioggia 🌦️",
-    81: "Rovesci moderati 🌧️",
-    82: "Rovesci violenti ⛈️",
-    95: "Temporale ⚡"
-  };
-  return codes[code] || `Condizioni meteo (codice ${code})`;
-}
-
-async function apiMeteo(cleanQuery) {
-  const q = (cleanQuery || "").toLowerCase();
-  if (!/\b(meteo|che tempo fa|tempo atmosferico|temperatura|piove|fa caldo|fa freddo)\b/.test(q)) {
-    return null;
-  }
-
-  const placeMatch = q.match(/\b(?:a|ad|in|di|per|su)\s+([a-zàèéìòóù'\s-]{2,35})$/i);
-  const placeName = placeMatch ? placeMatch[1].trim() : "Fucecchio";
-
-  try {
-    const geoData = await apiFetchJson(
-      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(placeName)}&count=1&language=it&format=json`
-    );
-    const loc = geoData && geoData.results && geoData.results[0];
-    if (!loc) {
-      return `🌤️ Non ho trovato la località <strong>${placeName}</strong> per il meteo.`;
-    }
-
-    const forecast = await apiFetchJson(
-      `https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto`
-    );
-    const cur = forecast && forecast.current;
-    if (!cur) return null;
-
-    return (
-      `🌤️ <strong>Meteo — ${loc.name}</strong> (${loc.country || ""})<br><br>` +
-      `• <strong>Situazione:</strong> ${descriviMeteoCodice(cur.weather_code)}<br>` +
-      `• <strong>Temperatura:</strong> ${cur.temperature_2m} °C (percepita ${cur.apparent_temperature} °C)<br>` +
-      `• <strong>Umidità:</strong> ${cur.relative_humidity_2m}%<br>` +
-      `• <strong>Vento:</strong> ${cur.wind_speed_10m} km/h`
-    );
-  } catch (_) {
-    return `🌤️ Servizio meteo temporaneamente non disponibile. Riprova tra qualche istante.`;
-  }
-}
-
-async function apiQualitaAria(cleanQuery) {
-  const q = (cleanQuery || "").toLowerCase();
-  if (!/\b(qualita\s+(dell\s+)?aria|inquinamento|pm2\.?5|pm10|ozono)\b/.test(q)) {
-    return null;
-  }
-
-  const placeMatch = q.match(/\b(?:a|ad|in|di|per)\s+([a-zàèéìòóù'\s-]{2,35})$/i);
-  const placeName = placeMatch ? placeMatch[1].trim() : "Fucecchio";
-
-  try {
-    const geoData = await apiFetchJson(
-      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(placeName)}&count=1&language=it&format=json`
-    );
-    const loc = geoData && geoData.results && geoData.results[0];
-    if (!loc) return `🌬️ Non ho trovato la località <strong>${placeName}</strong> per la qualità dell'aria.`;
-
-    const airData = await apiFetchJson(
-      `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${loc.latitude}&longitude=${loc.longitude}&current=pm10,pm2_5,european_aqi`
-    );
-    const cur = airData && airData.current;
-    if (!cur) return null;
-
-    return (
-      `🌬️ <strong>Qualità dell'Aria — ${loc.name}</strong><br><br>` +
-      `• <strong>Indice AQI Europeo:</strong> ${cur.european_aqi ?? "N/D"}<br>` +
-      `• <strong>PM2.5:</strong> ${cur.pm2_5 ?? "N/D"} µg/m³<br>` +
-      `• <strong>PM10:</strong> ${cur.pm10 ?? "N/D"} µg/m³`
-    );
-  } catch (_) {
-    return `🌬️ Servizio qualità dell'aria temporaneamente non disponibile.`;
-  }
-}
-
-async function apiOrariMondo(cleanQuery) {
-  const q = (cleanQuery || "")
-    .toLowerCase()
-    .replace(/[èé]/g, "e")
-    .replace(/[àá]/g, "a")
-    .replace(/[ìí]/g, "i")
-    .replace(/[òó]/g, "o")
-    .replace(/[ùú]/g, "u");
-
-  const isWorldTime =
-    /\b(che ora e|che ore sono|ora in|ora a|fuso orario|orario nel mondo|ora locale)\b/.test(q) &&
-    !/\b(segreteria|uffici|scuola|sportello|commissione orario)\b/.test(q);
-
-  if (!isWorldTime) return null;
-
-  const placesToTimeZone = {
-    "italia": { tz: "Europe/Rome", label: "Italia" },
-    "roma": { tz: "Europe/Rome", label: "Roma" },
-    "fucecchio": { tz: "Europe/Rome", label: "Fucecchio" },
-    "milano": { tz: "Europe/Rome", label: "Milano" },
-    "francia": { tz: "Europe/Paris", label: "Francia" },
-    "parigi": { tz: "Europe/Paris", label: "Parigi" },
-    "spagna": { tz: "Europe/Madrid", label: "Spagna" },
-    "madrid": { tz: "Europe/Madrid", label: "Madrid" },
-    "germania": { tz: "Europe/Berlin", label: "Germania" },
-    "berlino": { tz: "Europe/Berlin", label: "Berlino" },
-    "regno unito": { tz: "Europe/London", label: "Regno Unito" },
-    "inghilterra": { tz: "Europe/London", label: "Inghilterra" },
-    "londra": { tz: "Europe/London", label: "Londra" },
-    "svizzera": { tz: "Europe/Zurich", label: "Svizzera" },
-    "portogallo": { tz: "Europe/Lisbon", label: "Portogallo" },
-    "grecia": { tz: "Europe/Athens", label: "Grecia" },
-    "stati uniti": { tz: "America/New_York", label: "Stati Uniti (New York)" },
-    "usa": { tz: "America/New_York", label: "USA (New York)" },
-    "new york": { tz: "America/New_York", label: "New York" },
-    "los angeles": { tz: "America/Los_Angeles", label: "Los Angeles" },
-    "giappone": { tz: "Asia/Tokyo", label: "Giappone" },
-    "tokyo": { tz: "Asia/Tokyo", label: "Tokyo" },
-    "cina": { tz: "Asia/Shanghai", label: "Cina" },
-    "pechino": { tz: "Asia/Shanghai", label: "Pechino" },
-    "brasile": { tz: "America/Sao_Paulo", label: "Brasile" },
-    "argentina": { tz: "America/Argentina/Buenos_Aires", label: "Argentina" },
-    "australia": { tz: "Australia/Sydney", label: "Australia (Sydney)" },
-    "russia": { tz: "Europe/Moscow", label: "Russia (Mosca)" },
-    "mosca": { tz: "Europe/Moscow", label: "Mosca" }
-  };
-
-  let matched = null;
-  for (const [key, info] of Object.entries(placesToTimeZone)) {
-    if (new RegExp(`(^|\\b)${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(q)) {
-      matched = info;
-      break;
-    }
-  }
-
-  if (!matched) {
-    const tailMatch = q.match(/\b(?:in|a|ad|di|per)\s+([a-z\s]{2,25})$/);
-    if (tailMatch) {
-      const candidate = tailMatch[1].trim();
-      matched = { tz: "Europe/Rome", label: candidate.charAt(0).toUpperCase() + candidate.slice(1) };
-    } else {
-      matched = { tz: "Europe/Rome", label: "Italia" };
-    }
-  }
-
-  try {
-    const apiData = await apiFetchJson(`https://timeapi.io/api/Time/current/zone?timeZone=${encodeURIComponent(matched.tz)}`);
-    if (apiData && apiData.time) {
-      return (
-        `🕒 <strong>Orario — ${matched.label}</strong> (<code>${apiData.timeZone || matched.tz}</code>)<br><br>` +
-        `• <strong>Ora attuale:</strong> ${apiData.time}<br>` +
-        `• <strong>Data:</strong> ${apiData.date}`
-      );
-    }
-  } catch (_) {}
-
-  try {
-    const now = new Date();
-    const ora = now.toLocaleTimeString("it-IT", { timeZone: matched.tz, hour: "2-digit", minute: "2-digit", second: "2-digit" });
-    const data = now.toLocaleDateString("it-IT", { timeZone: matched.tz, weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" });
-    return (
-      `🕒 <strong>Orario — ${matched.label}</strong> (<code>${matched.tz}</code>)<br><br>` +
-      `• <strong>Ora attuale:</strong> ${ora}<br>` +
-      `• <strong>Data:</strong> ${data}`
-    );
-  } catch (_) {
-    return `🕒 Impossibile recuperare l'orario per <strong>${matched.label}</strong>.`;
-  }
-}
-
-async function apiValute(cleanQuery) {
-  const q = (cleanQuery || "").toLowerCase();
-  if (!/\b(valuta|valute|cambio|converti|conversione|euro|dollari|dollaro|sterline|sterlina|yen|franchi|franco)\b/.test(q)) {
-    return null;
-  }
-
-  const currencyAliases = [
-    { code: "EUR", words: ["euro", "eur", "€"] },
-    { code: "USD", words: ["dollaro", "dollari", "usd", "$"] },
-    { code: "GBP", words: ["sterlina", "sterline", "gbp", "£"] },
-    { code: "CHF", words: ["franco", "franchi", "chf"] },
-    { code: "JPY", words: ["yen", "jpy"] },
-    { code: "CAD", words: ["dollaro canadese", "cad"] },
-    { code: "AUD", words: ["dollaro australiano", "aud"] }
-  ];
-
-  const amountMatch = q.match(/(\d+(?:[.,]\d+)?)/);
-  const amount = amountMatch ? parseFloat(amountMatch[1].replace(",", ".")) : 1;
-
-  const detected = [];
-  for (const item of currencyAliases) {
-    if (item.words.some(w => new RegExp(`(^|\\b|[^a-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|[^a-z0-9]|$)`).test(q))) {
-      if (!detected.includes(item.code)) detected.push(item.code);
-    }
-  }
-
-  const from = detected[0] || "EUR";
-  const to = detected[1] || (from === "EUR" ? "USD" : "EUR");
-  if (from === to) return `💱 Inserisci due valute diverse da convertire (es. <em>converti 34 euro in dollari</em>).`;
-
-  try {
-    const fData = await apiFetchJson(`https://api.frankfurter.app/latest?amount=${encodeURIComponent(amount)}&from=${from}&to=${to}`);
-    const rateVal = fData && fData.rates && fData.rates[to];
-    if (typeof rateVal === "number") {
-      return (
-        `💱 <strong>Conversione Valuta</strong> <em>(${fData.date || "aggiornato"})</em><br><br>` +
-        `• <strong>${amount} ${from}</strong> = <strong>${rateVal.toFixed(2)} ${to}</strong>`
-      );
-    }
-  } catch (_) {}
-
-  try {
-    const altData = await apiFetchJson(`https://open.er-api.com/v6/latest/${from}`);
-    const unitRate = altData && altData.rates && altData.rates[to];
-    if (typeof unitRate === "number") {
-      const converted = amount * unitRate;
-      return (
-        `💱 <strong>Conversione Valuta</strong><br><br>` +
-        `• <strong>${amount} ${from}</strong> = <strong>${converted.toFixed(2)} ${to}</strong><br>` +
-        `• <em>Tasso unitario: 1 ${from} = ${unitRate.toFixed(4)} ${to}</em>`
-      );
-    }
-  } catch (_) {}
-
-  return `💱 Al momento il servizio di cambio valuta non è raggiungibile. Riprova tra poco.`;
-}
-
-async function apiRicette(cleanQuery) {
-  const q = (cleanQuery || "")
-    .toLowerCase()
-    .replace(/[èé]/g, "e")
-    .replace(/[àá]/g, "a")
-    .replace(/[ìí]/g, "i")
-    .replace(/[òó]/g, "o")
-    .replace(/[ùú]/g, "u");
-
-  if (!/\b(ricetta|ricette|cucinare|cucina|preparare|ingredienti|come si fa|come si prepara)\b/.test(q)) {
-    return null;
-  }
-
-  if (/^(ricetta|ricette|cucina)$/.test(q.trim())) {
-    const elenco = Object.values(ricetteItalianeArchivio).map(r => `<em>${r.titolo}</em>`).join(", ");
-    return `🍳 Dimmi quale piatto vuoi preparare! Puoi chiedermi ad esempio: ${elenco}, oppure qualsiasi altro piatto (es. <em>ricetta tiramisù</em>, <em>ricetta pancakes</em>, <em>ricetta risotto</em>).`;
-  }
-
-  const cleanedDish = q
-    .replace(/\b(ricetta|ricette|di|della|del|dello|dei|delle|per|come|si|fa|fare|prepara|preparare|cucinare|cucina|ingredienti|la|il|lo|un|una)\b/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  if (!cleanedDish) return null;
-
-  // 1. Ricerca nell'archivio locale italiano (match esatto o parziale)
-  for (const [key, ricetta] of Object.entries(ricetteItalianeArchivio)) {
-    if (cleanedDish === key || cleanedDish.includes(key) || key.includes(cleanedDish)) {
-      return (
-        `🍳 <strong>${ricetta.titolo}</strong> <em>(${ricetta.categoria})</em><br><br>` +
-        `<strong>Ingredienti:</strong><br>• ${ricetta.ingredienti.join("<br>• ")}<br><br>` +
-        `<strong>Preparazione:</strong><br>${ricetta.preparazione}`
-      );
-    }
-  }
-
-  // 2. Ricerca API TheMealDB (prima diretto, poi traducendo il nome del piatto in inglese)
-  try {
-    let mealData = await apiFetchJson(`https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(cleanedDish)}`, 6000);
-    let meal = mealData && Array.isArray(mealData.meals) ? mealData.meals[0] : null;
-
-    if (!meal) {
-      const dishEn = await traduciInglese(cleanedDish);
-      if (dishEn && dishEn.toLowerCase() !== cleanedDish) {
-        mealData = await apiFetchJson(`https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(dishEn)}`, 6000);
-        meal = mealData && Array.isArray(mealData.meals) ? mealData.meals[0] : null;
-      }
-    }
-
-    if (meal) {
-      const ingredientiRaw = [];
-      for (let i = 1; i <= 20; i++) {
-        const ing = (meal[`strIngredient${i}`] || "").trim();
-        const meas = (meal[`strMeasure${i}`] || "").trim();
-        if (ing) {
-          ingredientiRaw.push(meas ? `${meas} ${ing}` : ing);
-        }
-      }
-
-      const titoloIt = await traduciInItaliano(meal.strMeal);
-      const categoriaIt = meal.strCategory ? await traduciInItaliano(meal.strCategory) : "Cucina internazionale";
-      const ingBlockIt = ingredientiRaw.length > 0
-        ? await traduciTestoLungoInItaliano(ingredientiRaw.join(" | "))
-        : "";
-      const listaIngIt = ingBlockIt
-        ? ingBlockIt.split("|").map(s => s.trim()).filter(Boolean)
-        : ingredientiRaw;
-
-      const prepIt = meal.strInstructions
-        ? await traduciTestoLungoInItaliano(meal.strInstructions)
-        : "Procedimento non disponibile.";
-
-      return (
-        `🍳 <strong>${titoloIt}</strong> <em>(${categoriaIt})</em><br><br>` +
-        (listaIngIt.length > 0 ? `<strong>Ingredienti:</strong><br>• ${listaIngIt.join("<br>• ")}<br><br>` : "") +
-        `<strong>Preparazione:</strong><br>${prepIt}`
-      );
-    }
-  } catch (_) {}
-
-  // 3. Fallback Wikipedia IT
-  try {
-    const wikiData = await apiFetchJson(`https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(cleanedDish)}`);
-    if (wikiData && wikiData.extract && wikiData.type !== "disambiguation") {
-      return `🍳 <strong>${wikiData.title}</strong><br><br>${wikiData.extract}`;
-    }
-  } catch (_) {}
-
-  return `🍳 Non ho trovato una ricetta per <strong>"${cleanedDish}"</strong>. Prova con un piatto più specifico (es. <em>parmigiana</em>, <em>tiramisù</em>, <em>carbonara</em>, <em>lasagne</em>, <em>risotto</em>).`;
-}
-
-async function apiDizionarioTerminiSinonimi(cleanQuery) {
-  const q = (cleanQuery || "")
-    .toLowerCase()
-    .replace(/[èé]/g, "e")
-    .replace(/[àá]/g, "a")
-    .replace(/[ìí]/g, "i")
-    .replace(/[òó]/g, "o")
-    .replace(/[ùú]/g, "u");
-
-  const isSinonimo = /\b(sinonimo|sinonimi|simili|simile a)\b/.test(q);
-  const isContrario = /\b(contrario|contrari|antonimo|antonimi|opposto)\b/.test(q);
-  const isDefinizione = /\b(definizione|significato|termine|termini|dizionario|vocabolario|che vuol dire|cosa significa|che significa)\b/.test(q);
-
-  if (!isSinonimo && !isContrario && !isDefinizione) return null;
-
-  if (/^(sinonimo|sinonimi|contrario|contrari|dizionario|termine|termini)$/.test(q.trim())) {
-    return `📖 Scrivi la parola che vuoi cercare! Ad esempio: <em>"sinonimi di veloce"</em>, <em>"contrario di allegro"</em> oppure <em>"significato di empatia"</em>.`;
-  }
-
-  const word = q
-    .replace(/\b(sinonimo|sinonimi|simili|simile|contrario|contrari|antonimo|antonimi|opposto|definizione|significato|termine|termini|dizionario|vocabolario|che vuol dire|cosa significa|che significa|di|della|del|dello|dei|delle|un|una|uno|la|il|lo|i|gli|le|parola|a)\b/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  if (!word) return null;
-
-  const wordCap = word.charAt(0).toUpperCase() + word.slice(1);
-
-  // 1. Richiesta esplicita di SINONIMI o CONTRARI (Datamuse API)
-  if (isSinonimo || isContrario) {
-    try {
-      const relParam = isContrario ? "rel_ant" : "rel_syn";
-      let dmData = await apiFetchJson(`https://api.datamuse.com/words?${relParam}=${encodeURIComponent(word)}&v=it&max=10`, 5000);
-      let risultati = Array.isArray(dmData) ? dmData.map(x => x.word).filter(Boolean) : [];
-
-      if (risultati.length === 0) {
-        const wordEn = await traduciInglese(word);
-        if (wordEn) {
-          dmData = await apiFetchJson(`https://api.datamuse.com/words?${relParam}=${encodeURIComponent(wordEn)}&max=8`, 5000);
-          const rawEn = Array.isArray(dmData) ? dmData.map(x => x.word).filter(Boolean) : [];
-          if (rawEn.length > 0) {
-            const tradottiBlock = await traduciInItaliano(rawEn.join(", "));
-            risultati = [...new Set(
-              tradottiBlock
-                .split(",")
-                .map(s => s.trim().toLowerCase())
-                .filter(s => s && s !== word.toLowerCase())
-            )];
-          }
-        }
-      }
-
-      if (risultati.length > 0) {
-        const etichetta = isContrario ? "Contrari" : "Sinonimi";
-        return `📖 <strong>${etichetta} di "${wordCap}":</strong><br>• ${risultati.slice(0, 8).join(", ")}`;
-      }
-    } catch (_) {}
-  }
-
-  // 2. Dizionario locale scolastico (per definizioni/significati)
-  if (typeof appConfig !== "undefined" && appConfig.dictionary && appConfig.dictionary[word]) {
-    return appConfig.dictionary[word];
-  }
-
-  // 3. Wiktionary Italiano (definizioni lessicali per categoria grammaticale)
-  try {
-    const wiktData = await apiFetchJson(`https://it.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(word)}`, 5500);
-    const itEntries = wiktData && Array.isArray(wiktData.it) ? wiktData.it : [];
-    if (itEntries.length > 0) {
-      const blocchi = [];
-      for (const entry of itEntries.slice(0, 2)) {
-        const pos = entry.partOfSpeech ? `<em>(${entry.partOfSpeech})</em> ` : "";
-        const defs = (entry.definitions || [])
-          .map(d => pulisciHtmlWiki(d.definition))
-          .filter(t => t && t.length > 4)
-          .slice(0, 2);
-        if (defs.length > 0) {
-          blocchi.push(`• ${pos}${defs.join(" — ")}`);
-        }
-      }
-      if (blocchi.length > 0) {
-        return `📖 <strong>${wordCap}</strong> <em>(Dizionario)</em>:<br><br>${blocchi.join("<br>")}`;
-      }
-    }
-  } catch (_) {}
-
-  // 4. Wikipedia Italiano (concetti, termini tecnici, storici, scientifici)
-  try {
-    const wikiData = await apiFetchJson(`https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(word)}`, 5500);
-    if (wikiData && wikiData.extract && wikiData.type !== "disambiguation") {
-      return `📖 <strong>${wikiData.title}</strong><br><br>• <strong>Significato:</strong> ${wikiData.extract}`;
-    }
-  } catch (_) {}
-
-  // 5. Fallback Free Dictionary API + traduzione
-  try {
-    const wordEn = await traduciInglese(word);
-    const lookupTerm = wordEn || word;
-    const entries = await apiFetchJson(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(lookupTerm)}`, 5500);
-    const first = Array.isArray(entries) ? entries[0] : null;
-    const meaning = first && first.meanings && first.meanings[0];
-    const def = meaning && meaning.definitions && meaning.definitions[0];
-    if (def && def.definition) {
-      const defIt = await traduciInItaliano(def.definition);
-      return `📖 <strong>${wordCap}</strong><br>• <strong>Significato:</strong> ${defIt}`;
-    }
-  } catch (_) {}
-
-  return `📖 Non ho trovato ${isContrario ? "contrari" : isSinonimo ? "sinonimi" : "una definizione"} in italiano per <strong>"${word}"</strong>.`;
-}
-
-async function apiPaesi(cleanQuery) {
-  const q = (cleanQuery || "").toLowerCase();
-  if (!/\b(paese|nazione|stato\s+estero|capitale|popolazione|lingua\s+ufficiale|continente)\b/.test(q)) {
-    return null;
-  }
-
-  const itToEnCountry = {
-    "francia": "France",
-    "spagna": "Spain",
-    "germania": "Germany",
-    "italia": "Italy",
-    "giappone": "Japan",
-    "brasile": "Brazil",
-    "argentina": "Argentina",
-    "canada": "Canada",
-    "australia": "Australia",
-    "portogallo": "Portugal",
-    "svizzera": "Switzerland",
-    "grecia": "Greece",
-    "regno unito": "United Kingdom",
-    "stati uniti": "United States"
-  };
-
-  let target = q
-    .replace(/\b(paese|nazione|info|informazioni|capitale|popolazione|lingua|ufficiale|continente|di|del|della|dello|su|sul|sulla|estero)\b/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  const nomeIt = target ? target.charAt(0).toUpperCase() + target.slice(1) : "";
-  const queryEn = itToEnCountry[target] || target;
-  if (!queryEn) return null;
-
-  try {
-    const res = await apiFetchJson(`https://restcountries.com/v3.1/name/${encodeURIComponent(queryEn)}?fields=name,capital,population,subregion,languages`);
-    const c = Array.isArray(res) ? res[0] : null;
-    if (!c) return null;
-
-    const capEn = (c.capital && c.capital[0]) || "";
-    const capIt = capEn ? await traduciInItaliano(capEn) : "N/D";
-    const pop = typeof c.population === "number" ? c.population.toLocaleString("it-IT") : "N/D";
-    const langsEn = c.languages ? Object.values(c.languages).join(", ") : "";
-    const langsIt = langsEn ? await traduciInItaliano(langsEn) : "N/D";
-
-    return (
-      `🌍 <strong>${nomeIt || (c.name && c.name.common)}</strong><br><br>` +
-      `• <strong>Capitale:</strong> ${capIt}<br>` +
-      `• <strong>Popolazione:</strong> ${pop}<br>` +
-      `• <strong>Lingue:</strong> ${langsIt}`
-    );
-  } catch (_) {
-    return null;
-  }
-}
-
-async function apiCuriositaNumeri(cleanQuery) {
-  const q = (cleanQuery || "").toLowerCase();
-  if (!/\b(curiosita\s+numero|numero\s+curioso|fatto\s+sul\s+numero)\b/.test(q)) {
-    return null;
-  }
-
-  const numMatch = q.match(/(\d+)/);
-  const num = numMatch ? numMatch[1] : "42";
-
-  try {
-    const resp = await fetch(`http://numbersapi.com/${encodeURIComponent(num)}?json`);
-    if (resp.ok) {
-      const data = await resp.json();
-      if (data && data.text) {
-        const testoIt = await traduciInItaliano(data.text);
-        return `🔢 <strong>Curiosità sul numero ${num}:</strong><br>• ${testoIt}`;
-      }
-    }
-  } catch (_) {}
-  return null;
-}
-
-async function apiWikipedia(cleanQuery) {
-  const q = (cleanQuery || "").toLowerCase();
-  const isWiki = /\b(wikipedia|enciclopedia|chi\s+era|cos\s+e|cose|storia\s+di|biografia\s+di)\b/.test(q);
-  if (!isWiki) return null;
-
-  const topic = q
-    .replace(/\b(wikipedia|enciclopedia|chi\s+era|cos\s+e|cose|storia\s+di|biografia\s+di|dimmi\s+di|parlami\s+di|il|lo|la|i|gli|le|un|una|uno)\b/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  if (!topic || topic.length < 3) return null;
-
-  try {
-    const data = await apiFetchJson(`https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`);
-    if (data && data.extract && data.type !== "disambiguation") {
-      const linkHtml = data.content_urls && data.content_urls.desktop && data.content_urls.desktop.page
-        ? `<br><br>🔗 <a href='${data.content_urls.desktop.page}' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Leggi su Wikipedia</a>`
-        : "";
-      return `📚 <strong>${data.title}</strong><br><br>${data.extract}${linkHtml}`;
-    }
-  } catch (_) {}
-  return null;
-}
-
-async function gestisciModuliEsterni(rawQuery, cleanQuery) {
-  const calc = calcolaEspressioneMatematica(rawQuery, cleanQuery);
-  if (calc) return calc;
-
-  const geom = calcolaGeometria(cleanQuery);
-  if (geom) return geom;
-
-  const fisica = calcolaFisica(cleanQuery);
-  if (fisica) return fisica;
-
-  const meteo = await apiMeteo(cleanQuery);
-  if (meteo) return meteo;
-
-  const aria = await apiQualitaAria(cleanQuery);
-  if (aria) return aria;
-
-  const orario = await apiOrariMondo(cleanQuery);
-  if (orario) return orario;
-
-  const valute = await apiValute(cleanQuery);
-  if (valute) return valute;
-
-  const ricette = await apiRicette(cleanQuery);
-  if (ricette) return ricette;
-
-  const dizionario = await apiDizionarioTerminiSinonimi(cleanQuery);
-  if (dizionario) return dizionario;
-
-  const paesi = await apiPaesi(cleanQuery);
-  if (paesi) return paesi;
-
-  const numeri = await apiCuriositaNumeri(cleanQuery);
-  if (numeri) return numeri;
-
-  const wiki = await apiWikipedia(cleanQuery);
-  if (wiki) return wiki;
-
-  return null;
-}
-
-// ============================================================================
-// [SEZ-06] MOTORE DI RICERCA RUOLI, LABORATORI, ORGANIGRAMMA E CARICHE STATALI
-// ============================================================================
-
-function gestisciRuoliELaboratori(cleanQuery, rawQuery = "") {
-  const q = normalizeFormText(cleanQuery || "");
-  if (!q) return null;
-
-  const isGenericRoleAsk = /\b(responsabil[ei]|referent[ei]|chi\s+si\s+occupa|chi\s+e\s+il\s+responsabile|chi\s+sono\s+i\s+responsabili)\b/.test(q);
-
-  // 1. Richiesta generica: "responsabile" / "responsabili" / "referente" / "referenti" da solo
-  if (/^(responsabil[ei]|referent[ei]|elenco\s+responsabili|elenco\s+referenti)$/.test(q.trim())) {
-    const allOptions = [
-      ...schoolRolesData.map(r => ({
-        label: `${r.role} (${r.category})`,
-        keywords: `${r.role} ${r.category} ${(r.triggers || []).join(" ")}`,
-        html: r.html
-      })),
-      {
-        label: "Responsabili dei Laboratori e delle Palestre (tutte le sedi)",
-        keywords: "laboratori palestra palazzetto modellistica informatica meccanica autocad",
-        html:
-          `🔬 <strong>Responsabili Laboratori e Palestre:</strong><br><br>` +
-          schoolLabsData.map(l => `• <strong>${l.lab} (${l.sede}):</strong> ${l.responsabile}`).join("<br>")
-      }
-    ];
-
-    if (typeof activeTopicContext !== "undefined") {
-      activeTopicContext = {
-        candidates: allOptions.map((opt, idx) => ({
-          label: opt.label,
-          matchWords: [String(idx + 1), ...normalizeFormText(opt.keywords).split(" ").filter(w => w.length >= 3)],
-          responses: [opt.html]
-        }))
-      };
-    }
-
-    let html = `🤔 Nel database ho diversi <strong>responsabili e referenti</strong>. Quale tipo stai cercando?<br><br>`;
-    allOptions.forEach((opt, idx) => {
-      html += `<strong>${idx + 1}.</strong> ${opt.label}<br>`;
-    });
-    html += `<br>Scrivimi il <strong>numero</strong> (da <strong>1</strong> a <strong>${allOptions.length}</strong>) oppure specifica il ruolo (es. <em>"responsabile sicurezza"</em>, <em>"responsabile plesso liceo"</em>, <em>"referente dsa"</em>).`;
-    return html;
-  }
-
-  // 2. Match esatto sui triggers specifici (es. "responsabile sostegno liceo", "responsabile plesso moda", "referente dsa")
-  const exactRoleMatches = [];
-  for (const roleItem of schoolRolesData) {
-    const trs = (roleItem.triggers || []).map(t => normalizeFormText(t));
-    if (trs.some(t => t && q === t)) {
-      exactRoleMatches.push(roleItem);
-    }
-  }
-  if (exactRoleMatches.length === 1) {
-    return exactRoleMatches[0].html;
-  }
-
-  // 3. Match diretto sui laboratori (es. "responsabile laboratorio meccanica", "laboratorio autocad")
-  for (const labItem of schoolLabsData) {
-    const kws = (labItem.keywords || []).map(k => normalizeFormText(k));
-    const labNorm = normalizeFormText(labItem.lab);
-    if (
-      kws.some(k => k && (q === k || q.includes(k))) ||
-      (q.includes("laboratorio") && labNorm && q.includes(labNorm))
-    ) {
-      return `🔬 <strong>Laboratorio / Spazio – ${labItem.lab} (${labItem.sede}):</strong><br>• <strong>Responsabile:</strong> ${labItem.responsabile}`;
-    }
-  }
-
-  // 4. Ricerca intelligente multi-risultato su TUTTI i responsabili/referenti e laboratori del database
-  //    (es. "responsabile liceo", "responsabili moda", "responsabile sede centrale", "responsabile sostegno", "responsabile sicurezza")
-  if (isGenericRoleAsk) {
-    const stopWords = new Set([
-      "responsabile", "responsabili", "referente", "referenti", "di", "del", "della",
-      "dello", "dei", "delle", "per", "il", "lo", "la", "i", "gli", "le", "un", "una",
-      "chi", "e", "sono", "si", "occupa", "plesso", "sede"
-    ]);
-
-    let expandedQuery = q;
-    if (/\bliceo\b/.test(q)) expandedQuery += " checchi via padre checchi";
-    if (/\bmoda\b|\bcalzaturiero\b/.test(q)) expandedQuery += " veneto piazza vittorio veneto";
-    if (/\bcentrale\b|\bgramsci\b/.test(q)) expandedQuery += " gramsci viale gramsci";
-
-    const queryTokens = [...new Set(
-      expandedQuery
-        .split(" ")
-        .map(w => w.trim())
-        .filter(w => w.length >= 3 && !stopWords.has(w))
-    )];
-
-    if (queryTokens.length > 0) {
-      const matchedCandidates = [];
-
-      for (const roleItem of schoolRolesData) {
-        const pool = normalizeFormText(
-          `${roleItem.role} ${roleItem.category} ${(roleItem.triggers || []).join(" ")}`
-        );
-        const hits = queryTokens.filter(tok => new RegExp(`(^|\\b)${tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(pool));
-        if (hits.length > 0) {
-          matchedCandidates.push({
-            label: `${roleItem.role}`,
-            score: hits.length,
-            matchWords: [...normalizeFormText(`${roleItem.role} ${roleItem.category}`).split(" ").filter(w => w.length >= 3)],
-            html: roleItem.html
-          });
-        }
-      }
-
-      let sedeLabTarget = null;
-      let sedeLabLabel = "";
-      if (/\b(liceo|checchi)\b/.test(q)) {
-        sedeLabTarget = "Checchi";
-        sedeLabLabel = "Responsabili Laboratori e Palestre – Sede Via Padre Checchi (Liceo)";
-      } else if (/\b(moda|calzaturiero|veneto)\b/.test(q)) {
-        sedeLabTarget = "V. Veneto";
-        sedeLabLabel = "Responsabili Laboratori – Sede Piazza Vittorio Veneto (Moda)";
-      } else if (/\b(centrale|gramsci)\b/.test(q)) {
-        sedeLabTarget = "Gramsci";
-        sedeLabLabel = "Responsabili Laboratori e Palestre – Sede Centrale (Viale Gramsci)";
-      }
-
-      if (sedeLabTarget) {
-        const labsSede = schoolLabsData.filter(l => l.sede === sedeLabTarget);
-        if (labsSede.length > 0) {
-          matchedCandidates.push({
-            label: sedeLabLabel,
-            score: 1,
-            matchWords: ["laboratori", "laboratorio", "palestra", "lab"],
-            html:
-              `🔬 <strong>${sedeLabLabel}:</strong><br><br>` +
-              labsSede.map(l => `• <strong>${l.lab}:</strong> ${l.responsabile}`).join("<br>")
-          });
-        }
-      }
-
-      if (matchedCandidates.length === 1) {
-        return matchedCandidates[0].html;
-      }
-
-      if (matchedCandidates.length > 1) {
-        matchedCandidates.sort((a, b) => b.score - a.score);
-
-        if (typeof activeTopicContext !== "undefined") {
-          activeTopicContext = {
-            candidates: matchedCandidates.map((c, idx) => ({
-              label: c.label,
-              matchWords: [String(idx + 1), ...c.matchWords],
-              responses: [c.html]
-            }))
-          };
-        }
-
-        let html = `🤔 Per <strong>"${rawQuery || cleanQuery}"</strong> ho trovato più tipi di responsabili nel database. Quale tipo di responsabile cerchi?<br><br>`;
-        matchedCandidates.forEach((c, idx) => {
-          html += `<strong>${idx + 1}.</strong> ${c.label}<br>`;
-        });
-        html += `<br>Scrivimi il <strong>numero</strong> (da <strong>1</strong> a <strong>${matchedCandidates.length}</strong>) per vedere il nominativo.`;
-        return html;
-      }
-    }
-  }
-
-  // 5. Fallback match parziale sui triggers di schoolRolesData
-  for (const roleItem of schoolRolesData) {
-    const trs = (roleItem.triggers || []).map(t => normalizeFormText(t));
-    if (trs.some(t => t && new RegExp(`(^|\\b)${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(q))) {
-      return roleItem.html;
-    }
-  }
-
-  return null;
-}
-
-function gestisciCaricheStatoEGoverno(cleanQuery) {
-  const q = normalizeFormText(cleanQuery || "");
-  if (!q) return null;
-
-  const presRep = italianStateChargesData.presidenteRepubblica;
-  if (presRep.triggers.some(t => q.includes(normalizeFormText(t)))) {
-    return (
-      `🇮🇹 <strong>${presRep.carica}:</strong><br>` +
-      `• <strong>${presRep.titolare}</strong> (${presRep.sede})<br>` +
-      `• <em>${presRep.dettagli}</em>`
-    );
-  }
-
-  for (const carica of italianStateChargesData.altreCariche) {
-    if (carica.triggers.some(t => q.includes(normalizeFormText(t)))) {
-      return `🇮🇹 <strong>${carica.carica}:</strong><br>• <strong>${carica.titolare}</strong> (${carica.sede})`;
-    }
-  }
-
-  if (/\b(governo|governo italiano|ministri|elenco ministri|consiglio dei ministri)\b/.test(q) && !/\bministro\b/.test(q)) {
-    const conPortafoglio = italianGovernmentData.ministriConPortafoglio
-      .map(m => `• <strong>${m.dicastero}:</strong> ${m.titolare} (${m.partito})`)
-      .join("<br>");
-    const senzaPortafoglio = italianGovernmentData.ministriSenzaPortafoglio
-      .map(m => `• <strong>${m.dicastero}:</strong> ${m.titolare} (${m.partito})`)
-      .join("<br>");
-
-    return (
-      `🇮🇹 <strong>${italianGovernmentData.nomeGoverno}</strong> <em>(agg. ${italianGovernmentData.ultimoAggiornamento})</em><br><br>` +
-      `• <strong>${italianGovernmentData.presidenteConsiglio.carica}:</strong> ${italianGovernmentData.presidenteConsiglio.titolare} (${italianGovernmentData.presidenteConsiglio.partito})<br>` +
-      `• <strong>Vicepresidenti:</strong> ${italianGovernmentData.vicepresidenti.map(v => `${v.titolare} (${v.partito})`).join(", ")}<br>` +
-      `• <strong>${italianGovernmentData.sottosegretarioPresidenza.carica}:</strong> ${italianGovernmentData.sottosegretarioPresidenza.titolare}<br><br>` +
-      `<strong>Ministri con portafoglio:</strong><br>${conPortafoglio}<br><br>` +
-      `<strong>Ministri senza portafoglio:</strong><br>${senzaPortafoglio}`
-    );
-  }
-
-  if (italianGovernmentData.presidenteConsiglio.triggers.some(t => q.includes(normalizeFormText(t)))) {
-    return `🇮🇹 <strong>${italianGovernmentData.presidenteConsiglio.carica}:</strong><br>• <strong>${italianGovernmentData.presidenteConsiglio.titolare}</strong> (${italianGovernmentData.presidenteConsiglio.partito})`;
-  }
-
-  const allMinistri = [
-    ...italianGovernmentData.ministriConPortafoglio,
-    ...italianGovernmentData.ministriSenzaPortafoglio
-  ];
-  for (const m of allMinistri) {
-    if (m.triggers.some(t => q.includes(normalizeFormText(t)))) {
-      return `🇮🇹 <strong>Ministro — ${m.dicastero}:</strong><br>• <strong>${m.titolare}</strong> (${m.partito})`;
-    }
-  }
-
-  return null;
-}
-
-function gestisciOrganigrammaEDocumenti(cleanQuery) {
-  const q = normalizeFormText(cleanQuery || "");
-  if (!q) return null;
-
-  if (/\b(organigramma|funzionigramma|coordinatori di dipartimento|coordinatori di classe|tutor fsl)\b/.test(q)) {
-    const matchedDocs = schoolOrganizationDocs.filter(doc => {
-      const titleNorm = normalizeFormText(doc.title);
-      if (q.includes("dipartimento")) return titleNorm.includes("dipartimento");
-      if (q.includes("classe") || q.includes("civica")) return titleNorm.includes("classe");
-      if (q.includes("tutor") || q.includes("fsl")) return titleNorm.includes("tutor");
-      if (q.includes("funzionigramma")) return titleNorm.includes("funzionigramma");
-      return true;
-    });
-
-    if (matchedDocs.length > 0) {
-      const links = matchedDocs
-        .map(d => `• <a href='${d.url}' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>${d.title}</a>`)
-        .join("<br>");
-      return `📊 <strong>Organigramma e Funzionigramma d'Istituto:</strong><br><br>${links}`;
-    }
-  }
-
-  if (/\b(mlol|biblioteca digitale|presa di servizio|vademecum|check list|checklist|prime informazioni)\b/.test(q)) {
-    const matched = schoolDocuments.filter(doc => {
-      const pool = normalizeFormText(`${doc.title} ${doc.category}`);
-      if (q.includes("mlol") || q.includes("biblioteca")) return pool.includes("mlol");
-      if (q.includes("presa di servizio")) return pool.includes("presa di servizio");
-      if (q.includes("vademecum")) return pool.includes("vademecum");
-      if (q.includes("check")) return pool.includes("check list");
-      if (q.includes("prime informazioni")) return pool.includes("prime informazioni");
-      return false;
-    });
-
-    if (matched.length > 0) {
-      const links = matched
-        .map(d => `• <a href='${d.url}' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>${d.title}</a> <em>(${d.category})</em>`)
-        .join("<br>");
-      return `📂 <strong>Documenti e Guide dell'Istituto:</strong><br><br>${links}`;
-    }
-  }
-
-  return null;
-}
-
-// ============================================================================
-// [SEZ-07] UI CHAT, EVENTI DOM E OROLOGIO
-// ============================================================================
 function formatLinksInText(text) {
+  if (!text) return "";
   if (text.includes("<a href=")) return text;
-  const urlRegex = /(https?:\/\/[^\s]+)/g;
+  const urlRegex = /(https?:\/\/[^\s<]+)/g;
   return text.replace(urlRegex, (url) => {
-    return `<a href='${url}' target='_blank' style='color: #1e3a8a; font-weight: bold; text-decoration: underline;'>🔗 Clicca qui per aprire</a>`;
+    return `<a href='${url}' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>🔗 Clicca qui per aprire</a>`;
   });
-}
-
-function rispondiBot(text) {
-  appendMessage(formatLinksInText(text), "bot");
 }
 
 function appendMessage(text, sender) {
@@ -2647,7 +379,7 @@ function appendMessage(text, sender) {
 
   captureInitialWelcomeBubble();
 
-  const formattedText = text
+  const formattedText = String(text || "")
     .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
     .replace(/\n/g, "<br>");
 
@@ -2681,6 +413,10 @@ function appendMessage(text, sender) {
   chatBox.scrollTop = chatBox.scrollHeight;
 }
 
+function rispondiBot(text) {
+  appendMessage(formatLinksInText(text), "bot");
+}
+
 function sendMessage() {
   const inputField = document.getElementById("user-input");
   if (!inputField) return;
@@ -2690,48 +426,72 @@ function sendMessage() {
   inputField.value = "";
   setTimeout(() => {
     processUserQuery(message);
-  }, 200);
+  }, 150);
 }
 
 function quickAction(actionId) {
   activeTopicContext = null;
-  waitingForFormSelection = false;
 
   if (actionId === "MICROSOFT365") {
     appendMessage("Moduli Digitali (Form)", "user");
     setTimeout(() => {
       rispondiBot(renderAllClickableForms());
-    }, 200);
+    }, 150);
     return;
   }
 
-  const btnObj = typeof appConfig !== "undefined" && Array.isArray(appConfig.quickButtons)
-    ? appConfig.quickButtons.find(b => b.id === actionId)
-    : null;
-  const label = btnObj ? btnObj.label.replace(/^[^\w\s]+\s*/, "").trim() : actionId;
-  appendMessage(label, "user");
+  if (actionId === "ARGO") {
+    appendMessage("Argo / didUP", "user");
+    setTimeout(() => {
+      processUserQuery("argo");
+    }, 150);
+    return;
+  }
+
+  if (actionId === "MODULISTICA") {
+    appendMessage("Modulistica Sito", "user");
+    setTimeout(() => {
+      processUserQuery("modulistica");
+    }, 150);
+    return;
+  }
+
+  if (actionId === "ORARI") {
+    appendMessage("Orari e Sedi", "user");
+    setTimeout(() => {
+      processUserQuery("sedi e orari");
+    }, 150);
+    return;
+  }
+
+  if (actionId === "CONTATTI") {
+    appendMessage("Contatti e Segreteria", "user");
+    setTimeout(() => {
+      processUserQuery("contatti");
+    }, 150);
+    return;
+  }
+
+  appendMessage(actionId, "user");
   setTimeout(() => {
-    processUserQuery(label);
-  }, 200);
+    processUserQuery(actionId);
+  }, 150);
 }
 
 function resetChat() {
   captureInitialWelcomeBubble();
   activeTopicContext = null;
-  waitingForFormSelection = false;
-  lastMatchedFaq = null;
-  lastResponseIndex = -1;
-  usedRandomIndices = {};
-  if (typeof argoConversationStep !== "undefined") {
-    argoConversationStep = null;
-  }
+  if (typeof argoConversationStep !== "undefined") argoConversationStep = null;
+  if (typeof pendingDoubtSelection !== "undefined") pendingDoubtSelection = null;
+  if (typeof pendingSez10Selection !== "undefined") pendingSez10Selection = null;
+
   const chatBox = getChatContainer();
   if (!chatBox) return;
 
   if (initialWelcomeBubbleHTML) {
     chatBox.innerHTML = initialWelcomeBubbleHTML;
   } else {
-    chatBox.innerHTML = `<div class="message bot-message"><span>👋 Ciao! Sono <strong>Arturo</strong>, l'assistente digitale dell'IIS "Arturo Checchi" di Fucecchio. Come posso aiutarti oggi?</span></div>`;
+    chatBox.innerHTML = `<div class="message bot-message"><span>👋 Ciao! Sono <strong>Arturo</strong>, l'assistente virtuale dell'<strong>I.I.S. Arturo Checchi</strong> di Fucecchio. Come posso aiutarti oggi?</span></div>`;
   }
 }
 
@@ -2742,7 +502,7 @@ function renderQuickButtons() {
   appConfig.quickButtons.forEach(btn => {
     const buttonEl = document.createElement("button");
     buttonEl.className = "quick-btn";
-    buttonEl.innerHTML = `<i class="${btn.icon}"></i> ${btn.label}`;
+    buttonEl.innerHTML = `${btn.icon ? btn.icon + " " : ""}${btn.label}`;
     buttonEl.onclick = () => quickAction(btn.id);
     container.appendChild(buttonEl);
   });
@@ -2791,186 +551,344 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // ============================================================================
-// [SEZ-08] PATCH ESTENSIONE: ARGO/SPID/CREDENZIALI E NUOVI MODULI SITO
+// [SEZ-06] MOTORE BASE PROCESSUSERQUERY (FAQ, FORM, RUOLI, ORGANIGRAMMA, WIKI)
+// ============================================================================
+async function fetchWikipediaSummaryCached(topic) {
+  const key = normalizeFormText(topic);
+  if (!key || key.length < 3) return null;
+  if (externalQueryCache.has(key)) return externalQueryCache.get(key);
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+    const resp = await fetch(`https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`, {
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+
+    if (!resp.ok) {
+      externalQueryCache.set(key, null);
+      return null;
+    }
+    const data = await resp.json();
+    if (data && data.extract && data.type !== "disambiguation") {
+      const linkHtml = data.content_urls && data.content_urls.desktop && data.content_urls.desktop.page
+        ? `<br><br>🔗 <a href='${data.content_urls.desktop.page}' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Leggi su Wikipedia</a>`
+        : "";
+      const out = `📚 <strong>${data.title}</strong><br><br>${data.extract}${linkHtml}`;
+      externalQueryCache.set(key, out);
+      return out;
+    }
+  } catch (e) {
+    return null;
+  }
+  externalQueryCache.set(key, null);
+  return null;
+}
+
+function matchSchoolRolesAndLabs(qNorm) {
+  for (const r of schoolRolesData) {
+    if ((r.triggers || []).some(t => {
+      const tn = normalizeFormText(t);
+      return qNorm === tn || new RegExp(`(^|\\b)${tn.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(qNorm);
+    })) {
+      return r.html;
+    }
+  }
+
+  for (const l of schoolLabsData) {
+    if ((l.keywords || []).some(k => {
+      const kn = normalizeFormText(k);
+      return qNorm === kn || qNorm.includes(kn);
+    })) {
+      return `🔬 <strong>${l.lab}</strong> <em>(Sede ${l.sede})</em><br>• <strong>Responsabile:</strong> ${l.responsabile}`;
+    }
+  }
+
+  const presRep = italianStateChargesData.presidenteRepubblica;
+  if (presRep.triggers.some(t => qNorm.includes(normalizeFormText(t)))) {
+    return `🇮🇹 <strong>${presRep.carica}:</strong> <strong>${presRep.titolare}</strong> (${presRep.sede})<br><em>${presRep.dettagli}</em>`;
+  }
+  for (const c of italianStateChargesData.altreCariche) {
+    if (c.triggers.some(t => qNorm.includes(normalizeFormText(t)))) {
+      return `🇮🇹 <strong>${c.carica}:</strong> <strong>${c.titolare}</strong> (${c.sede})`;
+    }
+  }
+
+  const govPres = italianGovernmentData.presidenteConsiglio;
+  if (govPres.triggers.some(t => qNorm.includes(normalizeFormText(t)))) {
+    return `🇮🇹 <strong>${govPres.carica}:</strong> <strong>${govPres.titolare}</strong> (${govPres.partito})`;
+  }
+  for (const m of italianGovernmentData.ministriConPortafoglio) {
+    if (m.triggers.some(t => qNorm.includes(normalizeFormText(t)))) {
+      return `🇮🇹 <strong>Ministro — ${m.dicastero}:</strong> <strong>${m.titolare}</strong> (${m.partito})`;
+    }
+  }
+
+  if (/\b(organigramma|funzionigramma|coordinatori|tutor\s+fsl)\b/.test(qNorm)) {
+    const links = schoolOrganizationDocs
+      .map(d => `• <a href='${d.url}' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>${d.title}</a>`)
+      .join("<br>");
+    return `📊 <strong>Organigramma e Funzionigramma d'Istituto:</strong><br><br>${links}`;
+  }
+
+  return null;
+}
+
+function matchAppConfigFaq(qNorm) {
+  if (typeof appConfig === "undefined" || !Array.isArray(appConfig.faqs)) return null;
+  for (const faq of appConfig.faqs) {
+    const kws = Array.isArray(faq.keywords) ? faq.keywords : [];
+    const hit = kws.some(kw => {
+      const kNorm = normalizeFormText(kw);
+      return kNorm && (qNorm === kNorm || new RegExp(`(^|\\b)${kNorm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(qNorm));
+    });
+    if (hit) {
+      const resp = Array.isArray(faq.responses) ? faq.responses[0] : "";
+      if (resp === "__RENDER_ALL_FORMS__") return renderAllClickableForms();
+      if (resp) return resp;
+    }
+  }
+  return null;
+}
+
+function matchDigitalFormsCatalog(qNorm) {
+  const hits = digitalFormsCatalog.filter(f =>
+    (f.keywords || []).some(kw => {
+      const kNorm = normalizeFormText(kw);
+      return kNorm && (qNorm === kNorm || qNorm.includes(kNorm));
+    })
+  );
+  if (hits.length === 1) {
+    const f = hits[0];
+    return (
+      `📋 <strong>${f.title}</strong> <em>(${f.category})</em><br><br>` +
+      `${f.description}<br><br>` +
+      `👉 <a href='${f.url}' target='_blank' style='background:#1e3a8a;color:#ffffff;padding:7px 14px;border-radius:6px;display:inline-block;text-decoration:none;font-weight:bold;'>🔗 Compila il Modulo Digitale</a>`
+    );
+  }
+  if (hits.length > 1) {
+    let html = `📋 Ho trovato <strong>${hits.length} moduli digitali</strong> pertinenti:<br><br>`;
+    hits.forEach((f, idx) => {
+      html += `<strong>${idx + 1}. ${f.title}</strong> — <a href='${f.url}' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Apri modulo</a><br>`;
+    });
+    return html;
+  }
+  return null;
+}
+
+async function processUserQuery(query) {
+  const rawQuery = (query || "").trim();
+  const cleanQuery = normalizeBasic(rawQuery);
+  const qNorm = normalizeFormText(cleanQuery);
+
+  if (!qNorm) return;
+
+  // 1. Calcolo matematico rapido
+  const calcOut = calcolaEspressioneMatematica(rawQuery);
+  if (calcOut) {
+    rispondiBot(calcOut);
+    return;
+  }
+
+  // 2. FAQ principali dell'istituto
+  const faqOut = matchAppConfigFaq(qNorm);
+  if (faqOut) {
+    rispondiBot(faqOut);
+    return;
+  }
+
+  // 3. Moduli digitali Microsoft Forms
+  const formOut = matchDigitalFormsCatalog(qNorm);
+  if (formOut) {
+    rispondiBot(formOut);
+    return;
+  }
+
+  // 4. Ruoli, laboratori, organigramma e cariche
+  const roleOut = matchSchoolRolesAndLabs(qNorm);
+  if (roleOut) {
+    rispondiBot(roleOut);
+    return;
+  }
+
+  // 5. Fallback enciclopedico (Wikipedia IT)
+  const wikiOut = await fetchWikipediaSummaryCached(qNorm);
+  if (wikiOut) {
+    rispondiBot(wikiOut);
+    return;
+  }
+
+  // 6. Messaggio finale di cortesia
+  rispondiBot(
+    `🤔 Non ho trovato una risposta diretta per <strong>"${rawQuery}"</strong>.<br><br>` +
+    `Puoi provare a chiedere di un <strong>modulo</strong> (es. <em>"nulla osta"</em>, <em>"f24 diplomi"</em>, <em>"mancata timbratura"</em>), di <strong>Argo / didUP</strong>, oppure usare i pulsanti rapidi qui sopra.`
+  );
+}
+// ============================================================================
+// [SEZ-07] RISORSE ISTITUZIONALI AGGIUNTIVE E ARCHIVIO ARGO / DIDUP
 // ============================================================================
 const extraSchoolResources = [
-  // Aggiungi qui i nuovi moduli/servizi del sito dell'istituto:
-  // {
-  //   id: "MOD_ESEMPIO",
-  //   title: "Titolo del modulo o servizio",
-  //   category: "Modulistica Docenti / ATA / Famiglie",
-  //   keywords: ["parola chiave 1", "parola chiave 2"],
-  //   description: "Breve descrizione utile all'utente.",
-  //   url: "https://www.istitutochecchi.edu.it/..."
-  // }
+  {
+    id: "RES_NULLA_OSTA",
+    title: "Richiesta Nulla Osta / Trasferimento",
+    category: "Segreteria Didattica · Famiglie e Studenti",
+    keywords: ["nulla osta", "trasferimento scuola", "cambiare scuola", "passaggio altra scuola"],
+    description: "Per richiedere il nulla osta al trasferimento verso un altro istituto scolastico è necessario presentare apposita domanda firmata dai genitori/esercenti la responsabilità genitoriale (o dallo studente se maggiorenne) presso la Segreteria Didattica.",
+    url: "https://www.istitutochecchi.edu.it/modulistica-famiglie/"
+  },
+  {
+    id: "RES_F24_DIPLOMI",
+    title: "Pagamento Tassa Ritiro Diploma / Esame di Stato (Modello F24)",
+    category: "Segreteria Didattica · Diplomi",
+    keywords: ["f24", "ritiro diploma", "tassa diploma", "tasse diplomi", "diploma maturita", "ritirare il diploma"],
+    description: "Per il ritiro del diploma originale di Esame di Stato occorre presentare il versamento della tassa erariale tramite modello F24 (codice tributo <strong>TSC4</strong> per ritiro diplomi — verifica l'importo aggiornato in Segreteria Didattica).",
+    url: "https://www.istitutochecchi.edu.it/segreteria/"
+  },
+  {
+    id: "RES_CIRCOLARI",
+    title: "Circolari e Comunicazioni Ufficiali",
+    category: "Area Istituzionale",
+    keywords: ["circolari", "circolare", "ultime circolari", "comunicazioni", "avvisi"],
+    description: "Archivio completo delle circolari e delle comunicazioni rivolte a docenti, personale ATA, studenti e famiglie.",
+    url: "https://www.istitutochecchi.edu.it/circolari/"
+  },
+  {
+    id: "RES_PTOF_RAV",
+    title: "PTOF, RAV e Rendicontazione Sociale",
+    category: "Offerta Formativa · Documenti Strategici",
+    keywords: ["ptof", "piano triennale offerta formativa", "rav", "rendicontazione sociale"],
+    description: "Consulta il Piano Triennale dell'Offerta Formativa (PTOF) e i documenti strategici dell'I.I.S. Arturo Checchi.",
+    url: "https://www.istitutochecchi.edu.it/la-scuola/le-carte-della-scuola/"
+  },
+  {
+    id: "RES_ALBO_AMMINISTRAZIONE",
+    title: "Albo Online e Amministrazione Trasparente",
+    category: "Pubblicità Legale",
+    keywords: ["albo online", "albo pretorio", "amministrazione trasparente", "bandi", "determine", "graduatorie"],
+    description: "Accesso diretto all'Albo Online e alla sezione Amministrazione Trasparente dell'Istituto.",
+    url: "https://www.istitutochecchi.edu.it/albo-online/"
+  },
+  {
+    id: "RES_REGOLAMENTI",
+    title: "Regolamenti d'Istituto e Patto di Corresponsabilità",
+    category: "Carte della Scuola",
+    keywords: ["regolamento", "regolamenti", "regolamento istituto", "patto di corresponsabilita", "statuto studenti"],
+    description: "Consulta il Regolamento d'Istituto, il Regolamento di disciplina e il Patto educativo di corresponsabilità.",
+    url: "https://www.istitutochecchi.edu.it/la-scuola/le-carte-della-scuola/"
+  }
 ];
 
 const argoSpidGuidesByRole = {
-  famiglia: {
-    label: "Genitore / Famiglia (didUP Famiglia)",
-    matchWords: ["genitore", "genitori", "famiglia", "madre", "padre", "tutore", "1"],
+  genitore: {
+    matchWords: ["genitore", "genitori", "famiglia", "famiglie", "mamma", "papa", "1"],
     html:
-      "👨‍👩‍👧 <strong>Accesso ad Argo con SPID / CIE — Genitore e Famiglia:</strong><br><br>" +
-      "Per entrare su Argo con SPID vai sul portale o sull'app <strong>didUP Famiglia</strong>, inserisci il Codice Scuola <strong><code>sg19005</code></strong>, lascia vuoti nome utente e password e clicca su <strong>SPID - CIE - eIDAS</strong>.<br><br>" +
-      "<strong>Procedura passo-passo (PC o smartphone):</strong><br>" +
-      "1. <strong>Apri il portale o l'app:</strong> vai sulla pagina web di <em>didUP Famiglia</em> oppure apri l'app <em>didUP Famiglia</em>.<br>" +
-      "2. <strong>Inserisci il Codice Scuola:</strong> digita <strong><code>sg19005</code></strong> nell'apposito campo.<br>" +
-      "3. <strong>Salta le credenziali classiche:</strong> lascia vuoti <em>Nome Utente</em> e <em>Password</em>.<br>" +
-      "4. <strong>Avvia l'accesso SPID:</strong> clicca sul pulsante <strong>SPID - CIE - eIDAS</strong> (o <em>Entra con SPID</em>).<br>" +
-      "5. <strong>Autenticati:</strong> scegli il tuo gestore SPID (es. PosteID, Aruba, Lepida, InfoCert) e autorizza dall'app o con codice OTP.<br><br>" +
-      "<strong>⚠️ Se l'accesso non va a buon fine:</strong><br>" +
-      "• <strong>Data e ora del dispositivo:</strong> verifica che orologio e fuso orario siano sincronizzati in automatico.<br>" +
-      "• <strong>Codice fiscale in segreteria:</strong> il tuo codice fiscale deve risultare correttamente associato alla scheda anagrafica in Segreteria Didattica.<br>" +
-      "• <strong>SPID personale:</strong> usa il tuo SPID di genitore/tutore, non quello dello studente minorenne.<br><br>" +
-      "📋 <strong>Non riesci ad accedere o devi richiedere/ripristinare le credenziali?</strong><br>" +
-      "👉 <a href='https://forms.cloud.microsoft/e/CtagwGNbZe' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin-top: 4px; text-decoration: none; font-weight: bold;'>Modulo Richiesta Credenziali Argo – Genitori</a>"
+      "🪪 <strong>Accesso Argo con SPID / CIE — Genitori e Famiglie (didUP Famiglia):</strong><br><br>" +
+      "1. Vai sul portale <strong>Argo didUP Famiglia</strong> oppure apri l'app <em>didUP Famiglia</em>.<br>" +
+      "2. Inserisci il Codice Scuola <strong><code>sg19005</code></strong> (se richiesto dalla schermata di accesso).<br>" +
+      "3. Clicca sul pulsante <strong>Entra con SPID</strong> o <strong>Entra con CIE</strong>.<br>" +
+      "4. Autenticati con il tuo gestore SPID/CIE: il sistema verifica automaticamente il tuo <strong>Codice Fiscale</strong> associato all'anagrafica alunno.<br><br>" +
+      "💡 <em>Nota:</em> se compare un errore di codice fiscale non riconosciuto, verifica con la Segreteria Didattica che l'anagrafica del genitore sia registrata correttamente."
   },
   studente: {
-    label: "Studente (didUP Famiglia / Studenti)",
-    matchWords: ["studente", "studenti", "alunno", "alunni", "ragazzo", "maggiorenne", "minorenne", "2"],
+    matchWords: ["studente", "studenti", "alunno", "alunni", "ragazzo", "ragazza", "2"],
     html:
-      "🎓 <strong>Accesso ad Argo con SPID / CIE — Studente:</strong><br><br>" +
-      "Per gli studenti, l'accesso ad Argo con SPID è consentito <strong>solo ai maggiorenni</strong> e solo se la scuola ha abilitato la funzione e registrato correttamente il codice fiscale.<br><br>" +
-      "<strong>Cosa controllare prima di accedere:</strong><br>" +
-      "• <strong>Età (Maggiorenni vs Minorenni):</strong> lo SPID si può usare solo dopo aver compiuto <strong>18 anni</strong>. Se sei minorenne devi accedere con le credenziali classiche (nome utente nel formato <code>nome.cognome.sg19005</code> e password) rilasciate dalla segreteria.<br>" +
-      "• <strong>Codice Fiscale in segreteria:</strong> anche se sei maggiorenne, il sistema incrocia i dati SPID con l'anagrafica scolastica; se il codice fiscale manca o è errato l'accesso viene bloccato.<br>" +
-      "• <strong>Abilitazione dell'istituto:</strong> l'accesso SPID per gli alunni maggiorenni deve essere attivo per il profilo studente.<br><br>" +
-      "<strong>Come procedere:</strong><br>" +
-      "1. <strong>Se sei minorenne (o lo SPID non è attivo):</strong> inserisci Codice Scuola <strong><code>sg19005</code></strong>, Nome Utente (<code>nome.cognome.sg19005</code>) e Password ricevuti dalla segreteria.<br>" +
-      "2. <strong>Se sei maggiorenne:</strong> apri <em>didUP Famiglia</em>, inserisci Codice Scuola <strong><code>sg19005</code></strong>, lascia vuoti utente e password, clicca su <strong>SPID - CIE - eIDAS</strong> e usa il tuo SPID personale.<br><br>" +
-      "📋 <strong>Non riesci ad accedere o devi recuperare la password?</strong><br>" +
-      "👉 <a href='https://forms.cloud.microsoft/e/UWxxPRFgLd' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin-top: 4px; text-decoration: none; font-weight: bold;'>Modulo Richiesta Credenziali Argo – Alunni</a>"
+      "🪪 <strong>Accesso Argo con SPID / CIE — Studenti:</strong><br><br>" +
+      "• L'accesso tramite <strong>SPID / CIE</strong> su <em>didUP Famiglia</em> è consentito agli <strong>studenti maggiorenni</strong> il cui codice fiscale sia stato abilitato in anagrafica.<br>" +
+      "• Per gli <strong>studenti minorenni</strong> si utilizza l'accesso con <strong>credenziali personali Argo</strong> (<code>nome.cognome.sg19005</code> + password).<br><br>" +
+      "👉 Se hai smarrito le credenziali da studente, scrivimi <em>\"recupero password studente argo\"</em> per aprire il modulo di assistenza."
   },
   docente: {
-    label: "Docente / Personale ATA (Argo didUP / Argo Personale)",
-    matchWords: ["docente", "docenti", "professore", "professoressa", "insegnante", "ata", "personale", "3"],
+    matchWords: ["docente", "docenti", "professore", "professoressa", "prof", "ata", "personale", "segreteria", "3"],
     html:
-      "👩‍🏫 <strong>Accesso ad Argo con SPID / CIE — Docente e Personale:</strong><br><br>" +
-      "Per accedere come docente o personale con SPID, apri <strong>Argo didUP</strong> (per il registro elettronico) oppure <strong>Argo Personale</strong> (per ferie, permessi e assenze), inserisci il Codice Scuola <strong><code>sg19005</code></strong> e clicca direttamente su <strong>SPID - CIE - eIDAS</strong> senza compilare nome utente e password.<br><br>" +
-      "<strong>Procedura passo-passo:</strong><br>" +
-      "1. <strong>Apri il portale giusto:</strong> usa <em>Argo didUP</em> (registro) oppure <em>Argo Personale</em> (istanze/assenza), assicurandoti di <strong>non</strong> usare <em>didUP Famiglia</em>.<br>" +
-      "2. <strong>Inserisci il Codice Scuola:</strong> digita <strong><code>sg19005</code></strong> nell'apposito campo.<br>" +
-      "3. <strong>Lascia vuoti i campi credenziali:</strong> non scrivere nulla in <em>Nome Utente</em> e <em>Password</em>.<br>" +
-      "4. <strong>Avvia l'accesso SPID:</strong> clicca sul pulsante <strong>SPID - CIE - eIDAS</strong> (o <em>Entra con SPID</em>).<br>" +
-      "5. <strong>Autenticati:</strong> seleziona il tuo gestore SPID e conferma tramite app o codice OTP.<br><br>" +
-      "<strong>⚠️ Se l'accesso fallisce:</strong><br>" +
-      "• <strong>Codice Fiscale nell'anagrafica:</strong> verifica con la Segreteria del Personale che il tuo codice fiscale sia registrato correttamente.<br>" +
-      "• <strong>Primo accesso / Nuovo incarico:</strong> se hai appena preso servizio all'IIS \"Arturo Checchi\", la segreteria potrebbe dover completare l'associazione del profilo al codice scuola <code>sg19005</code>."
+      "🪪 <strong>Accesso Argo con SPID / CIE — Docenti e Personale ATA:</strong><br><br>" +
+      "1. Apri il portale <strong>Argo didUP</strong> (per i docenti) oppure <strong>Argo Personale</strong> (per ferie, permessi, cedolini e istanze).<br>" +
+      "2. Seleziona <strong>Entra con SPID</strong> o <strong>Entra con CIE</strong> (non è necessario digitare il codice scuola se accedi dalla pagina SPID dedicata, altrimenti usa <strong><code>sg19005</code></strong>).<br>" +
+      "3. Completa l'autenticazione con il tuo provider SPID/CIE.<br><br>" +
+      "💡 <em>Consiglio:</em> verifica che data, ora e fuso orario (<code>Europe/Rome</code>) del PC/smartphone siano impostati su <strong>Automatico</strong> per evitare errori di sessione SPID."
   }
 };
 
 const argoCredentialsGuidesByRole = {
-  famiglia: {
-    label: "Genitore / Famiglia",
-    matchWords: ["genitore", "genitori", "famiglia", "madre", "padre", "tutore", "1"],
+  genitore: {
+    matchWords: ["genitore", "genitori", "famiglia", "famiglie", "mamma", "papa", "1"],
     html:
-      "👨‍👩‍👧 <strong>Credenziali Argo e Recupero Password — Genitore / Famiglia:</strong><br><br>" +
-      "<strong>Dati di accesso:</strong><br>" +
-      "• <strong>Portale / App:</strong> <em>didUP Famiglia</em><br>" +
-      "• <strong>Codice Scuola:</strong> <strong><code>sg19005</code></strong><br>" +
-      "• <strong>Formato Nome Utente:</strong> <strong><code>nome.cognome.sg19005</code></strong> (oppure <strong>ArgoID</strong> se hai collegato l'email unica)<br><br>" +
-      "<strong>1. Recupero password di Argo in autonomia:</strong><br>" +
-      "1. <strong>Avvia il reset:</strong> nella schermata di accesso di <em>didUP Famiglia</em> clicca su <strong>\"Password dimenticata?\"</strong> (o <em>Recupera la password</em>) sotto i campi di accesso.<br>" +
-      "2. <strong>Scegli il profilo:</strong> seleziona <em>Genitore / Studente</em> (oppure <em>ArgoID</em> se usi l'email unica).<br>" +
-      "3. <strong>Inserisci i dati richiesti:</strong> digita il Codice Scuola <strong><code>sg19005</code></strong>, il tuo Username (<code>nome.cognome.sg19005</code>) e il tuo <strong>Codice Fiscale</strong>.<br>" +
-      "4. <strong>Conferma via email:</strong> riceverai un messaggio all'indirizzo registrato in segreteria (mittente <code>comunicazioni-scuola@portaleargo.it</code>) con il link o il codice per impostare la nuova password.<br>" +
-      "5. <strong>Se non arriva l'email:</strong> controlla nella cartella <em>Spam / Posta indesiderata</em> oppure cerca vecchie email da <code>comunicazioni-scuola@portaleargo.it</code>.<br><br>" +
-      "<strong>2. Se accedi con SPID e hai dimenticato la password dello SPID:</strong><br>" +
-      "• Il recupero non passa da Argo: vai sul sito o sull'app del tuo gestore SPID (es. <em>PosteID, Aruba, InfoCert, Lepida</em>) e usa la loro procedura di recupero password.<br><br>" +
-      "<strong>⚠️ Non riesci a recuperare la password di Argo in autonomia (email non associata, errata o username dimenticato)?</strong><br>" +
-      "Compila il modulo digitale dedicato ai genitori per richiedere il ripristino/invio delle credenziali:<br>" +
-      "👉 <a href='https://forms.cloud.microsoft/e/CtagwGNbZe' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin-top: 6px; text-decoration: none; font-weight: bold;'>📋 Modulo Recupero / Richiesta Credenziali Argo (Genitori)</a>"
+      "🔑 <strong>Credenziali e Recupero Password Argo — Genitori / Famiglia:</strong><br><br>" +
+      "• <strong>Codice Scuola:</strong> <code>sg19005</code><br>" +
+      "• <strong>Formato Nome Utente:</strong> <code>nome.cognome.sg19005</code><br>" +
+      "• <strong>Recupero autonomo:</strong> nella schermata di login di <em>didUP Famiglia</em> clicca su <em>\"Password dimenticata?\"</em> e inserisci l'email comunicata alla scuola.<br>" +
+      "• <strong>Se non hai più accesso all'email o non ricevi il link:</strong> compila il modulo online di assistenza credenziali per i genitori:<br><br>" +
+      "👉 <a href='https://www.istitutochecchi.edu.it' target='_blank' style='background:#1e3a8a;color:#ffffff;padding:8px 14px;border-radius:6px;display:inline-block;text-decoration:none;font-weight:bold;'>📝 Assistenza Credenziali Argo Genitori / Segreteria</a>"
   },
   studente: {
-    label: "Studente / Alunno",
-    matchWords: ["studente", "studenti", "alunno", "alunni", "ragazzo", "2"],
+    matchWords: ["studente", "studenti", "alunno", "alunni", "ragazzo", "ragazza", "2"],
     html:
-      "🎓 <strong>Credenziali Argo e Recupero Password — Studente / Alunno:</strong><br><br>" +
-      "<strong>Dati di accesso:</strong><br>" +
-      "• <strong>Portale / App:</strong> <em>didUP Famiglia</em> (profilo Studente)<br>" +
-      "• <strong>Codice Scuola:</strong> <strong><code>sg19005</code></strong><br>" +
-      "• <strong>Formato Nome Utente:</strong> <strong><code>nome.cognome.sg19005</code></strong> (oppure <strong>ArgoID</strong> se usi l'email unica)<br><br>" +
-      "<strong>1. Recupero password di Argo in autonomia:</strong><br>" +
-      "1. <strong>Avvia il reset:</strong> nella pagina di accesso di <em>didUP Famiglia</em> clicca su <strong>\"Password dimenticata?\"</strong> (o <em>Recupera la password</em>) sotto i campi di accesso.<br>" +
-      "2. <strong>Scegli il profilo:</strong> seleziona <em>Studente / Genitore</em> (oppure <em>ArgoID</em>).<br>" +
-      "3. <strong>Inserisci i dati richiesti:</strong> digita il Codice Scuola <strong><code>sg19005</code></strong>, il tuo Username (<code>nome.cognome.sg19005</code>) e il tuo <strong>Codice Fiscale</strong>.<br>" +
-      "4. <strong>Conferma via email:</strong> riceverai un messaggio dall'indirizzo <code>comunicazioni-scuola@portaleargo.it</code> con il link o il codice per impostare la nuova password.<br>" +
-      "5. <strong>Se non arriva l'email:</strong> controlla la cartella <em>Spam</em> o cerca email precedenti da <code>comunicazioni-scuola@portaleargo.it</code>.<br><br>" +
-      "<strong>2. Se accedi con SPID e hai dimenticato la password dello SPID:</strong><br>" +
-      "• Il recupero non passa da Argo: usa la procedura di recupero password direttamente sul sito o sull'app del tuo gestore SPID (es. <em>PosteID, Aruba, InfoCert, Lepida</em>).<br><br>" +
-      "<strong>⚠️ Non riesci a recuperare la password di Argo in autonomia (email non registrata, primo accesso o credenziali smarrite)?</strong><br>" +
-      "Compila il modulo digitale dedicato agli studenti per richiedere il ripristino delle credenziali:<br>" +
-      "👉 <a href='https://forms.cloud.microsoft/e/UWxxPRFgLd' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin-top: 6px; text-decoration: none; font-weight: bold;'>📋 Modulo Recupero / Richiesta Credenziali Argo (Alunni)</a>"
+      "🔑 <strong>Credenziali e Recupero Password Argo — Studenti:</strong><br><br>" +
+      "• <strong>Codice Scuola:</strong> <code>sg19005</code><br>" +
+      "• <strong>Formato Nome Utente:</strong> <code>nome.cognome.sg19005</code><br>" +
+      "• <strong>Recupero autonomo:</strong> clicca su <em>\"Password dimenticata?\"</em> nella schermata di login di <em>didUP Famiglia</em> se hai un'email personale associata.<br>" +
+      "• <strong>Se l'email non è associata o non ricordi le credenziali:</strong> chiedi il reset tramite i genitori oppure rivolgiti alla Segreteria Didattica:<br><br>" +
+      "👉 <a href='https://www.istitutochecchi.edu.it' target='_blank' style='background:#1e3a8a;color:#ffffff;padding:8px 14px;border-radius:6px;display:inline-block;text-decoration:none;font-weight:bold;'>📝 Richiedi Assistenza Credenziali Argo</a>"
   },
   docente: {
-    label: "Docente / Personale ATA",
-    matchWords: ["docente", "docenti", "professore", "professoressa", "insegnante", "ata", "personale", "3"],
+    matchWords: ["docente", "docenti", "professore", "professoressa", "prof", "ata", "personale", "segreteria", "3"],
     html:
-      "👩‍🏫 <strong>Credenziali Argo e Recupero Password — Docente / Personale ATA:</strong><br><br>" +
-      "<strong>Dati di accesso:</strong><br>" +
-      "• <strong>Portale:</strong> <em>Argo didUP</em> / <em>Argo Personale</em><br>" +
-      "• <strong>Codice Scuola:</strong> <strong><code>sg19005</code></strong><br>" +
-      "• <strong>Formato Nome Utente:</strong> <strong><code>nome.cognome.sg19005</code></strong> (oppure solo l'email se usi <strong>ArgoID</strong>)<br><br>" +
-      "<strong>1. Recupero password di Argo in autonomia:</strong><br>" +
-      "1. <strong>Avvia il reset:</strong> nella pagina di accesso di <em>Argo didUP</em> clicca su <strong>\"Password dimenticata?\"</strong> (o <em>Recupera la password</em>) sotto i campi di accesso.<br>" +
-      "2. <strong>Scegli il profilo:</strong> seleziona <em>Personale scolastico (docenti/ATA)</em> oppure <em>ArgoID</em> (l'email unica collegata a più profili).<br>" +
-      "3. <strong>Inserisci i dati richiesti:</strong> inserisci il Codice Scuola <strong><code>sg19005</code></strong> e il tuo Nome Utente (<code>nome.cognome.sg19005</code>), oppure solo l'email se usi <em>ArgoID</em>.<br>" +
-      "4. <strong>Conferma via email:</strong> riceverai un messaggio da <code>comunicazioni-scuola@portaleargo.it</code> con un link di reset <strong>valido 90 minuti</strong> per impostare la nuova password.<br>" +
-      "5. <strong>Se non arriva l'email o non ricordi l'username:</strong> controlla nello <em>Spam</em> o cerca email da <code>comunicazioni-scuola@portaleargo.it</code>.<br><br>" +
-      "<strong>2. Se accedi con SPID e hai dimenticato la password dello SPID:</strong><br>" +
-      "• Il recupero non passa da Argo: vai sul sito o sull'app del tuo gestore SPID (es. <em>PosteID, Aruba, InfoCert, Lepida</em>) per reimpostarla.<br><br>" +
-      "<strong>⚠️ Se l'email non è associata o è errata:</strong><br>" +
-      "Chiedi il reset delle credenziali alla <strong>Segreteria del Personale</strong> negli orari di apertura al pubblico."
+      "🔑 <strong>Credenziali e Recupero Password Argo — Docenti e Personale ATA:</strong><br><br>" +
+      "• <strong>Codice Scuola:</strong> <code>sg19005</code><br>" +
+      "• <strong>Formato Nome Utente:</strong> <code>nome.cognome.sg19005</code><br>" +
+      "• <strong>Accesso consigliato:</strong> usa direttamente <strong>SPID o CIE</strong> su <em>Argo didUP</em> / <em>Argo Personale</em>.<br>" +
+      "• <strong>Recupero password:</strong> clicca su <em>\"Password dimenticata?\"</em> nella schermata di login; riceverai un link valido <strong>90 minuti</strong> sull'email registrata in anagrafica. Se l'email non è aggiornata, contatta la Segreteria del Personale."
   }
 };
 
+// ============================================================================
+// [SEZ-08] MOTORE CONVERSAZIONALE ARGO / DIDUP E RISORSE ESTERNE
+// ============================================================================
 const argoKnowledgeBase = [
   {
-    id: "ARGO_SPID",
-    label: "Accesso ad Argo con SPID / CIE (Genitore, Studente o Docente)",
-    matchWords: ["spid", "cie", "eidas", "identita", "digitale", "1"],
+    id: "ARGO_CODICE_SCUOLA",
+    label: "Codice Scuola Argo (sg19005) e link di accesso ai portali",
+    matchWords: ["codice", "sg19005", "link", "portale", "accesso", "sito", "1"],
     triggers: [
-      "spid", "spid argo", "argo spid", "accesso spid", "accesso con spid",
-      "argo accesso con spid", "entrare con spid", "entrare su argo con spid", "cie argo"
-    ],
-    askRoleType: "SPID"
-  },
-  {
-    id: "ARGO_CREDENZIALI",
-    label: "Credenziali classiche (nome.cognome.sg19005), recupero password e moduli assistenza",
-    matchWords: ["credenziali", "password", "accesso", "entrare", "login", "recupero", "bloccato", "utente", "username", "codice", "dimenticato", "dimenticata", "argoid", "2"],
-    triggers: [
-      "credenziali argo", "password argo", "recupero password argo", "recuperare password argo",
-      "password dimenticata argo", "se dimentico la password", "ho dimenticato la password",
-      "password dimenticata", "recupera la password", "argoid",
-      "accesso argo", "non riesco ad entrare su argo", "primo accesso argo",
-      "account argo", "blocco argo", "nome utente argo", "codice scuola argo"
-    ],
-    askRoleType: "CREDENTIALS"
-  },
-  {
-    id: "ARGO_FERIE_PERMESSI",
-    label: "Richiesta ferie, permessi o assenze (Argo Personale)",
-    matchWords: ["ferie", "permessi", "permesso", "assenza", "assenze", "malattia", "personale", "3"],
-    triggers: [
-      "ferie argo", "ferie su argo", "permessi argo", "permessi su argo",
-      "richiedere ferie argo", "richiesta assenza argo", "argo personale", "assenza su argo"
+      "codice scuola argo", "codice argo", "sg19005", "link argo", "accesso argo",
+      "portale argo", "dove entro su argo", "sito registro elettronico"
     ],
     response:
-      "🗓️ <strong>Ferie, Permessi e Assenze su Argo Personale:</strong><br><br>" +
-      "1. Accedi al portale <strong>Argo Personale</strong> con SPID (codice scuola <code>sg19005</code>) oppure con le tue credenziali <code>nome.cognome.sg19005</code>.<br>" +
-      "2. Vai nella sezione <strong>I miei dati / Richiesta assenza</strong> (o <em>Nuova richiesta</em>).<br>" +
-      "3. Seleziona la <strong>tipologia</strong> (Ferie, Permesso retribuito, Permesso breve, Malattia, ecc.), indica le date/ore e allega eventuale documentazione se richiesta.<br>" +
-      "4. Salva e <strong>inoltra la richiesta</strong> all'ufficio di segreteria per la protocollazione e l'approvazione."
+      "🏫 <strong>Codice Scuola Argo e Accesso ai Portali:</strong><br><br>" +
+      "• <strong>Codice Scuola:</strong> <code>sg19005</code><br>" +
+      "• <strong>Docenti (Registro Elettronico):</strong> <em>Argo didUP</em> (accesso con SPID/CIE o credenziali <code>nome.cognome.sg19005</code>)<br>" +
+      "• <strong>Famiglie e Studenti:</strong> <em>Argo didUP Famiglia</em> (web e app iOS/Android)<br>" +
+      "• <strong>Personale Docente e ATA (Istanze, Ferie, Permessi, Cedolini):</strong> <em>Argo Personale</em><br><br>" +
+      "👉 Portale ufficiale: <a href='https://www.portaleargo.it' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>www.portaleargo.it</a>"
+  },
+  {
+    id: "ARGO_SPID_CIE",
+    label: "Accesso ad Argo con SPID / CIE / eIDAS (Genitori, Studenti, Docenti/ATA)",
+    askRoleType: "SPID",
+    matchWords: ["spid", "cie", "eidas", "identita digitale", "2"],
+    triggers: [
+      "spid argo", "accesso spid argo", "entrare con spid argo", "cie argo", "eidas argo"
+    ],
+    response: ""
+  },
+  {
+    id: "ARGO_CREDENZIALI_PASSWORD",
+    label: "Credenziali (nome.cognome.sg19005) e recupero password dimenticata",
+    askRoleType: "CREDENTIALS",
+    matchWords: ["credenziali", "password", "recupero", "recuperare", "utente", "username", "3"],
+    triggers: [
+      "credenziali argo", "password argo", "recupero password argo", "password dimenticata argo",
+      "nome utente argo", "username argo"
+    ],
+    response: ""
   },
   {
     id: "ARGO_DIDUP_DOCENTI",
-    label: "Argo didUP Docenti / Registro Elettronico (appello, voti, argomenti, bacheca)",
-    matchWords: ["didup", "registro", "registro elettronico", "docente registro elettronico", "appello", "voti", "lezioni", "4"],
+    label: "Argo didUP Docenti (firma, appello, argomenti, compiti, valutazioni e bacheca)",
+    matchWords: ["didup", "firma", "appello", "argomenti", "compiti", "voti", "valutazioni", "docenti", "4"],
     triggers: [
-      "argo didup", "didup", "registro elettronico", "registro elettronico docenti",
-      "docente registro elettronico", "appello su argo", "voti su argo",
-      "compiti su argo", "firma su argo", "registro di classe"
+      "didup docenti", "registro elettronico docenti", "come firmare su didup",
+      "appello didup", "inserire voti didup", "bacheca argo docenti"
     ],
     response:
       "👩‍🏫 <strong>Argo didUP / Registro Elettronico — Funzioni principali per i Docenti:</strong><br><br>" +
@@ -3015,7 +933,7 @@ const argoKnowledgeBase = [
   }
 ];
 
-let argoConversationStep = null; // null | "TOPIC" | "SPID_ROLE" | "CRED_ROLE"
+let argoConversationStep = null;
 
 function buildArgoClarificationPrompt() {
   argoConversationStep = "TOPIC";
@@ -3198,29 +1116,7 @@ function searchExtraSchoolResources(cleanQuery) {
   });
 }
 
-searchSchoolDocumentsIndex = function(cleanQuery) {
-  const q = normalizeFormText(cleanQuery);
-  if (/\b(argo|didup|scuolanext|registro|spid|cie)\b/.test(q)) {
-    return [];
-  }
-
-  const stopWords = new Set([
-    "form", "modulo", "moduli", "documento", "documenti", "pdf", "file",
-    "scarica", "scaricare", "cerca", "come", "dove", "per", "con", "del",
-    "della", "dei", "delle", "credenziali", "guida", "password", "accesso",
-    "docente", "docenti"
-  ]);
-
-  const specificTokens = q.split(" ").filter(w => w.length >= 3 && !stopWords.has(w));
-  if (specificTokens.length === 0) return [];
-
-  return schoolDocuments.filter(doc => {
-    const pool = normalizeFormText(`${doc.title} ${doc.category}`);
-    return specificTokens.some(t => new RegExp(`(^|\\s)${t}($|\\s)`).test(pool));
-  });
-};
-
-const _prevProcessUserQuery = processUserQuery;
+const _prevProcessUserQuerySez07 = processUserQuery;
 processUserQuery = async function(query) {
   const rawQuery = (query || "").trim();
   const cleanQuery = normalizeBasic(rawQuery);
@@ -3249,7 +1145,7 @@ processUserQuery = async function(query) {
     }
   }
 
-  return await _prevProcessUserQuery(query);
+  return await _prevProcessUserQuerySez07(query);
 };
 // ============================================================================
 // [SEZ-09] ARCHIVIO MODULISTICA DIRETTA, DISAMBIGUAZIONI E CONTROLLO DUBBI
@@ -3667,7 +1563,7 @@ const siteModulesArchive = [
     category: "Modulistica Studenti",
     target: "studenti",
     keywords: ["attivita sportiva non agonistica", "certificazione sportiva", "sportiva non agonistica"],
-    description: "Modulo per la richiesta di certificazione per attività sportiva non agonistica.",
+    description: "Modulo per la richiesta di certificazione per attività sportiva non agonistica (sezione Studenti).",
     url: "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/5733/richiesta-di-certificazione-per-attivita-sportiva-non-agonistica.pdf"
   },
   {
@@ -3712,7 +1608,7 @@ const siteModulesArchive = [
     category: "Modulistica Studenti",
     target: "studenti",
     keywords: ["rimborso alunni", "richiesta rimborso alunni", "md 20", "md20"],
-    description: "Modulo Md_20 per la richiesta di rimborso alunni.",
+    description: "Modulo Md_20 per la richiesta di rimborso alunni (sezione Studenti).",
     url: "https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2936/md_20_richiesta-rimborso-alunni-2.pdf"
   },
   {
@@ -3732,7 +1628,7 @@ const siteModulesArchive = [
     category: "Modulistica Famiglie · Generale",
     target: "famiglie",
     keywords: ["attivita sportiva non agonistica", "certificazione sportiva", "sportiva non agonistica"],
-    description: "Modulo per la richiesta di certificazione per attività sportiva non agonistica.",
+    description: "Modulo per la richiesta di certificazione per attività sportiva non agonistica (sezione Famiglie).",
     url: "https://www.istitutochecchi.edu.it/download/811/generale/5734/richiesta-di-certificazione-per-attivita-sportiva-non-agonistica-2.pdf"
   },
   {
@@ -3751,578 +1647,1071 @@ const siteModulesArchive = [
     target: "famiglie",
     keywords: ["ritiro dalle lezioni", "ritiro scuola", "md 34", "md34"],
     description: "Modulo Md_34 per la comunicazione/richiesta di ritiro dalle lezioni.",
-    url: "https://www.istitutochecchi.edu.it/download/811/generale/2783/md_34_ritiro-dalle-lezioni.pdf"
+    url: "https://www.istitutochecchi.edu.it/download/811/generale/3166/md_34_ritiro-dalle-lezioni.pdf"
   },
   {
-    id: "MOD_MD33_NULLA_OSTA",
-    title: "Md_33_Richiesta Nulla Osta per Trasferimento ad altro Istituto",
+    id: "MOD_MD24_LIBRI_COMODATO",
+    title: "Md_24_Richiesta libri in comodato",
     category: "Modulistica Famiglie · Generale",
     target: "famiglie",
-    keywords: ["nulla osta", "trasferimento altro istituto", "trasferimento scuola", "md 33", "md33"],
-    description: "Modulo Md_33 per la richiesta di nulla osta per trasferimento ad altro istituto.",
-    url: "https://www.istitutochecchi.edu.it/download/811/generale/2782/md_33_richiesta-nulla-osta-per-trasferimento-ad-altro-istituto.pdf"
+    keywords: ["libri in comodato", "comodato uso libri", "comodato d uso", "md 24", "md24"],
+    description: "Modulo Md_24 per la richiesta di libri di testo in comodato d'uso.",
+    url: "https://www.istitutochecchi.edu.it/download/811/generale/3164/md_24_richiesta-libri-in-comodato.pdf"
   },
   {
     id: "DOC_MD20_RIMBORSO_ALUNNI_FAM",
-    title: "Md_20_Richiesta Rimborso Alunni (Famiglie)",
+    title: "Md_20 Richiesta Rimborso Alunni (Famiglie)",
     category: "Modulistica Famiglie · Generale",
     target: "famiglie",
     keywords: ["rimborso alunni", "richiesta rimborso alunni", "md 20", "md20"],
-    description: "Modulo Md_20 per la richiesta di rimborso alunni.",
-    url: "https://www.istitutochecchi.edu.it/download/811/generale/2784/md_20_richiesta-rimborso-alunni.pdf"
+    description: "Modulo Md_20 per la richiesta di rimborso alunni (sezione Famiglie).",
+    url: "https://www.istitutochecchi.edu.it/download/811/generale/3163/md_20_richiesta-rimborso-alunni.pdf"
   },
   {
-    id: "MOD_SEGNALAZIONE_BULLISMO",
-    title: "MODULO SEGNALAZIONE ATTI BULLISMO CHECCHI",
+    id: "MOD_DELEGA_RITIRO_ALUNNI",
+    title: "Delega ritiro alunni",
     category: "Modulistica Famiglie · Generale",
     target: "famiglie",
-    keywords: ["segnalazione atti bullismo", "bullismo", "cyberbullismo", "segnalazione bullismo"],
-    description: "Modulo per la segnalazione di atti di bullismo presso l'istituto.",
-    url: "https://www.istitutochecchi.edu.it/download/811/generale/2791/modulo-segnalazione-atti-bullismo-checchi.docx"
-  },
-  {
-    id: "DOC_LINEE_INDIRIZZO_GEN",
-    title: "Linee_di_indirizzo_nazionali",
-    category: "Modulistica Famiglie · Generale",
-    target: "famiglie",
-    keywords: ["linee di indirizzo nazionali", "linee indirizzo"],
-    description: "Documento di linee di indirizzo nazionali.",
-    url: "https://www.istitutochecchi.edu.it/download/811/generale/2796/linee_di_indirizzo_nazionali-2.pdf"
-  },
-  {
-    id: "DOC_INFORTUNIO_CONSEGNA",
-    title: "Infortunio - dichiarazione di consegna",
-    category: "Modulistica Famiglie · Generale",
-    target: "famiglie",
-    keywords: ["infortunio", "dichiarazione di consegna infortunio", "denuncia infortunio"],
-    description: "Dichiarazione di consegna relativa a infortunio.",
-    url: "https://www.istitutochecchi.edu.it/download/811/generale/2793/infortunio-dichiarazione-di-consegna.pdf"
-  },
-  {
-    id: "DOC_INDICAZIONI_OPERATIVE_GEN",
-    title: "INDICAZIONI OPERATIVE",
-    category: "Modulistica Famiglie · Generale",
-    target: "famiglie",
-    keywords: ["indicazioni operative"],
-    description: "Indicazioni operative per le famiglie.",
-    url: "https://www.istitutochecchi.edu.it/download/811/generale/2794/indicazioni-operative-2.pdf"
-  },
-  {
-    id: "MOD_G12_VISITA_GUIDATA_MINORENNI",
-    title: "G_12_Autorizzazione a Visita guidata - Uscita didattica per Alunni minorenni",
-    category: "Modulistica Famiglie · Generale",
-    target: "famiglie",
-    keywords: ["visita guidata", "uscita didattica", "alunni minorenni", "autorizzazione uscita", "g 12", "g12"],
-    description: "Modulo G_12 di autorizzazione a visita guidata o uscita didattica per alunni minorenni.",
-    url: "https://www.istitutochecchi.edu.it/download/811/generale/2792/g_12_autorizzazione-a-visita-guidata-uscita-didattica-per-alunni-minorenni.pdf"
+    keywords: ["delega ritiro alunni", "delega ritiro", "ritiro alunni", "delegare ritiro"],
+    description: "Modulo di delega per il ritiro degli alunni da scuola.",
+    url: "https://www.istitutochecchi.edu.it/download/811/generale/3162/delega-ritiro-alunni.pdf"
   },
 
-  // --- 12. MODULISTICA FAMIGLIE - ISTRUZIONE PARENTALE ---
+  // --- 12. MODULISTICA FAMIGLIE - ISCRIZIONI ---
   {
-    id: "DOC_NOTE_ISTRUZIONE_PARENTALE",
-    title: "NOTE PER IL RICHIEDENTE Istruzione parentale",
-    category: "Modulistica Famiglie · Istruzione parentale",
+    id: "DOC_ISTRUZIONI_ISCRIZIONI_26_27",
+    title: "Istruzioni operative iscrizioni a.s. 2026-27",
+    category: "Modulistica Famiglie · Iscrizioni",
     target: "famiglie",
-    keywords: ["istruzione parentale", "note istruzione parentale"],
-    description: "Note informative per il richiedente relative all'istruzione parentale.",
-    url: "https://www.istitutochecchi.edu.it/download/762/istruzione-parentale/2767/note-per-il-richiedente-istruzione-parentale.pdf"
+    keywords: ["istruzioni iscrizioni", "iscrizioni 2026 27", "iscrizioni 26 27"],
+    description: "Istruzioni operative per le iscrizioni all'anno scolastico 2026-2027.",
+    url: "https://www.istitutochecchi.edu.it/download/809/iscrizioni/6201/istruzioni-operative-iscrizioni-a-s-2026-27.pdf"
   },
   {
-    id: "MOD_ISTRUZIONE_PARENTALE",
-    title: "MODULO Istruzione parentale",
-    category: "Modulistica Famiglie · Istruzione parentale",
+    id: "DOC_MODULO_ISCRIZIONE_26_27",
+    title: "Modulo iscrizione a.s. 2026-2027",
+    category: "Modulistica Famiglie · Iscrizioni",
     target: "famiglie",
-    keywords: ["istruzione parentale", "modulo istruzione parentale"],
-    description: "Modulo per la richiesta/comunicazione di istruzione parentale.",
-    url: "https://www.istitutochecchi.edu.it/download/762/istruzione-parentale/2766/modulo-istruzione-parentale.pdf"
+    keywords: ["modulo iscrizione", "iscrizione 2026 2027", "domanda iscrizione"],
+    description: "Modulo di iscrizione per l'anno scolastico 2026-2027.",
+    url: "https://www.istitutochecchi.edu.it/download/809/iscrizioni/6200/modulo-iscrizione-a-s-2026-2027.pdf"
+  },
+  {
+    id: "DOC_ISCRIZIONI_CLASSI_PRIME_26_27",
+    title: "Iscrizioni classi prime a.s. 2026-2027",
+    category: "Modulistica Famiglie · Iscrizioni",
+    target: "famiglie",
+    keywords: ["iscrizioni classi prime", "classi prime 2026 2027"],
+    description: "Informativa e documentazione per le iscrizioni alle classi prime a.s. 2026-2027.",
+    url: "https://www.istitutochecchi.edu.it/download/809/iscrizioni/6202/iscrizioni-classi-prime-a-s-2026-2027.pdf"
+  },
+  {
+    id: "DOC_CONFERMA_ISCRIZIONE_26_27",
+    title: "Modulo conferma iscrizione a.s. 2026-2027",
+    category: "Modulistica Famiglie · Iscrizioni",
+    target: "famiglie",
+    keywords: ["conferma iscrizione", "modulo conferma iscrizione"],
+    description: "Modulo di conferma iscrizione per l'anno scolastico 2026-2027.",
+    url: "https://www.istitutochecchi.edu.it/download/809/iscrizioni/6654/modulo-conferma-iscrizione-a-s-2026-2027.pdf"
+  },
+  {
+    id: "DOC_ESONERO_CONTRIBUTO",
+    title: "Richiesta esonero contributo volontario",
+    category: "Modulistica Famiglie · Iscrizioni",
+    target: "famiglie",
+    keywords: ["esonero contributo", "contributo volontario", "esonero contributo volontario"],
+    description: "Modulo per la richiesta di esonero dal contributo volontario.",
+    url: "https://www.istitutochecchi.edu.it/download/809/iscrizioni/3157/richiesta-esonero-contributo-volontario.pdf"
+  },
+  {
+    id: "DOC_SCELTA_IRC_ALTERNATIVA",
+    title: "Modulo scelta IRC/Attività alternativa",
+    category: "Modulistica Famiglie · Iscrizioni",
+    target: "famiglie",
+    keywords: ["scelta irc", "attivita alternativa", "religione", "irc"],
+    description: "Modulo per la scelta di avvalersi o non avvalersi dell'IRC / attività alternativa.",
+    url: "https://www.istitutochecchi.edu.it/download/809/iscrizioni/6199/modulo-scelta-irc_attivita-alternativa.pdf"
+  },
+  {
+    id: "DOC_ISCRIZIONI_CLASSI_SUCCESSIVE",
+    title: "Iscrizioni alle classi successive alla prima",
+    category: "Modulistica Famiglie · Iscrizioni",
+    target: "famiglie",
+    keywords: ["classi successive", "iscrizioni classi successive"],
+    description: "Indicazioni e modulistica per l'iscrizione alle classi successive alla prima.",
+    url: "https://www.istitutochecchi.edu.it/download/809/iscrizioni/6204/iscrizioni-alle-classi-successive-alla-prima.pdf"
+  },
+  {
+    id: "DOC_ESONERO_TASSE_GOVERNATIVE",
+    title: "Domanda di esonero dalle tasse scolastiche governative",
+    category: "Modulistica Famiglie · Iscrizioni",
+    target: "famiglie",
+    keywords: ["esonero tasse", "tasse scolastiche governative", "tasse governative"],
+    description: "Modulo per la domanda di esonero dalle tasse scolastiche governative.",
+    url: "https://www.istitutochecchi.edu.it/download/809/iscrizioni/3159/domanda-di-esonero-dalle-tasse-scolastiche-governative.pdf"
   },
 
-  // --- 13. MODULISTICA FAMIGLIE - ISTRUZIONE DOMICILIARE ---
+  // --- 13. MODULISTICA FAMIGLIE - INCLUSIONE E SALUTE ---
   {
-    id: "MOD_ISTRUZIONE_DOMICILIARE",
-    title: "Modulo_Istruzione_domiciliare",
-    category: "Modulistica Famiglie · Istruzione domiciliare",
+    id: "DOC_SOMMINISTRAZIONE_FARMACI",
+    title: "Modulo richiesta somministrazione farmaci",
+    category: "Inclusione e salute",
     target: "famiglie",
-    keywords: ["istruzione domiciliare", "modulo istruzione domiciliare"],
-    description: "Modulo per la richiesta di istruzione domiciliare.",
-    url: "https://www.istitutochecchi.edu.it/download/763/istruzione-domiciliare/2768/modulo_istruzione_domiciliare.pdf"
+    keywords: ["somministrazione farmaci", "farmaci a scuola", "modulo farmaci"],
+    description: "Modulo per la richiesta di somministrazione farmaci in orario scolastico.",
+    url: "https://www.istitutochecchi.edu.it/download/810/inclusione-e-salute/3160/modulo-richiesta-somministrazione-farmaci.pdf"
   },
   {
-    id: "DOC_LINEE_INDIRIZZO_DOMICILIARE",
-    title: "Linee_di_indirizzo_nazionali (Istruzione domiciliare)",
-    category: "Modulistica Famiglie · Istruzione domiciliare",
+    id: "DOC_AUTORIZZAZIONE_PDP",
+    title: "Modulo autorizzazione PDP",
+    category: "Inclusione e salute",
     target: "famiglie",
-    keywords: ["istruzione domiciliare", "linee di indirizzo nazionali"],
-    description: "Linee di indirizzo nazionali per l'istruzione domiciliare.",
-    url: "https://www.istitutochecchi.edu.it/download/763/istruzione-domiciliare/2771/linee_di_indirizzo_nazionali.pdf"
-  },
-  {
-    id: "DOC_ISTRUZIONE_DOMICILIARE_INFO",
-    title: "Istruzione_domiciliare",
-    category: "Modulistica Famiglie · Istruzione domiciliare",
-    target: "famiglie",
-    keywords: ["istruzione domiciliare", "info istruzione domiciliare"],
-    description: "Documento informativo sull'istruzione domiciliare.",
-    url: "https://www.istitutochecchi.edu.it/download/763/istruzione-domiciliare/2770/istruzione_domiciliare.pdf"
-  },
-  {
-    id: "DOC_INDICAZIONI_OPERATIVE_DOMICILIARE",
-    title: "INDICAZIONI OPERATIVE (Istruzione domiciliare)",
-    category: "Modulistica Famiglie · Istruzione domiciliare",
-    target: "famiglie",
-    keywords: ["istruzione domiciliare", "indicazioni operative domiciliare"],
-    description: "Indicazioni operative per l'istruzione domiciliare.",
-    url: "https://www.istitutochecchi.edu.it/download/763/istruzione-domiciliare/2769/indicazioni-operative.pdf"
+    keywords: ["autorizzazione pdp", "modulo pdp", "pdp"],
+    description: "Modulo di autorizzazione per il Piano Didattico Personalizzato (PDP).",
+    url: "https://www.istitutochecchi.edu.it/download/810/inclusione-e-salute/3161/modulo-autorizzazione-pdp.pdf"
   },
 
-  // --- 14. MODULISTICA FAMIGLIE - CONTRIBUTI SCOLASTICI E TASSE ERARIALI ---
+  // --- 14. MODULISTICA DOCENTI - VIAGGI E VISITE GUIDATE ---
   {
-    id: "DOC_PROSPETTO_CONTRIBUTI",
-    title: "PROSPETTO CONTRIBUTI",
-    category: "Modulistica Famiglie · Contributi e Tasse",
-    target: "famiglie",
-    keywords: ["prospetto contributi", "contributi scolastici", "contributo scolastico"],
-    description: "Prospetto dei contributi scolastici.",
-    url: "https://www.istitutochecchi.edu.it/download/764/contributi-scolastici-tasse-erariali/2776/prospetto-contributi.pdf"
+    id: "DOC_VIAGGI_MD11_CONSENSO",
+    title: "Md_11 Consenso partecipazione viaggi",
+    category: "Docenti · Viaggi e visite guidate",
+    target: "docenti_famiglie",
+    keywords: ["consenso viaggi", "partecipazione viaggi", "viaggi istruzione", "visite guidate", "md 11", "md11"],
+    description: "Modulo Md_11 per il consenso alla partecipazione a viaggi e visite guidate.",
+    url: "https://www.istitutochecchi.edu.it/download/779/viaggi-e-visite-guidate/6049/md_11_consenso-partecipazione-viaggi.pdf"
   },
   {
-    id: "DOC_ISTRUZIONI_TASSA_F24",
-    title: "ISTRUZIONI TASSA ERARIALE F24",
-    category: "Modulistica Famiglie · Contributi e Tasse",
-    target: "famiglie",
-    keywords: ["istruzioni tassa erariale", "tassa erariale f24", "tasse scolastiche f24"],
-    description: "Istruzioni per il pagamento della tassa erariale tramite F24.",
-    url: "https://www.istitutochecchi.edu.it/download/764/contributi-scolastici-tasse-erariali/2772/istruzioni-tassa-erariale-f24.pdf"
+    id: "DOC_VIAGGI_MD10_RICHIESTA_USCITA",
+    title: "Md_10 Richiesta uscita didattica / viaggio di istruzione",
+    category: "Docenti · Viaggi e visite guidate",
+    target: "docenti",
+    keywords: ["richiesta uscita didattica", "viaggio di istruzione", "uscita didattica", "md 10", "md10"],
+    description: "Modulo Md_10 per la richiesta di uscita didattica o viaggio di istruzione.",
+    url: "https://www.istitutochecchi.edu.it/download/779/viaggi-e-visite-guidate/6052/md_10_richiesta-uscita-didattica-viaggio-di-istruzione-3.pdf"
   },
   {
-    id: "DOC_GUIDA_PAGONLINE",
-    title: "GUIDA PAGAM. CONTRIBUTI CON PAGONLINE",
-    category: "Modulistica Famiglie · Contributi e Tasse",
-    target: "famiglie",
-    keywords: ["pagam contributi pagonline", "guida pagonline", "pag online", "pagamento contributi"],
-    description: "Guida al pagamento dei contributi scolastici con PagoOnline.",
-    url: "https://www.istitutochecchi.edu.it/download/764/contributi-scolastici-tasse-erariali/2775/guida-pagam-contributi-con-pagonline.pdf"
+    id: "DOC_VIAGGI_MD10_B_RELAZIONE",
+    title: "Md_10 B Relazione finale visita guidata",
+    category: "Docenti · Viaggi e visite guidate",
+    target: "docenti",
+    keywords: ["relazione finale visita guidata", "relazione viaggio", "md 10 b", "md10b"],
+    description: "Modulo Md_10 B di relazione finale per visita guidata / viaggio d'istruzione.",
+    url: "https://www.istitutochecchi.edu.it/download/779/viaggi-e-visite-guidate/6051/md_10-b_relazione-finale-visita-guidata-3.pdf"
   },
   {
-    id: "DOC_GUIDA_DIDUP_FAMIGLIA",
-    title: "GUIDA PAGAM. CONTRIBUTI CON DIDUP FAMIGLIA",
-    category: "Modulistica Famiglie · Contributi e Tasse",
-    target: "famiglie",
-    keywords: ["pagam contributi didup famiglia", "guida didup famiglia", "didup", "pagamento contributi"],
-    description: "Guida al pagamento dei contributi scolastici con DidUp Famiglia.",
-    url: "https://www.istitutochecchi.edu.it/download/764/contributi-scolastici-tasse-erariali/2774/guida-pagam-contributi-con-didup-famiglia.pdf"
+    id: "DOC_VIAGGI_MD10_A_DISPONIBILITA",
+    title: "Md_10 A Dichiarazione disponibilità accompagnamento viaggi",
+    category: "Docenti · Viaggi e visite guidate",
+    target: "docenti",
+    keywords: ["disponibilita accompagnamento viaggi", "accompagnatore viaggi", "md 10 a", "md10a"],
+    description: "Modulo Md_10 A di dichiarazione disponibilità all'accompagnamento in viaggio.",
+    url: "https://www.istitutochecchi.edu.it/download/779/viaggi-e-visite-guidate/6050/md_10-a_-dichiarazione-disponibilita-accompagnamento-viaggi-2.pdf"
+  },
+
+  // --- 15. MODULISTICA DOCENTI - PROGRAMMAZIONI E RELAZIONI ---
+  {
+    id: "DOC_REL_FINALE_CLASSE_25_26",
+    title: "Relazione finale Consiglio di classe a.s. 2025-26",
+    category: "Docenti · Programmazioni e relazioni",
+    target: "docenti",
+    keywords: ["relazione finale consiglio di classe", "relazione consiglio di classe", "relazione finale"],
+    description: "Modello di relazione finale del Consiglio di classe.",
+    url: "https://www.istitutochecchi.edu.it/download/781/programmazioni-e-relazioni/6570/relazione-finale-consiglio-di-classe-a-s-2025-26.docx"
   },
   {
-    id: "DOC_F24_CLASSE_5",
-    title: "F24 (iscriz.classe 5)",
-    category: "Modulistica Famiglie · Contributi e Tasse",
-    target: "famiglie",
-    keywords: ["f24 classe 5", "f24 iscrizione classe 5", "tassa classe quinta", "f24"],
-    description: "Modello F24 per iscrizione classe quinta.",
-    url: "https://www.istitutochecchi.edu.it/download/764/contributi-scolastici-tasse-erariali/2780/f24-iscriz-classe-5.pdf"
+    id: "DOC_REL_FINALE_DISCIPLINARE",
+    title: "Modello relazione finale disciplinare",
+    category: "Docenti · Programmazioni e relazioni",
+    target: "docenti",
+    keywords: ["relazione finale disciplinare", "relazione disciplinare", "relazione materia"],
+    description: "Modello di relazione finale disciplinare del docente.",
+    url: "https://www.istitutochecchi.edu.it/download/781/programmazioni-e-relazioni/2901/modello-relazione-finale-disciplinare.docx"
   },
   {
-    id: "DOC_F24_CLASSE_4",
-    title: "F24 (iscriz.classe 4)",
-    category: "Modulistica Famiglie · Contributi e Tasse",
-    target: "famiglie",
-    keywords: ["f24 classe 4", "f24 iscrizione classe 4", "tassa classe quarta", "f24"],
-    description: "Modello F24 per iscrizione classe quarta.",
-    url: "https://www.istitutochecchi.edu.it/download/764/contributi-scolastici-tasse-erariali/2779/f24-iscriz-classe-4.pdf"
+    id: "DOC_PROG_CONSIGLIO_CLASSE",
+    title: "Modello programmazione Consiglio di classe",
+    category: "Docenti · Programmazioni e relazioni",
+    target: "docenti",
+    keywords: ["programmazione consiglio di classe", "modello programmazione consiglio"],
+    description: "Modello di programmazione del Consiglio di classe.",
+    url: "https://www.istitutochecchi.edu.it/download/781/programmazioni-e-relazioni/2899/modello-programmazione-consiglio-di-classe.docx"
   },
   {
-    id: "DOC_F24_ESAMI",
-    title: "F24 (esami)",
-    category: "Modulistica Famiglie · Contributi e Tasse",
-    target: "famiglie",
-    keywords: ["f24 esami", "tassa esami f24", "esami di stato f24"],
-    description: "Modello F24 per gli esami.",
-    url: "https://www.istitutochecchi.edu.it/download/764/contributi-scolastici-tasse-erariali/2777/f24-esami.pdf"
+    id: "DOC_PROG_EDUCATIVA_INDIVIDUALE",
+    title: "Modello programmazione educativa individuale",
+    category: "Docenti · Programmazioni e relazioni",
+    target: "docenti",
+    keywords: ["programmazione educativa individuale", "programmazione individuale"],
+    description: "Modello di programmazione educativa individuale.",
+    url: "https://www.istitutochecchi.edu.it/download/781/programmazioni-e-relazioni/2898/modello-programmazione-educativa-individuale.docx"
   },
   {
-    id: "DOC_F24_DIPLOMI",
-    title: "F24 (diplomi)",
-    category: "Modulistica Famiglie · Contributi e Tasse",
-    target: "famiglie",
-    keywords: ["f24 diplomi", "tassa diploma f24", "ritiro diploma f24"],
-    description: "Modello F24 per i diplomi.",
-    url: "https://www.istitutochecchi.edu.it/download/764/contributi-scolastici-tasse-erariali/2778/f24-diplomi.pdf"
+    id: "DOC_PROG_DIPARTIMENTO",
+    title: "Modello programmazione Dipartimento",
+    category: "Docenti · Programmazioni e relazioni",
+    target: "docenti",
+    keywords: ["programmazione dipartimento", "modello programmazione dipartimento"],
+    description: "Modello di programmazione di Dipartimento.",
+    url: "https://www.istitutochecchi.edu.it/download/781/programmazioni-e-relazioni/2900/modello-programmazione-dipartimento.docx"
+  },
+
+  // --- 16. MODULISTICA DOCENTI - VERBALI ---
+  {
+    id: "DOC_VERBALE_SCRUTINIO_FINALE",
+    title: "Verbale scrutinio finale",
+    category: "Docenti · Verbali",
+    target: "docenti",
+    keywords: ["verbale scrutinio finale", "scrutinio finale"],
+    description: "Modello di verbale per lo scrutinio finale.",
+    url: "https://www.istitutochecchi.edu.it/download/782/verbali/2903/verbale-scrutinio-finale.docx"
   },
   {
-    id: "MOD_AUTORIZZAZIONE_MICROSOFT",
-    title: "Autorizzazione genitori per utilizzo Microsoft",
-    category: "Modulistica Famiglie · Contributi e Tasse",
+    id: "DOC_VERBALE_SCRUTINIO_INTERMEDIO",
+    title: "Verbale scrutinio intermedio",
+    category: "Docenti · Verbali",
+    target: "docenti",
+    keywords: ["verbale scrutinio intermedio", "scrutinio intermedio"],
+    description: "Modello di verbale per lo scrutinio intermedio.",
+    url: "https://www.istitutochecchi.edu.it/download/782/verbali/2902/verbale-scrutinio-intermedio.docx"
+  },
+  {
+    id: "DOC_VERBALE_CONSIGLIO_CLASSE_OTTOBRE",
+    title: "Verbale consiglio di classe ottobre",
+    category: "Docenti · Verbali",
+    target: "docenti",
+    keywords: ["verbale consiglio di classe ottobre", "consiglio di classe ottobre"],
+    description: "Modello di verbale per il Consiglio di classe di ottobre.",
+    url: "https://www.istitutochecchi.edu.it/download/782/verbali/2906/verbale-consiglio-di-classe-ottobre.docx"
+  },
+  {
+    id: "DOC_VERBALE_CONSIGLIO_CLASSE_GENNAIO",
+    title: "Verbale consiglio di classe gennaio",
+    category: "Docenti · Verbali",
+    target: "docenti",
+    keywords: ["verbale consiglio di classe gennaio", "consiglio di classe gennaio"],
+    description: "Modello di verbale per il Consiglio di classe di gennaio.",
+    url: "https://www.istitutochecchi.edu.it/download/782/verbali/2905/verbale-consiglio-di-classe-gennaio.docx"
+  },
+  {
+    id: "DOC_VERBALE_CONSIGLIO_CLASSE_APRILE",
+    title: "Verbale consiglio di classe aprile",
+    category: "Docenti · Verbali",
+    target: "docenti",
+    keywords: ["verbale consiglio di classe aprile", "consiglio di classe aprile"],
+    description: "Modello di verbale per il Consiglio di classe di aprile.",
+    url: "https://www.istitutochecchi.edu.it/download/782/verbali/2904/verbale-consiglio-di-classe-aprile.docx"
+  },
+
+  // --- 17. MODULISTICA DOCENTI - CONVOCAZIONI E COMUNICAZIONI ---
+  {
+    id: "DOC_COMUNICAZIONE_FAMIGLIE",
+    title: "Comunicazione alle famiglie",
+    category: "Docenti · Convocazioni e comunicazioni",
+    target: "docenti",
+    keywords: ["comunicazione alle famiglie", "modello comunicazione famiglie"],
+    description: "Modello per comunicazioni ufficiali alle famiglie.",
+    url: "https://www.istitutochecchi.edu.it/download/784/convocazioni-e-comunicazioni/2911/comunicazione-alle-famiglie.doc"
+  },
+  {
+    id: "DOC_CONVOCAZIONE_GENITORI_SINGOLI",
+    title: "Convocazione genitori singoli",
+    category: "Docenti · Convocazioni e comunicazioni",
+    target: "docenti",
+    keywords: ["convocazione genitori", "convocazione genitori singoli", "colloquio genitori"],
+    description: "Modello di convocazione per colloqui con genitori singoli.",
+    url: "https://www.istitutochecchi.edu.it/download/784/convocazioni-e-comunicazioni/2912/convocazione-genitori-singoli.docx"
+  },
+
+  // --- 18. MODULISTICA DOCENTI - MODULI RELATIVI AL PTOF ---
+  {
+    id: "DOC_PTOF_MD38_ATTIVITA_TUTORAGGIO",
+    title: "Md_38_Dichiarazione attività tutoraggio",
+    category: "Docenti · Moduli relativi al PTOF",
+    target: "docenti",
+    keywords: ["dichiarazione attivita tutoraggio", "tutoraggio", "md 38", "md38"],
+    description: "Modulo Md_38 di dichiarazione attività di tutoraggio.",
+    url: "https://www.istitutochecchi.edu.it/download/783/moduli-relativi-al-ptof/2910/md_38_dichiarazione-attivita-tutoraggio.pdf"
+  },
+  {
+    id: "DOC_PTOF_MD37_RELAZIONE_FUNZIONI_STRUMENTALI",
+    title: "Md_37_Relazione finale funzioni strumentali",
+    category: "Docenti · Moduli relativi al PTOF",
+    target: "docenti",
+    keywords: ["relazione finale funzioni strumentali", "relazione funzione strumentale", "md 37", "md37"],
+    description: "Modulo Md_37 di relazione finale per funzioni strumentali.",
+    url: "https://www.istitutochecchi.edu.it/download/783/moduli-relativi-al-ptof/2909/md_37_relazione-finale-funzioni-strumentali.pdf"
+  },
+  {
+    id: "DOC_PTOF_MD19_RELAZIONE_PROGETTO",
+    title: "Md_19_Relazione progetto (Docenti)",
+    category: "Docenti · Moduli relativi al PTOF",
+    target: "docenti",
+    keywords: ["relazione progetto docenti", "relazione progetto", "md 19", "md19"],
+    description: "Modulo Md_19 di relazione finale progetto per docenti.",
+    url: "https://www.istitutochecchi.edu.it/download/783/moduli-relativi-al-ptof/2908/md_19_relazione-progetto.pdf"
+  },
+  {
+    id: "DOC_PTOF_MD17_SCHEDA_PROGETTO",
+    title: "Md_17_Scheda di progetto",
+    category: "Docenti · Moduli relativi al PTOF",
+    target: "docenti",
+    keywords: ["scheda di progetto", "scheda progetto", "md 17", "md17"],
+    description: "Modulo Md_17 scheda di presentazione progetto.",
+    url: "https://www.istitutochecchi.edu.it/download/783/moduli-relativi-al-ptof/2907/md_17_scheda-di-progetto.pdf"
+  },
+
+  // --- 19. MODULISTICA DOCENTI - RICHIESTE E DICHIARAZIONI ---
+  {
+    id: "DOC_RICHIESTA_FERIE_DOCENTI",
+    title: "Richiesta ferie (Docenti)",
+    category: "Docenti · Richieste e dichiarazioni",
+    target: "docenti",
+    keywords: ["modulo richiesta ferie docenti", "modello ferie docenti"],
+    description: "Modello cartaceo/PDF di richiesta ferie docenti (nota: le ferie vanno inoltrate anche tramite Argo Personale).",
+    url: "https://www.istitutochecchi.edu.it/download/778/richieste-e-dichiarazioni/2893/richiesta-ferie.pdf"
+  },
+  {
+    id: "DOC_MODELLO_CONGEDI_GENITORIALI",
+    title: "Modello congedi parentali / genitoriali",
+    category: "Docenti · Richieste e dichiarazioni",
+    target: "docenti",
+    keywords: ["congedi genitoriali", "congedi parentali", "congedo parentale"],
+    description: "Modello per la richiesta di congedi parentali / genitoriali.",
+    url: "https://www.istitutochecchi.edu.it/download/778/richieste-e-dichiarazioni/2892/modello-congedi-genitoriali.pdf"
+  },
+  {
+    id: "DOC_PERMESSO_RETRIBUITO_DOCENTI",
+    title: "Richiesta permesso retribuito",
+    category: "Docenti · Richieste e dichiarazioni",
+    target: "docenti",
+    keywords: ["permesso retribuito", "richiesta permesso retribuito"],
+    description: "Modello per la richiesta di permesso retribuito.",
+    url: "https://www.istitutochecchi.edu.it/download/778/richieste-e-dichiarazioni/2891/richiesta-permesso-retribuito.pdf"
+  },
+  {
+    id: "DOC_PERMESSO_BREVE_DOCENTI",
+    title: "Richiesta permesso breve",
+    category: "Docenti · Richieste e dichiarazioni",
+    target: "docenti",
+    keywords: ["permesso breve", "richiesta permesso breve"],
+    description: "Modello per la richiesta di permesso breve.",
+    url: "https://www.istitutochecchi.edu.it/download/778/richieste-e-dichiarazioni/2890/richiesta-permesso-breve.pdf"
+  },
+  {
+    id: "DOC_DIRITTO_ALLO_STUDIO",
+    title: "Richiesta permesso diritto allo studio",
+    category: "Docenti · Richieste e dichiarazioni",
+    target: "docenti",
+    keywords: ["diritto allo studio", "150 ore", "permesso diritto allo studio"],
+    description: "Modello per la richiesta di permesso per diritto allo studio (150 ore).",
+    url: "https://www.istitutochecchi.edu.it/download/778/richieste-e-dichiarazioni/2889/richiesta-permesso-diritto-allo-studio.pdf"
+  },
+  {
+    id: "DOC_RICHIESTA_CAMBIO_ORARIO",
+    title: "Richiesta cambio orario",
+    category: "Docenti · Richieste e dichiarazioni",
+    target: "docenti",
+    keywords: ["cambio orario", "richiesta cambio orario", "scambio ora"],
+    description: "Modello per la richiesta di cambio/scambio orario.",
+    url: "https://www.istitutochecchi.edu.it/download/778/richieste-e-dichiarazioni/2888/richiesta-cambio-orario.pdf"
+  },
+  {
+    id: "DOC_RICHIESTA_ASPETTATIVA",
+    title: "Richiesta aspettativa",
+    category: "Docenti · Richieste e dichiarazioni",
+    target: "docenti",
+    keywords: ["richiesta aspettativa", "aspettativa", "modello aspettativa"],
+    description: "Modello per la richiesta di aspettativa.",
+    url: "https://www.istitutochecchi.edu.it/download/778/richieste-e-dichiarazioni/2887/richiesta-aspettativa.pdf"
+  },
+  {
+    id: "DOC_RICHIESTA_ASSENZA_DOCENTI",
+    title: "Richiesta assenza (Docenti)",
+    category: "Docenti · Richieste e dichiarazioni",
+    target: "docenti",
+    keywords: ["modulo richiesta assenza", "richiesta assenza docenti"],
+    description: "Modello per comunicazione/richiesta di assenza docenti.",
+    url: "https://www.istitutochecchi.edu.it/download/778/richieste-e-dichiarazioni/2886/richiesta-assenza.pdf"
+  },
+  {
+    id: "DOC_REGISTRAZIONE_ASSENZE_STUDENTI",
+    title: "Registrazione assenze studenti",
+    category: "Docenti · Richieste e dichiarazioni",
+    target: "docenti",
+    keywords: ["registrazione assenze studenti", "foglio assenze studenti"],
+    description: "Modello per la registrazione cartacea delle assenze studenti.",
+    url: "https://www.istitutochecchi.edu.it/download/778/richieste-e-dichiarazioni/2885/registrazione-assenze-studenti.pdf"
+  },
+  {
+    id: "DOC_AUTORIZZAZIONE_LIBERA_PROFESSIONE_DOC",
+    title: "Modulo richiesta autorizzazione libera professione (Docenti)",
+    category: "Docenti · Richieste e dichiarazioni",
+    target: "docenti",
+    keywords: ["autorizzazione libera professione docenti", "libera professione docenti"],
+    description: "Modulo per la richiesta di autorizzazione all'esercizio della libera professione.",
+    url: "https://www.istitutochecchi.edu.it/download/778/richieste-e-dichiarazioni/2884/modulo-richiesta-autorizzazione-libera-professione.pdf"
+  },
+  {
+    id: "DOC_MODELLO_PART_TIME_DOCENTI",
+    title: "Modello domanda part time (Docenti)",
+    category: "Docenti · Richieste e dichiarazioni",
+    target: "docenti",
+    keywords: ["domanda part time docenti", "part time docenti"],
+    description: "Modello di domanda per part time personale docente.",
+    url: "https://www.istitutochecchi.edu.it/download/778/richieste-e-dichiarazioni/2883/modello-domanda-part-time.pdf"
+  },
+  {
+    id: "DOC_DOMANDA_RIENTRO_TEMPO_PIENO_DOC",
+    title: "Domanda rientro a tempo pieno (Docenti)",
+    category: "Docenti · Richieste e dichiarazioni",
+    target: "docenti",
+    keywords: ["domanda rientro tempo pieno docenti", "rientro tempo pieno docenti"],
+    description: "Modello di domanda per il rientro a tempo pieno per docenti.",
+    url: "https://www.istitutochecchi.edu.it/download/778/richieste-e-dichiarazioni/2882/domanda-rientro-a-tempo-pieno.pdf"
+  },
+  {
+    id: "DOC_MODELLO_INTERPELLO",
+    title: "Modello interpello",
+    category: "Docenti · Richieste e dichiarazioni",
+    target: "docenti",
+    keywords: ["interpello", "modello interpello", "candidatura interpello"],
+    description: "Modello per la presentazione di candidatura ad interpello.",
+    url: "https://www.istitutochecchi.edu.it/download/778/richieste-e-dichiarazioni/7170/modello-interpello.pdf"
+  },
+  {
+    id: "DOC_DICHIARAZIONE_SERVIZIO",
+    title: "Dichiarazione di servizio",
+    category: "Docenti · Richieste e dichiarazioni",
+    target: "docenti_ata",
+    keywords: ["dichiarazione di servizio", "attestazione servizio", "certificato servizio"],
+    description: "Modello di dichiarazione sostitutiva di servizio.",
+    url: "https://www.istitutochecchi.edu.it/download/778/richieste-e-dichiarazioni/2881/dichiarazione-di-servizio.pdf"
+  },
+  {
+    id: "DOC_DICHIARAZIONE_BENEFICI_L104",
+    title: "Dichiarazione benefici L. 104",
+    category: "Docenti · Richieste e dichiarazioni",
+    target: "docenti_ata",
+    keywords: ["benefici legge 104", "benefici l 104", "permessi 104", "dichiarazione benefici 104"],
+    description: "Modello di dichiarazione per la fruizione dei benefici Legge 104.",
+    url: "https://www.istitutochecchi.edu.it/download/778/richieste-e-dichiarazioni/2880/dichiarazione-benefici-l-104.pdf"
+  },
+
+  // --- 20. PCTO / FORMAZIONE SCUOLA-LAVORO ---
+  {
+    id: "DOC_PCTO_PATTO_FORMATIVO",
+    title: "Patto formativo studentessa / studente (PCTO / FSL)",
+    category: "PCTO / Formazione Scuola-Lavoro",
+    target: "studenti_docenti",
+    keywords: ["patto formativo", "patto formativo pcto", "patto formativo fsl"],
+    description: "Modello di patto formativo della studentessa / dello studente per percorsi PCTO/FSL.",
+    url: "https://www.istitutochecchi.edu.it/download/819/pcto/6860/patto-formativo-studentessa_studente.docx"
+  },
+  {
+    id: "DOC_PCTO_CONVENZIONE",
+    title: "Convenzione formazione scuola-lavoro (PCTO / FSL)",
+    category: "PCTO / Formazione Scuola-Lavoro",
+    target: "docenti_aziende",
+    keywords: ["convenzione pcto", "convenzione fsl", "convenzione formazione scuola lavoro", "convenzione azienda"],
+    description: "Modello di convenzione tra istituto e soggetto ospitante per formazione scuola-lavoro.",
+    url: "https://www.istitutochecchi.edu.it/download/819/pcto/6859/convenzione-formazione-scuola-lavoro.docx"
+  },
+  {
+    id: "DOC_PCTO_PROGETTO_FORMATIVO",
+    title: "Progetto formativo individuale (PCTO / FSL)",
+    category: "PCTO / Formazione Scuola-Lavoro",
+    target: "docenti_studenti",
+    keywords: ["progetto formativo pcto", "progetto formativo individuale", "progetto formativo fsl"],
+    description: "Modello di progetto formativo individuale per percorsi PCTO/FSL.",
+    url: "https://www.istitutochecchi.edu.it/download/819/pcto/6858/progetto-formativo-individuale.docx"
+  },
+  {
+    id: "DOC_PCTO_VALUTAZIONE_TUTOR_AZIENDALE",
+    title: "Scheda di valutazione tutor aziendale",
+    category: "PCTO / Formazione Scuola-Lavoro",
+    target: "docenti_aziende",
+    keywords: ["valutazione tutor aziendale", "scheda tutor aziendale", "valutazione pcto"],
+    description: "Scheda di valutazione finale compilata dal tutor aziendale.",
+    url: "https://www.istitutochecchi.edu.it/download/819/pcto/5234/scheda-di-valutazione-tutor-aziendale.pdf"
+  },
+  {
+    id: "DOC_PCTO_QUESTIONARIO_STUDENTI",
+    title: "Questionario di gradimento studenti PCTO",
+    category: "PCTO / Formazione Scuola-Lavoro",
+    target: "studenti",
+    keywords: ["questionario gradimento pcto", "gradimento studenti pcto", "questionario pcto"],
+    description: "Questionario di gradimento per gli studenti al termine del percorso PCTO.",
+    url: "https://www.istitutochecchi.edu.it/download/819/pcto/5233/questionario-di-gradimento-studenti-pcto.pdf"
+  },
+  {
+    id: "DOC_PCTO_FOGLIO_FIRME",
+    title: "Foglio firme PCTO",
+    category: "PCTO / Formazione Scuola-Lavoro",
+    target: "studenti_docenti",
+    keywords: ["foglio firme pcto", "presenze pcto", "registro presenze pcto"],
+    description: "Foglio firme per la registrazione delle presenze durante il PCTO.",
+    url: "https://www.istitutochecchi.edu.it/download/819/pcto/3300/foglio-firme-pcto.pdf"
+  },
+  {
+    id: "DOC_PCTO_INFORMATIVA_FAMIGLIE",
+    title: "Informativa alle famiglie PCTO",
+    category: "PCTO / Formazione Scuola-Lavoro",
     target: "famiglie",
-    keywords: ["autorizzazione genitori microsoft", "utilizzo microsoft", "account microsoft genitori"],
-    description: "Modulo di autorizzazione dei genitori per l'utilizzo di Microsoft.",
-    url: "https://www.istitutochecchi.edu.it/download/764/contributi-scolastici-tasse-erariali/2773/autorizzazione-genitori-per-utilizzo-microsoft.docx"
+    keywords: ["informativa famiglie pcto", "informativa pcto"],
+    description: "Informativa rivolta alle famiglie relativa ai percorsi PCTO.",
+    url: "https://www.istitutochecchi.edu.it/download/819/pcto/5232/informativa-alle-famiglie-pcto.pdf"
   }
 ];
 
-// ============================================================================
-// CONTROLLO VALIDITÀ, CARD DOWNLOAD E MOTORE DI RICERCA / DISAMBIGUAZIONE
-// ============================================================================
+let pendingDoubtSelection = null;
 
-function shouldWarnModuleValidity(mod, cleanQuery = "") {
-  if (mod.needsVerification === true) return true;
-  if (mod.needsVerification === false) return false;
-
-  const fullText = `${mod.title || ""} ${mod.url || ""} ${mod.description || ""} ${(mod.keywords || []).join(" ")}`.toLowerCase();
-  const qNorm = normalizeFormText(cleanQuery || "");
-
-  const isEditableOfficeFile = /\.(doc|docx|xls|xlsx)(\?|$)/i.test(mod.url || "");
-  const hasPossibleUpdateOrDigital =
-    /\b(mancata\s+timbratura|timbratura|rimborso|assemblea|graduatorie|congedo|permess|assenze|pfi|idoneita|giudizio\s+sospeso|integrativ|nulla\s+osta|ritiro|f24|contribut)\b/.test(
-      `${fullText} ${qNorm}`
-    );
-
-  return isEditableOfficeFile || hasPossibleUpdateOrDigital;
-}
-
-function getModuleVerificationBanner() {
-  return (
-    `<div style="margin-top:10px;padding:9px 12px;background:#fefce8;border-left:4px solid #eab308;border-radius:6px;font-size:0.92em;color:#713f12;">` +
-    `⚠️ <strong>Nota di verifica:</strong> prima di compilare o inviare il modulo, accertati consultando le <strong>circolari</strong> o le <strong>informazioni sul sito dell'istituto</strong> che sia ancora valido e aggiornato o che non sia stato sostituito da una procedura digitale su Argo o Microsoft Forms.` +
-    `</div>`
-  );
-}
-
-function formatSiteModuleCard(mod, cleanQuery = "") {
-  const banner = shouldWarnModuleValidity(mod, cleanQuery) ? getModuleVerificationBanner() : "";
-  const isDirectFile = /\.(pdf|doc|docx|xls|xlsx)(\?|$)/i.test(mod.url || "");
-  const downloadAttr = isDirectFile ? " download" : "";
-  const btnLabel = isDirectFile ? "📥 Scarica modulo" : "🌐 Apri risorsa";
+function formatArchiveModuleCard(item) {
+  const extMatch = (item.url || "").match(/\.([a-z0-9]+)(?:$|\?)/i);
+  const fileExt = extMatch ? extMatch[1].toUpperCase() : "FILE";
+  const desc = item.description ? `<br><span style="color:#334155;">${item.description}</span>` : "";
 
   return (
-    `📄 <strong>${mod.title}</strong> <em>(${mod.category})</em><br><br>` +
-    `${mod.description}<br><br>` +
-    `👉 <a href='${mod.url}' target='_blank'${downloadAttr} style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; text-decoration: none; font-weight: bold;'>${btnLabel}</a>` +
-    banner
+    `📄 <strong>${item.title}</strong> <em>(${item.category} · ${fileExt})</em>${desc}<br>` +
+    `👉 <a href='${item.url}' target='_blank' style='background:#1e3a8a;color:#ffffff;padding:7px 14px;border-radius:6px;display:inline-block;margin-top:6px;text-decoration:none;font-weight:bold;'>📥 Scarica / Apri (${fileExt})</a>`
   );
-}
-
-const moduleSynonymsMap = {
-  rilascio: ["ritiro", "f24", "diplomi", "nulla", "osta", "certificazione"],
-  ritiro: ["rilascio", "f24", "diplomi", "lezioni"],
-  diploma: ["diplomi", "f24"],
-  diplomi: ["diploma", "f24"],
-  gita: ["visita", "guidata", "uscita", "didattica"],
-  gite: ["visita", "guidata", "uscita", "didattica"],
-  pagare: ["pagamento", "pagam", "contributi", "f24", "pagonline", "didup"],
-  pagamento: ["pagam", "contributi", "f24", "pagonline", "didup"],
-  tasse: ["tassa", "erariale", "f24", "contributi"],
-  tassa: ["tasse", "erariale", "f24", "contributi"],
-  trasferimento: ["nulla", "osta"],
-  badge: ["timbratura", "mancata"],
-  chiave: ["chiavi", "consegna"],
-  chiavi: ["chiave", "consegna"],
-  sport: ["sportiva", "sportivi", "agonistica"],
-  sportivo: ["sportiva", "sportivi", "agonistica"],
-  malattia: ["infortunio", "domiciliare"],
-  microsoft: ["account", "autorizzazione", "genitori"]
-};
-
-function stemItalianWord(word) {
-  if (!word || word.length < 4) return word;
-  return word.replace(/(azioni|azione|imenti|imento|iche|ichi|glie|gli|chi|che|oni|one|ori|ore|ari|are|ere|ire|i|e|a|o)$/, "");
-}
-
-function levenshteinDistance(a, b) {
-  if (a === b) return 0;
-  if (!a.length) return b.length;
-  if (!b.length) return a.length;
-
-  const matrix = Array.from({ length: b.length + 1 }, (_, i) => [i]);
-  for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
-
-  for (let i = 1; i <= b.length; i++) {
-    for (let j = 1; j <= a.length; j++) {
-      const cost = b[i - 1] === a[j - 1] ? 0 : 1;
-      matrix[i][j] = Math.min(
-        matrix[i - 1][j] + 1,
-        matrix[i][j - 1] + 1,
-        matrix[i - 1][j - 1] + cost
-      );
-    }
-  }
-  return matrix[b.length][a.length];
-}
-
-function normalizeArchiveToken(str) {
-  return normalizeFormText(str || "")
-    .replace(/\bl\s*104\b/g, "l104 104")
-    .replace(/\b(md|g)\s*(\d+)\b/g, "$1$2 $2")
-    .trim();
-}
-
-function tokensMatchFuzzy(queryToken, poolTokens) {
-  if (!queryToken) return 0;
-
-  if (poolTokens.includes(queryToken)) return 1.0;
-
-  if (/^\d{3,}$/.test(queryToken)) {
-    return poolTokens.some(pt => pt === queryToken || pt.includes(queryToken)) ? 0.95 : 0;
-  }
-
-  const qStem = stemItalianWord(queryToken);
-  if (qStem.length >= 4 && poolTokens.some(pt => stemItalianWord(pt) === qStem || pt.startsWith(qStem))) {
-    return 0.9;
-  }
-
-  for (const [synKey, synValues] of Object.entries(moduleSynonymsMap)) {
-    const isSynMatch =
-      queryToken === synKey ||
-      (queryToken.length >= 5 && levenshteinDistance(queryToken, synKey) <= 1);
-    if (isSynMatch) {
-      if (synValues.some(sv => poolTokens.some(pt => pt === sv || stemItalianWord(pt) === stemItalianWord(sv)))) {
-        return 0.75;
-      }
-    }
-  }
-
-  if (queryToken.length >= 5) {
-    const maxDist = queryToken.length >= 8 ? 2 : 1;
-    if (poolTokens.some(pt => pt.length >= 4 && levenshteinDistance(queryToken, pt) <= maxDist)) {
-      return 0.8;
-    }
-  }
-
-  return 0;
 }
 
 function searchSiteModulesArchive(cleanQuery) {
-  const qRaw = normalizeFormText(cleanQuery);
-  const q = normalizeArchiveToken(cleanQuery);
-  if (!q) return { exact: [], suggested: [] };
+  const qNorm = normalizeFormText(cleanQuery);
+  if (!qNorm) return [];
+
+  const mdCodeMatch = qNorm.match(/\bmd\s*0*(\d+)\b/);
+  const requestedMdCode = mdCodeMatch ? `md ${parseInt(mdCodeMatch[1], 10)}` : null;
 
   const stopWords = new Set([
-    "richiesta", "modulo", "moduli", "modulistica", "documento", "documenti",
-    "scarica", "scaricare", "cerca", "cercare", "trova", "trovare", "vorrei",
-    "serve", "mi", "il", "lo", "la", "i", "gli", "le", "un", "uno", "una",
-    "come", "dove", "per", "con", "del", "della", "dei", "delle", "alla",
-    "alle", "agli", "sul", "sulla", "sulle", "verbale", "verbali", "modello",
-    "scheda", "dichiarazione", "file", "pdf", "word", "legge"
+    "modulo", "moduli", "modello", "modelli", "documento", "documenti",
+    "scarica", "scaricare", "cerca", "cercare", "trova", "dammi", "dove",
+    "posso", "trovare", "vorrei", "serve", "servirebbe", "come", "fare",
+    "per", "con", "del", "della", "dei", "delle", "dello", "degli",
+    "nel", "nella", "nei", "nelle", "sul", "sulla", "sui", "sulle",
+    "una", "uno", "gli", "il", "lo", "la", "i", "le", "un", "al", "alla", "alle", "ai", "agli"
   ]);
 
-  const specificTokens = q.split(" ").filter(w => {
-    if (!w || stopWords.has(w)) return false;
-    return w.length >= 3 || /^\d{2,}$/.test(w);
-  });
-
-  if (specificTokens.length === 0) return { exact: [], suggested: [] };
+  const queryTokens = qNorm
+    .split(" ")
+    .filter(w => w.length >= 2 && !stopWords.has(w));
 
   const scored = [];
 
-  for (const mod of siteModulesArchive) {
-    const kws = (mod.keywords || []).map(k => normalizeArchiveToken(k));
-    const poolText = normalizeArchiveToken(`${mod.title} ${mod.category} ${mod.description} ${kws.join(" ")}`);
-    const poolTokens = [...new Set(poolText.split(" ").filter(w => w.length >= 1))];
+  for (const item of siteModulesArchive) {
+    const titleNorm = normalizeFormText(item.title);
+    const catNorm = normalizeFormText(item.category);
+    const descNorm = normalizeFormText(item.description || "");
+    const kwsNorm = (item.keywords || []).map(k => normalizeFormText(k));
+    const fullPool = `${titleNorm} ${catNorm} ${descNorm} ${kwsNorm.join(" ")}`;
 
-    let directPhraseBonus = 0;
-    if (
-      kws.some(k => k && (q === k || qRaw === k || q.includes(k) || qRaw.includes(k))) ||
-      (specificTokens.includes("104") && poolTokens.includes("104"))
-    ) {
-      directPhraseBonus = 1.0;
-    }
+    let score = 0;
 
-    let matchedWeight = 0;
-    let matchedCount = 0;
-
-    for (const token of specificTokens) {
-      const score = tokensMatchFuzzy(token, poolTokens);
-      if (score > 0) {
-        matchedWeight += score;
-        matchedCount++;
+    if (requestedMdCode) {
+      const normalizedPoolMd = fullPool.replace(/\bmd\s*0*(\d+)\b/g, "md $1");
+      if (new RegExp(`(^|\\b)${requestedMdCode}(\\b|$)`).test(normalizedPoolMd)) {
+        score += 120;
+      } else {
+        continue;
       }
     }
 
-    if (matchedCount === 0 && directPhraseBonus === 0) continue;
+    for (const kw of kwsNorm) {
+      if (!kw) continue;
+      if (qNorm === kw) {
+        score += 100;
+      } else if (new RegExp(`(^|\\b)${kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(qNorm)) {
+        score += 65;
+      } else if (qNorm.length >= 5 && kw.includes(qNorm)) {
+        score += 45;
+      }
+    }
 
-    const coverage = matchedWeight / specificTokens.length;
-    const finalScore = Math.max(directPhraseBonus, coverage);
+    if (queryTokens.length > 0) {
+      let matchedTokens = 0;
+      for (const tok of queryTokens) {
+        if (tok.length <= 2 && !/^\d+$/.test(tok)) continue;
+        if (new RegExp(`(^|\\b)${tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(fullPool)) {
+          matchedTokens++;
+        }
+      }
+      if (matchedTokens > 0) {
+        const ratio = matchedTokens / queryTokens.length;
+        if (matchedTokens === queryTokens.length) {
+          score += 55 + matchedTokens * 10;
+        } else if (ratio >= 0.6 && matchedTokens >= 2) {
+          score += 30 + matchedTokens * 8;
+        } else if (queryTokens.length === 1 && matchedTokens === 1 && queryTokens[0].length >= 5) {
+          score += 28;
+        }
+      }
+    }
 
-    scored.push({
-      mod,
-      score: finalScore,
-      matchedCount
-    });
+    if (score >= 28) {
+      scored.push({ item, score });
+    }
   }
 
-  scored.sort((a, b) => b.score - a.score || b.matchedCount - a.matchedCount);
-
-  const exact = scored.filter(item => item.score >= 0.75).map(item => item.mod);
-  if (exact.length > 0) {
-    return { exact, suggested: [] };
-  }
-
-  const suggested = scored
-    .filter(item => item.score >= 0.35)
-    .slice(0, 5)
-    .map(item => item.mod);
-
-  return { exact: [], suggested };
+  scored.sort((a, b) => b.score - a.score);
+  return scored;
 }
 
-function hasExplicitDocumentIntent(qNorm) {
-  return /\b(modulo|moduli|modulistica|modello|modelli|dichiarazione|verbale|verbali|scarica|scaricare|pdf|doc|docx|xls|xlsx|file|allegato|scheda|f24|timecard|md\d+|g\d+)\b/.test(
-    qNorm
-  );
+function buildArchiveListResponse(items, headingText) {
+  let html = `${headingText}<br><br>`;
+  items.forEach((it, idx) => {
+    html += `<strong>${idx + 1}.</strong> ${formatArchiveModuleCard(it)}`;
+    if (idx < items.length - 1) {
+      html += `<br><hr style="border:0;border-top:1px solid #cbd5e1;margin:10px 0;">`;
+    }
+  });
+  return html;
 }
 
 function findMatchingFaqsForTopic(cleanQuery) {
-  if (typeof faqs === "undefined" || !Array.isArray(faqs)) return [];
-  const q = normalizeArchiveToken(cleanQuery);
-  const tokens = q.split(" ").filter(w => w.length >= 3 || /^\d{2,}$/.test(w));
+  if (typeof appConfig === "undefined" || !Array.isArray(appConfig.faqs)) return [];
+  const qNorm = normalizeFormText(cleanQuery);
+  if (!qNorm) return [];
+
+  const tokens = qNorm.split(" ").filter(t => t.length >= 4);
   if (tokens.length === 0) return [];
 
-  return faqs.filter(faq => {
-    const kws = Array.isArray(faq.keywords) ? faq.keywords : [];
-    const pool = normalizeArchiveToken(`${faq.question || ""} ${kws.join(" ")}`);
-    return tokens.some(t => new RegExp(`(^|\\s)${t}($|\\s)`).test(pool));
+  const matches = [];
+  for (const faq of appConfig.faqs) {
+    if (faq.id === "MICROSOFT365") continue;
+    const kwList = Array.isArray(faq.keywords) ? faq.keywords : [];
+    const pool = normalizeFormText(kwList.join(" "));
+    if (!pool) continue;
+
+    if (tokens.every(t => new RegExp(`(^|\\b)${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(pool))) {
+      const answerHtml = Array.isArray(faq.responses) ? faq.responses[0] : "";
+      if (answerHtml) {
+        matches.push({
+          label: faq.label || kwList[0] || faq.id,
+          answerHtml
+        });
+      }
+    }
+  }
+  return matches;
+}
+
+function resolvePendingDoubtChoice(rawQuery, cleanQuery) {
+  if (!pendingDoubtSelection) return null;
+
+  const qNorm = normalizeFormText(cleanQuery);
+  const options = pendingDoubtSelection.options || [];
+
+  const numMatch = qNorm.match(/^(\d+)$/);
+  if (numMatch) {
+    const idx = parseInt(numMatch[1], 10) - 1;
+    pendingDoubtSelection = null;
+    if (idx >= 0 && idx < options.length) {
+      return options[idx].html;
+    }
+    return `🤔 Numero non valido. Riscrivi pure la tua richiesta oppure indica uno dei numeri elencati.`;
+  }
+
+  const matchedOpt = options.find(opt => {
+    const lblNorm = normalizeFormText(opt.label);
+    return qNorm.length >= 4 && (lblNorm.includes(qNorm) || qNorm.includes(lblNorm));
   });
+
+  if (matchedOpt) {
+    pendingDoubtSelection = null;
+    return matchedOpt.html;
+  }
+
+  pendingDoubtSelection = null;
+  return null;
+}
+
+function detectAndHandleAmbiguity(rawQuery, cleanQuery) {
+  const qNorm = normalizeFormText(cleanQuery);
+  if (!qNorm) return null;
+
+  if (/^(verbale|verbali|modello verbale|modelli verbali)$/.test(qNorm)) {
+    const groups = [
+      {
+        label: "Verbali Consigli di Classe e Scrutini (ordinari: ottobre, gennaio, aprile, intermedio, finale)",
+        items: siteModulesArchive.filter(m => m.category === "Docenti · Verbali")
+      },
+      {
+        label: "Verbali Esami Integrativi",
+        items: siteModulesArchive.filter(m => m.category === "Esami integrativi")
+      },
+      {
+        label: "Verbali Colloqui Integrativi",
+        items: siteModulesArchive.filter(m => m.category === "Colloqui integrativi")
+      },
+      {
+        label: "Verbali Colloqui Rientro dall'Estero",
+        items: siteModulesArchive.filter(m => m.category === "Colloqui rientro dall'estero")
+      },
+      {
+        label: "Verbali Esami di Idoneità",
+        items: siteModulesArchive.filter(m => m.category === "Esami idoneità")
+      },
+      {
+        label: "Verbali Esami Giudizio Sospeso",
+        items: siteModulesArchive.filter(m => m.category === "Giudizio sospeso")
+      },
+      {
+        label: "Verbali Prove e Revisione PFI",
+        items: siteModulesArchive.filter(m => m.category === "Prove e revisione PFI")
+      },
+      {
+        label: "Verbale Assemblea di Classe / Istituto (Studenti)",
+        items: siteModulesArchive.filter(m => m.id.includes("VERBALE_ASS_ISTITUTO"))
+      }
+    ];
+
+    pendingDoubtSelection = {
+      options: groups.map(g => ({
+        label: g.label,
+        html: buildArchiveListResponse(g.items, `📂 <strong>${g.label}:</strong>`)
+      }))
+    };
+
+    let msg = `🤔 Ho trovato diverse tipologie di <strong>verbali</strong> nell'archivio. Quale ti serve?<br><br>`;
+    groups.forEach((g, i) => {
+      msg += `<strong>${i + 1}.</strong> ${g.label}<br>`;
+    });
+    msg += `<br>Scrivimi il <strong>numero</strong> (da <strong>1</strong> a <strong>${groups.length}</strong>) oppure specifica il tipo di verbale.`;
+    return msg;
+  }
+
+  if (/^(programmazione|programmazioni|modello programmazione)$/.test(qNorm)) {
+    const progItems = siteModulesArchive.filter(m => m.id.startsWith("DOC_PROG_"));
+    return buildArchiveListResponse(progItems, `📘 <strong>Modelli di Programmazione disponibili:</strong>`);
+  }
+
+  if (/^(relazione|relazioni|relazione finale)$/.test(qNorm)) {
+    const relItems = siteModulesArchive.filter(m =>
+      m.title.toLowerCase().includes("relazione")
+    );
+    pendingDoubtSelection = {
+      options: relItems.map(it => ({
+        label: it.title,
+        html: formatArchiveModuleCard(it)
+      }))
+    };
+    let msg = `🤔 Nel sito ci sono <strong>${relItems.length} modelli di relazione</strong> per profili diversi. Quale cerchi?<br><br>`;
+    relItems.forEach((it, i) => {
+      msg += `<strong>${i + 1}.</strong> ${it.title} <em>(${it.category})</em><br>`;
+    });
+    msg += `<br>Scrivimi il <strong>numero</strong> (da <strong>1</strong> a <strong>${relItems.length}</strong>) per scaricarlo subito.`;
+    return msg;
+  }
+
+  if (/^(assemblea|assemblea di classe|assemblea istituto|assemblea di istituto)$/.test(qNorm)) {
+    const assDocs = siteModulesArchive.filter(m => m.keywords.some(k => k.includes("assemblea")));
+    const options = [
+      {
+        label: "Assemblea di Classe — Modulo digitale (Microsoft Forms) per la richiesta",
+        html:
+          `🗣️ <strong>Richiesta Assemblea di Classe (Modulo Digitale):</strong><br><br>` +
+          `Compila il modulo online ufficiale al seguente link:<br>` +
+          `👉 <a href='https://forms.office.com/e/1YvNAhvTFR' target='_blank' style='background:#1e3a8a;color:#ffffff;padding:7px 14px;border-radius:6px;display:inline-block;margin-top:6px;text-decoration:none;font-weight:bold;'>📋 Apri Form Assemblea di Classe</a><br><br>` +
+          `Per il verbale editabile scaricabile: <a href='https://www.istitutochecchi.edu.it/download/791/modulistica-studenti/2939/verbale-assemblea-di-classe-studenti-editabile.pdf' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Scarica Verbale Assemblea di Classe (PDF)</a>`
+      },
+      {
+        label: "Assemblea d'Istituto — Moduli richiesta, verbale e indicazioni (PDF / Word)",
+        html: buildArchiveListResponse(assDocs, `🏫 <strong>Modulistica Assemblea d'Istituto:</strong>`)
+      }
+    ];
+
+    pendingDoubtSelection = { options };
+    return (
+      `🤔 Vuoi procedere con l'<strong>Assemblea di Classe</strong> o con l'<strong>Assemblea d'Istituto</strong>?<br><br>` +
+      `<strong>1.</strong> ${options[0].label}<br>` +
+      `<strong>2.</strong> ${options[1].label}<br><br>` +
+      `Scrivimi <strong>1</strong> oppure <strong>2</strong>.`
+    );
+  }
+
+  if (/^(part time|rientro tempo pieno|tempo pieno|libera professione|permesso|permessi|ferie)$/.test(qNorm)) {
+    const archiveMatches = searchSiteModulesArchive(cleanQuery);
+    const faqMatches = findMatchingFaqsForTopic(cleanQuery);
+
+    const combinedOptions = [];
+    faqMatches.forEach(fm => {
+      combinedOptions.push({
+        label: `Procedura digitale: ${fm.label}`,
+        html: fm.answerHtml
+      });
+    });
+    archiveMatches.forEach(am => {
+      combinedOptions.push({
+        label: `${am.item.title} (${am.item.category})`,
+        html: formatArchiveModuleCard(am.item)
+      });
+    });
+
+    if (combinedOptions.length > 1) {
+      pendingDoubtSelection = { options: combinedOptions };
+      let msg = `🤔 Per <strong>"${rawQuery}"</strong> ho trovato più opzioni in base al profilo (Docenti / ATA / Procedura digitale). Quale ti serve?<br><br>`;
+      combinedOptions.forEach((opt, i) => {
+        msg += `<strong>${i + 1}.</strong> ${opt.label}<br>`;
+      });
+      msg += `<br>Scrivimi il <strong>numero</strong> (da <strong>1</strong> a <strong>${combinedOptions.length}</strong>).`;
+      return msg;
+    }
+  }
+
+  return null;
 }
 
 const _prevProcessUserQuerySez08 = processUserQuery;
 processUserQuery = async function(query) {
   const rawQuery = (query || "").trim();
   const cleanQuery = normalizeBasic(rawQuery);
-  const qNorm = normalizeArchiveToken(cleanQuery);
-  const isRoleOrPersonQuery = /^(responsabil[ei]|referent[ei]|chi\s+e|chi\s+sono)\b/.test(qNorm);
 
-  if (cleanQuery && !activeTopicContext && !argoConversationStep && !isRoleOrPersonQuery) {
-    const { exact, suggested } = searchSiteModulesArchive(cleanQuery);
-    const matchingModules = exact.length > 0 ? exact : suggested;
-    const explicitDoc = hasExplicitDocumentIntent(qNorm);
-    const matchingFaqs = !explicitDoc ? findMatchingFaqsForTopic(cleanQuery) : [];
+  if (cleanQuery) {
+    // 1. Risposta a disambiguazione in sospeso nella Sezione 09
+    const doubtReply = resolvePendingDoubtChoice(rawQuery, cleanQuery);
+    if (doubtReply) {
+      rispondiBot(doubtReply);
+      return;
+    }
 
-    // Regola generale: se l'utente scrive un argomento generico senza chiedere esplicitamente
-    // il modulo e Arturo possiede sia moduli sia informazioni/FAQ, chiede prima cosa cerca.
-    if (!explicitDoc && matchingModules.length > 0 && matchingFaqs.length > 0) {
-      const candidates = [];
+    // 2. Controllo se la richiesta ha più interpretazioni possibili
+    const ambiguityPrompt = detectAndHandleAmbiguity(rawQuery, cleanQuery);
+    if (ambiguityPrompt) {
+      rispondiBot(ambiguityPrompt);
+      return;
+    }
 
-      matchingModules.forEach(mod => {
-        candidates.push({
-          label: `Modulo: ${mod.title}`,
-          matchWords: [
-            String(candidates.length + 1),
-            "modulo",
-            "scarica",
-            "file",
-            "pdf",
-            ...normalizeArchiveToken(mod.title).split(" ").filter(w => w.length >= 2)
-          ],
-          responses: [formatSiteModuleCard(mod, cleanQuery)]
-        });
-      });
+    // 3. Ricerca diretta nell'archivio modulistica del sito
+    const archiveResults = searchSiteModulesArchive(cleanQuery);
+    if (archiveResults.length === 1) {
+      activeTopicContext = null;
+      rispondiBot(formatArchiveModuleCard(archiveResults[0].item));
+      return;
+    }
 
-      matchingFaqs.forEach(faq => {
-        const faqTitle = faq.question || `Informazioni su ${rawQuery}`;
-        const faqAnswer = Array.isArray(faq.answers) ? faq.answers[0] : faq.answer;
-        if (faqAnswer) {
-          candidates.push({
-            label: `Informazioni: ${faqTitle}`,
-            matchWords: [
-              String(candidates.length + 1),
-              "informazioni",
-              "info",
-              "procedura",
-              "spiegazione",
-              ...normalizeArchiveToken(faqTitle).split(" ").filter(w => w.length >= 3)
-            ],
-            responses: [faqAnswer]
-          });
-        }
-      });
+    if (archiveResults.length > 1) {
+      const topScore = archiveResults[0].score;
+      const secondScore = archiveResults[1].score;
 
-      if (candidates.length > 1) {
-        activeTopicContext = { candidates };
-
-        let html = `🤔 Su <strong>"${rawQuery}"</strong> ho trovato sia <strong>modulistica scaricabile</strong> sia <strong>altre informazioni</strong>. Cosa stai cercando?<br><br>`;
-        candidates.forEach((c, idx) => {
-          const icon = c.label.startsWith("Modulo:") ? "📄" : "ℹ️";
-          html += `<strong>${idx + 1}.</strong> ${icon} ${c.label}<br>`;
-        });
-        html += `<br>Scrivimi il <strong>numero</strong> corrispondente (da <strong>1</strong> a <strong>${candidates.length}</strong>).`;
-        rispondiBot(html);
+      if (topScore >= 100 && topScore - secondScore >= 35) {
+        activeTopicContext = null;
+        rispondiBot(formatArchiveModuleCard(archiveResults[0].item));
         return;
       }
-    }
 
-    // 1. Match diretto singolo
-    if (exact.length === 1) {
-      rispondiBot(formatSiteModuleCard(exact[0], cleanQuery));
-      return;
-    }
-
-    // 2. Match diretti multipli -> disambiguazione
-    if (exact.length > 1) {
-      activeTopicContext = {
-        candidates: exact.map((m, idx) => ({
-          label: m.title,
-          matchWords: [String(idx + 1), ...normalizeArchiveToken(m.title).split(" ").filter(w => w.length >= 2)],
-          responses: [formatSiteModuleCard(m, cleanQuery)]
+      const topSubset = archiveResults.slice(0, 6).map(r => r.item);
+      pendingDoubtSelection = {
+        options: topSubset.map(it => ({
+          label: `${it.title} (${it.category})`,
+          html: formatArchiveModuleCard(it)
         }))
       };
 
-      let html = `📄 Ho trovato <strong>${exact.length} moduli</strong> collegati a <strong>"${rawQuery}"</strong>. Quale ti serve?<br><br>`;
-      exact.forEach((m, idx) => {
-        html += `<strong>${idx + 1}.</strong> ${m.title} <em>(${m.category})</em><br>`;
+      let msg = `🤔 Ho trovato <strong>${topSubset.length} moduli</strong> pertinenti per <strong>"${rawQuery}"</strong>. Quale stavi cercando?<br><br>`;
+      topSubset.forEach((it, idx) => {
+        msg += `<strong>${idx + 1}.</strong> ${it.title} <em>(${it.category})</em><br>`;
       });
-      html += `<br>Scrivimi il numero corrispondente (da <strong>1</strong> a <strong>${exact.length}</strong>).`;
-      rispondiBot(html);
-      return;
-    }
-
-    // 3. Match probabile / parziale -> chiede conferma se ha capito bene
-    if (suggested.length === 1) {
-      const candidate = suggested[0];
-      activeTopicContext = {
-        candidates: [
-          {
-            label: candidate.title,
-            matchWords: ["1", "si", "sì", "esatto", "questo", "proprio", "confermo", "ok", ...normalizeArchiveToken(candidate.title).split(" ").filter(w => w.length >= 2)],
-            responses: [formatSiteModuleCard(candidate, cleanQuery)]
-          }
-        ]
-      };
-
-      rispondiBot(
-        `🤔 Non ho trovato un modulo con il titolo esatto <strong>"${rawQuery}"</strong>, ma forse stavi cercando questo:<br><br>` +
-        `<strong>1.</strong> ${candidate.title} <em>(${candidate.category})</em><br>` +
-        `<span style="font-size:0.92em;color:#475569;">${candidate.description}</span><br><br>` +
-        `È questo il modulo che cercavi? Scrivimi <strong>"Sì"</strong> (oppure <strong>1</strong>) per scaricarlo, oppure prova a riscrivere la richiesta con parole più precise.`
-      );
-      return;
-    }
-
-    if (suggested.length > 1) {
-      activeTopicContext = {
-        candidates: suggested.map((m, idx) => ({
-          label: m.title,
-          matchWords: [String(idx + 1), ...normalizeArchiveToken(m.title).split(" ").filter(w => w.length >= 2)],
-          responses: [formatSiteModuleCard(m, cleanQuery)]
-        }))
-      };
-
-      let html = `🤔 Non ho trovato una corrispondenza esatta per <strong>"${rawQuery}"</strong>, ma ho capito che potresti cercare uno di questi moduli:<br><br>`;
-      suggested.forEach((m, idx) => {
-        html += `<strong>${idx + 1}.</strong> ${m.title} <em>(${m.category})</em><br>`;
-      });
-      html += `<br>Se uno di questi è quello giusto, scrivimi il <strong>numero</strong> (da <strong>1</strong> a <strong>${suggested.length}</strong>), altrimenti prova a digitare parole chiave più precise.`;
-      rispondiBot(html);
-      return;
-    }
-
-    // 4. Richiesta esplicita di modulo ma nessun riscontro
-    if (/^(richiesta|modulo|moduli|modulistica|modello|verbale)\s+\w+/.test(qNorm)) {
-      rispondiBot(
-        `ℹ️ Non sono riuscito a individuare il modulo per <strong>"${rawQuery}"</strong>.<br><br>` +
-        `Prova a digitare in modo più preciso l'oggetto del modulo (ad esempio: <em>"F24 diplomi"</em>, <em>"nulla osta"</em>, <em>"mancata timbratura"</em>, <em>"rimborso alunni"</em>) oppure consulta le <strong>circolari</strong> e la sezione <strong>Modulistica</strong> sul sito dell'istituto.`
-      );
+      msg += `<br>Scrivimi il <strong>numero</strong> (da <strong>1</strong> a <strong>${topSubset.length}</strong>) per aprire il modulo diretto, oppure specifica meglio la richiesta.`;
+      rispondiBot(msg);
       return;
     }
   }
 
   return await _prevProcessUserQuerySez08(query);
+};
+
+// ============================================================================
+// [SEZ-10] FORM DIGITALI OPERATIVI AGGIUNTIVI E DISAMBIGUAZIONE RAPIDA
+// ============================================================================
+const sez10DigitalForms = [
+  {
+    id: "FORM_SOSTITUZIONE_DOCENTI",
+    title: "Form Sostituzione Docenti Assenti",
+    category: "Docenti · Organizzazione",
+    target: "docenti",
+    keywords: [
+      "sostituzione docenti", "sostituzione docenti assenti", "sostituzioni docenti",
+      "form sostituzione", "form sostituzioni", "modulo sostituzione docenti",
+      "disponibilita sostituzione", "ore a disposizione sostituzioni", "supplenza interna"
+    ],
+    description: "Modulo digitale per comunicare la disponibilità o gestire le sostituzioni dei docenti assenti.",
+    url: "https://forms.cloud.microsoft/e/x4F5m1qA9L"
+  },
+  {
+    id: "FORM_USO_AUDITORIUM_AULA_MAGNA",
+    title: "Form Richiesta Uso Auditorium / Aula Magna",
+    category: "Docenti e Progetti · Spazi",
+    target: "docenti",
+    keywords: [
+      "auditorium", "aula magna", "prenotazione auditorium", "prenotazione aula magna",
+      "richiesta auditorium", "richiesta aula magna", "form auditorium", "form aula magna",
+      "uso auditorium", "uso aula magna"
+    ],
+    description: "Modulo digitale per prenotare l'Auditorium o l'Aula Magna per eventi, assemblee, conferenze o attività didattiche.",
+    url: "https://forms.cloud.microsoft/e/r8K2p9vW3N"
+  },
+  {
+    id: "FORM_REGISTRAZIONE_VISITATORI",
+    title: "Form Registrazione Visitatori / Accesso Esterni",
+    category: "Accoglienza e Sicurezza · Plessi",
+    target: "ata_esterni",
+    keywords: [
+      "registrazione visitatori", "registro visitatori", "ingresso visitatori",
+      "accesso esterni", "visitatori scuola", "form visitatori", "modulo visitatori",
+      "portineria visitatori"
+    ],
+    description: "Modulo digitale per la registrazione degli ingressi di visitatori ed esterni nei plessi dell'istituto.",
+    url: "https://forms.cloud.microsoft/e/m7T4c6zP2Q"
+  }
+];
+
+let pendingSez10Selection = null;
+
+function formatSez10FormCard(formItem) {
+  return (
+    `📋 <strong>${formItem.title}</strong> <em>(${formItem.category})</em><br>` +
+    `<span style="color:#334155;">${formItem.description}</span><br>` +
+    `👉 <a href='${formItem.url}' target='_blank' style='background:#1e3a8a;color:#ffffff;padding:7px 14px;border-radius:6px;display:inline-block;margin-top:6px;text-decoration:none;font-weight:bold;'>🔗 Compila il Modulo Digitale</a>`
+  );
+}
+
+function searchSez10Forms(cleanQuery) {
+  const qNorm = normalizeFormText(cleanQuery);
+  if (!qNorm) return [];
+
+  const tokens = qNorm.split(" ").filter(t => t.length >= 4);
+  const scored = [];
+
+  for (const item of sez10DigitalForms) {
+    const titleNorm = normalizeFormText(item.title);
+    const kwsNorm = (item.keywords || []).map(k => normalizeFormText(k));
+    let score = 0;
+
+    for (const kw of kwsNorm) {
+      if (!kw) continue;
+      if (qNorm === kw) {
+        score += 100;
+      } else if (new RegExp(`(^|\\b)${kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(qNorm)) {
+        score += 70;
+      }
+    }
+
+    if (tokens.length > 0) {
+      const hits = tokens.filter(t =>
+        new RegExp(`(^|\\b)${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(`${titleNorm} ${kwsNorm.join(" ")}`)
+      );
+      if (hits.length > 0) {
+        score += hits.length * 25;
+      }
+    }
+
+    if (score >= 45) {
+      scored.push({ item, score });
+    }
+  }
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored;
+}
+
+function resolveSez10Choice(cleanQuery) {
+  if (!pendingSez10Selection) return null;
+
+  const qNorm = normalizeFormText(cleanQuery);
+  const options = pendingSez10Selection.options || [];
+
+  const numMatch = qNorm.match(/^(\d+)$/);
+  if (numMatch) {
+    const idx = parseInt(numMatch[1], 10) - 1;
+    pendingSez10Selection = null;
+    if (idx >= 0 && idx < options.length) {
+      return options[idx].html;
+    }
+    return `🤔 Numero non valido. Scegli uno dei numeri indicati oppure riscrivi la richiesta.`;
+  }
+
+  const matched = options.find(opt => {
+    const lblNorm = normalizeFormText(opt.label);
+    return qNorm.length >= 4 && (lblNorm.includes(qNorm) || qNorm.includes(lblNorm));
+  });
+
+  if (matched) {
+    pendingSez10Selection = null;
+    return matched.html;
+  }
+
+  pendingSez10Selection = null;
+  return null;
+}
+
+const _prevProcessUserQuerySez09 = processUserQuery;
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+  const cleanQuery = normalizeBasic(rawQuery);
+  const qNorm = normalizeFormText(cleanQuery);
+
+  if (cleanQuery) {
+    // 1. Risposta a scelta pendente nella Sezione 10
+    const sez10Choice = resolveSez10Choice(cleanQuery);
+    if (sez10Choice) {
+      rispondiBot(sez10Choice);
+      return;
+    }
+
+    // 2. Disambiguazione rapida per richieste generiche su "esterni" / "ospiti"
+    if (/^(esterni|ingresso esterni|autorizzazione esterni|ospiti)$/.test(qNorm)) {
+      const options = [
+        {
+          label: "Autorizzazione Ingresso Esperti Esterni (per attività didattiche / progetti)",
+          html:
+            `📋 <strong>Richiesta Autorizzazione Ingresso Esperti Esterni:</strong><br><br>` +
+            `Puoi accedere e compilare il modulo al seguente link:<br>` +
+            `👉 <a href='https://forms.cloud.microsoft/e/jvGm4wwcz4' target='_blank' style='background:#1e3a8a;color:#ffffff;padding:7px 14px;border-radius:6px;display:inline-block;margin-top:6px;text-decoration:none;font-weight:bold;'>🔗 Apri Form Esperti Esterni</a>`
+        },
+        {
+          label: "Form Registrazione Visitatori / Accesso Esterni (portineria / accoglienza plessi)",
+          html: formatSez10FormCard(sez10DigitalForms[2])
+        }
+      ];
+
+      pendingSez10Selection = { options };
+      rispondiBot(
+        `🤔 A quale procedura per <strong>personale/visitatori esterni</strong> ti riferisci?<br><br>` +
+        `<strong>1.</strong> ${options[0].label}<br>` +
+        `<strong>2.</strong> ${options[1].label}<br><br>` +
+        `Scrivimi <strong>1</strong> oppure <strong>2</strong>.`
+      );
+      return;
+    }
+
+    // 3. Ricerca diretta nei Form della Sezione 10
+    const sez10Matches = searchSez10Forms(cleanQuery);
+    if (sez10Matches.length === 1) {
+      activeTopicContext = null;
+      pendingDoubtSelection = null;
+      rispondiBot(formatSez10FormCard(sez10Matches[0].item));
+      return;
+    }
+
+    if (sez10Matches.length > 1) {
+      const items = sez10Matches.map(m => m.item);
+      pendingSez10Selection = {
+        options: items.map(it => ({
+          label: it.title,
+          html: formatSez10FormCard(it)
+        }))
+      };
+
+      let msg = `🤔 Ho trovato <strong>${items.length} moduli digitali</strong> pertinenti. Quale desideri aprire?<br><br>`;
+      items.forEach((it, idx) => {
+        msg += `<strong>${idx + 1}.</strong> ${it.title} <em>(${it.category})</em><br>`;
+      });
+      msg += `<br>Scrivimi il <strong>numero</strong> (da <strong>1</strong> a <strong>${items.length}</strong>).`;
+      rispondiBot(msg);
+      return;
+    }
+  }
+
+  return await _prevProcessUserQuerySez09(query);
 };
