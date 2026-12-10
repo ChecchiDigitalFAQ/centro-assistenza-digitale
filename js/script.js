@@ -4124,3 +4124,314 @@ processUserQuery = async function(query) {
     return await _prevProcessUserQuerySafeHub(query);
   }
 };
+// ============================================================================
+// [SEZ-ARTURO-API-PLUS] QR CODE, DIZIONARIO LINGUE, ARTE, MARE, ALTITUDINE, BIOLOGIA E MATEMATICA SIMBOLICA
+// ============================================================================
+const _arturoPlusCache = (typeof _arturoApiCache !== "undefined" && _arturoApiCache instanceof Map)
+  ? _arturoApiCache
+  : new Map();
+
+async function fetchJsonPlus(url, timeoutMs = 4500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const resp = await fetch(url, { signal: controller.signal });
+    clearTimeout(timer);
+    if (!resp.ok) return null;
+    return await resp.json();
+  } catch (e) {
+    clearTimeout(timer);
+    return null;
+  }
+}
+
+async function geocodeCityPlus(city) {
+  const key = `geo_plus_${city}`;
+  if (_arturoPlusCache.has(key)) return _arturoPlusCache.get(key);
+  const data = await fetchJsonPlus(
+    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=it&format=json`
+  );
+  const place = data && Array.isArray(data.results) ? data.results[0] : null;
+  if (place) _arturoPlusCache.set(key, place);
+  return place;
+}
+
+// ----------------------------------------------------------------------------
+// 1. GENERATORE QR CODE ISTANTANEO (QuickChart HTTPS)
+// ----------------------------------------------------------------------------
+function resolveQrCodePlus(rawQuery, qNorm) {
+  const m = rawQuery.match(/^(?:genera\s+qr\s*code|genera\s+qr|crea\s+qr\s*code|crea\s+qr|qr\s*code|qr)\s+(.{1,300})$/i);
+  if (!m) {
+    if (/^(?:genera\s+qr\s*code|genera\s+qr|crea\s+qr\s*code|crea\s+qr|qr\s*code|qr)$/.test(qNorm)) {
+      return `📱 Scrivimi il link o il testo da trasformare in QR Code (esempio: <em>"qr code https://istitutochecchi.edu.it"</em>).`;
+    }
+    return null;
+  }
+
+  const payload = m[1].trim();
+  const qrUrl = `https://quickchart.io/qr?text=${encodeURIComponent(payload)}&size=220&margin=2`;
+  const safeText = payload.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  return (
+    `📱 <strong>QR Code generato per:</strong> <code>${safeText}</code><br><br>` +
+    `<img src="${qrUrl}" alt="QR Code" style="border:1px solid #cbd5e1;border-radius:8px;padding:6px;background:#ffffff;max-width:220px;"><br>` +
+    `🔗 <a href="${qrUrl}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri immagine QR Code</a>`
+  );
+}
+
+// ----------------------------------------------------------------------------
+// 2. DIZIONARIO MULTILINGUE CON AUDIO (Free Dictionary API - EN, ES, FR, DE)
+// ----------------------------------------------------------------------------
+async function resolveMultiLangDictionaryPlus(rawQuery, qNorm) {
+  const m = rawQuery.match(/^(?:dizionario\s+)?(inglese|spagnolo|francese|tedesco)\s+([a-zA-ZÀ-ÿ'-]{2,35})$/i);
+  if (!m) return null;
+
+  const langIt = m[1].toLowerCase();
+  const word = m[2].trim().toLowerCase();
+  const langMap = {
+    inglese: { code: "en", label: "Inglese 🇬🇧" },
+    spagnolo: { code: "es", label: "Spagnolo 🇪🇸" },
+    francese: { code: "fr", label: "Francese 🇫🇷" },
+    tedesco: { code: "de", label: "Tedesco 🇩🇪" }
+  };
+  const lang = langMap[langIt];
+  if (!lang) return null;
+
+  const cacheKey = `dict_${lang.code}_${word}`;
+  if (_arturoPlusCache.has(cacheKey)) return _arturoPlusCache.get(cacheKey);
+
+  const data = await fetchJsonPlus(`https://api.dictionaryapi.dev/api/v2/entries/${lang.code}/${encodeURIComponent(word)}`);
+  if (!Array.isArray(data) || !data[0]) {
+    return `📘 Non ho trovato la parola <strong>"${word}"</strong> nel dizionario di <strong>${lang.label}</strong>. Controlla l'ortografia e riprova.`;
+  }
+
+  const entry = data[0];
+  const phonetic = entry.phonetic ? ` <code>${entry.phonetic}</code>` : "";
+  const audioObj = Array.isArray(entry.phonetics) ? entry.phonetics.find(p => p.audio) : null;
+  const meaning = Array.isArray(entry.meanings) ? entry.meanings[0] : null;
+  const defText = meaning && Array.isArray(meaning.definitions) && meaning.definitions[0]
+    ? meaning.definitions[0].definition
+    : "Definizione non disponibile.";
+  const pos = meaning && meaning.partOfSpeech ? `<em>(${meaning.partOfSpeech})</em> ` : "";
+
+  let html =
+    `📘 <strong>Dizionario ${lang.label} — ${entry.word}</strong>${phonetic}<br><br>` +
+    `• ${pos}${defText}`;
+
+  if (audioObj && audioObj.audio) {
+    html += `<br><br>🔊 <a href="${audioObj.audio}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Ascolta la pronuncia audio</a>`;
+  }
+
+  _arturoPlusCache.set(cacheKey, html);
+  return html;
+}
+
+// ----------------------------------------------------------------------------
+// 3. STORIA DELL'ARTE — METROPOLITAN MUSEUM OF ART (Met Museum API)
+// ----------------------------------------------------------------------------
+async function resolveArtMuseumPlus(rawQuery, qNorm) {
+  const m = rawQuery.match(/^(?:opera\s+d['\s]?arte|quadro|dipinto|scultura|museo|artista)\s+(.{3,45})$/i);
+  if (!m) return null;
+
+  const queryArt = m[1].trim();
+  const cacheKey = `met_${queryArt.toLowerCase()}`;
+  if (_arturoPlusCache.has(cacheKey)) return _arturoPlusCache.get(cacheKey);
+
+  const searchData = await fetchJsonPlus(
+    `https://collectionapi.metmuseum.org/public/collection/v1/search?hasImages=true&q=${encodeURIComponent(queryArt)}`
+  );
+  const ids = searchData && Array.isArray(searchData.objectIDs) ? searchData.objectIDs.slice(0, 3) : [];
+  if (!ids.length) {
+    return `🎨 Non ho trovato opere d'arte con immagine per <strong>"${queryArt}"</strong> nell'archivio del Metropolitan Museum.`;
+  }
+
+  const obj = await fetchJsonPlus(`https://collectionapi.metmuseum.org/public/collection/v1/objects/${ids[0]}`);
+  if (!obj || !obj.title) return null;
+
+  const artist = obj.artistDisplayName || "Autore sconosciuto";
+  const date = obj.objectDate ? ` (${obj.objectDate})` : "";
+  const medium = obj.medium ? `<br>• <strong>Tecnica:</strong> ${obj.medium}` : "";
+  const imgHtml = obj.primaryImageSmall
+    ? `<br><br><img src="${obj.primaryImageSmall}" alt="${obj.title}" style="max-width:240px;border-radius:8px;border:1px solid #cbd5e1;">`
+    : "";
+  const linkHtml = obj.objectURL
+    ? `<br><br>🔗 <a href="${obj.objectURL}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Scheda completa al Met Museum</a>`
+    : "";
+
+  const out =
+    `🎨 <strong>${obj.title}</strong>${date}<br>` +
+    `• <strong>Artista:</strong> ${artist}${medium}${imgHtml}${linkHtml}`;
+
+  _arturoPlusCache.set(cacheKey, out);
+  return out;
+}
+
+// ----------------------------------------------------------------------------
+// 4. ALTITUDINE LOCALITÀ / MONTAGNE (Open-Meteo Elevation)
+// ----------------------------------------------------------------------------
+async function resolveElevationPlus(qNorm) {
+  const m = qNorm.match(/^(?:altitudine|quota|altezza\s+slm|quanti\s+metri\s+di\s+altitudine\s+ha)\s+(?:di|del|della|a)?\s*([a-z\s]{2,35})$/);
+  if (!m) return null;
+
+  const placeName = m[1].trim();
+  if (!placeName || /\b(scuola|istituto|checchi|argo|modulo|form)\b/.test(placeName)) return null;
+
+  const cacheKey = `elev_${placeName}`;
+  if (_arturoPlusCache.has(cacheKey)) return _arturoPlusCache.get(cacheKey);
+
+  const place = await geocodeCityPlus(placeName);
+  if (!place || typeof place.elevation !== "number") {
+    return `⛰️ Non sono riuscito a trovare l'altitudine esatta per <strong>"${placeName}"</strong>.`;
+  }
+
+  const out =
+    `⛰️ <strong>Altitudine — ${place.name}${place.admin1 ? " (" + place.admin1 + ")" : ""}:</strong><br><br>` +
+    `• <strong>Quota sul livello del mare:</strong> <code>${Math.round(place.elevation)} m s.l.m.</code>`;
+
+  _arturoPlusCache.set(cacheKey, out);
+  return out;
+}
+
+// ----------------------------------------------------------------------------
+// 5. CONDIZIONI DEL MARE E ONDE (Open-Meteo Marine API)
+// ----------------------------------------------------------------------------
+async function resolveMarineWeatherPlus(qNorm) {
+  const m = qNorm.match(/^(?:mare|condizioni\s+del\s+mare|condizioni\s+mare|onde|altezza\s+onde)\s+(?:a|ad|di|del|in)?\s*([a-z\s]{2,30})$/);
+  if (!m) return null;
+
+  const city = m[1].trim();
+  if (!city || /\b(scuola|istituto|checchi|argo|modulo|form)\b/.test(city)) return null;
+
+  const cacheKey = `marine_${city}`;
+  if (_arturoPlusCache.has(cacheKey)) return _arturoPlusCache.get(cacheKey);
+
+  const place = await geocodeCityPlus(city);
+  if (!place) return null;
+
+  const marine = await fetchJsonPlus(
+    `https://marine-api.open-meteo.com/v1/marine?latitude=${place.latitude}&longitude=${place.longitude}&current=wave_height,wave_period,sea_surface_temperature`
+  );
+  const cur = marine && marine.current ? marine.current : null;
+  if (!cur || cur.wave_height == null) {
+    return `🌊 Nessun dato marino disponibile per <strong>${place.name}</strong> (verifica che sia una località costiera).`;
+  }
+
+  const waterTemp = cur.sea_surface_temperature != null
+    ? `<br>• <strong>Temperatura superficiale acqua:</strong> <code>${cur.sea_surface_temperature} °C</code>`
+    : "";
+
+  const out =
+    `🌊 <strong>Condizioni del Mare — ${place.name}:</strong><br><br>` +
+    `• <strong>Altezza onde:</strong> <code>${cur.wave_height} m</code><br>` +
+    `• <strong>Periodo onda:</strong> <code>${cur.wave_period} s</code>${waterTemp}`;
+
+  _arturoPlusCache.set(cacheKey, out);
+  return out;
+}
+
+// ----------------------------------------------------------------------------
+// 6. BIODIVERSITÀ E TASSONOMIA (GBIF API - Piante e Animali)
+// ----------------------------------------------------------------------------
+async function resolveSpeciesGbifPlus(qNorm) {
+  const m = qNorm.match(/^(?:nome\s+scientifico|classificazione|tassonomia|specie)\s+(?:di|del|della|dell)?\s*([a-z\s]{3,35})$/);
+  if (!m) return null;
+
+  const queryBio = m[1].trim();
+  const cacheKey = `gbif_${queryBio}`;
+  if (_arturoPlusCache.has(cacheKey)) return _arturoPlusCache.get(cacheKey);
+
+  const data = await fetchJsonPlus(`https://api.gbif.org/v1/species/search?q=${encodeURIComponent(queryBio)}&limit=1`);
+  const sp = data && Array.isArray(data.results) ? data.results[0] : null;
+  if (!sp || !sp.scientificName) {
+    return `🌿 Non ho trovato una scheda tassonomica precisa per <strong>"${queryBio}"</strong>.`;
+  }
+
+  const out =
+    `🌿 <strong>Scheda Scientifica (GBIF) — ${queryBio}:</strong><br><br>` +
+    `• <strong>Nome scientifico:</strong> <em>${sp.scientificName}</em><br>` +
+    `• <strong>Regno:</strong> ${sp.kingdom || "N/D"} · <strong>Classe:</strong> ${sp.class || "N/D"}<br>` +
+    `• <strong>Ordine:</strong> ${sp.order || "N/D"} · <strong>Famiglia:</strong> ${sp.family || "N/D"}`;
+
+  _arturoPlusCache.set(cacheKey, out);
+  return out;
+}
+
+// ----------------------------------------------------------------------------
+// 7. MATEMATICA SIMBOLICA AVANZATA (Newton API - Derivate, Integrali, Fattorizzazione)
+// ----------------------------------------------------------------------------
+async function resolveSymbolicMathPlus(rawQuery, qNorm) {
+  const m = rawQuery.match(/^(?:derivata|integrale|fattorizza|semplifica|zeri)\s+(?:di\s+)?([0-9a-zA-Z+\-*/^().\s]{1,50})$/i);
+  if (!m) return null;
+
+  const opWord = qNorm.split(" ")[0];
+  const expr = m[1].trim();
+  const opMap = {
+    derivata: { api: "derive", label: "Derivata" },
+    integrale: { api: "integrate", label: "Integrale" },
+    fattorizza: { api: "factor", label: "Fattorizzazione" },
+    semplifica: { api: "simplify", label: "Semplificazione" },
+    zeri: { api: "zeroes", label: "Zeri della funzione" }
+  };
+  const op = opMap[opWord];
+  if (!op || !expr) return null;
+
+  const cacheKey = `math_${op.api}_${expr}`;
+  if (_arturoPlusCache.has(cacheKey)) return _arturoPlusCache.get(cacheKey);
+
+  const data = await fetchJsonPlus(`https://newton.now.sh/api/v2/${op.api}/${encodeURIComponent(expr)}`);
+  if (!data || data.result == null) {
+    return `📐 Non sono riuscito a calcolare <strong>${op.label.toLowerCase()}</strong> per <code>${expr}</code>. Controlla la sintassi (es. <code>x^3 + 2*x</code>).`;
+  }
+
+  const out =
+    `📐 <strong>${op.label} di <code>${expr}</code>:</strong><br><br>` +
+    `👉 <code>${data.result}</code>`;
+
+  _arturoPlusCache.set(cacheKey, out);
+  return out;
+}
+
+// ============================================================================
+// AGGANCIO PROTETTO A processUserQuery + CONTROLLO ANTI-RISPOSTE A CASO
+// ============================================================================
+const _prevProcessUserQueryPlus = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+  const cleanQuery = typeof normalizeBasic === "function" ? normalizeBasic(rawQuery) : rawQuery.toLowerCase();
+  const qNorm = typeof normalizeFormText === "function" ? normalizeFormText(cleanQuery) : cleanQuery;
+
+  if (qNorm && typeof rispondiBot === "function") {
+    // 1. QR Code istantaneo
+    const qrReply = resolveQrCodePlus(rawQuery, qNorm);
+    if (qrReply) { rispondiBot(qrReply); return; }
+
+    // 2. Dizionario multilingue (inglese, spagnolo, francese, tedesco)
+    const langReply = await resolveMultiLangDictionaryPlus(rawQuery, qNorm);
+    if (langReply) { rispondiBot(langReply); return; }
+
+    // 3. Storia dell'Arte (Met Museum)
+    const artReply = await resolveArtMuseumPlus(rawQuery, qNorm);
+    if (artReply) { rispondiBot(artReply); return; }
+
+    // 4. Altitudine località / montagne
+    const elevReply = await resolveElevationPlus(qNorm);
+    if (elevReply) { rispondiBot(elevReply); return; }
+
+    // 5. Condizioni del mare e onde
+    const marineReply = await resolveMarineWeatherPlus(qNorm);
+    if (marineReply) { rispondiBot(marineReply); return; }
+
+    // 6. Biologia / Tassonomia (GBIF)
+    const bioReply = await resolveSpeciesGbifPlus(qNorm);
+    if (bioReply) { rispondiBot(bioReply); return; }
+
+    // 7. Matematica simbolica (derivata, integrale, fattorizza, semplifica)
+    const mathReply = await resolveSymbolicMathPlus(rawQuery, qNorm);
+    if (mathReply) { rispondiBot(mathReply); return; }
+  }
+
+  if (_prevProcessUserQueryPlus) {
+    return await _prevProcessUserQueryPlus(query);
+  }
+};
