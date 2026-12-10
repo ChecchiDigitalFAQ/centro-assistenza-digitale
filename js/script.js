@@ -269,17 +269,18 @@ function calcolaEspressioneMatematica(rawInput) {
   }
   return null;
 }
+
 // ============================================================================
 // [SEZ-04] ORGANIGRAMMA 2026-2027, RUOLI, LABORATORI E CARICHE ISTITUZIONALI
 // ============================================================================
 const schoolOrganizationDocs = [
-  { "id": "ORG_26_27_COMPLETO", "title": "Organigramma a.s. 2026-2027 (Completo)", "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/7168/organigramma-26-27-completo.pdf" },
-  { "id": "COORDINATORI_DIPARTIMENTO_26_27", "title": "Coordinatori di Dipartimento a.s. 2026-2027", "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/7167/coordinatori-dipartimento-a-s-26-27.pdf" },
-  { "id": "COORDINATORI_CLASSE_ED_CIVICA_26_27", "title": "Coordinatori di Classe ed Educazione Civica a.s. 2026-2027", "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/7169/coordinatori-di-classe-ed-civica-a-s-26-27.pdf" },
-  { "id": "TUTOR_FSL_26_27", "title": "Tutor FSL a.s. 2026-2027", "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/7166/tutor-fsl-2026-2027.pdf" },
-  { "id": "ORG_GENERALE_ISTITUTO", "title": "Organigramma Generale dell'Istituto", "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/3339/org_ist_organigramma-generale-dellistituto.pdf" },
-  { "id": "FUNZIONIGRAMMA_25_26", "title": "Funzionigramma A. Checchi con nominativi a.s. 2025-2026", "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/5730/funzionigramma-a-checchi-con-nominativi-a-s-2025-2026.pdf" },
-  { "id": "CV_PELLITTERI_GENNY", "title": "Curriculum Vitae — Dirigente Scolastica Prof.ssa Genny Pellitteri", "url": "https://www.istitutochecchi.edu.it/download/821/organigramma/3336/cv-pellitteri-genny.pdf" }
+  { id: "ORG_26_27_COMPLETO", title: "Organigramma a.s. 2026-2027 (Completo)", url: "https://www.istitutochecchi.edu.it/download/821/organigramma/7168/organigramma-26-27-completo.pdf" },
+  { id: "COORDINATORI_DIPARTIMENTO_26_27", title: "Coordinatori di Dipartimento a.s. 2026-2027", url: "https://www.istitutochecchi.edu.it/download/821/organigramma/7167/coordinatori-dipartimento-a-s-26-27.pdf" },
+  { id: "COORDINATORI_CLASSE_ED_CIVICA_26_27", title: "Coordinatori di Classe ed Educazione Civica a.s. 2026-2027", url: "https://www.istitutochecchi.edu.it/download/821/organigramma/7169/coordinatori-di-classe-ed-civica-a-s-26-27.pdf" },
+  { id: "TUTOR_FSL_26_27", title: "Tutor FSL a.s. 2026-2027", url: "https://www.istitutochecchi.edu.it/download/821/organigramma/7166/tutor-fsl-2026-2027.pdf" },
+  { id: "ORG_GENERALE_ISTITUTO", title: "Organigramma Generale dell'Istituto", url: "https://www.istitutochecchi.edu.it/download/821/organigramma/3339/org_ist_organigramma-generale-dellistituto.pdf" },
+  { id: "FUNZIONIGRAMMA_25_26", title: "Funzionigramma A. Checchi con nominativi a.s. 2025-2026", url: "https://www.istitutochecchi.edu.it/download/821/organigramma/5730/funzionigramma-a-checchi-con-nominativi-a-s-2025-2026.pdf" },
+  { id: "CV_PELLITTERI_GENNY", title: "Curriculum Vitae — Dirigente Scolastica Prof.ssa Genny Pellitteri", url: "https://www.istitutochecchi.edu.it/download/821/organigramma/3336/cv-pellitteri-genny.pdf" }
 ];
 
 const schoolRolesData = [
@@ -349,7 +350,6 @@ const italianGovernmentData = {
     { dicastero: "Salute", titolare: "Orazio Schillaci", partito: "Ind.", triggers: ["ministro salute", "ministro sanita", "schillaci"] }
   ]
 };
-
 // ============================================================================
 // [SEZ-05] UI CHAT, EVENTI DOM, OROLOGIO E CACHE RICERCHE ESTERNE
 // ============================================================================
@@ -455,7 +455,14 @@ function quickAction(actionId) {
   if (actionId === "MODULISTICA") {
     appendMessage("Modulistica Sito", "user");
     setTimeout(() => {
-      processUserQuery("modulistica");
+      rispondiBot(
+        "📄 <strong>Modulistica Ufficiale I.I.S. Arturo Checchi:</strong><br><br>" +
+        "Scrivimi pure il nome del modulo che cerchi (es. <em>\"mancata timbratura\"</em>, <em>\"nulla osta\"</em>, <em>\"delega ritiro\"</em>, <em>\"ferie\"</em>, <em>\"verbale scrutinio\"</em>) oppure consulta le sezioni sul sito:<br><br>" +
+        "• <a href='https://www.istitutochecchi.edu.it/modulistica-docenti/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Modulistica Docenti</a><br>" +
+        "• <a href='https://www.istitutochecchi.edu.it/modulistica-personale-ata/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Modulistica Personale ATA</a><br>" +
+        "• <a href='https://www.istitutochecchi.edu.it/modulistica-famiglie/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Modulistica Famiglie</a><br>" +
+        "• <a href='https://www.istitutochecchi.edu.it/modulistica-studenti/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Modulistica Studenti</a>"
+      );
     }, 150);
     return;
   }
@@ -555,11 +562,40 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // ============================================================================
-// [SEZ-06] MOTORE BASE PROCESSUSERQUERY (FAQ, FORM, RUOLI, ORGANIGRAMMA, WIKI)
+// [SEZ-06] MOTORE BASE PROCESSUSERQUERY (SALUTI, FAQ, FORM, RUOLI, WIKI PROTETTA)
 // ============================================================================
+function handleGreetingsAndSmallTalk(qNorm) {
+  if (/^(ciao|ciao arturo|salve|buongiorno|buonasera|buon pomeriggio|ehi|hey|hola|eccomi)$/.test(qNorm)) {
+    return (
+      "👋 Ciao! Sono <strong>Arturo</strong>, l'assistente dell'<strong>I.I.S. Arturo Checchi</strong>.<br><br>" +
+      "Dimmi pure cosa ti serve: puoi chiedermi di <strong>moduli digitali (Form)</strong>, <strong>modulistica del sito</strong>, <strong>Argo / didUP</strong>, <strong>sedi, orari, contatti</strong> oppure un <strong>calcolo rapido</strong>."
+    );
+  }
+  if (/^(grazie|grazie mille|ti ringrazio|molte grazie|perfetto grazie|ok grazie)$/.test(qNorm)) {
+    return "😊 Prego! Se ti serve altro su moduli, Argo o informazioni dell'Istituto sono qui.";
+  }
+  if (/^(ok|va bene|perfetto|capito|d accordo)$/.test(qNorm)) {
+    return "👍 Perfetto! Scrivimi pure se hai bisogno di qualcos'altro.";
+  }
+  return null;
+}
+
+function shouldSkipWikipedia(qNorm) {
+  if (!qNorm || qNorm.length < 4) return true;
+  // Evita che parole scolastiche, di modulistica o comandi finiscano su Wikipedia
+  const blockedPatterns = [
+    /\b(form|forms|modulo|moduli|modello|modelli|verbale|verbali|circolare|circolari)\b/,
+    /\b(argo|didup|spid|cie|password|credenziali|timbratura|ferie|permesso|permessi)\b/,
+    /\b(segreteria|preside|dirigente|dsga|ata|docente|docenti|studente|studenti|plesso|plessi)\b/,
+    /\b(checchi|fucecchio|istituto|scuola|classe|classi|scrutinio|diploma|nulla\s+osta)\b/,
+    /^(come|dove|quando|perche|chi|cosa|quale|quali|quanto|posso|vorrei|serve|cerca|trova|dammi)\b/
+  ];
+  return blockedPatterns.some(rx => rx.test(qNorm));
+}
+
 async function fetchWikipediaSummaryCached(topic) {
   const key = normalizeFormText(topic);
-  if (!key || key.length < 3) return null;
+  if (shouldSkipWikipedia(key)) return null;
   if (externalQueryCache.has(key)) return externalQueryCache.get(key);
 
   try {
@@ -603,7 +639,7 @@ function matchSchoolRolesAndLabs(qNorm) {
   for (const l of schoolLabsData) {
     if ((l.keywords || []).some(k => {
       const kn = normalizeFormText(k);
-      return qNorm === kn || qNorm.includes(kn);
+      return qNorm === kn || new RegExp(`(^|\\b)${kn.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(qNorm);
     })) {
       return `🔬 <strong>${l.lab}</strong> <em>(Sede ${l.sede})</em><br>• <strong>Responsabile:</strong> ${l.responsabile}`;
     }
@@ -703,45 +739,52 @@ async function processUserQuery(query) {
 
   if (!qNorm) return;
 
-  // 1. Calcolo matematico rapido
+  // 1. Saluti e cortesia
+  const greetingOut = handleGreetingsAndSmallTalk(qNorm);
+  if (greetingOut) {
+    rispondiBot(greetingOut);
+    return;
+  }
+
+  // 2. Calcolo matematico rapido
   const calcOut = calcolaEspressioneMatematica(rawQuery);
   if (calcOut) {
     rispondiBot(calcOut);
     return;
   }
 
-  // 2. FAQ principali dell'istituto
+  // 3. FAQ principali dell'istituto
   const faqOut = matchAppConfigFaq(qNorm);
   if (faqOut) {
     rispondiBot(faqOut);
     return;
   }
 
-  // 3. Moduli digitali Microsoft Forms
+  // 4. Moduli digitali Microsoft Forms
   const formOut = matchDigitalFormsCatalog(qNorm);
   if (formOut) {
     rispondiBot(formOut);
     return;
   }
 
-  // 4. Ruoli, laboratori, organigramma e cariche
+  // 5. Ruoli, laboratori, organigramma e cariche
   const roleOut = matchSchoolRolesAndLabs(qNorm);
   if (roleOut) {
     rispondiBot(roleOut);
     return;
   }
 
-  // 5. Fallback enciclopedico (Wikipedia IT)
+  // 6. Fallback enciclopedico (solo su argomenti leciti)
   const wikiOut = await fetchWikipediaSummaryCached(qNorm);
   if (wikiOut) {
     rispondiBot(wikiOut);
     return;
   }
 
-  // 6. Messaggio finale di cortesia
+  // 7. Risposta onesta quando un form/modulo non è ancora censito
   rispondiBot(
-    `🤔 Non ho trovato una risposta diretta per <strong>"${rawQuery}"</strong>.<br><br>` +
-    `Puoi provare a chiedere di un <strong>modulo</strong> (es. <em>"nulla osta"</em>, <em>"f24 diplomi"</em>, <em>"mancata timbratura"</em>), di <strong>Argo / didUP</strong>, oppure usare i pulsanti rapidi qui sopra.`
+    `🤔 Al momento non ho ancora un modulo o una scheda specifica per <strong>"${rawQuery}"</strong>.<br><br>` +
+    `Puoi verificare nella <a href='https://www.istitutochecchi.edu.it' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>homepage del sito</a>, aprire l'elenco dei <strong>Moduli Digitali (Form)</strong> dal pulsante in alto, oppure scrivere <strong>Argo</strong> per il registro elettronico.`
   );
 }
 // ============================================================================
@@ -1010,7 +1053,7 @@ function findDirectArgoTopicMatch(q) {
   return argoKnowledgeBase.find(item =>
     item.triggers.some(tr => {
       const trNorm = normalizeFormText(tr);
-      return q === trNorm || q.includes(trNorm);
+      return q === trNorm || new RegExp(`(^|\\b)${trNorm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(q);
     }) ||
     item.matchWords.some(mw => mw.length >= 4 && new RegExp(`(^|\\s)${mw}($|\\s)`).test(q))
   ) || null;
@@ -1071,8 +1114,8 @@ function resolveArgoConversation(cleanQuery) {
 
     const tokens = q.split(" ").filter(t => t.length >= 3);
     const matchedTopic = explicitNewTopic || argoKnowledgeBase.find(item =>
-      item.matchWords.some(mw => tokens.includes(mw) || q.includes(mw)) ||
-      item.triggers.some(tr => q.includes(normalizeFormText(tr)))
+      item.matchWords.some(mw => tokens.includes(mw) || new RegExp(`(^|\\b)${mw}(\\b|$)`).test(q)) ||
+      item.triggers.some(tr => new RegExp(`(^|\\b)${normalizeFormText(tr).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(q))
     );
 
     if (matchedTopic) {
@@ -1122,12 +1165,15 @@ function formatExtraResourceHtml(res) {
 function searchExtraSchoolResources(cleanQuery) {
   const q = normalizeFormText(cleanQuery);
   if (!q || extraSchoolResources.length === 0) return [];
-  const qTokens = q.split(" ").filter(t => t.length >= 3);
+  const qTokens = q.split(" ").filter(t => t.length >= 4);
 
   return extraSchoolResources.filter(item => {
     const titleNorm = normalizeFormText(item.title || "");
     const kws = (item.keywords || []).map(k => normalizeFormText(k));
-    if (kws.some(k => k && (q === k || q.includes(k) || k.includes(q)))) return true;
+    // Solo corrispondenza di parola intera (niente sottostringhe dentro parole lunghe!)
+    if (kws.some(k => k && (q === k || new RegExp(`(^|\\b)${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(q)))) {
+      return true;
+    }
     if (qTokens.length >= 2 && qTokens.every(t => new RegExp(`(^|\\s)${t}($|\\s)`).test(`${titleNorm} ${kws.join(" ")}`))) {
       return true;
     }
@@ -2207,6 +2253,7 @@ function searchSiteModulesArchive(cleanQuery) {
     "modulo", "moduli", "modello", "modelli", "documento", "documenti",
     "scarica", "scaricare", "cerca", "cercare", "trova", "dammi", "dove",
     "posso", "trovare", "vorrei", "serve", "servirebbe", "come", "fare",
+    "richiesta", "domanda", "dichiarazione", "scheda", "piano", "lavoro",
     "per", "con", "del", "della", "dei", "delle", "dello", "degli",
     "nel", "nella", "nei", "nelle", "sul", "sulla", "sui", "sulle",
     "una", "uno", "gli", "il", "lo", "la", "i", "le", "un", "al", "alla", "alle", "ai", "agli"
@@ -2214,16 +2261,15 @@ function searchSiteModulesArchive(cleanQuery) {
 
   const queryTokens = qNorm
     .split(" ")
-    .filter(w => w.length >= 2 && !stopWords.has(w));
+    .filter(w => w.length >= 4 && !stopWords.has(w));
 
   const scored = [];
 
   for (const item of siteModulesArchive) {
     const titleNorm = normalizeFormText(item.title);
     const catNorm = normalizeFormText(item.category);
-    const descNorm = normalizeFormText(item.description || "");
     const kwsNorm = (item.keywords || []).map(k => normalizeFormText(k));
-    const fullPool = `${titleNorm} ${catNorm} ${descNorm} ${kwsNorm.join(" ")}`;
+    const fullPool = `${titleNorm} ${catNorm} ${kwsNorm.join(" ")}`;
 
     let score = 0;
 
@@ -2242,32 +2288,24 @@ function searchSiteModulesArchive(cleanQuery) {
         score += 100;
       } else if (new RegExp(`(^|\\b)${kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(qNorm)) {
         score += 65;
-      } else if (qNorm.length >= 5 && kw.includes(qNorm)) {
-        score += 45;
       }
     }
 
     if (queryTokens.length > 0) {
       let matchedTokens = 0;
       for (const tok of queryTokens) {
-        if (tok.length <= 2 && !/^\d+$/.test(tok)) continue;
         if (new RegExp(`(^|\\b)${tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(fullPool)) {
           matchedTokens++;
         }
       }
-      if (matchedTokens > 0) {
-        const ratio = matchedTokens / queryTokens.length;
-        if (matchedTokens === queryTokens.length) {
-          score += 55 + matchedTokens * 10;
-        } else if (ratio >= 0.6 && matchedTokens >= 2) {
-          score += 30 + matchedTokens * 8;
-        } else if (queryTokens.length === 1 && matchedTokens === 1 && queryTokens[0].length >= 5) {
-          score += 28;
-        }
+      if (matchedTokens === queryTokens.length) {
+        score += 50 + matchedTokens * 10;
+      } else if (matchedTokens >= 2 && matchedTokens / queryTokens.length >= 0.75) {
+        score += 45;
       }
     }
 
-    if (score >= 28) {
+    if (score >= 45) {
       scored.push({ item, score });
     }
   }
@@ -2485,6 +2523,7 @@ const _prevProcessUserQuerySez08 = processUserQuery;
 processUserQuery = async function(query) {
   const rawQuery = (query || "").trim();
   const cleanQuery = normalizeBasic(rawQuery);
+  const qNorm = normalizeFormText(cleanQuery);
 
   if (cleanQuery) {
     // 1. Risposta a disambiguazione in sospeso nella Sezione 09
@@ -2501,39 +2540,43 @@ processUserQuery = async function(query) {
       return;
     }
 
-    // 3. Ricerca diretta nell'archivio modulistica del sito
-    const archiveResults = searchSiteModulesArchive(cleanQuery);
-    if (archiveResults.length === 1) {
-      activeTopicContext = null;
-      rispondiBot(formatArchiveModuleCard(archiveResults[0].item));
-      return;
-    }
+    // 3. Se l'utente chiede esplicitamente un "form <qualcosa>", non cercare PDF/Word generici
+    const isExplicitDigitalFormRequest = /^forms?\b/.test(qNorm);
 
-    if (archiveResults.length > 1) {
-      const topScore = archiveResults[0].score;
-      const secondScore = archiveResults[1].score;
-
-      if (topScore >= 100 && topScore - secondScore >= 35) {
+    if (!isExplicitDigitalFormRequest) {
+      const archiveResults = searchSiteModulesArchive(cleanQuery);
+      if (archiveResults.length === 1) {
         activeTopicContext = null;
         rispondiBot(formatArchiveModuleCard(archiveResults[0].item));
         return;
       }
 
-      const topSubset = archiveResults.slice(0, 6).map(r => r.item);
-      pendingDoubtSelection = {
-        options: topSubset.map(it => ({
-          label: `${it.title} (${it.category})`,
-          html: formatArchiveModuleCard(it)
-        }))
-      };
+      if (archiveResults.length > 1) {
+        const topScore = archiveResults[0].score;
+        const secondScore = archiveResults[1].score;
 
-      let msg = `🤔 Ho trovato <strong>${topSubset.length} moduli</strong> pertinenti per <strong>"${rawQuery}"</strong>. Quale stavi cercando?<br><br>`;
-      topSubset.forEach((it, idx) => {
-        msg += `<strong>${idx + 1}.</strong> ${it.title} <em>(${it.category})</em><br>`;
-      });
-      msg += `<br>Scrivimi il <strong>numero</strong> (da <strong>1</strong> a <strong>${topSubset.length}</strong>) per aprire il modulo diretto, oppure specifica meglio la richiesta.`;
-      rispondiBot(msg);
-      return;
+        if (topScore >= 100 && topScore - secondScore >= 35) {
+          activeTopicContext = null;
+          rispondiBot(formatArchiveModuleCard(archiveResults[0].item));
+          return;
+        }
+
+        const topSubset = archiveResults.slice(0, 6).map(r => r.item);
+        pendingDoubtSelection = {
+          options: topSubset.map(it => ({
+            label: `${it.title} (${it.category})`,
+            html: formatArchiveModuleCard(it)
+          }))
+        };
+
+        let msg = `🤔 Ho trovato <strong>${topSubset.length} moduli</strong> pertinenti per <strong>"${rawQuery}"</strong>. Quale stavi cercando?<br><br>`;
+        topSubset.forEach((it, idx) => {
+          msg += `<strong>${idx + 1}.</strong> ${it.title} <em>(${it.category})</em><br>`;
+        });
+        msg += `<br>Scrivimi il <strong>numero</strong> (da <strong>1</strong> a <strong>${topSubset.length}</strong>) per aprire il modulo diretto, oppure specifica meglio la richiesta.`;
+        rispondiBot(msg);
+        return;
+      }
     }
   }
 
@@ -2599,7 +2642,7 @@ function searchSez10Forms(cleanQuery) {
   const qNorm = normalizeFormText(cleanQuery);
   if (!qNorm) return [];
 
-  const tokens = qNorm.split(" ").filter(t => t.length >= 4);
+  const tokens = qNorm.split(" ").filter(t => t.length >= 4 && t !== "form" && t !== "forms" && t !== "modulo");
   const scored = [];
 
   for (const item of sez10DigitalForms) {
@@ -2620,12 +2663,12 @@ function searchSez10Forms(cleanQuery) {
       const hits = tokens.filter(t =>
         new RegExp(`(^|\\b)${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(`${titleNorm} ${kwsNorm.join(" ")}`)
       );
-      if (hits.length > 0) {
-        score += hits.length * 25;
+      if (hits.length === tokens.length) {
+        score += 50 + hits.length * 15;
       }
     }
 
-    if (score >= 45) {
+    if (score >= 60) {
       scored.push({ item, score });
     }
   }
