@@ -3483,13 +3483,12 @@ processUserQuery = async function(query) {
   return await _prevProcessUserQueryArturoExtra(query);
 };
 // ============================================================================
-// [SEZ-ARTURO-API-EXTRA] HUB SICURO API HTTPS GRATUITE (METEO, SCIENZA, CULTURA)
+// [SEZ-ARTURO-API-EXTRA] HUB SICURO API HTTPS GRATUITE (SENZA TOCCARE LE SEZIONI IN ALTO)
 // ============================================================================
 const _arturoApiCache = (typeof externalQueryCache !== "undefined" && externalQueryCache instanceof Map)
   ? externalQueryCache
   : new Map();
 
-// Helper comune per chiamate HTTPS con timeout di sicurezza (4.5 secondi)
 async function fetchJsonWithTimeout(url, timeoutMs = 4500) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -3504,7 +3503,6 @@ async function fetchJsonWithTimeout(url, timeoutMs = 4500) {
   }
 }
 
-// Helper Geocoding Open-Meteo riutilizzabile
 async function geocodeCityOpenMeteo(city) {
   const geoKey = `geo_${city}`;
   if (_arturoApiCache.has(geoKey)) return _arturoApiCache.get(geoKey);
@@ -3517,10 +3515,7 @@ async function geocodeCityOpenMeteo(city) {
   return place;
 }
 
-// ----------------------------------------------------------------------------
-// 1. VALUTE IN TEMPO REALE (Frankfurter / BCE)
-// ----------------------------------------------------------------------------
-async function resolveCurrencyConversion(qNorm) {
+async function resolveCurrencyConversionExtra(qNorm) {
   const m = qNorm.match(/(\d+(?:[.,]\d+)?)\s*(eur|euro|usd|dollari|dollaro|gbp|sterline|sterlina|chf|franchi|jpy|yen|cad|aud)\s*(?:in|a|su|to|converti\s+in)\s*(eur|euro|usd|dollari|dollaro|gbp|sterline|sterlina|chf|franchi|jpy|yen|cad|aud)/);
   if (!m) return null;
 
@@ -3552,10 +3547,7 @@ async function resolveCurrencyConversion(qNorm) {
   return null;
 }
 
-// ----------------------------------------------------------------------------
-// 2. METEO IN TEMPO REALE (Open-Meteo)
-// ----------------------------------------------------------------------------
-function weatherCodeToItalian(code) {
+function weatherCodeToItalianExtra(code) {
   const map = {
     0: "☀️ Sereno", 1: "🌤️ Prevalentemente sereno", 2: "⛅ Parzialmente nuvoloso",
     3: "☁️ Coperto / Nuvoloso", 45: "🌫️ Nebbia", 48: "🌫️ Nebbia con brina",
@@ -3567,7 +3559,7 @@ function weatherCodeToItalian(code) {
   return map[code] || "🌡️ Condizioni variabili";
 }
 
-async function resolveWeatherIt(qNorm) {
+async function resolveWeatherItExtra(qNorm) {
   const m = qNorm.match(/\b(?:meteo|che\s+tempo\s+fa|previsioni\s+meteo)\s+(?:a|ad|in|di|per)?\s*([a-z\s]{2,30})$/);
   if (!m) return null;
 
@@ -3588,7 +3580,7 @@ async function resolveWeatherIt(qNorm) {
 
   const out =
     `🌡️ <strong>Meteo — ${place.name}${place.admin1 ? " (" + place.admin1 + ")" : ""}:</strong><br><br>` +
-    `• <strong>Stato:</strong> ${weatherCodeToItalian(cur.weather_code)}<br>` +
+    `• <strong>Stato:</strong> ${weatherCodeToItalianExtra(cur.weather_code)}<br>` +
     `• <strong>Temperatura:</strong> <code>${cur.temperature_2m} °C</code> (percepita <code>${cur.apparent_temperature} °C</code>)<br>` +
     `• <strong>Umidità:</strong> <code>${cur.relative_humidity_2m}%</code> · <strong>Vento:</strong> <code>${cur.wind_speed_10m} km/h</code> <span style="color:#64748b;">(Open-Meteo)</span>`;
 
@@ -3596,10 +3588,7 @@ async function resolveWeatherIt(qNorm) {
   return out;
 }
 
-// ----------------------------------------------------------------------------
-// 3. QUALITÀ DELL'ARIA (Open-Meteo Air Quality)
-// ----------------------------------------------------------------------------
-async function resolveAirQualityIt(qNorm) {
+async function resolveAirQualityItExtra(qNorm) {
   const m = qNorm.match(/\b(?:qualita\s+dell\s+aria|qualita\s+aria|inquinamento|pm10|pm25)\s+(?:a|ad|in|di|per)?\s*([a-z\s]{2,30})$/);
   if (!m) return null;
 
@@ -3634,10 +3623,7 @@ async function resolveAirQualityIt(qNorm) {
   return out;
 }
 
-// ----------------------------------------------------------------------------
-// 4. ALBA E TRAMONTO (Sunrise-Sunset API HTTPS)
-// ----------------------------------------------------------------------------
-async function resolveSunTimesIt(qNorm) {
+async function resolveSunTimesItExtra(qNorm) {
   const m = qNorm.match(/\b(?:alba|tramonto|alba\s+e\s+tramonto|orario\s+alba|orario\s+tramonto)\s+(?:a|ad|in|di|per)?\s*([a-z\s]{2,30})$/);
   if (!m) return null;
 
@@ -3669,10 +3655,7 @@ async function resolveSunTimesIt(qNorm) {
   return out;
 }
 
-// ----------------------------------------------------------------------------
-// 5. TERREMOTI IN TEMPO REALE (USGS Earthquake API HTTPS)
-// ----------------------------------------------------------------------------
-async function resolveEarthquakesApi(qNorm) {
+async function resolveEarthquakesApiExtra(qNorm) {
   if (!/\b(terremoti|ultimi\s+terremoti|scosse\s+di\s+terremoto|sisma|sismologia|terremoto\s+oggi)\b/.test(qNorm)) {
     return null;
   }
@@ -3710,10 +3693,7 @@ async function resolveEarthquakesApi(qNorm) {
   return html;
 }
 
-// ----------------------------------------------------------------------------
-// 6. SPAZIO: ISS LIVE & ASTRONAUTI NELLO SPAZIO (100% HTTPS)
-// ----------------------------------------------------------------------------
-async function resolveIssLiveApi(qNorm) {
+async function resolveIssLiveApiExtra(qNorm) {
   if (!/\b(iss|stazione\s+spaziale|stazione\s+spaziale\s+internazionale|dove\s+si\s+trova\s+la\s+iss|orbita\s+iss)\b/.test(qNorm)) {
     return null;
   }
@@ -3730,7 +3710,7 @@ async function resolveIssLiveApi(qNorm) {
   );
 }
 
-async function resolveAstronautsInSpaceApi(qNorm) {
+async function resolveAstronautsInSpaceApiExtra(qNorm) {
   if (!/\b(astronauti\s+nello\s+spazio|chi\s+e\s+nello\s+spazio|quanti\s+astronauti|equipaggio\s+iss|persone\s+nello\s+spazio)\b/.test(qNorm)) {
     return null;
   }
@@ -3752,10 +3732,7 @@ async function resolveAstronautsInSpaceApi(qNorm) {
   return html;
 }
 
-// ----------------------------------------------------------------------------
-// 7. CHIMICA MOLECOLARE (PubChem NIH) & TAVOLA PERIODICA
-// ----------------------------------------------------------------------------
-const periodicTableElements = {
+const apiExtraPeriodicElements = {
   "h": { z: 1, sym: "H", name: "Idrogeno", mass: "1,008 u", cat: "Non metallo" },
   "idrogeno": { z: 1, sym: "H", name: "Idrogeno", mass: "1,008 u", cat: "Non metallo" },
   "he": { z: 2, sym: "He", name: "Elio", mass: "4,0026 u", cat: "Gas nobile" },
@@ -3800,12 +3777,12 @@ const periodicTableElements = {
   "uranio": { z: 92, sym: "U", name: "Uranio", mass: "238,03 u", cat: "Attinoide" }
 };
 
-function resolvePeriodicTable(qNorm) {
+function resolvePeriodicTableExtra(qNorm) {
   const m = qNorm.match(/^(?:elemento\s+chimico|elemento|tavola\s+periodica|simbolo\s+chimico)\s+([a-z]{1,20})$/);
   if (!m) return null;
 
   const key = m[1].trim().toLowerCase();
-  const el = periodicTableElements[key];
+  const el = apiExtraPeriodicElements[key];
   if (!el) return null;
 
   return (
@@ -3817,7 +3794,7 @@ function resolvePeriodicTable(qNorm) {
   );
 }
 
-async function resolvePubChemCompound(qNorm) {
+async function resolvePubChemCompoundExtra(qNorm) {
   const m = qNorm.match(/^(?:formula\s+chimica|molecola|composto\s+chimico|formula\s+molecolare)\s+(.{2,35})$/);
   if (!m) return null;
 
@@ -3854,10 +3831,7 @@ async function resolvePubChemCompound(qNorm) {
   return out;
 }
 
-// ----------------------------------------------------------------------------
-// 8. FESTIVITÀ ITALIANE (Nager.Date) & SCHEDE PAESI (REST Countries)
-// ----------------------------------------------------------------------------
-async function resolveItalianHolidays(qNorm) {
+async function resolveItalianHolidaysExtra(qNorm) {
   if (!/\b(festivita|giorni\s+festivi|feste\s+nazionali|prossima\s+festa|prossime\s+festivita)\b/.test(qNorm)) {
     return null;
   }
@@ -3880,7 +3854,7 @@ async function resolveItalianHolidays(qNorm) {
   return html;
 }
 
-async function resolveCountryInfo(qNorm) {
+async function resolveCountryInfoExtra(qNorm) {
   const m = qNorm.match(/^(?:capitale\s+di|capitale\s+del|capitale\s+della|capitale\s+dell|info\s+paese|informazioni\s+su|scheda\s+paese)\s+([a-z\s]{3,30})$/);
   if (!m) return null;
 
@@ -3911,10 +3885,7 @@ async function resolveCountryInfo(qNorm) {
   return out;
 }
 
-// ----------------------------------------------------------------------------
-// 9. RICETTE ITALIANE + API INTERNAZIONALE (TheMealDB)
-// ----------------------------------------------------------------------------
-const localItalianRecipes = {
+const apiExtraItalianRecipes = {
   "baba": {
     title: "Babà napoletano (ricetta classica)",
     ingredients: "250 g farina forte (manitoba), 3 uova intere + 1 tuorlo, 50 g burro morbido, 25 g zucchero, 10 g lievito di birra fresco, 1 pizzico di sale. Bagna: 500 ml acqua, 250 g zucchero, scorza di limone/arancia, rum o liquore per babà.",
@@ -3957,13 +3928,13 @@ const localItalianRecipes = {
   }
 };
 
-async function resolveRecipeWithApi(qNorm) {
+async function resolveRecipeWithApiExtra(qNorm) {
   const m = qNorm.match(/\b(?:ricetta|ricette|cucina|cucinare|ingredienti|come\s+si\s+prepara)\s*(.*)$/);
   if (!m) return null;
 
   const dish = (m[1] || "").trim();
 
-  for (const [key, rec] of Object.entries(localItalianRecipes)) {
+  for (const [key, rec] of Object.entries(apiExtraItalianRecipes)) {
     if (qNorm.includes(key)) {
       return (
         `🍝 <strong>${rec.title}</strong><br><br>` +
@@ -3990,17 +3961,14 @@ async function resolveRecipeWithApi(qNorm) {
     }
   }
 
-  const elenco = Object.values(localItalianRecipes).map(r => r.title.split(" (")[0]).join(", ");
+  const elenco = Object.values(apiExtraItalianRecipes).map(r => r.title.split(" (")[0]).join(", ");
   return (
     `🍳 Ecco le ricette in italiano pronte in archivio: <strong>${elenco}</strong>.<br>` +
     `Puoi anche chiedermi piatti internazionali (es. <em>"ricetta paella"</em>, <em>"ricetta brownies"</em>, <em>"ricetta lasagna"</em>)!`
   );
 }
 
-// ----------------------------------------------------------------------------
-// 10. LIBRI (Open Library), ACCADDE OGGI (Wikipedia IT) E DIZIONARIO
-// ----------------------------------------------------------------------------
-async function resolveBookSearch(qNorm) {
+async function resolveBookSearchExtra(qNorm) {
   const m = qNorm.match(/^(?:libro|libri\s+di|autore\s+libro|cerca\s+libro|trama\s+libro)\s+(.{3,50})$/);
   if (!m) return null;
 
@@ -4024,7 +3992,7 @@ async function resolveBookSearch(qNorm) {
   return html;
 }
 
-async function resolveOnThisDayIt(qNorm) {
+async function resolveOnThisDayItExtra(qNorm) {
   if (!/\b(accadde\s+oggi|eventi\s+storici\s+di\s+oggi|oggi\s+nella\s+storia|che\s+successe\s+oggi)\b/.test(qNorm)) {
     return null;
   }
@@ -4047,7 +4015,7 @@ async function resolveOnThisDayIt(qNorm) {
   return html;
 }
 
-async function resolveDictionaryOrGeneralTerm(qNorm) {
+async function resolveDictionaryOrGeneralTermExtra(qNorm) {
   const m = qNorm.match(/^(?:dizionario|significato\s+di|significato|definizione\s+di|definizione|cosa\s+significa|che\s+significa|che\s+cos\s+e|cos\s+e)\s+(.{3,45})$/);
   if (!m) return null;
 
@@ -4057,7 +4025,6 @@ async function resolveDictionaryOrGeneralTerm(qNorm) {
   const cacheKey = `dict_${term}`;
   if (_arturoApiCache.has(cacheKey)) return _arturoApiCache.get(cacheKey);
 
-  // 1. Wikizionario IT
   const wiktData = await fetchJsonWithTimeout(`https://it.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(term.toLowerCase())}`);
   const itEntries = wiktData && Array.isArray(wiktData.it) ? wiktData.it : null;
   if (itEntries && itEntries.length > 0 && Array.isArray(itEntries[0].definitions) && itEntries[0].definitions.length > 0) {
@@ -4072,7 +4039,6 @@ async function resolveDictionaryOrGeneralTerm(qNorm) {
     }
   }
 
-  // 2. Wikipedia IT
   const data = await fetchJsonWithTimeout(`https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(term)}`);
   if (data && data.extract && data.type !== "disambiguation") {
     const linkHtml = data.content_urls && data.content_urls.desktop && data.content_urls.desktop.page
@@ -4086,10 +4052,7 @@ async function resolveDictionaryOrGeneralTerm(qNorm) {
   return null;
 }
 
-// ============================================================================
-// AGGANCIO FINALE UNIFICATO E PROTETTO A processUserQuery
-// ============================================================================
-const _prevProcessUserQueryFinalHub = typeof processUserQuery === "function" ? processUserQuery : null;
+const _prevProcessUserQuerySafeHub = typeof processUserQuery === "function" ? processUserQuery : null;
 
 processUserQuery = async function(query) {
   const rawQuery = (query || "").trim();
@@ -4097,13 +4060,11 @@ processUserQuery = async function(query) {
   const qNorm = typeof normalizeFormText === "function" ? normalizeFormText(cleanQuery) : cleanQuery;
 
   if (qNorm && typeof rispondiBot === "function") {
-    // A. Identità, creatore, barzellette, indovinelli, curiosità e mini-giochi
     if (typeof resolveArturoPersona === "function") {
       const personaReply = resolveArturoPersona(rawQuery, qNorm);
       if (personaReply) { rispondiBot(personaReply); return; }
     }
 
-    // B. Orari nel mondo, fusi orari, data di oggi e unità di misura
     if (typeof resolveWorldTimeAndDate === "function") {
       const timeReply = resolveWorldTimeAndDate(qNorm);
       if (timeReply) { rispondiBot(timeReply); return; }
@@ -4113,57 +4074,53 @@ processUserQuery = async function(query) {
       if (unitReply) { rispondiBot(unitReply); return; }
     }
 
-    // C. Valute (BCE / Frankfurter)
-    const fxReply = await resolveCurrencyConversion(qNorm);
+    const fxReply = await resolveCurrencyConversionExtra(qNorm);
     if (fxReply) { rispondiBot(fxReply); return; }
 
-    // D. Meteo, Qualità Aria, Alba/Tramonto
-    const weatherReply = await resolveWeatherIt(qNorm);
+    const weatherReply = await resolveWeatherItExtra(qNorm);
     if (weatherReply) { rispondiBot(weatherReply); return; }
 
-    const airReply = await resolveAirQualityIt(qNorm);
+    const airReply = await resolveAirQualityItExtra(qNorm);
     if (airReply) { rispondiBot(airReply); return; }
 
-    const sunReply = await resolveSunTimesIt(qNorm);
+    const sunReply = await resolveSunTimesItExtra(qNorm);
     if (sunReply) { rispondiBot(sunReply); return; }
 
-    // E. Scienza, Spazio, Chimica e Sismologia
-    const elemReply = resolvePeriodicTable(qNorm);
+    const elemReply = resolvePeriodicTableExtra(qNorm);
     if (elemReply) { rispondiBot(elemReply); return; }
 
-    const chemReply = await resolvePubChemCompound(qNorm);
+    const chemReply = await resolvePubChemCompoundExtra(qNorm);
     if (chemReply) { rispondiBot(chemReply); return; }
 
-    const eqReply = await resolveEarthquakesApi(qNorm);
+    const eqReply = await resolveEarthquakesApiExtra(qNorm);
     if (eqReply) { rispondiBot(eqReply); return; }
 
-    const issReply = await resolveIssLiveApi(qNorm);
+    const issReply = await resolveIssLiveApiExtra(qNorm);
     if (issReply) { rispondiBot(issReply); return; }
 
-    const astroReply = await resolveAstronautsInSpaceApi(qNorm);
+    const astroReply = await resolveAstronautsInSpaceApiExtra(qNorm);
     if (astroReply) { rispondiBot(astroReply); return; }
 
-    // F. Festività, Paesi, Ricette, Libri, Accadde Oggi e Dizionario
-    const holidayReply = await resolveItalianHolidays(qNorm);
+    const holidayReply = await resolveItalianHolidaysExtra(qNorm);
     if (holidayReply) { rispondiBot(holidayReply); return; }
 
-    const countryReply = await resolveCountryInfo(qNorm);
+    const countryReply = await resolveCountryInfoExtra(qNorm);
     if (countryReply) { rispondiBot(countryReply); return; }
 
-    const recipeReply = await resolveRecipeWithApi(qNorm);
+    const recipeReply = await resolveRecipeWithApiExtra(qNorm);
     if (recipeReply) { rispondiBot(recipeReply); return; }
 
-    const bookReply = await resolveBookSearch(qNorm);
+    const bookReply = await resolveBookSearchExtra(qNorm);
     if (bookReply) { rispondiBot(bookReply); return; }
 
-    const otdReply = await resolveOnThisDayIt(qNorm);
+    const otdReply = await resolveOnThisDayItExtra(qNorm);
     if (otdReply) { rispondiBot(otdReply); return; }
 
-    const dictReply = await resolveDictionaryOrGeneralTerm(qNorm);
+    const dictReply = await resolveDictionaryOrGeneralTermExtra(qNorm);
     if (dictReply) { rispondiBot(dictReply); return; }
   }
 
-  if (_prevProcessUserQueryFinalHub) {
-    return await _prevProcessUserQueryFinalHub(query);
+  if (_prevProcessUserQuerySafeHub) {
+    return await _prevProcessUserQuerySafeHub(query);
   }
 };
