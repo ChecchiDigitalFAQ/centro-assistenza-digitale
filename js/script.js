@@ -2728,22 +2728,9 @@ processUserQuery = async function(query) {
 };
 
 // ============================================================================
-// [SEZ-10] FORM DIGITALI OPERATIVI AGGIUNTIVI E DISAMBIGUAZIONE RAPIDA
+// [SEZ-10] FORM DIGITALI OPERATIVI / RISERVATI E DISAMBIGUAZIONI RAPIDE
 // ============================================================================
 const sez10DigitalForms = [
-  {
-    id: "FORM_SOSTITUZIONE_DOCENTI",
-    title: "Form Sostituzione Docenti Assenti",
-    category: "Docenti · Organizzazione",
-    target: "docenti",
-    keywords: [
-      "sostituzione docenti", "sostituzione docenti assenti", "sostituzioni docenti",
-      "form sostituzione", "form sostituzioni", "modulo sostituzione docenti",
-      "disponibilita sostituzione", "ore a disposizione sostituzioni", "supplenza interna"
-    ],
-    description: "Modulo digitale per comunicare la disponibilità o gestire le sostituzioni dei docenti assenti.",
-    url: "https://forms.cloud.microsoft/e/x4F5m1qA9L"
-  },
   {
     id: "FORM_USO_AUDITORIUM_AULA_MAGNA",
     title: "Form Richiesta Uso Auditorium / Aula Magna",
@@ -2758,17 +2745,100 @@ const sez10DigitalForms = [
     url: "https://forms.cloud.microsoft/e/r8K2p9vW3N"
   },
   {
-    id: "FORM_REGISTRAZIONE_VISITATORI",
-    title: "Form Registrazione Visitatori / Accesso Esterni",
-    category: "Accoglienza e Sicurezza · Plessi",
-    target: "ata_esterni",
+    id: "FORM_COMUNICAZIONI_INTERNE",
+    title: "Comunicazioni Interne (Solo Responsabili di Plesso)",
+    category: "Riservato · Responsabili di Plesso",
+    target: "responsabili_plesso",
     keywords: [
-      "registrazione visitatori", "registro visitatori", "ingresso visitatori",
-      "accesso esterni", "visitatori scuola", "form visitatori", "modulo visitatori",
-      "portineria visitatori"
+      "comunicazioni interne", "form comunicazioni interne", "comunicazione interna plesso"
     ],
-    description: "Modulo digitale per la registrazione degli ingressi di visitatori ed esterni nei plessi dell'istituto.",
-    url: "https://forms.cloud.microsoft/e/m7T4c6zP2Q"
+    description: "🔒 <strong>Accesso riservato:</strong> questo form è utilizzabile <strong>solo dai Responsabili di Plesso</strong>.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUQUdaNDM2N0VNUlJTUzhWMUFTVkxGNTg3Vy4u"
+  },
+  {
+    id: "FORM_CONSEGNA_DISPOSITIVI_LICEO",
+    title: "Registro Consegna Dispositivi Digitali (Carrelli PC Sede Liceo)",
+    category: "Docenti Sede Liceo · Laboratori Mobili",
+    target: "docenti_liceo",
+    keywords: [
+      "consegna dispositivi digitali", "registro dispositivi digitali", "carrelli pc",
+      "carrello pc liceo", "consegna pc liceo", "dispositivi digitali liceo"
+    ],
+    description: "🔒 <strong>Accesso riservato:</strong> questo form è utilizzabile <strong>solo dai docenti che hanno prenotato e utilizzato i carrelli con PC della Sede Liceo</strong>.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUQ01BUVdZUTNOWEJINUtXVDlZQ1hOVDhMVC4u"
+  },
+  {
+    id: "FORM_SOSTITUZIONI_DOCENTI_ASSENTI",
+    title: "Sostituzioni Docenti Assenti (Solo Responsabili di Plesso)",
+    category: "Riservato · Responsabili di Plesso",
+    target: "responsabili_plesso",
+    keywords: [
+      "sostituzioni docenti assenti", "sostituzione docenti assenti",
+      "sostituzioni docenti", "form sostituzioni"
+    ],
+    description: "🔒 <strong>Accesso riservato:</strong> questo form è utilizzabile <strong>solo dai Responsabili di Plesso</strong>.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUODJDMFAyOVlLSjlUODc2MjZEVjNJT1lDUi4u"
+  },
+  {
+    id: "FORM_SOSTITUZIONI_DOCENTI_SCRUTINI",
+    title: "Sostituzioni Docenti Assenti Scrutini (Solo Responsabili di Plesso)",
+    category: "Riservato · Responsabili di Plesso",
+    target: "responsabili_plesso",
+    keywords: [
+      "sostituzioni docenti assenti scrutini", "sostituzione docenti scrutini",
+      "sostituzioni scrutini", "docenti assenti scrutini"
+    ],
+    description: "🔒 <strong>Accesso riservato:</strong> questo form è utilizzabile <strong>solo dai Responsabili di Plesso</strong> per le sostituzioni durante gli scrutini.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUNDJMVlcyMFFaSU8wUjk5TjhWRFBYRTRaQi4u"
+  },
+  {
+    id: "FORM_VISITATORI_LICEO",
+    title: "Registro Visitatori Plesso Liceo",
+    category: "Portineria · Plesso Liceo",
+    target: "portineria_liceo",
+    keywords: [
+      "registro visitatori liceo", "registro visitatori plesso liceo",
+      "visitatori liceo", "portineria liceo"
+    ],
+    description: "🔒 <strong>Accesso riservato:</strong> questo form è utilizzabile <strong>solo dal personale di portineria del Plesso Liceo autorizzato</strong>.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUN1ZKV1NWSElWV1pEMk4xNlNQUE1SV1VTWi4u"
+  },
+  {
+    id: "FORM_VISITATORI_SEDE_CENTRALE",
+    title: "Registro Visitatori Sede Centrale",
+    category: "Portineria · Sede Centrale",
+    target: "portineria_centrale",
+    keywords: [
+      "registro visitatori sede centrale", "registro visitatori centrale",
+      "visitatori sede centrale", "portineria sede centrale"
+    ],
+    description: "🔒 <strong>Accesso riservato:</strong> questo form è utilizzabile <strong>solo dal personale autorizzato di portineria della Sede Centrale</strong>.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUMUlVSkdLTVVUMUhPQzBCSEk5Vk1PWTFCTC4u"
+  },
+  {
+    id: "FORM_VISITATORI_MODA_CALZATURIERO",
+    title: "Registro Visitatori Plesso Moda e Calzaturiero",
+    category: "Portineria · Plesso Moda e Calzaturiero",
+    target: "portineria_moda",
+    keywords: [
+      "registro visitatori moda", "registro visitatori calzaturiero",
+      "registro visitatori plesso moda e calzaturiero", "visitatori moda",
+      "portineria moda", "portineria calzaturiero"
+    ],
+    description: "🔒 <strong>Accesso riservato:</strong> questo form è utilizzabile <strong>solo dal personale autorizzato di portineria del Plesso Moda e Calzaturiero</strong>.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUM1Q3Q1hFUVVPUktRUk0wREg3VUxDUUQyQy4u"
+  },
+  {
+    id: "FORM_COMUNICAZIONI_USCITE_DIDATTICHE_AMM",
+    title: "Comunicazioni Uscite Didattiche (Ufficio Amministrativo)",
+    category: "Riservato · Ufficio Amministrativo",
+    target: "ufficio_amministrativo",
+    keywords: [
+      "comunicazioni uscite didattiche", "form uscite didattiche amministrativo",
+      "comunicazione uscite didattiche ufficio"
+    ],
+    description: "🔒 <strong>Accesso riservato:</strong> questo form è riservato esclusivamente all'<strong>Ufficio Amministrativo</strong>.",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUQjFXVUNKMlRJWlVFSjlYWkdXRUc3TDc2Ni4u"
   }
 ];
 
@@ -2865,19 +2935,67 @@ processUserQuery = async function(query) {
       return;
     }
 
-    // 2. Disambiguazione rapida per richieste generiche su "esterni" / "ospiti"
-    if (/^(esterni|ingresso esterni|autorizzazione esterni|ospiti)$/.test(qNorm)) {
+    // 2. Disambiguazione Registro Visitatori (3 plessi distinti)
+    if (/^(registro\s+visitatori|visitatori|form\s+visitatori|modulo\s+visitatori|portineria)$/.test(qNorm)) {
+      const visitatoriForms = [
+        sez10DigitalForms.find(f => f.id === "FORM_VISITATORI_SEDE_CENTRALE"),
+        sez10DigitalForms.find(f => f.id === "FORM_VISITATORI_LICEO"),
+        sez10DigitalForms.find(f => f.id === "FORM_VISITATORI_MODA_CALZATURIERO")
+      ].filter(Boolean);
+
+      pendingSez10Selection = {
+        options: visitatoriForms.map(it => ({
+          label: it.title,
+          html: formatSez10FormCard(it)
+        }))
+      };
+
+      let msg = `🤔 Per quale plesso ti serve il <strong>Registro Visitatori</strong> (riservato al personale di portineria autorizzato)?<br><br>`;
+      visitatoriForms.forEach((it, idx) => {
+        msg += `<strong>${idx + 1}.</strong> ${it.title}<br>`;
+      });
+      msg += `<br>Scrivimi il <strong>numero</strong> (<strong>1</strong>, <strong>2</strong> o <strong>3</strong>).`;
+      rispondiBot(msg);
+      return;
+    }
+
+    // 3. Disambiguazione Sostituzioni Docenti (ordinarie vs scrutini)
+    if (/^(sostituzioni|sostituzione\s+docenti|sostituzioni\s+docenti|sostituzione\s+docenti\s+assenti|sostituzioni\s+docenti\s+assenti)$/.test(qNorm)) {
+      const sostForms = [
+        sez10DigitalForms.find(f => f.id === "FORM_SOSTITUZIONI_DOCENTI_ASSENTI"),
+        sez10DigitalForms.find(f => f.id === "FORM_SOSTITUZIONI_DOCENTI_SCRUTINI")
+      ].filter(Boolean);
+
+      pendingSez10Selection = {
+        options: sostForms.map(it => ({
+          label: it.title,
+          html: formatSez10FormCard(it)
+        }))
+      };
+
+      let msg = `🤔 A quale form per le <strong>Sostituzioni Docenti Assenti</strong> (riservato ai Responsabili di Plesso) ti riferisci?<br><br>`;
+      sostForms.forEach((it, idx) => {
+        msg += `<strong>${idx + 1}.</strong> ${it.title}<br>`;
+      });
+      msg += `<br>Scrivimi <strong>1</strong> oppure <strong>2</strong>.`;
+      rispondiBot(msg);
+      return;
+    }
+
+    // 4. Disambiguazione rapida per richieste generiche su "esterni" / "ospiti"
+    if (/^(esterni|ingresso\s+esterni|autorizzazione\s+esterni|ospiti)$/.test(qNorm)) {
+      const espertiForm = digitalFormsCatalog.find(f => f.id === "FORM_ESPERTI_ESTERNI");
       const options = [
         {
-          label: "Autorizzazione Ingresso Esperti Esterni (per attività didattiche / progetti)",
+          label: "Richiesta Autorizzazione Ingresso Esperti Esterni (Docenti / Progetti)",
           html:
-            `📋 <strong>Richiesta Autorizzazione Ingresso Esperti Esterni:</strong><br><br>` +
-            `Puoi accedere e compilare il modulo al seguente link:<br>` +
-            `👉 <a href='https://forms.cloud.microsoft/e/jvGm4wwcz4' target='_blank' style='background:#1e3a8a;color:#ffffff;padding:7px 14px;border-radius:6px;display:inline-block;margin-top:6px;text-decoration:none;font-weight:bold;'>🔗 Apri Form Esperti Esterni</a>`
+            `📋 <strong>${espertiForm.title}</strong> <em>(${espertiForm.category})</em><br>` +
+            `<span style="color:#334155;">${espertiForm.description}</span><br>` +
+            `👉 <a href='${espertiForm.url}' target='_blank' style='background:#1e3a8a;color:#ffffff;padding:7px 14px;border-radius:6px;display:inline-block;margin-top:6px;text-decoration:none;font-weight:bold;'>🔗 Compila il Modulo Digitale</a>`
         },
         {
-          label: "Form Registrazione Visitatori / Accesso Esterni (portineria / accoglienza plessi)",
-          html: formatSez10FormCard(sez10DigitalForms[2])
+          label: "Registro Visitatori Portineria (Sede Centrale / Liceo / Moda e Calzaturiero)",
+          html: `🔒 I <strong>Registri Visitatori</strong> sono riservati al personale di portineria autorizzato dei singoli plessi. Scrivimi <strong>registro visitatori</strong> per scegliere il plesso.`
         }
       ];
 
@@ -2891,7 +3009,7 @@ processUserQuery = async function(query) {
       return;
     }
 
-    // 3. Ricerca diretta nei Form della Sezione 10
+    // 5. Ricerca diretta nei Form della Sezione 10
     const sez10Matches = searchSez10Forms(cleanQuery);
     if (sez10Matches.length === 1) {
       activeTopicContext = null;
