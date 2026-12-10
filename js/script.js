@@ -3760,7 +3760,7 @@ const siteModulesArchive = [
     title: "Dichiarazione L.104",
     category: "Graduatorie d'istituto",
     target: "docenti_ata",
-    keywords: ["dichiarazione 104", "legge 104", "l 104", "graduatorie 104"],
+    keywords: ["dichiarazione 104", "dichiarazione l 104", "dichiarazione l104", "legge 104", "l 104", "graduatorie 104"],
     description: "Modello di dichiarazione Legge 104.",
     url: "https://www.istitutochecchi.edu.it/download/767/documenti-per-graduatorie-istituto/5792/dichiarazione-l-104-2.doc"
   },
@@ -4194,6 +4194,10 @@ const siteModulesArchive = [
   }
 ];
 
+// ============================================================================
+// CONTROLLO VALIDITÀ, CARD DOWNLOAD E MOTORE DI RICERCA / DISAMBIGUAZIONE
+// ============================================================================
+
 function shouldWarnModuleValidity(mod, cleanQuery = "") {
   if (mod.needsVerification === true) return true;
   if (mod.needsVerification === false) return false;
@@ -4232,32 +4236,169 @@ function formatSiteModuleCard(mod, cleanQuery = "") {
   );
 }
 
+const moduleSynonymsMap = {
+  rilascio: ["ritiro", "f24", "diplomi", "nulla", "osta", "certificazione"],
+  ritiro: ["rilascio", "f24", "diplomi", "lezioni"],
+  diploma: ["diplomi", "f24"],
+  diplomi: ["diploma", "f24"],
+  gita: ["visita", "guidata", "uscita", "didattica"],
+  gite: ["visita", "guidata", "uscita", "didattica"],
+  pagare: ["pagamento", "pagam", "contributi", "f24", "pagonline", "didup"],
+  pagamento: ["pagam", "contributi", "f24", "pagonline", "didup"],
+  tasse: ["tassa", "erariale", "f24", "contributi"],
+  tassa: ["tasse", "erariale", "f24", "contributi"],
+  trasferimento: ["nulla", "osta"],
+  badge: ["timbratura", "mancata"],
+  chiave: ["chiavi", "consegna"],
+  chiavi: ["chiave", "consegna"],
+  sport: ["sportiva", "sportivi", "agonistica"],
+  sportivo: ["sportiva", "sportivi", "agonistica"],
+  malattia: ["infortunio", "domiciliare"],
+  microsoft: ["account", "autorizzazione", "genitori"]
+};
+
+function stemItalianWord(word) {
+  if (!word || word.length < 4) return word;
+  return word.replace(/(azioni|azione|imenti|imento|iche|ichi|glie|gli|chi|che|oni|one|ori|ore|ari|are|ere|ire|i|e|a|o)$/, "");
+}
+
+function levenshteinDistance(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+
+  const matrix = Array.from({ length: b.length + 1 }, (_, i) => [i]);
+  for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+
+  for (let i = 1; i <= b.length; i++) {
+    for (let j = 1; j <= a.length; j++) {
+      const cost = b[i - 1] === a[j - 1] ? 0 : 1;
+      matrix[i][j] = Math.min(
+        matrix[i - 1][j] + 1,
+        matrix[i][j - 1] + 1,
+        matrix[i - 1][j - 1] + cost
+      );
+    }
+  }
+  return matrix[b.length][a.length];
+}
+
+function normalizeArchiveToken(str) {
+  return normalizeFormText(str || "")
+    .replace(/\bl\s*104\b/g, "l104 104")
+    .replace(/\b(md|g)\s*(\d+)\b/g, "$1$2 $2")
+    .trim();
+}
+
+function tokensMatchFuzzy(queryToken, poolTokens) {
+  if (!queryToken) return 0;
+
+  if (poolTokens.includes(queryToken)) return 1.0;
+
+  if (/^\d{3,}$/.test(queryToken)) {
+    return poolTokens.some(pt => pt === queryToken || pt.includes(queryToken)) ? 0.95 : 0;
+  }
+
+  const qStem = stemItalianWord(queryToken);
+  if (qStem.length >= 4 && poolTokens.some(pt => stemItalianWord(pt) === qStem || pt.startsWith(qStem))) {
+    return 0.9;
+  }
+
+  for (const [synKey, synValues] of Object.entries(moduleSynonymsMap)) {
+    const isSynMatch =
+      queryToken === synKey ||
+      (queryToken.length >= 5 && levenshteinDistance(queryToken, synKey) <= 1);
+    if (isSynMatch) {
+      if (synValues.some(sv => poolTokens.some(pt => pt === sv || stemItalianWord(pt) === stemItalianWord(sv)))) {
+        return 0.75;
+      }
+    }
+  }
+
+  if (queryToken.length >= 5) {
+    const maxDist = queryToken.length >= 8 ? 2 : 1;
+    if (poolTokens.some(pt => pt.length >= 4 && levenshteinDistance(queryToken, pt) <= maxDist)) {
+      return 0.8;
+    }
+  }
+
+  return 0;
+}
+
 function searchSiteModulesArchive(cleanQuery) {
-  const q = normalizeFormText(cleanQuery);
-  if (!q) return [];
+  const qRaw = normalizeFormText(cleanQuery);
+  const q = normalizeArchiveToken(cleanQuery);
+  if (!q) return { exact: [], suggested: [] };
 
   const stopWords = new Set([
     "richiesta", "modulo", "moduli", "modulistica", "documento", "documenti",
-    "scarica", "scaricare", "cerca", "come", "dove", "per", "con", "del",
-    "della", "dei", "delle", "alla", "alle", "agli", "sul", "sulla", "sulle",
-    "verbale", "verbali", "modello", "scheda", "dichiarazione"
+    "scarica", "scaricare", "cerca", "cercare", "trova", "trovare", "vorrei",
+    "serve", "mi", "il", "lo", "la", "i", "gli", "le", "un", "uno", "una",
+    "come", "dove", "per", "con", "del", "della", "dei", "delle", "alla",
+    "alle", "agli", "sul", "sulla", "sulle", "verbale", "verbali", "modello",
+    "scheda", "dichiarazione", "file", "pdf", "word", "legge"
   ]);
 
-  const specificTokens = q.split(" ").filter(w => w.length >= 3 && !stopWords.has(w));
-  if (specificTokens.length === 0) return [];
-
-  return siteModulesArchive.filter(mod => {
-    const kws = (mod.keywords || []).map(k => normalizeFormText(k));
-    if (kws.some(k => k && (q === k || q.includes(k) || (k.length >= 7 && k.includes(q))))) {
-      return true;
-    }
-    const pool = normalizeFormText(`${mod.title} ${mod.category} ${kws.join(" ")}`);
-    return specificTokens.every(t => new RegExp(`(^|\\s)${t}($|\\s)`).test(pool)) ||
-           specificTokens.some(t => t.length >= 6 && new RegExp(`(^|\\s)${t}($|\\s)`).test(pool));
+  const specificTokens = q.split(" ").filter(w => {
+    if (!w || stopWords.has(w)) return false;
+    return w.length >= 3 || /^\d{2,}$/.test(w);
   });
+
+  if (specificTokens.length === 0) return { exact: [], suggested: [] };
+
+  const scored = [];
+
+  for (const mod of siteModulesArchive) {
+    const kws = (mod.keywords || []).map(k => normalizeArchiveToken(k));
+    const poolText = normalizeArchiveToken(`${mod.title} ${mod.category} ${mod.description} ${kws.join(" ")}`);
+    const poolTokens = [...new Set(poolText.split(" ").filter(w => w.length >= 1))];
+
+    let directPhraseBonus = 0;
+    if (
+      kws.some(k => k && (q === k || qRaw === k || q.includes(k) || qRaw.includes(k))) ||
+      (specificTokens.includes("104") && poolTokens.includes("104"))
+    ) {
+      directPhraseBonus = 1.0;
+    }
+
+    let matchedWeight = 0;
+    let matchedCount = 0;
+
+    for (const token of specificTokens) {
+      const score = tokensMatchFuzzy(token, poolTokens);
+      if (score > 0) {
+        matchedWeight += score;
+        matchedCount++;
+      }
+    }
+
+    if (matchedCount === 0 && directPhraseBonus === 0) continue;
+
+    const coverage = matchedWeight / specificTokens.length;
+    const finalScore = Math.max(directPhraseBonus, coverage);
+
+    scored.push({
+      mod,
+      score: finalScore,
+      matchedCount
+    });
+  }
+
+  scored.sort((a, b) => b.score - a.score || b.matchedCount - a.matchedCount);
+
+  const exact = scored.filter(item => item.score >= 0.75).map(item => item.mod);
+  if (exact.length > 0) {
+    return { exact, suggested: [] };
+  }
+
+  const suggested = scored
+    .filter(item => item.score >= 0.35)
+    .slice(0, 5)
+    .map(item => item.mod);
+
+  return { exact: [], suggested };
 }
 
-// Intercetta prima la [SEZ-09] e impedisce i falsi match generici su "richiesta ..."
 function hasExplicitDocumentIntent(qNorm) {
   return /\b(modulo|moduli|modulistica|modello|modelli|dichiarazione|verbale|verbali|scarica|scaricare|pdf|doc|docx|xls|xlsx|file|allegato|scheda|f24|timecard|md\d+|g\d+)\b/.test(
     qNorm
@@ -4289,9 +4430,8 @@ processUserQuery = async function(query) {
     const explicitDoc = hasExplicitDocumentIntent(qNorm);
     const matchingFaqs = !explicitDoc ? findMatchingFaqsForTopic(cleanQuery) : [];
 
-    // REGOLA GENERALE DI DISAMBIGUAZIONE:
-    // Se l'utente scrive solo l'argomento (es. "l104") senza chiedere esplicitamente il modulo,
-    // e Arturo possiede sia moduli sia informazioni/FAQ su quel tema, chiede prima cosa cerca.
+    // Regola generale: se l'utente scrive un argomento generico senza chiedere esplicitamente
+    // il modulo e Arturo possiede sia moduli sia informazioni/FAQ, chiede prima cosa cerca.
     if (!explicitDoc && matchingModules.length > 0 && matchingFaqs.length > 0) {
       const candidates = [];
 
@@ -4349,7 +4489,7 @@ processUserQuery = async function(query) {
       return;
     }
 
-    // 2. Match diretti multipli -> disambiguazione tra i moduli
+    // 2. Match diretti multipli -> disambiguazione
     if (exact.length > 1) {
       activeTopicContext = {
         candidates: exact.map((m, idx) => ({
