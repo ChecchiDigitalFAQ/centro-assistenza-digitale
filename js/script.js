@@ -1091,7 +1091,7 @@ const schoolRolesData = [
   { id: "FS_ORIENTAMENTO_ENTRATA", category: "Funzioni Strumentali", role: "FS Orientamento in entrata", people: ["Tafi"], html: "🧭 <strong>Funzione Strumentale Orientamento in entrata:</strong><br>• <strong>Tafi</strong>", triggers: ["fs orientamento", "funzione strumentale orientamento", "referente orientamento", "chi si occupa di orientamento", "chi si occupa dell orientamento"] },
   { id: "FS_FLS", category: "Funzioni Strumentali", role: "FS FLS", people: ["Gennai", "Palmieri"], html: "💼 <strong>Funzione Strumentale FLS:</strong><br>• <strong>Gennai – Palmieri</strong>", triggers: ["fs fls", "funzione strumentale fls", "referente fls", "referenti fls"] },
   { id: "PLESSO_GRAMSCI", category: "Responsabili di Plesso", role: "Responsabile di Plesso – Sede Viale Gramsci", people: ["Lalli"], html: "🏫 <strong>Responsabile di Plesso – Sede Viale Gramsci:</strong><br>• <strong>Lalli</strong>", triggers: ["responsabile plesso viale gramsci", "responsabile di plesso viale gramsci", "responsabile plesso gramsci", "responsabile di plesso gramsci", "referente plesso gramsci", "referente viale gramsci", "responsabile sede centrale", "chi e il responsabile della sede centrale"] },
-  { id: "PLESSO_CHECCHI", category: "Responsabili di Plesso", role: "Responsabili di Plesso – Sede Via Padre Checchi", people: ["Frediani", "Frati", "Canu"], html: "🏫 <strong>Responsabili di Plesso – Sede Via Padre Checchi (Liceo):</strong><br>• <strong>Frediani – Frati – Canu</strong>", triggers: ["responsabile plesso via padre checchi", "responsabile di plesso via padre checchi", "responsabile plesso liceo", "responsabile di plesso liceo", "responsabile del liceo", "chi e il responsabile del liceo", "responsabili del liceo", "responsabile plesso checchi", "responsabili plesso checchi", "referente plesso liceo", "referente via padre checchi"] },
+  { id: "PLESSO_CHECCHI", category: "Responsabili di Plesso", role: "Responsabili di Plesso – Sede Via Padre Checchi", people: ["Frediani", "Frati", "Canu"], html: "🏫 <strong>Responsabili di Plesso – Sede Via Padre Checchi (Liceo):</strong><br>• <strong>Frediani – Frati – Canu</strong>", triggers: ["responsabile plesso via padre checchi", "responsabile di plesso via padre checchi", "responsabile plesso liceo", "responsabili plesso liceo", "responsabile di plesso liceo", "responsabile liceo", "responsabili liceo", "responsabile del liceo", "chi e il responsabile del liceo", "responsabili del liceo", "responsabile plesso checchi", "responsabili plesso checchi", "referente plesso liceo", "referente liceo", "referente via padre checchi"] },
   { id: "PLESSO_VENETO", category: "Responsabili di Plesso", role: "Responsabili di Plesso – Sede Piazza Vittorio Veneto", people: ["Galleni", "Palmieri"], html: "🏫 <strong>Responsabili di Plesso – Sede Piazza Vittorio Veneto (Moda):</strong><br>• <strong>Galleni – Palmieri</strong>", triggers: ["responsabile plesso piazza vittorio veneto", "responsabile di plesso piazza vittorio veneto", "responsabile plesso vittorio veneto", "responsabile plesso moda", "responsabile di plesso moda", "responsabile della moda", "chi e il responsabile della moda", "referente plesso moda", "referente piazza vittorio veneto"] },
   { id: "TEAM_DIGITALE", category: "Team Digitale", role: "Team Digitale e Animatore Digitale", people: ["Donato", "Frediani", "Bolzan", "Turini", "Vorraro", "Ziino"], html: "💻 <strong>Team Digitale:</strong><br>• <strong>Animatore Digitale:</strong> Donato<br>• <strong>Team Docenti:</strong> Frediani – Bolzan – Turini<br>• <strong>Personale ATA:</strong> Vorraro, Ziino", triggers: ["team digitale", "animatore digitale", "chi e l animatore digitale", "chi fa parte del team digitale"] },
   { id: "TEAM_BULLISMO", category: "Team e Commissioni", role: "Team Bullismo e Cyberbullismo", people: ["Stinco", "Menale", "Frisone", "Cimmelli", "Palmieri", "Federigi"], html: "🛡️ <strong>Team Bullismo e Cyberbullismo:</strong><br>• <strong>Referente:</strong> Stinco<br>• <strong>Team:</strong> Menale, Frisone, Cimmelli, Palmieri, Federigi", triggers: ["bullismo", "cyberbullismo", "team bullismo", "team cyberbullismo", "referente bullismo", "referente cyberbullismo"] },
@@ -1721,6 +1721,57 @@ async function traduciInItaliano(testo) {
   return pulito;
 }
 
+async function traduciInglese(testo) {
+  const pulito = (testo || "").replace(/<[^>]*>?/gm, "").trim();
+  if (!pulito) return "";
+  try {
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(pulito.slice(0, 450))}&langpair=it|en`;
+    const data = await apiFetchJson(url, 5000);
+    const tradotto = data && data.responseData && data.responseData.translatedText;
+    if (tradotto && !/MYMEMORY WARNING/i.test(tradotto)) {
+      return tradotto;
+    }
+  } catch (_) {}
+  return pulito;
+}
+
+async function traduciTestoLungoInItaliano(testo) {
+  const pulito = (testo || "").replace(/\r\n/g, "\n").trim();
+  if (!pulito) return "";
+  if (pulito.length <= 450) return await traduciInItaliano(pulito);
+
+  const frasi = pulito.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [pulito];
+  const blocchi = [];
+  let corrente = "";
+
+  for (const frase of frasi) {
+    if ((corrente + " " + frase).trim().length > 430) {
+      if (corrente.trim()) blocchi.push(corrente.trim());
+      corrente = frase.trim();
+    } else {
+      corrente = (corrente + " " + frase).trim();
+    }
+  }
+  if (corrente.trim()) blocchi.push(corrente.trim());
+
+  const tradotti = [];
+  for (const b of blocchi.slice(0, 5)) {
+    tradotti.push(await traduciInItaliano(b));
+  }
+  return tradotti.join(" ");
+}
+
+function pulisciHtmlWiki(htmlStr) {
+  return (htmlStr || "")
+    .replace(/<[^>]*>?/gm, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&quot;/g, "\"")
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function descriviMeteoCodice(code) {
   const codes = {
     0: "Sereno ☀️",
@@ -1971,17 +2022,25 @@ async function apiRicette(cleanQuery) {
     .replace(/[òó]/g, "o")
     .replace(/[ùú]/g, "u");
 
-  if (!/\b(ricetta|ricette|cucinare|cucina|preparare|ingredienti)\b/.test(q)) {
+  if (!/\b(ricetta|ricette|cucinare|cucina|preparare|ingredienti|come si fa|come si prepara)\b/.test(q)) {
     return null;
   }
 
+  if (/^(ricetta|ricette|cucina)$/.test(q.trim())) {
+    const elenco = Object.values(ricetteItalianeArchivio).map(r => `<em>${r.titolo}</em>`).join(", ");
+    return `🍳 Dimmi quale piatto vuoi preparare! Puoi chiedermi ad esempio: ${elenco}, oppure qualsiasi altro piatto (es. <em>ricetta tiramisù</em>, <em>ricetta pancakes</em>, <em>ricetta risotto</em>).`;
+  }
+
   const cleanedDish = q
-    .replace(/\b(ricetta|ricette|di|della|del|dello|dei|delle|per|come|si|fa|fare|cucinare|preparare|ingredienti)\b/g, " ")
+    .replace(/\b(ricetta|ricette|di|della|del|dello|dei|delle|per|come|si|fa|fare|prepara|preparare|cucinare|cucina|ingredienti|la|il|lo|un|una)\b/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 
+  if (!cleanedDish) return null;
+
+  // 1. Ricerca nell'archivio locale italiano (match esatto o parziale)
   for (const [key, ricetta] of Object.entries(ricetteItalianeArchivio)) {
-    if (cleanedDish === key || cleanedDish.includes(key)) {
+    if (cleanedDish === key || cleanedDish.includes(key) || key.includes(cleanedDish)) {
       return (
         `🍳 <strong>${ricetta.titolo}</strong> <em>(${ricetta.categoria})</em><br><br>` +
         `<strong>Ingredienti:</strong><br>• ${ricetta.ingredienti.join("<br>• ")}<br><br>` +
@@ -1990,16 +2049,59 @@ async function apiRicette(cleanQuery) {
     }
   }
 
-  if (cleanedDish) {
-    try {
-      const wikiData = await apiFetchJson(`https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(cleanedDish)}`);
-      if (wikiData && wikiData.extract && wikiData.type !== "disambiguation") {
-        return `🍳 <strong>${wikiData.title}</strong><br><br>${wikiData.extract}`;
-      }
-    } catch (_) {}
-  }
+  // 2. Ricerca API TheMealDB (prima diretto, poi traducendo il nome del piatto in inglese)
+  try {
+    let mealData = await apiFetchJson(`https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(cleanedDish)}`, 6000);
+    let meal = mealData && Array.isArray(mealData.meals) ? mealData.meals[0] : null;
 
-  return `🍳 Non ho trovato una ricetta in italiano per <strong>"${cleanedDish || q}"</strong>. Prova con <em>parmigiana</em>, <em>tiramisù</em>, <em>carbonara</em> o <em>lasagne</em>.`;
+    if (!meal) {
+      const dishEn = await traduciInglese(cleanedDish);
+      if (dishEn && dishEn.toLowerCase() !== cleanedDish) {
+        mealData = await apiFetchJson(`https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(dishEn)}`, 6000);
+        meal = mealData && Array.isArray(mealData.meals) ? mealData.meals[0] : null;
+      }
+    }
+
+    if (meal) {
+      const ingredientiRaw = [];
+      for (let i = 1; i <= 20; i++) {
+        const ing = (meal[`strIngredient${i}`] || "").trim();
+        const meas = (meal[`strMeasure${i}`] || "").trim();
+        if (ing) {
+          ingredientiRaw.push(meas ? `${meas} ${ing}` : ing);
+        }
+      }
+
+      const titoloIt = await traduciInItaliano(meal.strMeal);
+      const categoriaIt = meal.strCategory ? await traduciInItaliano(meal.strCategory) : "Cucina internazionale";
+      const ingBlockIt = ingredientiRaw.length > 0
+        ? await traduciTestoLungoInItaliano(ingredientiRaw.join(" | "))
+        : "";
+      const listaIngIt = ingBlockIt
+        ? ingBlockIt.split("|").map(s => s.trim()).filter(Boolean)
+        : ingredientiRaw;
+
+      const prepIt = meal.strInstructions
+        ? await traduciTestoLungoInItaliano(meal.strInstructions)
+        : "Procedimento non disponibile.";
+
+      return (
+        `🍳 <strong>${titoloIt}</strong> <em>(${categoriaIt})</em><br><br>` +
+        (listaIngIt.length > 0 ? `<strong>Ingredienti:</strong><br>• ${listaIngIt.join("<br>• ")}<br><br>` : "") +
+        `<strong>Preparazione:</strong><br>${prepIt}`
+      );
+    }
+  } catch (_) {}
+
+  // 3. Fallback Wikipedia IT
+  try {
+    const wikiData = await apiFetchJson(`https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(cleanedDish)}`);
+    if (wikiData && wikiData.extract && wikiData.type !== "disambiguation") {
+      return `🍳 <strong>${wikiData.title}</strong><br><br>${wikiData.extract}`;
+    }
+  } catch (_) {}
+
+  return `🍳 Non ho trovato una ricetta per <strong>"${cleanedDish}"</strong>. Prova con un piatto più specifico (es. <em>parmigiana</em>, <em>tiramisù</em>, <em>carbonara</em>, <em>lasagne</em>, <em>risotto</em>).`;
 }
 
 async function apiDizionarioTerminiSinonimi(cleanQuery) {
@@ -2011,39 +2113,106 @@ async function apiDizionarioTerminiSinonimi(cleanQuery) {
     .replace(/[òó]/g, "o")
     .replace(/[ùú]/g, "u");
 
-  const isLexicalQuery = /\b(sinonimo|sinonimi|contrario|contrari|definizione|significato|termine|termini|dizionario|che vuol dire|cosa significa)\b/.test(q);
-  if (!isLexicalQuery) return null;
+  const isSinonimo = /\b(sinonimo|sinonimi|simili|simile a)\b/.test(q);
+  const isContrario = /\b(contrario|contrari|antonimo|antonimi|opposto)\b/.test(q);
+  const isDefinizione = /\b(definizione|significato|termine|termini|dizionario|vocabolario|che vuol dire|cosa significa|che significa)\b/.test(q);
+
+  if (!isSinonimo && !isContrario && !isDefinizione) return null;
+
+  if (/^(sinonimo|sinonimi|contrario|contrari|dizionario|termine|termini)$/.test(q.trim())) {
+    return `📖 Scrivi la parola che vuoi cercare! Ad esempio: <em>"sinonimi di veloce"</em>, <em>"contrario di allegro"</em> oppure <em>"significato di empatia"</em>.`;
+  }
 
   const word = q
-    .replace(/\b(sinonimo|sinonimi|contrario|contrari|definizione|significato|termine|termini|dizionario|che vuol dire|cosa significa|di|della|del|dello|dei|delle|un|una|uno|la|il|lo|i|gli|le|parola)\b/g, " ")
+    .replace(/\b(sinonimo|sinonimi|simili|simile|contrario|contrari|antonimo|antonimi|opposto|definizione|significato|termine|termini|dizionario|vocabolario|che vuol dire|cosa significa|che significa|di|della|del|dello|dei|delle|un|una|uno|la|il|lo|i|gli|le|parola|a)\b/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 
   if (!word) return null;
 
+  const wordCap = word.charAt(0).toUpperCase() + word.slice(1);
+
+  // 1. Richiesta esplicita di SINONIMI o CONTRARI (Datamuse API)
+  if (isSinonimo || isContrario) {
+    try {
+      const relParam = isContrario ? "rel_ant" : "rel_syn";
+      let dmData = await apiFetchJson(`https://api.datamuse.com/words?${relParam}=${encodeURIComponent(word)}&v=it&max=10`, 5000);
+      let risultati = Array.isArray(dmData) ? dmData.map(x => x.word).filter(Boolean) : [];
+
+      if (risultati.length === 0) {
+        const wordEn = await traduciInglese(word);
+        if (wordEn) {
+          dmData = await apiFetchJson(`https://api.datamuse.com/words?${relParam}=${encodeURIComponent(wordEn)}&max=8`, 5000);
+          const rawEn = Array.isArray(dmData) ? dmData.map(x => x.word).filter(Boolean) : [];
+          if (rawEn.length > 0) {
+            const tradottiBlock = await traduciInItaliano(rawEn.join(", "));
+            risultati = [...new Set(
+              tradottiBlock
+                .split(",")
+                .map(s => s.trim().toLowerCase())
+                .filter(s => s && s !== word.toLowerCase())
+            )];
+          }
+        }
+      }
+
+      if (risultati.length > 0) {
+        const etichetta = isContrario ? "Contrari" : "Sinonimi";
+        return `📖 <strong>${etichetta} di "${wordCap}":</strong><br>• ${risultati.slice(0, 8).join(", ")}`;
+      }
+    } catch (_) {}
+  }
+
+  // 2. Dizionario locale scolastico (per definizioni/significati)
   if (typeof appConfig !== "undefined" && appConfig.dictionary && appConfig.dictionary[word]) {
     return appConfig.dictionary[word];
   }
 
+  // 3. Wiktionary Italiano (definizioni lessicali per categoria grammaticale)
   try {
-    const wikiData = await apiFetchJson(`https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(word)}`);
+    const wiktData = await apiFetchJson(`https://it.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(word)}`, 5500);
+    const itEntries = wiktData && Array.isArray(wiktData.it) ? wiktData.it : [];
+    if (itEntries.length > 0) {
+      const blocchi = [];
+      for (const entry of itEntries.slice(0, 2)) {
+        const pos = entry.partOfSpeech ? `<em>(${entry.partOfSpeech})</em> ` : "";
+        const defs = (entry.definitions || [])
+          .map(d => pulisciHtmlWiki(d.definition))
+          .filter(t => t && t.length > 4)
+          .slice(0, 2);
+        if (defs.length > 0) {
+          blocchi.push(`• ${pos}${defs.join(" — ")}`);
+        }
+      }
+      if (blocchi.length > 0) {
+        return `📖 <strong>${wordCap}</strong> <em>(Dizionario)</em>:<br><br>${blocchi.join("<br>")}`;
+      }
+    }
+  } catch (_) {}
+
+  // 4. Wikipedia Italiano (concetti, termini tecnici, storici, scientifici)
+  try {
+    const wikiData = await apiFetchJson(`https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(word)}`, 5500);
     if (wikiData && wikiData.extract && wikiData.type !== "disambiguation") {
       return `📖 <strong>${wikiData.title}</strong><br><br>• <strong>Significato:</strong> ${wikiData.extract}`;
     }
   } catch (_) {}
 
+  // 5. Fallback Free Dictionary API + traduzione
   try {
-    const entries = await apiFetchJson(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+    const wordEn = await traduciInglese(word);
+    const lookupTerm = wordEn || word;
+    const entries = await apiFetchJson(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(lookupTerm)}`, 5500);
     const first = Array.isArray(entries) ? entries[0] : null;
     const meaning = first && first.meanings && first.meanings[0];
     const def = meaning && meaning.definitions && meaning.definitions[0];
     if (def && def.definition) {
       const defIt = await traduciInItaliano(def.definition);
-      return `📖 <strong>${word}</strong><br>• <strong>Significato:</strong> ${defIt}`;
+      return `📖 <strong>${wordCap}</strong><br>• <strong>Significato:</strong> ${defIt}`;
     }
   } catch (_) {}
 
-  return `📖 Non ho trovato una definizione in italiano per il termine <strong>"${word}"</strong>.`;
+  return `📖 Non ho trovato ${isContrario ? "contrari" : isSinonimo ? "sinonimi" : "una definizione"} in italiano per <strong>"${word}"</strong>.`;
 }
 
 async function apiPaesi(cleanQuery) {
@@ -4423,8 +4592,9 @@ processUserQuery = async function(query) {
   const rawQuery = (query || "").trim();
   const cleanQuery = normalizeBasic(rawQuery);
   const qNorm = normalizeArchiveToken(cleanQuery);
+  const isRoleOrPersonQuery = /^(responsabil[ei]|referent[ei]|chi\s+e|chi\s+sono)\b/.test(qNorm);
 
-  if (cleanQuery && !activeTopicContext && !argoConversationStep) {
+  if (cleanQuery && !activeTopicContext && !argoConversationStep && !isRoleOrPersonQuery) {
     const { exact, suggested } = searchSiteModulesArchive(cleanQuery);
     const matchingModules = exact.length > 0 ? exact : suggested;
     const explicitDoc = hasExplicitDocumentIntent(qNorm);
