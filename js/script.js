@@ -3159,7 +3159,7 @@ function resolveArturoPersona(rawQuery, qNorm) {
   if (/\b(chi\s+ti\s+ha\s+creato|chi\s+ti\s+ha\s+ideato|chi\s+ti\s+ha\s+fatto|chi\s+ti\s+ha\s+inventato|chi\s+ti\s+ha\s+programmato|chi\s+ti\s+ha\s+sviluppato|chi\s+e\s+il\s+tuo\s+creatore|come\s+sei\s+nato|da\s+dove\s+vieni|chi\s+sta\s+dietro\s+di\s+te)\b/.test(qNorm)) {
     lastPersonalTopic = null;
     return (
-      "🛠️ Sono stato ideato e creato dall'<strong>Assistente Tecnico di Informatica dell'I.I.S. \"A. Checchi\"</strong> per aiutare il personale docente e ATA, le famiglie, gli alunni e chiunque cerchi informazioni o servizi legati al nostro Istituto.<br><br>" +
+      "🛠️ Sono stato ideato e creato dall'<strong>Assistente Tecnico di Informatica Luca Vorraro dell'I.I.S. \"A. Checchi\"</strong> per aiutare il personale docente e ATA, le famiglie, gli alunni e chiunque cerchi informazioni o servizi legati al nostro Istituto.<br><br>" +
       "Il mio scopo è rendere più semplice e rapido orientarsi tra moduli digitali, procedure scolastiche e domande di tutti i giorni!"
     );
   }
