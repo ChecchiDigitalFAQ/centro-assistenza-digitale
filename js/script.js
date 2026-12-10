@@ -4258,43 +4258,161 @@ function searchSiteModulesArchive(cleanQuery) {
 }
 
 // Intercetta prima la [SEZ-09] e impedisce i falsi match generici su "richiesta ..."
+function hasExplicitDocumentIntent(qNorm) {
+  return /\b(modulo|moduli|modulistica|modello|modelli|dichiarazione|verbale|verbali|scarica|scaricare|pdf|doc|docx|xls|xlsx|file|allegato|scheda|f24|timecard|md\d+|g\d+)\b/.test(
+    qNorm
+  );
+}
+
+function findMatchingFaqsForTopic(cleanQuery) {
+  if (typeof faqs === "undefined" || !Array.isArray(faqs)) return [];
+  const q = normalizeArchiveToken(cleanQuery);
+  const tokens = q.split(" ").filter(w => w.length >= 3 || /^\d{2,}$/.test(w));
+  if (tokens.length === 0) return [];
+
+  return faqs.filter(faq => {
+    const kws = Array.isArray(faq.keywords) ? faq.keywords : [];
+    const pool = normalizeArchiveToken(`${faq.question || ""} ${kws.join(" ")}`);
+    return tokens.some(t => new RegExp(`(^|\\s)${t}($|\\s)`).test(pool));
+  });
+}
+
 const _prevProcessUserQuerySez08 = processUserQuery;
 processUserQuery = async function(query) {
   const rawQuery = (query || "").trim();
   const cleanQuery = normalizeBasic(rawQuery);
-  const qNorm = normalizeFormText(cleanQuery);
+  const qNorm = normalizeArchiveToken(cleanQuery);
 
   if (cleanQuery && !activeTopicContext && !argoConversationStep) {
-    const archiveMatches = searchSiteModulesArchive(cleanQuery);
+    const { exact, suggested } = searchSiteModulesArchive(cleanQuery);
+    const matchingModules = exact.length > 0 ? exact : suggested;
+    const explicitDoc = hasExplicitDocumentIntent(qNorm);
+    const matchingFaqs = !explicitDoc ? findMatchingFaqsForTopic(cleanQuery) : [];
 
-    if (archiveMatches.length === 1) {
-      rispondiBot(formatSiteModuleCard(archiveMatches[0], cleanQuery));
+    // REGOLA GENERALE DI DISAMBIGUAZIONE:
+    // Se l'utente scrive solo l'argomento (es. "l104") senza chiedere esplicitamente il modulo,
+    // e Arturo possiede sia moduli sia informazioni/FAQ su quel tema, chiede prima cosa cerca.
+    if (!explicitDoc && matchingModules.length > 0 && matchingFaqs.length > 0) {
+      const candidates = [];
+
+      matchingModules.forEach(mod => {
+        candidates.push({
+          label: `Modulo: ${mod.title}`,
+          matchWords: [
+            String(candidates.length + 1),
+            "modulo",
+            "scarica",
+            "file",
+            "pdf",
+            ...normalizeArchiveToken(mod.title).split(" ").filter(w => w.length >= 2)
+          ],
+          responses: [formatSiteModuleCard(mod, cleanQuery)]
+        });
+      });
+
+      matchingFaqs.forEach(faq => {
+        const faqTitle = faq.question || `Informazioni su ${rawQuery}`;
+        const faqAnswer = Array.isArray(faq.answers) ? faq.answers[0] : faq.answer;
+        if (faqAnswer) {
+          candidates.push({
+            label: `Informazioni: ${faqTitle}`,
+            matchWords: [
+              String(candidates.length + 1),
+              "informazioni",
+              "info",
+              "procedura",
+              "spiegazione",
+              ...normalizeArchiveToken(faqTitle).split(" ").filter(w => w.length >= 3)
+            ],
+            responses: [faqAnswer]
+          });
+        }
+      });
+
+      if (candidates.length > 1) {
+        activeTopicContext = { candidates };
+
+        let html = `🤔 Su <strong>"${rawQuery}"</strong> ho trovato sia <strong>modulistica scaricabile</strong> sia <strong>altre informazioni</strong>. Cosa stai cercando?<br><br>`;
+        candidates.forEach((c, idx) => {
+          const icon = c.label.startsWith("Modulo:") ? "📄" : "ℹ️";
+          html += `<strong>${idx + 1}.</strong> ${icon} ${c.label}<br>`;
+        });
+        html += `<br>Scrivimi il <strong>numero</strong> corrispondente (da <strong>1</strong> a <strong>${candidates.length}</strong>).`;
+        rispondiBot(html);
+        return;
+      }
+    }
+
+    // 1. Match diretto singolo
+    if (exact.length === 1) {
+      rispondiBot(formatSiteModuleCard(exact[0], cleanQuery));
       return;
     }
 
-    if (archiveMatches.length > 1) {
+    // 2. Match diretti multipli -> disambiguazione tra i moduli
+    if (exact.length > 1) {
       activeTopicContext = {
-        candidates: archiveMatches.map((m, idx) => ({
+        candidates: exact.map((m, idx) => ({
           label: m.title,
-          matchWords: [String(idx + 1), ...normalizeFormText(m.title).split(" ").filter(w => w.length >= 3)],
+          matchWords: [String(idx + 1), ...normalizeArchiveToken(m.title).split(" ").filter(w => w.length >= 2)],
           responses: [formatSiteModuleCard(m, cleanQuery)]
         }))
       };
 
-      let html = `📄 Ho trovato <strong>${archiveMatches.length} moduli</strong> collegati a <strong>"${rawQuery}"</strong>. Quale ti serve?<br><br>`;
-      archiveMatches.forEach((m, idx) => {
+      let html = `📄 Ho trovato <strong>${exact.length} moduli</strong> collegati a <strong>"${rawQuery}"</strong>. Quale ti serve?<br><br>`;
+      exact.forEach((m, idx) => {
         html += `<strong>${idx + 1}.</strong> ${m.title} <em>(${m.category})</em><br>`;
       });
-      html += `<br>Scrivimi il numero corrispondente (da <strong>1</strong> a <strong>${archiveMatches.length}</strong>).`;
+      html += `<br>Scrivimi il numero corrispondente (da <strong>1</strong> a <strong>${exact.length}</strong>).`;
       rispondiBot(html);
       return;
     }
 
-    // Evita che parole generiche come "richiesta ..." restituiscano moduli scollegati
-    if (/^richiesta\s+\w+/.test(qNorm)) {
+    // 3. Match probabile / parziale -> chiede conferma se ha capito bene
+    if (suggested.length === 1) {
+      const candidate = suggested[0];
+      activeTopicContext = {
+        candidates: [
+          {
+            label: candidate.title,
+            matchWords: ["1", "si", "sì", "esatto", "questo", "proprio", "confermo", "ok", ...normalizeArchiveToken(candidate.title).split(" ").filter(w => w.length >= 2)],
+            responses: [formatSiteModuleCard(candidate, cleanQuery)]
+          }
+        ]
+      };
+
       rispondiBot(
-        `ℹ️ Non ho trovato un modulo diretto per <strong>"${rawQuery}"</strong>.<br><br>` +
-        `Ti consiglio di verificare sulle <strong>circolari</strong> o sulle <strong>informazioni sul sito dell'istituto</strong> se esiste una procedura digitale dedicata (su Argo o Microsoft Forms) oppure se il modulo è presente nella sezione modulistica del sito.`
+        `🤔 Non ho trovato un modulo con il titolo esatto <strong>"${rawQuery}"</strong>, ma forse stavi cercando questo:<br><br>` +
+        `<strong>1.</strong> ${candidate.title} <em>(${candidate.category})</em><br>` +
+        `<span style="font-size:0.92em;color:#475569;">${candidate.description}</span><br><br>` +
+        `È questo il modulo che cercavi? Scrivimi <strong>"Sì"</strong> (oppure <strong>1</strong>) per scaricarlo, oppure prova a riscrivere la richiesta con parole più precise.`
+      );
+      return;
+    }
+
+    if (suggested.length > 1) {
+      activeTopicContext = {
+        candidates: suggested.map((m, idx) => ({
+          label: m.title,
+          matchWords: [String(idx + 1), ...normalizeArchiveToken(m.title).split(" ").filter(w => w.length >= 2)],
+          responses: [formatSiteModuleCard(m, cleanQuery)]
+        }))
+      };
+
+      let html = `🤔 Non ho trovato una corrispondenza esatta per <strong>"${rawQuery}"</strong>, ma ho capito che potresti cercare uno di questi moduli:<br><br>`;
+      suggested.forEach((m, idx) => {
+        html += `<strong>${idx + 1}.</strong> ${m.title} <em>(${m.category})</em><br>`;
+      });
+      html += `<br>Se uno di questi è quello giusto, scrivimi il <strong>numero</strong> (da <strong>1</strong> a <strong>${suggested.length}</strong>), altrimenti prova a digitare parole chiave più precise.`;
+      rispondiBot(html);
+      return;
+    }
+
+    // 4. Richiesta esplicita di modulo ma nessun riscontro
+    if (/^(richiesta|modulo|moduli|modulistica|modello|verbale)\s+\w+/.test(qNorm)) {
+      rispondiBot(
+        `ℹ️ Non sono riuscito a individuare il modulo per <strong>"${rawQuery}"</strong>.<br><br>` +
+        `Prova a digitare in modo più preciso l'oggetto del modulo (ad esempio: <em>"F24 diplomi"</em>, <em>"nulla osta"</em>, <em>"mancata timbratura"</em>, <em>"rimborso alunni"</em>) oppure consulta le <strong>circolari</strong> e la sezione <strong>Modulistica</strong> sul sito dell'istituto.`
       );
       return;
     }
