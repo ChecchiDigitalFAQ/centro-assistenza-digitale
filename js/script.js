@@ -4773,3 +4773,65 @@ processUserQuery = async function(query) {
     return await _prevProcessUserQueryScrutini(query);
   }
 };
+// ============================================================================
+// [SEZ-ARTURO-PRIVACY-ORARIO] TUTELA PRIVACY PER L'ORARIO SCOLASTICO E CHIARIMENTO ORARI AMBIGUI
+// ============================================================================
+function resolveSchoolTimetablePrivacy(qNorm) {
+  if (!qNorm) return null;
+
+  // 1. Altri orari chiari: lascia passare alle altre sezioni (uffici, segreteria, portineria, meteo/astro, fusi orari)
+  const isClearNonSchoolSchedule =
+    /\b(segreteria|uffici|amministrativ[oa]|portineria|ricevimento|sportello|alba|tramonto|fuso|fusi|ora\s+in|che\s+ora\s+e|che\s+ore\s+sono)\b/.test(qNorm);
+
+  if (isClearNonSchoolSchedule) {
+    return null;
+  }
+
+  // 2. Orario scolastico esplicito -> risposta privacy
+  const isExplicitSchoolTimetable =
+    /\b(orario\s+scolastico|orario\s+delle\s+lezioni|orario\s+lezioni|orario\s+delle\s+classi|orario\s+classi|orario\s+dei\s+docenti|orario\s+docenti|orario\s+professor[ei]|orario\s+insegnanti|orario\s+settimanale|orario\s+provvisorio|orario\s+definitivo|a\s+che\s+ora\s+entrano|a\s+che\s+ora\s+escono)\b/.test(qNorm);
+
+  if (isExplicitSchoolTimetable) {
+    return (
+      "🔒 Mi dispiace, ma l'<strong>orario scolastico</strong> non può essere reso pubblico tramite questo assistente per motivi di <strong>privacy</strong>.<br><br>" +
+      "Per le comunicazioni ufficiali riservate all'Istituto puoi fare riferimento ai canali istituzionali autorizzati (come il registro elettronico o le circolari interne)."
+    );
+  }
+
+  // 3. Caso ambiguo: menziona "orario" ma non è chiaro a quale si riferisca
+  const isAmbiguousSchedule =
+    /\borari[oa]?\b/.test(qNorm) &&
+    !/\b(modulo|moduli|form|circolare|circolari|bando|bandi|graduatoria|menu|mensa|bus|trasporti)\b/.test(qNorm);
+
+  if (isAmbiguousSchedule) {
+    return (
+      "🤔 A quale <strong>orario</strong> ti riferisci?<br><br>" +
+      "Puoi specificarmi meglio se cerchi:<br>" +
+      "• L'<strong>orario di segreteria / uffici</strong><br>" +
+      "• L'<strong>orario scolastico</strong> (per il quale valgono le regole di privacy)<br>" +
+      "• Oppure un altro tipo di orario (es. <strong>alba/tramonto</strong> o <strong>fuso orario</strong> in una città)"
+    );
+  }
+
+  return null;
+}
+
+const _prevProcessUserQueryTimetablePrivacy = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+  const cleanQuery = typeof normalizeBasic === "function" ? normalizeBasic(rawQuery) : rawQuery.toLowerCase();
+  const qNorm = typeof normalizeFormText === "function" ? normalizeFormText(cleanQuery) : cleanQuery;
+
+  if (qNorm && typeof rispondiBot === "function") {
+    const privacyReply = resolveSchoolTimetablePrivacy(qNorm);
+    if (privacyReply) {
+      rispondiBot(privacyReply);
+      return;
+    }
+  }
+
+  if (_prevProcessUserQueryTimetablePrivacy) {
+    return await _prevProcessUserQueryTimetablePrivacy(query);
+  }
+};
