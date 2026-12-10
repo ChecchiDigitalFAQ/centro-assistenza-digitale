@@ -3482,3 +3482,705 @@ processUserQuery = async function(query) {
 
   return await _prevProcessUserQueryArturoExtra(query);
 };
+// ============================================================================
+// [SEZ-ARTURO-API-EXTRA] HUB COMPLETO API GRATUITE (METEO, SCIENZA, SPAZIO, CULTURA)
+// ============================================================================
+
+// Helper comune per API con timeout di sicurezza (evita attese infinite se un servizio esterno è lento)
+async function fetchJsonWithTimeout(url, timeoutMs = 5000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const resp = await fetch(url, { signal: controller.signal });
+    clearTimeout(timer);
+    if (!resp.ok) return null;
+    return await resp.json();
+  } catch (e) {
+    clearTimeout(timer);
+    return null;
+  }
+}
+
+// Helper Geocoding Open-Meteo riutilizzabile
+async function geocodeCityOpenMeteo(city) {
+  const geoKey = `geo_${city}`;
+  if (externalQueryCache.has(geoKey)) return externalQueryCache.get(geoKey);
+
+  const geoData = await fetchJsonWithTimeout(
+    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=it&format=json`
+  );
+  const place = geoData && Array.isArray(geoData.results) ? geoData.results[0] : null;
+  if (place) externalQueryCache.set(geoKey, place);
+  return place;
+}
+
+// ----------------------------------------------------------------------------
+// 1. VALUTE IN TEMPO REALE (Frankfurter / BCE)
+// ----------------------------------------------------------------------------
+async function resolveCurrencyConversion(qNorm) {
+  const m = qNorm.match(/(\d+(?:[.,]\d+)?)\s*(eur|euro|usd|dollari|dollaro|gbp|sterline|sterlina|chf|franchi|jpy|yen|cad|aud)\s*(?:in|a|su|to|converti\s+in)\s*(eur|euro|usd|dollari|dollaro|gbp|sterline|sterlina|chf|franchi|jpy|yen|cad|aud)/);
+  if (!m) return null;
+
+  const amount = parseFloat(m[1].replace(",", "."));
+  const mapCur = {
+    eur: "EUR", euro: "EUR",
+    usd: "USD", dollari: "USD", dollaro: "USD",
+    gbp: "GBP", sterline: "GBP", sterlina: "GBP",
+    chf: "CHF", franchi: "CHF",
+    jpy: "JPY", yen: "JPY",
+    cad: "CAD",
+    aud: "AUD"
+  };
+  const from = mapCur[m[2]];
+  const to = mapCur[m[3]];
+  if (!from || !to || !Number.isFinite(amount)) return null;
+  if (from === to) return `💱 <strong>${amount} ${from}</strong> corrispondono a <strong>${amount} ${to}</strong>.`;
+
+  const cacheKey = `fx_${from}_${to}_${amount}`;
+  if (externalQueryCache.has(cacheKey)) return externalQueryCache.get(cacheKey);
+
+  const data = await fetchJsonWithTimeout(`https://api.frankfurter.app/latest?amount=${encodeURIComponent(amount)}&from=${from}&to=${to}`);
+  const converted = data && data.rates ? data.rates[to] : null;
+  if (typeof converted === "number") {
+    const out = `💱 <strong>${amount} ${from}</strong> ≈ <strong>${converted.toFixed(2)} ${to}</strong> <span style="color:#64748b;">(tasso BCE / Frankfurter)</span>`;
+    externalQueryCache.set(cacheKey, out);
+    return out;
+  }
+  return null;
+}
+
+// ----------------------------------------------------------------------------
+// 2. METEO IN TEMPO REALE (Open-Meteo)
+// ----------------------------------------------------------------------------
+function weatherCodeToItalian(code) {
+  const map = {
+    0: "☀️ Sereno", 1: "🌤️ Prevalentemente sereno", 2: "⛅ Parzialmente nuvoloso",
+    3: "☁️ Coperto / Nuvoloso", 45: "🌫️ Nebbia", 48: "🌫️ Nebbia con brina",
+    51: "🌦️ Pioviggine leggera", 53: "🌦️ Pioviggine moderata", 55: "🌧️ Pioviggine intensa",
+    61: "🌧️ Pioggia debole", 63: "🌧️ Pioggia moderata", 65: "🌧️ Pioggia forte",
+    71: "🌨️ Neve debole", 73: "🌨️ Neve moderata", 75: "❄️ Neve forte",
+    80: "🌦️ Rovesci di pioggia", 95: "⛈️ Temporale"
+  };
+  return map[code] || "🌡️ Condizioni variabili";
+}
+
+async function resolveWeatherIt(qNorm) {
+  const m = qNorm.match(/\b(?:meteo|che\s+tempo\s+fa|previsioni\s+meteo)\s+(?:a|ad|in|di|per)?\s*([a-z\s]{2,30})$/);
+  if (!m) return null;
+
+  const city = m[1].trim();
+  if (!city || /\b(scuola|istituto|checchi|argo|modulo|form)\b/.test(city)) return null;
+
+  const cacheKey = `wx_${city}`;
+  if (externalQueryCache.has(cacheKey)) return externalQueryCache.get(cacheKey);
+
+  const place = await geocodeCityOpenMeteo(city);
+  if (!place) return null;
+
+  const wxData = await fetchJsonWithTimeout(
+    `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto`
+  );
+  const cur = wxData && wxData.current ? wxData.current : null;
+  if (!cur) return null;
+
+  const out =
+    `🌡️ <strong>Meteo — ${place.name}${place.admin1 ? " (" + place.admin1 + ")" : ""}:</strong><br><br>` +
+    `• <strong>Stato:</strong> ${weatherCodeToItalian(cur.weather_code)}<br>` +
+    `• <strong>Temperatura:</strong> <code>${cur.temperature_2m} °C</code> (percepita <code>${cur.apparent_temperature} °C</code>)<br>` +
+    `• <strong>Umidità:</strong> <code>${cur.relative_humidity_2m}%</code> · <strong>Vento:</strong> <code>${cur.wind_speed_10m} km/h</code> <span style="color:#64748b;">(Open-Meteo)</span>`;
+
+  externalQueryCache.set(cacheKey, out);
+  return out;
+}
+
+// ----------------------------------------------------------------------------
+// 3. QUALITÀ DELL'ARIA (Open-Meteo Air Quality)
+// ----------------------------------------------------------------------------
+async function resolveAirQualityIt(qNorm) {
+  const m = qNorm.match(/\b(?:qualita\s+dell\s+aria|qualita\s+aria|inquinamento|pm10|pm25)\s+(?:a|ad|in|di|per)?\s*([a-z\s]{2,30})$/);
+  if (!m) return null;
+
+  const city = m[1].trim();
+  if (!city || /\b(scuola|istituto|checchi|argo|modulo|form)\b/.test(city)) return null;
+
+  const cacheKey = `aq_${city}`;
+  if (externalQueryCache.has(cacheKey)) return externalQueryCache.get(cacheKey);
+
+  const place = await geocodeCityOpenMeteo(city);
+  if (!place) return null;
+
+  const aqData = await fetchJsonWithTimeout(
+    `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${place.latitude}&longitude=${place.longitude}&current=european_aqi,pm10,pm2_5,ozone`
+  );
+  const cur = aqData && aqData.current ? aqData.current : null;
+  if (!cur) return null;
+
+  const aqi = cur.european_aqi;
+  let giudizio = "🟢 Buona";
+  if (aqi > 20 && aqi <= 40) giudizio = "🟡 Discreta";
+  else if (aqi > 40 && aqi <= 60) giudizio = "🟠 Moderata";
+  else if (aqi > 60) giudizio = "🔴 Scarsa";
+
+  const out =
+    `🍃 <strong>Qualità dell'Aria — ${place.name}:</strong><br><br>` +
+    `• <strong>Indice Europeo (EAQI):</strong> <code>${aqi}</code> (${giudizio})<br>` +
+    `• <strong>PM10:</strong> <code>${cur.pm10} µg/m³</code> · <strong>PM2.5:</strong> <code>${cur.pm2_5} µg/m³</code><br>` +
+    `• <strong>Ozono (O₃):</strong> <code>${cur.ozone} µg/m³</code> <span style="color:#64748b;">(Open-Meteo Air Quality)</span>`;
+
+  externalQueryCache.set(cacheKey, out);
+  return out;
+}
+
+// ----------------------------------------------------------------------------
+// 4. ALBA E TRAMONTO (Sunrise-Sunset API)
+// ----------------------------------------------------------------------------
+async function resolveSunTimesIt(qNorm) {
+  const m = qNorm.match(/\b(?:alba|tramonto|alba\s+e\s+tramonto|orario\s+alba|orario\s+tramonto)\s+(?:a|ad|in|di|per)?\s*([a-z\s]{2,30})$/);
+  if (!m) return null;
+
+  const city = m[1].trim();
+  if (!city || /\b(scuola|istituto|checchi|argo|modulo|form)\b/.test(city)) return null;
+
+  const cacheKey = `sun_${city}`;
+  if (externalQueryCache.has(cacheKey)) return externalQueryCache.get(cacheKey);
+
+  const place = await geocodeCityOpenMeteo(city);
+  if (!place) return null;
+
+  const sunData = await fetchJsonWithTimeout(
+    `https://api.sunrise-sunset.org/json?lat=${place.latitude}&lng=${place.longitude}&formatted=0`
+  );
+  const res = sunData && sunData.results ? sunData.results : null;
+  if (!res) return null;
+
+  const tz = place.timezone || "Europe/Rome";
+  const fmt = (iso) => new Intl.DateTimeFormat("it-IT", { timeZone: tz, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+
+  const out =
+    `🌅 <strong>Alba e Tramonto oggi — ${place.name}:</strong><br><br>` +
+    `• <strong>Alba:</strong> <code>${fmt(res.sunrise)}</code><br>` +
+    `• <strong>Mezzogiorno solare:</strong> <code>${fmt(res.solar_noon)}</code><br>` +
+    `• <strong>Tramonto:</strong> <code>${fmt(res.sunset)}</code>`;
+
+  externalQueryCache.set(cacheKey, out);
+  return out;
+}
+
+// ----------------------------------------------------------------------------
+// 5. TERREMOTI IN TEMPO REALE (USGS Earthquake API)
+// ----------------------------------------------------------------------------
+async function resolveEarthquakesApi(qNorm) {
+  if (!/\b(terremoti|ultimi\s+terremoti|scosse\s+di\s+terremoto|sisma|sismologia|terremoto\s+oggi)\b/.test(qNorm)) {
+    return null;
+  }
+
+  const isItaly = /\b(italia|italiani|toscana|firenze|roma|napoli|sicilia)\b/.test(qNorm);
+  const cacheKey = isItaly ? "eq_italy" : "eq_world";
+  if (externalQueryCache.has(cacheKey)) return externalQueryCache.get(cacheKey);
+
+  const url = isItaly
+    ? "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minmagnitude=2.0&minlatitude=35.5&maxlatitude=47.5&minlongitude=6.5&maxlongitude=19.0&limit=5"
+    : "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minmagnitude=4.5&limit=5";
+
+  const data = await fetchJsonWithTimeout(url);
+  const features = data && Array.isArray(data.features) ? data.features : [];
+  if (!features.length) return null;
+
+  let html = isItaly
+    ? `🌍 <strong>Ultimi terremoti registrati in area italiana (M ≥ 2.0 — USGS):</strong><br><br>`
+    : `🌍 <strong>Ultimi terremoti significativi nel mondo (M ≥ 4.5 — USGS):</strong><br><br>`;
+
+  features.forEach(f => {
+    const mag = f.properties.mag != null ? Number(f.properties.mag).toFixed(1) : "?";
+    const place = f.properties.place || "Località n.d.";
+    const dt = new Date(f.properties.time).toLocaleString("it-IT", {
+      timeZone: "Europe/Rome",
+      day: "2-digit",
+      month: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+    html += `• <strong>M ${mag}</strong> — ${place} <em>(${dt})</em><br>`;
+  });
+
+  externalQueryCache.set(cacheKey, html);
+  return html;
+}
+
+// ----------------------------------------------------------------------------
+// 6. SPAZIO: ISS LIVE & ASTRONAUTI NELLO SPAZIO & NASA APOD
+// ----------------------------------------------------------------------------
+async function resolveIssLiveApi(qNorm) {
+  if (!/\b(iss|stazione\s+spaziale|stazione\s+spaziale\s+internazionale|dove\s+si\s+trova\s+la\s+iss|orbita\s+iss)\b/.test(qNorm)) {
+    return null;
+  }
+
+  const d = await fetchJsonWithTimeout("https://api.wheretheiss.at/v1/satellites/25544");
+  if (!d || typeof d.latitude !== "number") return null;
+
+  return (
+    `🛰️ <strong>Posizione in tempo reale della Stazione Spaziale Internazionale (ISS):</strong><br><br>` +
+    `• <strong>Latitudine:</strong> <code>${d.latitude.toFixed(4)}°</code><br>` +
+    `• <strong>Longitudine:</strong> <code>${d.longitude.toFixed(4)}°</code><br>` +
+    `• <strong>Altitudine:</strong> <code>${d.altitude.toFixed(1)} km</code><br>` +
+    `• <strong>Velocità orbitale:</strong> <code>${Math.round(d.velocity).toLocaleString("it-IT")} km/h</code>`
+  );
+}
+
+async function resolveAstronautsInSpaceApi(qNorm) {
+  if (!/\b(astronauti\s+nello\s+spazio|chi\s+e\s+nello\s+spazio|quanti\s+astronauti|equipaggio\s+iss|persone\s+nello\s+spazio)\b/.test(qNorm)) {
+    return null;
+  }
+
+  const cacheKey = "astro_space";
+  if (externalQueryCache.has(cacheKey)) return externalQueryCache.get(cacheKey);
+
+  const data = await fetchJsonWithTimeout("http://api.open-notify.org/astros.json");
+  const people = data && Array.isArray(data.people) ? data.people : null;
+  if (!people || !people.length) return null;
+
+  let html = `👩‍🚀 <strong>Persone attualmente nello spazio (${people.length}):</strong><br><br>`;
+  people.forEach(p => {
+    html += `• <strong>${p.name}</strong> — <em>${p.craft}</em><br>`;
+  });
+
+  externalQueryCache.set(cacheKey, html);
+  return html;
+}
+
+async function resolveNasaApodApi(qNorm) {
+  if (!/\b(foto\s+astronomica|immagine\s+astronomica|nasa\s+oggi|foto\s+del\s+giorno\s+nasa|astronomia\s+oggi|apod)\b/.test(qNorm)) {
+    return null;
+  }
+
+  const cacheKey = `nasa_apod_${new Date().toISOString().slice(0, 10)}`;
+  if (externalQueryCache.has(cacheKey)) return externalQueryCache.get(cacheKey);
+
+  const data = await fetchJsonWithTimeout("https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY");
+  if (!data || !data.title) return null;
+
+  const mediaLink = data.hdurl || data.url;
+  const out =
+    `🔭 <strong>NASA — Foto Astronomica del Giorno:</strong><br><br>` +
+    `<strong>${data.title}</strong> <em>(${data.date})</em><br><br>` +
+    `🔗 <a href='${mediaLink}' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Visualizza immagine/media NASA</a>`;
+
+  externalQueryCache.set(cacheKey, out);
+  return out;
+}
+
+// ----------------------------------------------------------------------------
+// 7. CHIMICA MOLECOLARE (PubChem) & TAVOLA PERIODICA
+// ----------------------------------------------------------------------------
+const periodicTableElements = {
+  "h": { z: 1, sym: "H", name: "Idrogeno", mass: "1,008 u", cat: "Non metallo" },
+  "idrogeno": { z: 1, sym: "H", name: "Idrogeno", mass: "1,008 u", cat: "Non metallo" },
+  "he": { z: 2, sym: "He", name: "Elio", mass: "4,0026 u", cat: "Gas nobile" },
+  "elio": { z: 2, sym: "He", name: "Elio", mass: "4,0026 u", cat: "Gas nobile" },
+  "li": { z: 3, sym: "Li", name: "Litio", mass: "6,94 u", cat: "Metallo alcalino" },
+  "litio": { z: 3, sym: "Li", name: "Litio", mass: "6,94 u", cat: "Metallo alcalino" },
+  "c": { z: 6, sym: "C", name: "Carbonio", mass: "12,011 u", cat: "Non metallo" },
+  "carbonio": { z: 6, sym: "C", name: "Carbonio", mass: "12,011 u", cat: "Non metallo" },
+  "n": { z: 7, sym: "N", name: "Azoto", mass: "14,007 u", cat: "Non metallo" },
+  "azoto": { z: 7, sym: "N", name: "Azoto", mass: "14,007 u", cat: "Non metallo" },
+  "o": { z: 8, sym: "O", name: "Ossigeno", mass: "15,999 u", cat: "Non metallo" },
+  "ossigeno": { z: 8, sym: "O", name: "Ossigeno", mass: "15,999 u", cat: "Non metallo" },
+  "na": { z: 11, sym: "Na", name: "Sodio", mass: "22,990 u", cat: "Metallo alcalino" },
+  "sodio": { z: 11, sym: "Na", name: "Sodio", mass: "22,990 u", cat: "Metallo alcalino" },
+  "mg": { z: 12, sym: "Mg", name: "Magnesio", mass: "24,305 u", cat: "Metallo alcalino-terroso" },
+  "magnesio": { z: 12, sym: "Mg", name: "Magnesio", mass: "24,305 u", cat: "Metallo alcalino-terroso" },
+  "al": { z: 13, sym: "Al", name: "Alluminio", mass: "26,982 u", cat: "Metallo di post-transizione" },
+  "alluminio": { z: 13, sym: "Al", name: "Alluminio", mass: "26,982 u", cat: "Metallo di post-transizione" },
+  "si": { z: 14, sym: "Si", name: "Silicio", mass: "28,085 u", cat: "Metalloide" },
+  "silicio": { z: 14, sym: "Si", name: "Silicio", mass: "28,085 u", cat: "Metalloide" },
+  "cl": { z: 17, sym: "Cl", name: "Cloro", mass: "35,45 u", cat: "Alogeno" },
+  "cloro": { z: 17, sym: "Cl", name: "Cloro", mass: "35,45 u", cat: "Alogeno" },
+  "k": { z: 19, sym: "K", name: "Potassio", mass: "39,098 u", cat: "Metallo alcalino" },
+  "potassio": { z: 19, sym: "K", name: "Potassio", mass: "39,098 u", cat: "Metallo alcalino" },
+  "ca": { z: 20, sym: "Ca", name: "Calcio", mass: "40,078 u", cat: "Metallo alcalino-terroso" },
+  "calcio": { z: 20, sym: "Ca", name: "Calcio", mass: "40,078 u", cat: "Metallo alcalino-terroso" },
+  "fe": { z: 26, sym: "Fe", name: "Ferro", mass: "55,845 u", cat: "Metallo di transizione" },
+  "ferro": { z: 26, sym: "Fe", name: "Ferro", mass: "55,845 u", cat: "Metallo di transizione" },
+  "cu": { z: 29, sym: "Cu", name: "Rame", mass: "63,546 u", cat: "Metallo di transizione" },
+  "rame": { z: 29, sym: "Cu", name: "Rame", mass: "63,546 u", cat: "Metallo di transizione" },
+  "zn": { z: 30, sym: "Zn", name: "Zinco", mass: "65,38 u", cat: "Metallo di transizione" },
+  "zinco": { z: 30, sym: "Zn", name: "Zinco", mass: "65,38 u", cat: "Metallo di transizione" },
+  "ag": { z: 47, sym: "Ag", name: "Argento", mass: "107,87 u", cat: "Metallo di transizione" },
+  "argento": { z: 47, sym: "Ag", name: "Argento", mass: "107,87 u", cat: "Metallo di transizione" },
+  "au": { z: 79, sym: "Au", name: "Oro", mass: "196,97 u", cat: "Metallo di transizione" },
+  "oro": { z: 79, sym: "Au", name: "Oro", mass: "196,97 u", cat: "Metallo di transizione" },
+  "hg": { z: 80, sym: "Hg", name: "Mercurio", mass: "200,59 u", cat: "Metallo di transizione" },
+  "mercurio": { z: 80, sym: "Hg", name: "Mercurio", mass: "200,59 u", cat: "Metallo di transizione" },
+  "pb": { z: 82, sym: "Pb", name: "Piombo", mass: "207,2 u", cat: "Metallo di post-transizione" },
+  "piombo": { z: 82, sym: "Pb", name: "Piombo", mass: "207,2 u", cat: "Metallo di post-transizione" },
+  "u": { z: 92, sym: "U", name: "Uranio", mass: "238,03 u", cat: "Attinoide" },
+  "uranio": { z: 92, sym: "U", name: "Uranio", mass: "238,03 u", cat: "Attinoide" }
+};
+
+function resolvePeriodicTable(qNorm) {
+  const m = qNorm.match(/^(?:elemento\s+chimico|elemento|tavola\s+periodica|simbolo\s+chimico)\s+([a-z]{1,20})$/);
+  if (!m) return null;
+
+  const key = m[1].trim().toLowerCase();
+  const el = periodicTableElements[key];
+  if (!el) return null;
+
+  return (
+    `⚛️ <strong>Tavola Periodica — ${el.name} (${el.sym}):</strong><br><br>` +
+    `• <strong>Numero atomico (Z):</strong> <code>${el.z}</code><br>` +
+    `• <strong>Simbolo chimico:</strong> <code>${el.sym}</code><br>` +
+    `• <strong>Massa atomica relativa:</strong> <code>${el.mass}</code><br>` +
+    `• <strong>Categoria:</strong> ${el.cat}`
+  );
+}
+
+async function resolvePubChemCompound(qNorm) {
+  const m = qNorm.match(/^(?:formula\s+chimica|molecola|composto\s+chimico|formula\s+molecolare)\s+(.{2,35})$/);
+  if (!m) return null;
+
+  const queryIt = m[1].trim().toLowerCase();
+  const itToEnChem = {
+    "acqua": "water", "caffeina": "caffeine", "glucosio": "glucose",
+    "saccarosio": "sucrose", "etanolo": "ethanol", "alcol etilico": "ethanol",
+    "metano": "methane", "anidride carbonica": "carbon dioxide",
+    "acido solforico": "sulfuric acid", "acido cloridrico": "hydrochloric acid",
+    "ammoniaca": "ammonia", "aspirina": "aspirin",
+    "cloruro di sodio": "sodium chloride", "sale da cucina": "sodium chloride",
+    "ozono": "ozone", "dna": "deoxyribonucleic acid"
+  };
+
+  const compoundName = itToEnChem[queryIt] || queryIt;
+  const cacheKey = `chem_${compoundName}`;
+  if (externalQueryCache.has(cacheKey)) return externalQueryCache.get(cacheKey);
+
+  const data = await fetchJsonWithTimeout(
+    `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(compoundName)}/property/MolecularFormula,MolecularWeight,IUPACName/JSON`
+  );
+  const props = data && data.PropertyTable && Array.isArray(data.PropertyTable.Properties)
+    ? data.PropertyTable.Properties[0]
+    : null;
+  if (!props) return null;
+
+  const out =
+    `🧪 <strong>Scheda Chimica (PubChem) — ${queryIt.toUpperCase()}:</strong><br><br>` +
+    `• <strong>Formula molecolare:</strong> <code>${props.MolecularFormula}</code><br>` +
+    `• <strong>Massa molare:</strong> <code>${props.MolecularWeight} g/mol</code><br>` +
+    `• <strong>Nome IUPAC:</strong> <code>${props.IUPACName || "N/D"}</code>`;
+
+  externalQueryCache.set(cacheKey, out);
+  return out;
+}
+
+// ----------------------------------------------------------------------------
+// 8. FESTIVITÀ ITALIANE (Nager.Date) & SCHEDE PAESI (REST Countries)
+// ----------------------------------------------------------------------------
+async function resolveItalianHolidays(qNorm) {
+  if (!/\b(festivita|giorni\s+festivi|feste\s+nazionali|prossima\s+festa|prossime\s+festivita)\b/.test(qNorm)) {
+    return null;
+  }
+
+  const yearMatch = qNorm.match(/\b(202[5-9]|2030)\b/);
+  const year = yearMatch ? parseInt(yearMatch[1], 10) : new Date().getFullYear();
+  const cacheKey = `holidays_IT_${year}`;
+  if (externalQueryCache.has(cacheKey)) return externalQueryCache.get(cacheKey);
+
+  const list = await fetchJsonWithTimeout(`https://date.nager.at/api/v3/PublicHolidays/${year}/IT`);
+  if (!Array.isArray(list) || list.length === 0) return null;
+
+  let html = `🇮🇹 <strong>Festività Nazionali in Italia (${year}):</strong><br><br>`;
+  list.forEach(h => {
+    const d = new Date(h.date + "T12:00:00");
+    const dFmt = d.toLocaleDateString("it-IT", { day: "2-digit", month: "long", weekday: "short" });
+    html += `• <strong>${dFmt}:</strong> ${h.localName}<br>`;
+  });
+  externalQueryCache.set(cacheKey, html);
+  return html;
+}
+
+async function resolveCountryInfo(qNorm) {
+  const m = qNorm.match(/^(?:capitale\s+di|capitale\s+del|capitale\s+della|capitale\s+dell|info\s+paese|informazioni\s+su|scheda\s+paese)\s+([a-z\s]{3,30})$/);
+  if (!m) return null;
+
+  const countryQuery = m[1].trim();
+  if (/\b(scuola|istituto|checchi|argo|modulo|form)\b/.test(countryQuery)) return null;
+
+  const cacheKey = `country_${countryQuery}`;
+  if (externalQueryCache.has(cacheKey)) return externalQueryCache.get(cacheKey);
+
+  const data = await fetchJsonWithTimeout(`https://restcountries.com/v3.1/translation/${encodeURIComponent(countryQuery)}`);
+  const c = Array.isArray(data) ? data[0] : null;
+  if (!c) return null;
+
+  const nameIt = (c.translations && c.translations.ita && c.translations.ita.common) || (c.name && c.name.common) || countryQuery;
+  const capital = Array.isArray(c.capital) ? c.capital.join(", ") : "N/D";
+  const pop = typeof c.population === "number" ? c.population.toLocaleString("it-IT") : "N/D";
+  const region = c.subregion || c.region || "N/D";
+  const currencies = c.currencies ? Object.values(c.currencies).map(cur => `${cur.name} (${cur.symbol || ""})`).join(", ") : "N/D";
+
+  const out =
+    `🌍 <strong>Scheda Paese — ${nameIt}:</strong><br><br>` +
+    `• <strong>Capitale:</strong> ${capital}<br>` +
+    `• <strong>Area geografica:</strong> ${region}<br>` +
+    `• <strong>Popolazione:</strong> ${pop} abitanti<br>` +
+    `• <strong>Valuta:</strong> ${currencies}`;
+
+  externalQueryCache.set(cacheKey, out);
+  return out;
+}
+
+// ----------------------------------------------------------------------------
+// 9. RICETTE ITALIANE + API INTERNAZIONALE (TheMealDB)
+// ----------------------------------------------------------------------------
+const localItalianRecipes = {
+  "baba": {
+    title: "Babà napoletano (ricetta classica)",
+    ingredients: "250 g farina forte (manitoba), 3 uova intere + 1 tuorlo, 50 g burro morbido, 25 g zucchero, 10 g lievito di birra fresco, 1 pizzico di sale. Bagna: 500 ml acqua, 250 g zucchero, scorza di limone/arancia, rum o liquore per babà.",
+    steps: "Impasta farina, lievito, zucchero, uova e sale; incorpora il burro morbido poco alla volta fino a incordare. Fai lievitare al raddoppio, riempi gli stampini imburrati a metà, fai lievitare ancora e cuoci a 180 °C per 20-25 minuti. Inzuppa nella bagna tiepida."
+  },
+  "carbonara": {
+    title: "Pasta alla carbonara",
+    ingredients: "320 g spaghetti o mezze maniche, 150 g guanciale, 4 tuorli, 80 g pecorino romano grattugiato, pepe nero in grani.",
+    steps: "Rosola il guanciale a listarelle a fuoco dolce finché diventa croccante. Mescola tuorli, pecorino e pepe nero. Scola la pasta al dente, saltala nel grasso del guanciale fuori dal fuoco con un mestolino di acqua di cottura, poi unisci la crema di tuorli e pecorino mantecando velocemente."
+  },
+  "amatriciana": {
+    title: "Pasta all'amatriciana",
+    ingredients: "320 g bucatini o rigatoni, 150 g guanciale, 400 g pomodori pelati, 75 g pecorino romano grattugiato, vino bianco secco, peperoncino.",
+    steps: "Rosola il guanciale con peperoncino, sfuma con poco vino bianco, aggiungi i pelati schiacciati e cuoci 15 minuti. Scola la pasta al dente, manteca con il sugo e il pecorino romano."
+  },
+  "tiramisu": {
+    title: "Tiramisù classico",
+    ingredients: "500 g mascarpone, 4 uova fresche, 100 g zucchero, 300 g savoiardi, caffè espresso freddo, cacao amaro.",
+    steps: "Monta i tuorli con metà zucchero e unisci il mascarpone; monta gli albumi a neve con il restante zucchero e incorporali dal basso verso l'alto. Alterna strati di savoiardi inzuppati nel caffè e crema, poi spolvera con cacao amaro."
+  },
+  "ribollita": {
+    title: "Ribollita toscana",
+    ingredients: "300 g fagioli cannellini cotti, 1 mazzo cavolo nero, 1/2 verza, 2 patate, 2 carote, 1 costa sedano, 1 cipolla, passata di pomodoro, pane toscano raffermo, olio EVO.",
+    steps: "Prepara un soffritto di cipolla, sedano e carote; aggiungi pomodoro, cavolo nero, verza, patate, metà fagioli interi e metà passati. Cuoci per 1 ora, poi alterna in tegame fette di pane toscano e zuppa, lasciando riposare prima di ribollire con olio EVO a crudo."
+  },
+  "pappa al pomodoro": {
+    title: "Pappa al pomodoro toscana",
+    ingredients: "300 g pane toscano raffermo, 600 g pomodori pelati o maturi, 1 spicchio d'aglio, basilico fresco, brodo vegetale, olio EVO.",
+    steps: "Soffriggi leggermente l'aglio in olio EVO, aggiungi i pomodori e cuoci 15 minuti. Unisci il pane raffermo a pezzi e copri con brodo caldo; mescola a fuoco dolce finché il pane si sfalda in una crema densa e profuma con basilico e olio a crudo."
+  },
+  "cantucci": {
+    title: "Cantucci toscani alle mandorle",
+    ingredients: "500 g farina 00, 300 g zucchero, 250 g mandorle intere non pelate, 3 uova + 1 tuorlo, 50 g burro morbido, 1/2 bustina lievito per dolci, scorza d'arancia.",
+    steps: "Impasta farina, zucchero, uova, burro, lievito e scorza d'arancia, poi incorpora le mandorle. Forma due filoncini, cuoci a 180 °C per 20 minuti, taglia in diagonale a fette di 1,5 cm e rimetti in forno a 160 °C per altri 10-12 minuti per tostarli."
+  },
+  "parmigiana": {
+    title: "Parmigiana di melanzane",
+    ingredients: "1,2 kg melanzane, 700 ml passata di pomodoro, 350 g fiordilatte ben scolato, 100 g parmigiano grattugiato, basilico, olio per friggere.",
+    steps: "Affetta le melanzane e friggile (o grigliale). Prepara un sugo semplice con passata e basilico. Componi in teglia strati di sugo, melanzane, fiordilatte e parmigiano. Cuoci in forno a 190 °C per circa 30-35 minuti."
+  }
+};
+
+async function resolveRecipeWithApi(qNorm) {
+  const m = qNorm.match(/\b(?:ricetta|ricette|cucina|cucinare|ingredienti|come\s+si\s+prepara)\s*(.*)$/);
+  if (!m) return null;
+
+  const dish = (m[1] || "").trim();
+
+  for (const [key, rec] of Object.entries(localItalianRecipes)) {
+    if (qNorm.includes(key)) {
+      return (
+        `🍝 <strong>${rec.title}</strong><br><br>` +
+        `<strong>Ingredienti:</strong> ${rec.ingredients}<br><br>` +
+        `<strong>Preparazione:</strong> ${rec.steps}`
+      );
+    }
+  }
+
+  if (dish.length >= 3) {
+    const cacheKey = `meal_${dish}`;
+    if (externalQueryCache.has(cacheKey)) return externalQueryCache.get(cacheKey);
+
+    const data = await fetchJsonWithTimeout(`https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(dish)}`);
+    const meal = data && Array.isArray(data.meals) ? data.meals[0] : null;
+    if (meal) {
+      const link = meal.strSource || meal.strYoutube || `https://www.themealdb.com/meal/${meal.idMeal}`;
+      const out =
+        `🍽️ <strong>${meal.strMeal}</strong> <em>(${meal.strCategory || "Cucina"} · ${meal.strArea || "Internazionale"})</em><br><br>` +
+        `Ho trovato questa ricetta nel database internazionale TheMealDB:<br>` +
+        `🔗 <a href='${link}' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Apri ricetta completa e procedimento</a>`;
+      externalQueryCache.set(cacheKey, out);
+      return out;
+    }
+  }
+
+  const elenco = Object.values(localItalianRecipes).map(r => r.title.split(" (")[0]).join(", ");
+  return (
+    `🍳 Ecco le ricette in italiano pronte in archivio: <strong>${elenco}</strong>.<br>` +
+    `Puoi anche chiedermi piatti internazionali (es. <em>"ricetta paella"</em>, <em>"ricetta brownies"</em>, <em>"ricetta lasagna"</em>)!`
+  );
+}
+
+// ----------------------------------------------------------------------------
+// 10. LIBRI (Open Library), ACCADDE OGGI (Wikipedia IT), NUMERI & DIZIONARIO
+// ----------------------------------------------------------------------------
+async function resolveBookSearch(qNorm) {
+  const m = qNorm.match(/^(?:libro|libri\s+di|autore\s+libro|cerca\s+libro|trama\s+libro)\s+(.{3,50})$/);
+  if (!m) return null;
+
+  const bookQuery = m[1].trim();
+  if (/\b(adozione|libri\s+di\s+testo|testo\s+scolastico|checchi)\b/.test(bookQuery)) return null;
+
+  const cacheKey = `book_${bookQuery}`;
+  if (externalQueryCache.has(cacheKey)) return externalQueryCache.get(cacheKey);
+
+  const data = await fetchJsonWithTimeout(`https://openlibrary.org/search.json?q=${encodeURIComponent(bookQuery)}&limit=3`);
+  const docs = data && Array.isArray(data.docs) ? data.docs : [];
+  if (!docs.length) return null;
+
+  let html = `📚 <strong>Risultati Libri per "${bookQuery}":</strong><br><br>`;
+  docs.forEach((b, i) => {
+    const author = Array.isArray(b.author_name) ? b.author_name.slice(0, 2).join(", ") : "Autore n.d.";
+    const year = b.first_publish_year ? ` (${b.first_publish_year})` : "";
+    html += `<strong>${i + 1}. ${b.title}</strong>${year} — <em>${author}</em><br>`;
+  });
+  externalQueryCache.set(cacheKey, html);
+  return html;
+}
+
+async function resolveOnThisDayIt(qNorm) {
+  if (!/\b(accadde\s+oggi|eventi\s+storici\s+di\s+oggi|oggi\s+nella\s+storia|che\s+successe\s+oggi)\b/.test(qNorm)) {
+    return null;
+  }
+
+  const now = new Date();
+  const mm = String(now.getMonth() + 1).padStart(2, "0");
+  const dd = String(now.getDate()).padStart(2, "0");
+  const cacheKey = `otd_${mm}_${dd}`;
+  if (externalQueryCache.has(cacheKey)) return externalQueryCache.get(cacheKey);
+
+  const data = await fetchJsonWithTimeout(`https://it.wikipedia.org/api/rest_v1/feed/onthisday/events/${mm}/${dd}`);
+  const events = data && Array.isArray(data.events) ? data.events.slice(0, 5) : [];
+  if (!events.length) return null;
+
+  let html = `🏛️ <strong>Accadde oggi (${dd}/${mm}) nella storia:</strong><br><br>`;
+  events.forEach(ev => {
+    html += `• <strong>${ev.year}:</strong> ${ev.text}<br>`;
+  });
+  externalQueryCache.set(cacheKey, html);
+  return html;
+}
+
+async function resolveDictionaryOrGeneralTerm(qNorm) {
+  const m = qNorm.match(/^(?:dizionario|significato\s+di|significato|definizione\s+di|definizione|cosa\s+significa|che\s+significa|che\s+cos\s+e|cos\s+e)\s+(.{3,45})$/);
+  if (!m) return null;
+
+  const term = m[1].trim();
+  if (/\b(form|modulo|argo|didup|spid|segreteria|checchi|fucecchio)\b/.test(term)) return null;
+
+  const cacheKey = `dict_${term}`;
+  if (externalQueryCache.has(cacheKey)) return externalQueryCache.get(cacheKey);
+
+  // 1. Wikizionario IT
+  const wiktData = await fetchJsonWithTimeout(`https://it.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(term.toLowerCase())}`);
+  const itEntries = wiktData && Array.isArray(wiktData.it) ? wiktData.it : null;
+  if (itEntries && itEntries.length > 0 && Array.isArray(itEntries[0].definitions) && itEntries[0].definitions.length > 0) {
+    const cleanDef = itEntries[0].definitions[0].definition.replace(/<[^>]*>/g, "").trim();
+    if (cleanDef) {
+      const out =
+        `📕 <strong>Wikizionario — ${term}:</strong><br><br>` +
+        `${cleanDef}<br><br>` +
+        `🔗 <a href='https://it.wiktionary.org/wiki/${encodeURIComponent(term.toLowerCase())}' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Apri voce su Wikizionario</a>`;
+      externalQueryCache.set(cacheKey, out);
+      return out;
+    }
+  }
+
+  // 2. Wikipedia IT
+  const data = await fetchJsonWithTimeout(`https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(term)}`);
+  if (data && data.extract && data.type !== "disambiguation") {
+    const linkHtml = data.content_urls && data.content_urls.desktop && data.content_urls.desktop.page
+      ? `<br><br>🔗 <a href='${data.content_urls.desktop.page}' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Approfondisci su Wikipedia</a>`
+      : "";
+    const out = `📖 <strong>${data.title}</strong><br><br>${data.extract}${linkHtml}`;
+    externalQueryCache.set(cacheKey, out);
+    return out;
+  }
+
+  return null;
+}
+
+// ============================================================================
+// AGGANCIO FINALE UNIFICATO A processUserQuery
+// ============================================================================
+const _prevProcessUserQueryFinalHub = processUserQuery;
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+  const cleanQuery = normalizeBasic(rawQuery);
+  const qNorm = normalizeFormText(cleanQuery);
+
+  if (qNorm) {
+    // A. Identità, creatore, barzellette, indovinelli, curiosità e mini-giochi
+    if (typeof resolveArturoPersona === "function") {
+      const personaReply = resolveArturoPersona(rawQuery, qNorm);
+      if (personaReply) { rispondiBot(personaReply); return; }
+    }
+
+    // B. Orari nel mondo, fusi orari, data di oggi e unità di misura
+    if (typeof resolveWorldTimeAndDate === "function") {
+      const timeReply = resolveWorldTimeAndDate(qNorm);
+      if (timeReply) { rispondiBot(timeReply); return; }
+    }
+    if (typeof resolveUnitConversion === "function") {
+      const unitReply = resolveUnitConversion(qNorm);
+      if (unitReply) { rispondiBot(unitReply); return; }
+    }
+
+    // C. Valute (BCE / Frankfurter)
+    const fxReply = await resolveCurrencyConversion(qNorm);
+    if (fxReply) { rispondiBot(fxReply); return; }
+
+    // D. Meteo, Qualità Aria, Alba/Tramonto
+    const weatherReply = await resolveWeatherIt(qNorm);
+    if (weatherReply) { rispondiBot(weatherReply); return; }
+
+    const airReply = await resolveAirQualityIt(qNorm);
+    if (airReply) { rispondiBot(airReply); return; }
+
+    const sunReply = await resolveSunTimesIt(qNorm);
+    if (sunReply) { rispondiBot(sunReply); return; }
+
+    // E. Scienza, Spazio, Chimica e Sismologia
+    const elemReply = resolvePeriodicTable(qNorm);
+    if (elemReply) { rispondiBot(elemReply); return; }
+
+    const chemReply = await resolvePubChemCompound(qNorm);
+    if (chemReply) { rispondiBot(chemReply); return; }
+
+    const eqReply = await resolveEarthquakesApi(qNorm);
+    if (eqReply) { rispondiBot(eqReply); return; }
+
+    const issReply = await resolveIssLiveApi(qNorm);
+    if (issReply) { rispondiBot(issReply); return; }
+
+    const astroReply = await resolveAstronautsInSpaceApi(qNorm);
+    if (astroReply) { rispondiBot(astroReply); return; }
+
+    const nasaReply = await resolveNasaApodApi(qNorm);
+    if (nasaReply) { rispondiBot(nasaReply); return; }
+
+    // F. Festività, Paesi, Ricette, Libri, Accadde Oggi e Dizionario
+    const holidayReply = await resolveItalianHolidays(qNorm);
+    if (holidayReply) { rispondiBot(holidayReply); return; }
+
+    const countryReply = await resolveCountryInfo(qNorm);
+    if (countryReply) { rispondiBot(countryReply); return; }
+
+    const recipeReply = await resolveRecipeWithApi(qNorm);
+    if (recipeReply) { rispondiBot(recipeReply); return; }
+
+    const bookReply = await resolveBookSearch(qNorm);
+    if (bookReply) { rispondiBot(bookReply); return; }
+
+    const otdReply = await resolveOnThisDayIt(qNorm);
+    if (otdReply) { rispondiBot(otdReply); return; }
+
+    const dictReply = await resolveDictionaryOrGeneralTerm(qNorm);
+    if (dictReply) { rispondiBot(dictReply); return; }
+  }
+
+  return await _prevProcessUserQueryFinalHub(query);
+};
