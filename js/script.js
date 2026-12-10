@@ -54,10 +54,10 @@ const appConfig = {
       ],
       responses: [
         "📞 <strong>Contatti Ufficiali I.I.S. Arturo Checchi:</strong><br><br>" +
-        "• <strong>Telefono Centralino / Segreteria:</strong> 0571 20113<br>" +
-        "• <strong>Email Istituzionale:</strong> <code>fiis011001@istruzione.it</code><br>" +
-        "• <strong>PEC:</strong> <code>fiis011001@pec.istruzione.it</code><br>" +
-        "• <strong>Codice Meccanografico:</strong> <code>FIIS011001</code> · <strong>Codice Scuola Argo:</strong> <code>sg19005</code><br>" +
+        "• <strong>Telefono Centralino / Segreteria:</strong>  +39 0571 20889 / 22292<br>" +
+        "• <strong>Email:</strong> <code> FIIS00300C@istruzione.it </code><br>" +
+        "• <strong>PEC:</strong> <code> FIIS00300C@pec.istruzione.it</code><br>" +
+        "• <strong>Codice Meccanografico:</strong> <code>FIIS00300C</code> · <strong>Codice Scuola Argo:</strong> <code>sg19005</code><br>" +
         "• <strong>Sito Web:</strong> <a href='https://www.istitutochecchi.edu.it' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>www.istitutochecchi.edu.it</a>"
       ]
     },
