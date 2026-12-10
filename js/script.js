@@ -2356,678 +2356,274 @@ async function gestisciModuliEsterni(rawQuery, cleanQuery) {
 }
 
 // ============================================================================
-// [SEZ-06] LOGICA SCOLASTICA, DISAMBIGUAZIONI E MOTORE PRINCIPALE
+// [SEZ-06] MOTORE DI RICERCA RUOLI, LABORATORI, ORGANIGRAMMA E CARICHE STATALI
 // ============================================================================
-function getAllFormFaqs() {
-  return typeof appConfig !== "undefined" && Array.isArray(appConfig.faqs)
-    ? appConfig.faqs.filter(f => f.id.startsWith("FORM_") || f.type === "form")
-    : [];
-}
 
-function extractFormTitle(faq) {
-  return (faq.responses[0] || "")
-    .split(":")[0]
-    .replace(/<[^>]*>?/gm, "")
-    .replace(/\*\*/g, "")
-    .trim();
-}
+function gestisciRuoliELaboratori(cleanQuery, rawQuery = "") {
+  const q = normalizeFormText(cleanQuery || "");
+  if (!q) return null;
 
-function extractFormUrl(faq) {
-  const match = (faq.responses[0] || "").match(/(https?:\/\/[^\s<]+)/);
-  return match ? match[1] : "#";
-}
+  const isGenericRoleAsk = /\b(responsabil[ei]|referent[ei]|chi\s+si\s+occupa|chi\s+e\s+il\s+responsabile|chi\s+sono\s+i\s+responsabili)\b/.test(q);
 
-function renderAllClickableForms() {
-  const allForms = getAllFormFaqs();
-  let html = `📋 Ecco i <strong>moduli digitali (Form)</strong> disponibili:<br><br>`;
-  allForms.forEach((f) => {
-    const titolo = extractFormTitle(f);
-    const url = extractFormUrl(f);
-    html += `👉 <a href='${url}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; margin: 5px 0; text-decoration: none; font-weight: bold;'>${titolo}</a><br>`;
-  });
-  return html;
-}
+  // 1. Richiesta generica: "responsabile" / "responsabili" / "referente" / "referenti" da solo
+  if (/^(responsabil[ei]|referent[ei]|elenco\s+responsabili|elenco\s+referenti)$/.test(q.trim())) {
+    const allOptions = [
+      ...schoolRolesData.map(r => ({
+        label: `${r.role} (${r.category})`,
+        keywords: `${r.role} ${r.category} ${(r.triggers || []).join(" ")}`,
+        html: r.html
+      })),
+      {
+        label: "Responsabili dei Laboratori e delle Palestre (tutte le sedi)",
+        keywords: "laboratori palestra palazzetto modellistica informatica meccanica autocad",
+        html:
+          `🔬 <strong>Responsabili Laboratori e Palestre:</strong><br><br>` +
+          schoolLabsData.map(l => `• <strong>${l.lab} (${l.sede}):</strong> ${l.responsabile}`).join("<br>")
+      }
+    ];
 
-function getFaqResponse(faq) {
-  if (!lastMatchedFaq || lastMatchedFaq.id !== faq.id) {
-    lastResponseIndex = -1;
-  }
-  lastMatchedFaq = faq;
-
-  if (!faq.responses || faq.responses.length === 0) return "";
-  if (faq.responses.length === 1) {
-    lastResponseIndex = 0;
-    return faq.responses[0];
-  }
-
-  if (faq.random) {
-    if (!usedRandomIndices[faq.id] || usedRandomIndices[faq.id].length >= faq.responses.length) {
-      usedRandomIndices[faq.id] = lastResponseIndex >= 0 ? [lastResponseIndex] : [];
+    if (typeof activeTopicContext !== "undefined") {
+      activeTopicContext = {
+        candidates: allOptions.map((opt, idx) => ({
+          label: opt.label,
+          matchWords: [String(idx + 1), ...normalizeFormText(opt.keywords).split(" ").filter(w => w.length >= 3)],
+          responses: [opt.html]
+        }))
+      };
     }
-    const availableIndices = faq.responses
-      .map((_, idx) => idx)
-      .filter(idx => !usedRandomIndices[faq.id].includes(idx));
-    const pool = availableIndices.length > 0 ? availableIndices : faq.responses.map((_, idx) => idx);
-    const randomPick = pool[Math.floor(Math.random() * pool.length)];
-    usedRandomIndices[faq.id].push(randomPick);
-    lastResponseIndex = randomPick;
-    return faq.responses[randomPick];
-  }
 
-  let nextIndex = (lastResponseIndex + 1) % faq.responses.length;
-  lastResponseIndex = nextIndex;
-  return faq.responses[nextIndex];
-}
-
-function formatOrgDocsHtml(docs, intestazione) {
-  let html = `${intestazione}<br><br>`;
-  docs.forEach(doc => {
-    html += `👉 <a href='${doc.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 7px 12px; border-radius: 6px; display: inline-block; margin: 4px 0; text-decoration: none; font-weight: bold;'>📥 ${doc.title}</a><br>`;
-  });
-  return html;
-}
-
-function formatAllFunzioniStrumentali() {
-  return (
-    `🎯 <strong>Funzioni Strumentali (FS) — IIS "Arturo Checchi":</strong><br><br>` +
-    `• <strong>FS Inclusione (Referenti H):</strong> Testa – Cillerai<br>` +
-    `• <strong>FS PTOF:</strong> Freschi – Tamberi<br>` +
-    `• <strong>FS Orientamento in entrata:</strong> Tafi<br>` +
-    `• <strong>FS FLS:</strong> Gennai – Palmieri`
-  );
-}
-
-function formatAllResponsabiliPlesso() {
-  return (
-    `🏫 <strong>Responsabili di Plesso — IIS "Arturo Checchi":</strong><br><br>` +
-    `• <strong>Sede Viale Gramsci:</strong> Lalli<br>` +
-    `• <strong>Sede Via Padre Checchi (Liceo):</strong> Frediani – Frati – Canu<br>` +
-    `• <strong>Sede Piazza Vittorio Veneto (Moda):</strong> Galleni – Palmieri`
-  );
-}
-
-function formatLabsBySede(sedeFilter) {
-  const filterNorm = normalizeFormText(sedeFilter || "");
-  const gruppi = [
-    { nome: "Sede V. Veneto (Piazza Vittorio Veneto)", key: "v veneto" },
-    { nome: "Sede Checchi (Via Padre Checchi)", key: "checchi" },
-    { nome: "Sede Gramsci (Viale Gramsci)", key: "gramsci" }
-  ];
-
-  const selezionati = filterNorm
-    ? gruppi.filter(g => g.key.includes(filterNorm) || filterNorm.includes(g.key.split(" ").pop()))
-    : gruppi;
-
-  let html = `🔬 <strong>Responsabili di Laboratorio:</strong><br><br>`;
-  selezionati.forEach(g => {
-    const labs = schoolLabsData.filter(item => normalizeFormText(item.sede) === g.key);
-    html += `<strong>${g.nome}:</strong><br>`;
-    labs.forEach(l => {
-      html += `• <strong>${l.lab}:</strong> ${l.responsabile}<br>`;
+    let html = `🤔 Nel database ho diversi <strong>responsabili e referenti</strong>. Quale tipo stai cercando?<br><br>`;
+    allOptions.forEach((opt, idx) => {
+      html += `<strong>${idx + 1}.</strong> ${opt.label}<br>`;
     });
-    html += `<br>`;
-  });
-  return html.trim();
-}
-
-function buildAssembleaClassePrompt() {
-  const formFaq = typeof appConfig !== "undefined" && Array.isArray(appConfig.faqs)
-    ? appConfig.faqs.find(f => f.id === "FORM_ASSEMBLEA_CLASSE")
-    : null;
-  const verbaleDoc = schoolDocuments.find(d =>
-    normalizeFormText(d.title).includes("verbale assemblea di classe")
-  );
-  if (!formFaq || !verbaleDoc) return null;
-
-  activeTopicContext = {
-    candidates: [
-      { label: "Richiesta Assemblea di Classe (Modulo digitale / Form)", matchWords: ["form", "digitale", "richiesta", "compilare", "1"], faqId: "FORM_ASSEMBLEA_CLASSE" },
-      { label: `${verbaleDoc.title} (PDF)`, matchWords: ["verbale", "pdf", "scaricare", "studenti", "2"], responses: [`📄 Ecco il modulo **${verbaleDoc.title}**:<br><br>👉 <a href='${verbaleDoc.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; text-decoration: none; font-weight: bold;'>📥 Scarica / Apri ${verbaleDoc.title}</a>`] }
-    ]
-  };
-
-  return (
-    `🗣️ Per **assemblea di classe**, cosa ti serve?<br><br>` +
-    `<strong>1.</strong> Richiesta Assemblea di Classe (Modulo digitale / Form)<br>` +
-    `<strong>2.</strong> ${verbaleDoc.title} (PDF)<br><br>` +
-    `Scrivimi <strong>1</strong> oppure <strong>2</strong>.`
-  );
-}
-
-function gestisciAssembleaClasse(cleanQuery) {
-  const q = normalizeFormText(cleanQuery);
-  const hasAssembleaClasse = /\bassemblea\s+(di\s+)?classe\b/.test(q);
-  if (!hasAssembleaClasse) return null;
-  if (/\b(form|modulo\s+digitale|verbale)\b/.test(q)) return null;
-  return buildAssembleaClassePrompt();
-}
-
-function valutaSimilitudiniPrimaDiRispondere(cleanQuery) {
-  const q = normalizeFormText(cleanQuery);
-if (q === "responsabili" || q === "responsabile" || q === "referenti" || q === "referente") {
-    activeTopicContext = {
-      candidates: [
-        { label: "Responsabili di Plesso (Gramsci, Checchi, Vittorio Veneto)", matchWords: ["plesso", "plessi", "sede", "sedi", "1"], responses: [formatAllResponsabiliPlesso()] },
-        { label: "Responsabili di Laboratorio", matchWords: ["laboratorio", "laboratori", "2"], responses: [formatLabsBySede("")] },
-        { label: "Funzioni Strumentali (Inclusione/Sostegno, PTOF, Orientamento, FLS)", matchWords: ["funzioni", "strumentali", "fs", "sostegno", "inclusione", "3"], responses: [formatAllFunzioniStrumentali()] }
-      ]
-    };
-    return `👥 Per <strong>${cleanQuery}</strong>, a quale ambito ti riferisci?<br><br><strong>1.</strong> Responsabili di Plesso (Gramsci, Checchi, Vittorio Veneto)<br><strong>2.</strong> Responsabili di Laboratorio<br><strong>3.</strong> Funzioni Strumentali (Inclusione/Sostegno, PTOF, Orientamento, FLS)<br><br>Scrivimi <strong>1</strong>, <strong>2</strong> oppure <strong>3</strong>.`;
-  }
-  if (q === "segreteria" || q === "ufficio segreteria") {
-    activeTopicContext = {
-      candidates: [
-        { label: "Orari di apertura al pubblico degli Uffici di Segreteria", matchWords: ["orari", "orario", "uffici", "apertura", "pubblico", "1"], faqId: "SEGRETERIE" },
-        { label: "Direttore dei servizi generali e amministrativi (DSGA)", matchWords: ["dsga", "direttore", "pepe", "alessandro", "2"], faqId: "DSGA" }
-      ]
-    };
-    return `🏢 Per <strong>segreteria</strong>, quale informazione ti serve?<br><br><strong>1.</strong> Orari di apertura al pubblico degli Uffici di Segreteria<br><strong>2.</strong> Chi è il Direttore dei servizi generali e amministrativi (DSGA)<br><br>Scrivimi <strong>1</strong> oppure <strong>2</strong>.`;
+    html += `<br>Scrivimi il <strong>numero</strong> (da <strong>1</strong> a <strong>${allOptions.length}</strong>) oppure specifica il ruolo (es. <em>"responsabile sicurezza"</em>, <em>"responsabile plesso liceo"</em>, <em>"referente dsa"</em>).`;
+    return html;
   }
 
-  if (/\b(piano\s+(di\s+)?lavoro|piano\s+annuale)\b/.test(q) && !/\b(liceo|ite|itt|ipia|prime)\b/.test(q)) {
-    activeTopicContext = {
-      candidates: [
-        { label: "Piano di Lavoro Annuale Docenti Indirizzo Liceo, ITE e ITT", matchWords: ["liceo", "ite", "itt", "1"], faqId: "FORM_PIANO_LAVORO_LICEO" },
-        { label: "Piano di Lavoro Annuale Docenti IPIA e Classi Prime ITE/ITT", matchWords: ["ipia", "prime", "2"], faqId: "FORM_PIANO_LAVORO_IPIA" }
-      ]
-    };
-    return `📋 Ci sono <strong>due moduli</strong> per il Piano di Lavoro Annuale. Quale ti serve?<br><br><strong>1.</strong> Docenti Indirizzo Liceo, ITE e ITT<br><strong>2.</strong> Docenti IPIA e Classi Prime ITE/ITT<br><br>Scrivimi <strong>1</strong> oppure <strong>2</strong>.`;
+  // 2. Match esatto sui triggers specifici (es. "responsabile sostegno liceo", "responsabile plesso moda", "referente dsa")
+  const exactRoleMatches = [];
+  for (const roleItem of schoolRolesData) {
+    const trs = (roleItem.triggers || []).map(t => normalizeFormText(t));
+    if (trs.some(t => t && q === t)) {
+      exactRoleMatches.push(roleItem);
+    }
+  }
+  if (exactRoleMatches.length === 1) {
+    return exactRoleMatches[0].html;
   }
 
-  if (/\bassemblea\b/.test(q) && !/\b(classe|istituto|verbale|form)\b/.test(q)) {
-    const docRichiestaIst = schoolDocuments.find(d => d.title === "Richiesta assemblea istituto");
-    const docVerbaleIst = schoolDocuments.find(d => d.title === "Modello verbale assemblea di istituto");
-    const docIndicazioniIst = schoolDocuments.find(d => d.title === "Indicazioni richiesta assemblea di istituto");
-    const classePrompt = buildAssembleaClassePrompt();
-
-    activeTopicContext = {
-      candidates: [
-        { label: "Assemblea di classe (Form digitale o PDF verbale)", matchWords: ["classe", "1"], responses: [classePrompt || ""] },
-        {
-          label: "Assemblea di istituto (richiesta, indicazioni e modello verbale)",
-          matchWords: ["istituto", "2"],
-          responses: [
-            `🏫 <strong>Documenti Assemblea di Istituto:</strong><br><br>` +
-            (docRichiestaIst ? `• <a href="${docRichiestaIst.url}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">${docRichiestaIst.title} (PDF)</a><br>` : "") +
-            (docIndicazioniIst ? `• <a href="${docIndicazioniIst.url}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">${docIndicazioniIst.title} (PDF)</a><br>` : "") +
-            (docVerbaleIst ? `• <a href="${docVerbaleIst.url}" target="_blank" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">${docVerbaleIst.title} (PDF)</a>` : "")
-          ]
-        }
-      ]
-    };
-    return `🗣️ Per <strong>assemblea</strong>, a quale tipologia ti riferisci?<br><br><strong>1.</strong> Assemblea di classe<br><strong>2.</strong> Assemblea di istituto<br><br>Scrivimi <strong>1</strong> oppure <strong>2</strong>.`;
-  }
-
-  if (/\b(passaggio|trasferimento|cambiare|cambio)\b/.test(q) && !/\b(indirizzo|sezione|istituto|scuola|posti|disponibilita)\b/.test(q)) {
-    activeTopicContext = {
-      candidates: [
-        { label: "Passaggio interno a diverso indirizzo di studio o sezione", matchWords: ["interno", "indirizzo", "sezione", "1"], faqId: "FORM_PASSAGGIO_INDIRIZZO" },
-        { label: "Trasferimento da altro istituto (verifica disponibilità posti)", matchWords: ["trasferimento", "altro", "istituto", "scuola", "posti", "2"], faqId: "FORM_TRASFERIMENTO_ISTITUTO" }
-      ]
-    };
-    return `🔄 Per darti il modulo esatto, a quale situazione ti riferisci?<br><br><strong>1.</strong> Passaggio interno a diverso indirizzo di studio o sezione<br><strong>2.</strong> Trasferimento da altro istituto (verifica disponibilità posti)<br><br>Scrivimi <strong>1</strong> oppure <strong>2</strong>.`;
-  }
-
-  if (q === "orientamento" || q === "orientamento in entrata") {
-    const openDayFaq = typeof appConfig !== "undefined" && Array.isArray(appConfig.faqs)
-      ? appConfig.faqs.find(f => f.id === "ORIENTAMENTO_OPENDAY")
-      : null;
-    const fsOrient = schoolRolesData.find(r => r.id === "FS_ORIENTAMENTO_ENTRATA");
-    const commOrient = schoolRolesData.find(r => r.id === "COMM_ORIENTAMENTO_ENTRATA");
-
-    activeTopicContext = {
-      candidates: [
-        { label: "Orientamento e Open Day (pagina informativa per famiglie e studenti)", matchWords: ["open", "day", "pagina", "famiglie", "1"], responses: [openDayFaq ? openDayFaq.responses[0] : ""] },
-        { label: "Referente FS e Commissione Orientamento in entrata", matchWords: ["referente", "fs", "commissione", "docenti", "2"], responses: [`${fsOrient ? fsOrient.html : ""}<br><br>${commOrient ? commOrient.html : ""}`] }
-      ]
-    };
-    return `🧭 Per <strong>${cleanQuery}</strong>, cosa stai cercando?<br><br><strong>1.</strong> Pagina informativa Orientamento e Open Day<br><strong>2.</strong> Referente FS (Tafi) e Commissione Orientamento in entrata<br><br>Scrivimi <strong>1</strong> oppure <strong>2</strong>.`;
-  }
-
-  if (q === "fsl" || q === "fls") {
-    const fsFls = schoolRolesData.find(r => r.id === "FS_FLS");
-    const commFsl = schoolRolesData.find(r => r.id === "COMM_FSL");
-    const docTutorFsl = schoolOrganizationDocs.find(d => d.id === "TUTOR_FSL_26_27");
-
-    return (
-      `💼 <strong>Riferimenti FSL / FLS — IIS "Arturo Checchi":</strong><br><br>` +
-      `${fsFls ? fsFls.html : ""}<br><br>` +
-      `${commFsl ? commFsl.html : ""}<br><br>` +
-      (docTutorFsl ? `👉 <a href='${docTutorFsl.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 7px 12px; border-radius: 6px; display: inline-block; margin: 4px 0; text-decoration: none; font-weight: bold;'>📥 ${docTutorFsl.title} (PDF)</a>` : "")
-    );
-  }
-
-  if (q === "formazione") {
-    const refForm = schoolRolesData.find(r => r.id === "REF_FORMAZIONE");
-    const refFormAdss = schoolRolesData.find(r => r.id === "REF_FORMAZIONE_ADSS");
-    return `${refForm ? refForm.html : ""}<br><br>${refFormAdss ? refFormAdss.html : ""}`;
-  }
-
-  if (q === "sicurezza") {
-    const figSic = schoolRolesData.find(r => r.id === "FIGURE_SICUREZZA");
-    const docSic = schoolDocuments.find(d => normalizeFormText(d.title).includes("sicurezza"));
-    return (
-      `${figSic ? figSic.html : ""}<br><br>` +
-      (docSic ? `📄 Documento correlato:<br>👉 <a href='${docSic.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 7px 12px; border-radius: 6px; display: inline-block; margin: 4px 0; text-decoration: none; font-weight: bold;'>📥 ${docSic.title}</a>` : "")
-    );
-  }
-
-  if (q === "palestra" || q === "palestre" || q === "responsabile palestra") {
-    return `🏟️ <strong>Responsabili Palestre e Palazzetto:</strong><br><br>• <strong>Palestra (Sede Gramsci):</strong> Grassini<br>• <strong>Palestra nuova (Sede Checchi):</strong> Schiera<br>• <strong>Palazzetto (Sede Checchi):</strong> Angelini`;
-  }
-
-  if (/\b(laboratorio\s+informatic[ao]|lab\s+informatic[ao]|informatico)\b/.test(q) && !/\b(1|2|veneto|checchi|galleni|turini)\b/.test(q)) {
-    return `💻 <strong>Responsabili Laboratori di Informatica:</strong><br><br>• <strong>Informatica (Sede V. Veneto):</strong> Galleni<br>• <strong>Informatico 1 (Sede Checchi):</strong> Turini<br>• <strong>Informatico 2 (Sede Checchi):</strong> Turini`;
-  }
-
-  if (q === "green" || q === "laboratorio green") {
-    return `🌿 <strong>Responsabili Spazi Green (Sede Gramsci):</strong><br><br>• <strong>Linguistico / Green:</strong> D'Avico<br>• <strong>Aula Green:</strong> Canneri`;
-  }
-
-  if (q === "modellistica" || q === "laboratorio modellistica") {
-    return `🧵 <strong>Responsabili Laboratori di Modellistica (Sede V. Veneto):</strong><br><br>• <strong>Modellistica 1:</strong> Mazza<br>• <strong>Modellistica 2:</strong> Desideri`;
-  }
-
-  return null;
-}
-
-function gestisciRuoliELaboratori(cleanQuery) {
-  const q = normalizeFormText(cleanQuery);
-
-  if (/\b(funzioni\s+strumentali|funzione\s+strumentale)\b/.test(q) && !/\b(inclusione|ptof|orientamento|fls|fsl)\b/.test(q)) {
-    return formatAllFunzioniStrumentali();
-  }
-
-  if (/\b(responsabili\s+(di\s+)?plesso|responsabile\s+(di\s+)?plesso)\b/.test(q) && !/\b(gramsci|checchi|liceo|veneto|moda)\b/.test(q)) {
-    return formatAllResponsabiliPlesso();
-  }
-
-  if (/\b(responsabili\s+(di\s+)?laboratorio|responsabile\s+(di\s+)?laboratorio|laboratori)\b/.test(q)) {
-    if (/\b(veneto|moda)\b/.test(q)) return formatLabsBySede("v veneto");
-    if (/\b(checchi|liceo)\b/.test(q)) return formatLabsBySede("checchi");
-    if (/\b(gramsci|centrale)\b/.test(q)) return formatLabsBySede("gramsci");
-    return formatLabsBySede("");
-  }
-
-  for (const item of schoolRolesData) {
-    const matched = item.triggers.some(tr => {
-      const trNorm = normalizeFormText(tr);
-      return q === trNorm || new RegExp(`(^|\\s)${trNorm}($|\\s)`).test(q);
-    });
-    if (matched) return item.html;
-  }
-
+  // 3. Match diretto sui laboratori (es. "responsabile laboratorio meccanica", "laboratorio autocad")
   for (const labItem of schoolLabsData) {
-    const matched = labItem.keywords.some(kw => {
-      const kwNorm = normalizeFormText(kw);
-      return q === kwNorm || new RegExp(`(^|\\s)${kwNorm}($|\\s)`).test(q);
-    });
-    if (matched) {
-      return `🔬 <strong>Responsabile Laboratorio ${labItem.lab}:</strong><br>• <strong>Responsabile:</strong> ${labItem.responsabile}<br>• <strong>Sede:</strong> ${labItem.sede}`;
+    const kws = (labItem.keywords || []).map(k => normalizeFormText(k));
+    const labNorm = normalizeFormText(labItem.lab);
+    if (
+      kws.some(k => k && (q === k || q.includes(k))) ||
+      (q.includes("laboratorio") && labNorm && q.includes(labNorm))
+    ) {
+      return `🔬 <strong>Laboratorio / Spazio – ${labItem.lab} (${labItem.sede}):</strong><br>• <strong>Responsabile:</strong> ${labItem.responsabile}`;
+    }
+  }
+
+  // 4. Ricerca intelligente multi-risultato su TUTTI i responsabili/referenti e laboratori del database
+  //    (es. "responsabile liceo", "responsabili moda", "responsabile sede centrale", "responsabile sostegno", "responsabile sicurezza")
+  if (isGenericRoleAsk) {
+    const stopWords = new Set([
+      "responsabile", "responsabili", "referente", "referenti", "di", "del", "della",
+      "dello", "dei", "delle", "per", "il", "lo", "la", "i", "gli", "le", "un", "una",
+      "chi", "e", "sono", "si", "occupa", "plesso", "sede"
+    ]);
+
+    let expandedQuery = q;
+    if (/\bliceo\b/.test(q)) expandedQuery += " checchi via padre checchi";
+    if (/\bmoda\b|\bcalzaturiero\b/.test(q)) expandedQuery += " veneto piazza vittorio veneto";
+    if (/\bcentrale\b|\bgramsci\b/.test(q)) expandedQuery += " gramsci viale gramsci";
+
+    const queryTokens = [...new Set(
+      expandedQuery
+        .split(" ")
+        .map(w => w.trim())
+        .filter(w => w.length >= 3 && !stopWords.has(w))
+    )];
+
+    if (queryTokens.length > 0) {
+      const matchedCandidates = [];
+
+      for (const roleItem of schoolRolesData) {
+        const pool = normalizeFormText(
+          `${roleItem.role} ${roleItem.category} ${(roleItem.triggers || []).join(" ")}`
+        );
+        const hits = queryTokens.filter(tok => new RegExp(`(^|\\b)${tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(pool));
+        if (hits.length > 0) {
+          matchedCandidates.push({
+            label: `${roleItem.role}`,
+            score: hits.length,
+            matchWords: [...normalizeFormText(`${roleItem.role} ${roleItem.category}`).split(" ").filter(w => w.length >= 3)],
+            html: roleItem.html
+          });
+        }
+      }
+
+      let sedeLabTarget = null;
+      let sedeLabLabel = "";
+      if (/\b(liceo|checchi)\b/.test(q)) {
+        sedeLabTarget = "Checchi";
+        sedeLabLabel = "Responsabili Laboratori e Palestre – Sede Via Padre Checchi (Liceo)";
+      } else if (/\b(moda|calzaturiero|veneto)\b/.test(q)) {
+        sedeLabTarget = "V. Veneto";
+        sedeLabLabel = "Responsabili Laboratori – Sede Piazza Vittorio Veneto (Moda)";
+      } else if (/\b(centrale|gramsci)\b/.test(q)) {
+        sedeLabTarget = "Gramsci";
+        sedeLabLabel = "Responsabili Laboratori e Palestre – Sede Centrale (Viale Gramsci)";
+      }
+
+      if (sedeLabTarget) {
+        const labsSede = schoolLabsData.filter(l => l.sede === sedeLabTarget);
+        if (labsSede.length > 0) {
+          matchedCandidates.push({
+            label: sedeLabLabel,
+            score: 1,
+            matchWords: ["laboratori", "laboratorio", "palestra", "lab"],
+            html:
+              `🔬 <strong>${sedeLabLabel}:</strong><br><br>` +
+              labsSede.map(l => `• <strong>${l.lab}:</strong> ${l.responsabile}`).join("<br>")
+          });
+        }
+      }
+
+      if (matchedCandidates.length === 1) {
+        return matchedCandidates[0].html;
+      }
+
+      if (matchedCandidates.length > 1) {
+        matchedCandidates.sort((a, b) => b.score - a.score);
+
+        if (typeof activeTopicContext !== "undefined") {
+          activeTopicContext = {
+            candidates: matchedCandidates.map((c, idx) => ({
+              label: c.label,
+              matchWords: [String(idx + 1), ...c.matchWords],
+              responses: [c.html]
+            }))
+          };
+        }
+
+        let html = `🤔 Per <strong>"${rawQuery || cleanQuery}"</strong> ho trovato più tipi di responsabili nel database. Quale tipo di responsabile cerchi?<br><br>`;
+        matchedCandidates.forEach((c, idx) => {
+          html += `<strong>${idx + 1}.</strong> ${c.label}<br>`;
+        });
+        html += `<br>Scrivimi il <strong>numero</strong> (da <strong>1</strong> a <strong>${matchedCandidates.length}</strong>) per vedere il nominativo.`;
+        return html;
+      }
+    }
+  }
+
+  // 5. Fallback match parziale sui triggers di schoolRolesData
+  for (const roleItem of schoolRolesData) {
+    const trs = (roleItem.triggers || []).map(t => normalizeFormText(t));
+    if (trs.some(t => t && new RegExp(`(^|\\b)${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(q))) {
+      return roleItem.html;
     }
   }
 
   return null;
 }
 
-function gestisciRicercaPerCognome(cleanQuery) {
-  const q = normalizeFormText(cleanQuery)
-    .replace(/^(prof|profssa|professore|professoressa|dott|dottor|dottore|chi e|che ruolo ha|incarichi|ruoli)\s+/g, "")
-    .trim();
-  if (!q || q.length < 4 || q.includes(" ")) return null;
-  if (typeof appConfig !== "undefined" && appConfig.dictionary && appConfig.dictionary[q]) return null;
+function gestisciCaricheStatoEGoverno(cleanQuery) {
+  const q = normalizeFormText(cleanQuery || "");
+  if (!q) return null;
 
-  const incarichiTrovati = [];
-
-  if (q === "pellitteri") incarichiTrovati.push("Dirigente Scolastica — Prof.ssa Genny Pellitteri (e componente NIV)");
-  if (q === "pepe") incarichiTrovati.push("Direttore dei servizi generali e amministrativi (DSGA) — Dottor Alessandro Pepe");
-  if (q === "donato") {
-    incarichiTrovati.push("Collaboratore della Dirigente Scolastica (Vicepreside)");
-    incarichiTrovati.push("Referente Onboarding nuovi docenti");
-  }
-  if (q === "frediani") incarichiTrovati.push("Collaboratrice della Dirigente Scolastica (Vicepreside)");
-  if (q === "salvadori") incarichiTrovati.push("Sportello Didattico di Matematica (1ALS, 1BLSa, 1FLSp – Lunedì 13:00–14:00)");
-  if (q === "mazzocchi") incarichiTrovati.push("Sportello Didattico di Matematica (1CLSa, 1ELSp – Martedì 13:00–14:00)");
-
-  schoolRolesData.forEach(item => {
-    const hasPerson = item.people.some(p => new RegExp(`(^|\\s)${q}($|\\s)`).test(normalizeFormText(p)));
-    if (hasPerson) incarichiTrovati.push(item.role);
-  });
-
-  schoolLabsData.forEach(labItem => {
-    if (new RegExp(`(^|\\s)${q}($|\\s)`).test(normalizeFormText(labItem.responsabile))) {
-      incarichiTrovati.push(`Responsabile Laboratorio ${labItem.lab} (Sede ${labItem.sede})`);
-    }
-  });
-
-  if (incarichiTrovati.length === 0 && typeof italianStateChargesData !== "undefined" && italianStateChargesData) {
-    const s = italianStateChargesData;
-    if (new RegExp(`(^|\\s)${q}($|\\s)`).test(normalizeFormText(s.presidenteRepubblica.titolare))) {
-      incarichiTrovati.push(`${s.presidenteRepubblica.carica} — ${s.presidenteRepubblica.titolare} (${s.presidenteRepubblica.sede})`);
-    }
-    s.altreCariche.forEach(c => {
-      if (new RegExp(`(^|\\s)${q}($|\\s)`).test(normalizeFormText(c.titolare))) {
-        incarichiTrovati.push(`${c.carica} — ${c.titolare} (${c.sede})`);
-      }
-    });
-  }
-
-  if (incarichiTrovati.length === 0 && typeof italianGovernmentData !== "undefined" && italianGovernmentData) {
-    const g = italianGovernmentData;
-    if (new RegExp(`(^|\\s)${q}($|\\s)`).test(normalizeFormText(g.presidenteConsiglio.titolare))) {
-      incarichiTrovati.push(`${g.presidenteConsiglio.carica} — ${g.presidenteConsiglio.titolare} (${g.presidenteConsiglio.partito})`);
-    }
-    if (new RegExp(`(^|\\s)${q}($|\\s)`).test(normalizeFormText(g.sottosegretarioPresidenza.titolare))) {
-      incarichiTrovati.push(`${g.sottosegretarioPresidenza.carica} — ${g.sottosegretarioPresidenza.titolare}`);
-    }
-    g.vicepresidenti.forEach(v => {
-      if (new RegExp(`(^|\\s)${q}($|\\s)`).test(normalizeFormText(v.titolare))) {
-        incarichiTrovati.push(`Vicepresidente del Consiglio dei ministri — ${v.titolare} (${v.partito})`);
-      }
-    });
-    g.ministriConPortafoglio.forEach(m => {
-      if (new RegExp(`(^|\\s)${q}($|\\s)`).test(normalizeFormText(m.titolare))) {
-        incarichiTrovati.push(`Ministro/a: ${m.dicastero} — ${m.titolare} (${m.partito})`);
-      }
-    });
-    g.ministriSenzaPortafoglio.forEach(m => {
-      if (new RegExp(`(^|\\s)${q}($|\\s)`).test(normalizeFormText(m.titolare))) {
-        incarichiTrovati.push(`Ministro/a senza portafoglio: ${m.dicastero} — ${m.titolare} (${m.partito})`);
-      }
-    });
-  }
-
-  if (incarichiTrovati.length === 0) return null;
-
-  const cognomeFormat = q.charAt(0).toUpperCase() + q.slice(1);
-  let html = `👤 <strong>Incarichi censiti per ${cognomeFormat}:</strong><br><br>`;
-  incarichiTrovati.forEach(inc => {
-    html += `• ${inc}<br>`;
-  });
-  return html.trim();
-}
-
-function gestisciOrganigramma(cleanQuery) {
-  const q = normalizeFormText(cleanQuery);
-
-  if (/\b(cv|curriculum)\b/.test(q) && /\b(pellitteri|dirigente|preside)\b/.test(q)) {
-    return formatOrgDocsHtml([schoolOrganizationDocs[6]], "📄 Ecco il <strong>CV della Dirigente Scolastica Prof.ssa Genny Pellitteri</strong>:");
-  }
-  if (/\b(tutor\s+fsl)\b/.test(q)) {
-    return formatOrgDocsHtml([schoolOrganizationDocs[3]], "👥 Ecco il documento sui <strong>Tutor FSL (a.s. 2026-2027)</strong>:");
-  }
-  if (/\b(dipartimento|dipartimenti)\b/.test(q)) {
-    return formatOrgDocsHtml([schoolOrganizationDocs[1]], "🗂️ Ecco l'elenco dei <strong>Coordinatori di Dipartimento (a.s. 2026-2027)</strong>:");
-  }
-  if (/\b(coordinatori\s+di\s+classe|coordinatore\s+di\s+classe|coordinatori\s+classe)\b/.test(q)) {
-    return formatOrgDocsHtml([schoolOrganizationDocs[2]], "🏫 Ecco l'elenco dei <strong>Coordinatori di Classe ed Educazione Civica (a.s. 2026-2027)</strong>:");
-  }
-  if (/\bcoordinatori\b/.test(q)) {
-    return formatOrgDocsHtml([schoolOrganizationDocs[1], schoolOrganizationDocs[2]], "📋 Ecco i documenti sui <strong>Coordinatori (a.s. 2026-2027)</strong>:");
-  }
-  if (/\bfunzionigramma\b/.test(q)) {
-    return formatOrgDocsHtml([schoolOrganizationDocs[5], schoolOrganizationDocs[0]], "📑 Ecco il <strong>Funzionigramma</strong> e l'<strong>Organigramma aggiornato</strong>:");
-  }
-  if (/\borganigramma\b/.test(q)) {
-    return formatOrgDocsHtml([schoolOrganizationDocs[0], schoolOrganizationDocs[4], schoolOrganizationDocs[5]], "🏛️ Ecco i documenti dell'<strong>Organigramma dell'IIS \"Arturo Checchi\"</strong>:");
-  }
-  return null;
-}
-
-function gestisciGovernoECaricheStato(cleanQuery) {
-  const q = normalizeFormText(cleanQuery);
-
-  if (typeof italianStateChargesData !== "undefined" && italianStateChargesData) {
-    const s = italianStateChargesData;
-    const pdr = s.presidenteRepubblica;
-
-    if (pdr.triggers.some(tr => q === tr || new RegExp(`(^|\\s)${tr}($|\\s)`).test(q))) {
-      return `🇮🇹 <strong>${pdr.carica}:</strong><br>• <strong>${pdr.titolare}</strong> (${pdr.sede})<br>• <em>${pdr.dettagli}</em>`;
-    }
-    for (const c of s.altreCariche) {
-      if (c.triggers.some(tr => q === tr || new RegExp(`(^|\\s)${tr}($|\\s)`).test(q))) {
-        return `🇮🇹 <strong>${c.carica}:</strong><br>• <strong>${c.titolare}</strong> (${c.sede})`;
-      }
-    }
-    if (/\b(cariche\s+dello\s+stato|alte\s+cariche)\b/.test(q)) {
-      let html = `🇮🇹 <strong>Principali Cariche dello Stato Italiano:</strong><br><br>`;
-      html += `• <strong>${pdr.carica}:</strong> ${pdr.titolare} (${pdr.sede})<br>`;
-      s.altreCariche.forEach(c => {
-        html += `• <strong>${c.carica}:</strong> ${c.titolare} (${c.sede})<br>`;
-      });
-      return html.trim();
-    }
-  }
-
-  if (typeof italianGovernmentData === "undefined" || !italianGovernmentData) return null;
-  const g = italianGovernmentData;
-
-  if (g.presidenteConsiglio.triggers.some(tr => q === tr || new RegExp(`(^|\\s)${tr}($|\\s)`).test(q))) {
-    return `🇮🇹 <strong>${g.presidenteConsiglio.carica}:</strong><br>• <strong>${g.presidenteConsiglio.titolare}</strong> (${g.presidenteConsiglio.partito}) — <em>${g.nomeGoverno}</em>`;
-  }
-
-  if (/\b(vicepresidente|vicepresidenti|vice\s+premier)\b/.test(q) && /\b(consiglio|governo|italia|italiano)\b/.test(q)) {
-    const listaVp = g.vicepresidenti.map(v => `<strong>${v.titolare}</strong> (${v.partito})`).join(" e ");
-    return `🇮🇹 <strong>Vicepresidenti del Consiglio dei ministri:</strong><br>• ${listaVp}`;
-  }
-
-  const tuttiMinistri = [
-    ...g.ministriConPortafoglio.map(m => ({ ...m, tipo: "Ministro con portafoglio" })),
-    ...g.ministriSenzaPortafoglio.map(m => ({ ...m, tipo: "Ministro senza portafoglio" }))
-  ];
-
-  for (const m of tuttiMinistri) {
-    const matched = m.triggers.some(tr => {
-      const trNorm = normalizeFormText(tr);
-      return q === trNorm || new RegExp(`(^|\\s)${trNorm}($|\\s)`).test(q);
-    });
-    if (matched) {
-      return `🇮🇹 <strong>${m.dicastero}</strong> (${m.tipo}):<br>• <strong>${m.titolare}</strong> (${m.partito})`;
-    }
-  }
-
-  if (/\b(governo\s+attuale|governo\s+italiano|governo\s+in\s+italia|composizione\s+governo|composizione\s+del\s+governo|governo\s+meloni|ministri\s+attuali|elenco\s+ministri|chi\s+e\s+al\s+governo)\b/.test(q)) {
-    let html = `🇮🇹 <strong>${g.nomeGoverno}</strong> <em>(Aggiornato a: ${g.ultimoAggiornamento})</em><br>`;
-    if (typeof italianStateChargesData !== "undefined" && italianStateChargesData) {
-      html += `• <strong>Presidente della Repubblica (Capo dello Stato):</strong> ${italianStateChargesData.presidenteRepubblica.titolare}<br>`;
-    }
-    html += `• <strong>Presidente del Consiglio:</strong> ${g.presidenteConsiglio.titolare} (${g.presidenteConsiglio.partito})<br>`;
-    html += `• <strong>Vicepresidenti:</strong> ${g.vicepresidenti.map(v => `${v.titolare} (${v.partito})`).join(", ")}<br>`;
-    html += `• <strong>Sottosegretario alla Presidenza:</strong> ${g.sottosegretarioPresidenza.titolare}<br><br>`;
-
-    html += `<strong>Ministri con portafoglio:</strong><br>`;
-    g.ministriConPortafoglio.forEach(m => {
-      html += `• <strong>${m.dicastero}:</strong> ${m.titolare} (${m.partito})<br>`;
-    });
-
-    html += `<br><strong>Ministri senza portafoglio:</strong><br>`;
-    g.ministriSenzaPortafoglio.forEach(m => {
-      html += `• <strong>${m.dicastero}:</strong> ${m.titolare} (${m.partito})<br>`;
-    });
-
-    return html.trim();
-  }
-
-  return null;
-}
-
-function resolveTopicChoice(cleanQuery, candidates) {
-  const numMatch = cleanQuery.match(/^(\d+)$/);
-  if (numMatch) {
-    const idx = parseInt(numMatch[1], 10) - 1;
-    return candidates[idx] || null;
-  }
-
-  const tokens = normalizeFormText(cleanQuery).split(" ").filter(w => w.length >= 2);
-  if (tokens.length === 0) return null;
-
-  const matches = candidates.filter(item => {
-    const pool = normalizeFormText(`${item.label || ""} ${(item.matchWords || []).join(" ")}`);
-    return tokens.some(t => new RegExp(`(^|\\s)${t}($|\\s)`).test(pool));
-  });
-
-  return matches.length === 1 ? matches[0] : null;
-}
-
-function searchSchoolDocumentsIndex(cleanQuery) {
-  const stopWords = new Set(["form", "modulo", "moduli", "documento", "documenti", "pdf", "file", "scarica", "scaricare", "cerca", "come", "dove", "per", "con", "del", "della", "dei", "delle"]);
-  const terms = normalizeFormText(cleanQuery)
-    .split(" ")
-    .filter(w => w.length >= 3 && !stopWords.has(w));
-  if (terms.length === 0) return [];
-
-  return schoolDocuments.filter(doc => {
-    const pool = normalizeFormText(`${doc.title} ${doc.category}`);
-    return terms.some(t => new RegExp(`(^|\\s)${t}($|\\s)`).test(pool));
-  });
-}
-
-function formatSchoolDocumentsHtml(docs, termine) {
-  if (docs.length === 1) {
-    const doc = docs[0];
+  const presRep = italianStateChargesData.presidenteRepubblica;
+  if (presRep.triggers.some(t => q.includes(normalizeFormText(t)))) {
     return (
-      `📄 Ecco il modulo **${doc.title}** che stavi cercando:<br><br>` +
-      `👉 <a href='${doc.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 8px 14px; border-radius: 6px; display: inline-block; text-decoration: none; font-weight: bold;'>📥 Scarica / Apri ${doc.title}</a>`
+      `🇮🇹 <strong>${presRep.carica}:</strong><br>` +
+      `• <strong>${presRep.titolare}</strong> (${presRep.sede})<br>` +
+      `• <em>${presRep.dettagli}</em>`
     );
   }
 
-  let html = `📄 Ho trovato <strong>${docs.length} moduli</strong> per <strong>"${termine}"</strong>:<br><br>`;
-  docs.forEach(doc => {
-    html += `👉 <a href='${doc.url}' target='_blank' style='background: #1e3a8a; color: white; padding: 7px 12px; border-radius: 6px; display: inline-block; margin: 4px 0; text-decoration: none; font-weight: bold;'>📥 ${doc.title}</a><br>`;
-  });
-  return html;
-}
-
-function searchMatchingForms(searchTermClean) {
-  const termNorm = normalizeFormText(searchTermClean);
-  if (!termNorm || termNorm === "form" || termNorm === "modulo" || termNorm === "moduli") return [];
-  const allForms = getAllFormFaqs();
-  return allForms.filter(faq => {
-    const titleNorm = normalizeFormText(extractFormTitle(faq));
-    const kwNorm = (faq.keywords || []).map(k => normalizeFormText(k));
-    return titleNorm.includes(termNorm) || kwNorm.some(k => k.includes(termNorm));
-  });
-}
-
-function findNonFormFaqMatches(cleanQuery) {
-  if (typeof appConfig === "undefined" || !Array.isArray(appConfig.faqs)) return [];
-  const nonFormFaqs = appConfig.faqs.filter(f => !f.id.startsWith("FORM_") && f.type !== "form" && f.id !== "MICROSOFT365");
-  const exactMatches = [];
-  for (const faq of nonFormFaqs) {
-    const matched = (faq.keywords || []).some(kw => {
-      const kwClean = normalizeBasic(kw);
-      if (!kwClean) return false;
-      const escaped = kwClean.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      return cleanQuery === kwClean || new RegExp(`(^|\\s)${escaped}($|\\s)`).test(cleanQuery);
-    });
-    if (matched) exactMatches.push(faq);
-  }
-  return exactMatches;
-}
-
-async function processUserQuery(query) {
-  const rawQuery = (query || "").trim();
-  const cleanQuery = normalizeBasic(rawQuery);
-  if (!cleanQuery) {
-    rispondiBot("🤔 La domanda non sembra formulata in modo chiaro. Prova a scrivermi una parola chiave o una richiesta breve (es. *dirigenza*, *DSGA*, *organigramma*, *orari segreteria* o *moduli*).");
-    return;
-  }
-
-  if (cleanQuery === "form" || cleanQuery === "moduli" || cleanQuery === "moduli digitali" || cleanQuery === "elenco form") {
-    activeTopicContext = null;
-    rispondiBot(renderAllClickableForms());
-    return;
-  }
-
-  if (activeTopicContext && Array.isArray(activeTopicContext.candidates) && activeTopicContext.candidates.length > 0) {
-    const chosen = resolveTopicChoice(cleanQuery, activeTopicContext.candidates);
-    const candidates = activeTopicContext.candidates;
-    activeTopicContext = null;
-
-    if (chosen) {
-      if (chosen.faqId && typeof appConfig !== "undefined" && Array.isArray(appConfig.faqs)) {
-        const targetFaq = appConfig.faqs.find(f => f.id === chosen.faqId);
-        if (targetFaq) {
-          rispondiBot(getFaqResponse(targetFaq));
-          return;
-        }
-      }
-      if (chosen.responses && chosen.responses.length > 0) {
-        rispondiBot(chosen.responses[0]);
-        return;
-      }
-    } else if (/^\d+$/.test(cleanQuery)) {
-      rispondiBot(`🔢 Scegli un numero tra <strong>1</strong> e <strong>${candidates.length}</strong>.`);
-      return;
+  for (const carica of italianStateChargesData.altreCariche) {
+    if (carica.triggers.some(t => q.includes(normalizeFormText(t)))) {
+      return `🇮🇹 <strong>${carica.carica}:</strong><br>• <strong>${carica.titolare}</strong> (${carica.sede})`;
     }
   }
 
-  const rispostaSimili = valutaSimilitudiniPrimaDiRispondere(cleanQuery);
-  if (rispostaSimili) {
-    rispondiBot(rispostaSimili);
-    return;
+  if (/\b(governo|governo italiano|ministri|elenco ministri|consiglio dei ministri)\b/.test(q) && !/\bministro\b/.test(q)) {
+    const conPortafoglio = italianGovernmentData.ministriConPortafoglio
+      .map(m => `• <strong>${m.dicastero}:</strong> ${m.titolare} (${m.partito})`)
+      .join("<br>");
+    const senzaPortafoglio = italianGovernmentData.ministriSenzaPortafoglio
+      .map(m => `• <strong>${m.dicastero}:</strong> ${m.titolare} (${m.partito})`)
+      .join("<br>");
+
+    return (
+      `🇮🇹 <strong>${italianGovernmentData.nomeGoverno}</strong> <em>(agg. ${italianGovernmentData.ultimoAggiornamento})</em><br><br>` +
+      `• <strong>${italianGovernmentData.presidenteConsiglio.carica}:</strong> ${italianGovernmentData.presidenteConsiglio.titolare} (${italianGovernmentData.presidenteConsiglio.partito})<br>` +
+      `• <strong>Vicepresidenti:</strong> ${italianGovernmentData.vicepresidenti.map(v => `${v.titolare} (${v.partito})`).join(", ")}<br>` +
+      `• <strong>${italianGovernmentData.sottosegretarioPresidenza.carica}:</strong> ${italianGovernmentData.sottosegretarioPresidenza.titolare}<br><br>` +
+      `<strong>Ministri con portafoglio:</strong><br>${conPortafoglio}<br><br>` +
+      `<strong>Ministri senza portafoglio:</strong><br>${senzaPortafoglio}`
+    );
   }
 
-  const rispostaAssembleaClasse = gestisciAssembleaClasse(cleanQuery);
-  if (rispostaAssembleaClasse) {
-    rispondiBot(rispostaAssembleaClasse);
-    return;
+  if (italianGovernmentData.presidenteConsiglio.triggers.some(t => q.includes(normalizeFormText(t)))) {
+    return `🇮🇹 <strong>${italianGovernmentData.presidenteConsiglio.carica}:</strong><br>• <strong>${italianGovernmentData.presidenteConsiglio.titolare}</strong> (${italianGovernmentData.presidenteConsiglio.partito})`;
   }
 
-  const rispostaRuoliLabs = gestisciRuoliELaboratori(cleanQuery);
-  if (rispostaRuoliLabs) {
-    rispondiBot(rispostaRuoliLabs);
-    return;
+  const allMinistri = [
+    ...italianGovernmentData.ministriConPortafoglio,
+    ...italianGovernmentData.ministriSenzaPortafoglio
+  ];
+  for (const m of allMinistri) {
+    if (m.triggers.some(t => q.includes(normalizeFormText(t)))) {
+      return `🇮🇹 <strong>Ministro — ${m.dicastero}:</strong><br>• <strong>${m.titolare}</strong> (${m.partito})`;
+    }
   }
 
-  const rispostaOrganigramma = gestisciOrganigramma(cleanQuery);
-  if (rispostaOrganigramma) {
-    rispondiBot(rispostaOrganigramma);
-    return;
+  return null;
+}
+
+function gestisciOrganigrammaEDocumenti(cleanQuery) {
+  const q = normalizeFormText(cleanQuery || "");
+  if (!q) return null;
+
+  if (/\b(organigramma|funzionigramma|coordinatori di dipartimento|coordinatori di classe|tutor fsl)\b/.test(q)) {
+    const matchedDocs = schoolOrganizationDocs.filter(doc => {
+      const titleNorm = normalizeFormText(doc.title);
+      if (q.includes("dipartimento")) return titleNorm.includes("dipartimento");
+      if (q.includes("classe") || q.includes("civica")) return titleNorm.includes("classe");
+      if (q.includes("tutor") || q.includes("fsl")) return titleNorm.includes("tutor");
+      if (q.includes("funzionigramma")) return titleNorm.includes("funzionigramma");
+      return true;
+    });
+
+    if (matchedDocs.length > 0) {
+      const links = matchedDocs
+        .map(d => `• <a href='${d.url}' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>${d.title}</a>`)
+        .join("<br>");
+      return `📊 <strong>Organigramma e Funzionigramma d'Istituto:</strong><br><br>${links}`;
+    }
   }
 
-  const rispostaIstituzioni = gestisciGovernoECaricheStato(cleanQuery);
-  if (rispostaIstituzioni) {
-    rispondiBot(rispostaIstituzioni);
-    return;
+  if (/\b(mlol|biblioteca digitale|presa di servizio|vademecum|check list|checklist|prime informazioni)\b/.test(q)) {
+    const matched = schoolDocuments.filter(doc => {
+      const pool = normalizeFormText(`${doc.title} ${doc.category}`);
+      if (q.includes("mlol") || q.includes("biblioteca")) return pool.includes("mlol");
+      if (q.includes("presa di servizio")) return pool.includes("presa di servizio");
+      if (q.includes("vademecum")) return pool.includes("vademecum");
+      if (q.includes("check")) return pool.includes("check list");
+      if (q.includes("prime informazioni")) return pool.includes("prime informazioni");
+      return false;
+    });
+
+    if (matched.length > 0) {
+      const links = matched
+        .map(d => `• <a href='${d.url}' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>${d.title}</a> <em>(${d.category})</em>`)
+        .join("<br>");
+      return `📂 <strong>Documenti e Guide dell'Istituto:</strong><br><br>${links}`;
+    }
   }
 
-  const exactFaqMatches = findNonFormFaqMatches(cleanQuery);
-  if (exactFaqMatches.length === 1) {
-    rispondiBot(getFaqResponse(exactFaqMatches[0]));
-    return;
-  }
-
-  const formMatches = searchMatchingForms(cleanQuery);
-  if (formMatches.length === 1) {
-    rispondiBot(getFaqResponse(formMatches[0]));
-    return;
-  }
-
-  const rispostaCognome = gestisciRicercaPerCognome(cleanQuery);
-  if (rispostaCognome) {
-    rispondiBot(rispostaCognome);
-    return;
-  }
-
-  const matchedDocs = searchSchoolDocumentsIndex(cleanQuery);
-  if (matchedDocs.length > 0) {
-    rispondiBot(formatSchoolDocumentsHtml(matchedDocs, cleanQuery));
-    return;
-  }
-
-  if (typeof appConfig !== "undefined" && appConfig.dictionary && appConfig.dictionary[cleanQuery]) {
-    rispondiBot(appConfig.dictionary[cleanQuery]);
-    return;
-  }
-
-  const rispostaEsterna = await gestisciModuliEsterni(rawQuery, cleanQuery);
-  if (rispostaEsterna) {
-    rispondiBot(rispostaEsterna);
-    return;
-  }
-
-  rispondiBot("🤔 La domanda non è stata formulata in modo chiaro oppure non ho ancora una risposta registrata per questa richiesta.<br><br>Prova a riformularla usando parole chiave semplici (ad esempio: <strong>dirigenza</strong>, <strong>DSGA</strong>, <strong>orari segreteria</strong>, <strong>organigramma</strong>, <strong>funzioni strumentali</strong>, <strong>laboratori</strong>, <strong>moduli</strong>, <strong>presidente della repubblica</strong>, <strong>governo italiano</strong>, <strong>meteo</strong>, <strong>valute</strong>, <strong>ricette</strong> o <strong>sinonimi</strong>).");
+  return null;
 }
 
 // ============================================================================
