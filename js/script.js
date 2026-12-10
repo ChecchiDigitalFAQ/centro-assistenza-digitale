@@ -3039,3 +3039,299 @@ processUserQuery = async function(query) {
 
   return await _prevProcessUserQuerySez09(query);
 };
+// ============================================================================
+// [SEZ-ARTURO-PERSONA] IDENTITÀ, CARATTERE, BARZELLETTE E INDOVINELLI
+// ============================================================================
+const arturoJokes = [
+  "😄 Perché il computer aveva freddo? Perché aveva lasciato aperte troppe <em>finestre</em>!",
+  "😄 Qual è il colmo per un assistente virtuale? Avere la memoria piena ma dimenticarsi dove ha messo i file!",
+  "😄 Perché la matita era triste? Perché aveva fatto una brutta <em>mina</em>!",
+  "😄 Qual è la pianta più informatica? Il <em>RAM</em>-pino! (Ok, questa era davvero pessima...)"
+];
+
+const arturoRiddles = [
+  {
+    q: "🧩 Ho città, ma non case; ho montagne, ma non alberi; ho acqua, ma non pesci. Cosa sono?",
+    a: "👉 Una <strong>mappa</strong>!"
+  },
+  {
+    q: "🧩 Più ne togli e più diventa grande. Cos'è?",
+    a: "👉 Un <strong>buco</strong>!"
+  },
+  {
+    q: "🧩 Cammina senza gambe e batte senza avere un cuore. Cos'è?",
+    a: "👉 L'<strong>orologio</strong>!"
+  }
+];
+
+let lastRiddleAnswer = null;
+
+function resolveArturoPersona(rawQuery, qNorm) {
+  if (!qNorm) return null;
+
+  // Risposta a un indovinello appena proposto
+  if (lastRiddleAnswer && /^(risposta|soluzione|non lo so|bo|boh|aiutino|dimmelo)$/.test(qNorm)) {
+    const ans = lastRiddleAnswer;
+    lastRiddleAnswer = null;
+    return ans;
+  }
+
+  // Identità, esistenza, abitudini "umane" di Arturo
+  if (/\b(perche\s+vivi|esisti|sei\s+vivo|dormi|mangi|bevi|sogni|hai\s+sentimenti|che\s+eta\s+hai|quanti\s+anni\s+hai|dove\s+abiti)\b/.test(qNorm)) {
+    return (
+      "🤖 Non dormo, non mangio caffè (anche se in segreteria e nei laboratori servirebbe!) e non ho un corpo fisico: vivo nel codice di <strong>Arturo</strong>, pronto a darti una mano quando serve.<br>" +
+      "Il mio 'lavoro' è aiutarti con informazioni dell'Istituto, moduli, calcoli, orari, meteo, ricette e qualche pausa leggera."
+    );
+  }
+
+  // Barzellette
+  if (/\b(barzelletta|barzellette|battuta|fammi\s+ridere|racconta\s+una\s+barzelletta)\b/.test(qNorm)) {
+    const idx = Math.floor(Math.random() * arturoJokes.length);
+    return arturoJokes[idx];
+  }
+
+  // Indovinelli
+  if (/\b(indovinello|indovinelli|enigma)\b/.test(qNorm)) {
+    const idx = Math.floor(Math.random() * arturoRiddles.length);
+    lastRiddleAnswer = arturoRiddles[idx].a;
+    return `${arturoRiddles[idx].q}<br><br><em>Scrivimi pure la tua risposta oppure "soluzione"!</em>`;
+  }
+
+  return null;
+}
+
+// ============================================================================
+// [SEZ-ARTURO-UTILITY] FUSI ORARI / ORARI NEL MONDO E CONVERSIONE VALUTE
+// ============================================================================
+const worldTimeZones = [
+  { label: "Italia (Roma / Fucecchio)", tz: "Europe/Rome", keys: ["italia", "roma", "fucecchio", "firenze", "milano"] },
+  { label: "Australia (Sydney)", tz: "Australia/Sydney", keys: ["australia", "sydney"] },
+  { label: "Australia (Melbourne)", tz: "Australia/Melbourne", keys: ["melbourne"] },
+  { label: "Australia (Perth)", tz: "Australia/Perth", keys: ["perth"] },
+  { label: "Regno Unito (Londra)", tz: "Europe/London", keys: ["londra", "regno unito", "uk", "inghilterra"] },
+  { label: "Stati Uniti — New York (EST/EDT)", tz: "America/New_York", keys: ["new york", "ny", "usa est", "america est"] },
+  { label: "Stati Uniti — Los Angeles (PST/PDT)", tz: "America/Los_Angeles", keys: ["los angeles", "california", "san francisco"] },
+  { label: "Giappone (Tokyo)", tz: "Asia/Tokyo", keys: ["giappone", "tokyo"] },
+  { label: "Cina (Pechino / Shanghai)", tz: "Asia/Shanghai", keys: ["cina", "pechino", "shanghai"] },
+  { label: "Brasile (San Paolo)", tz: "America/Sao_Paulo", keys: ["brasile", "san paolo", "rio"] },
+  { label: "Svizzera (Zurigo)", tz: "Europe/Zurich", keys: ["svizzera", "zurigo", "ginevra"] }
+];
+
+function resolveWorldTime(qNorm) {
+  if (!/\b(che\s+ora\s+e|ora\s+attuale|fuso\s+orario|fusi\s+orari|orario\s+nel\s+mondo)\b/.test(qNorm)) {
+    return null;
+  }
+
+  for (const place of worldTimeZones) {
+    if (place.keys.some(k => new RegExp(`(^|\\b)${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(qNorm))) {
+      try {
+        const now = new Date();
+        const ora = new Intl.DateTimeFormat("it-IT", {
+          timeZone: place.tz,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        }).format(now);
+        const data = new Intl.DateTimeFormat("it-IT", {
+          timeZone: place.tz,
+          weekday: "long",
+          day: "2-digit",
+          month: "long",
+          year: "numeric"
+        }).format(now);
+
+        return (
+          `🕒 <strong>Ora locale — ${place.label}:</strong><br><br>` +
+          `• <strong>Ora:</strong> <code>${ora}</code><br>` +
+          `• <strong>Data:</strong> ${data}<br>` +
+          `• <strong>Fuso orario:</strong> <code>${place.tz}</code>`
+        );
+      } catch (e) {
+        return null;
+      }
+    }
+  }
+
+  return (
+    `🕒 Dimmi pure di quale città o paese vuoi sapere l'ora (es. <em>"che ora è in Australia"</em>, <em>"che ora è a Tokyo"</em> o <em>"che ora è a New York"</em>).`
+  );
+}
+
+async function resolveCurrencyConversion(qNorm) {
+  const m = qNorm.match(/(\d+(?:[.,]\d+)?)\s*(eur|euro|usd|dollari|dollaro|gbp|sterline|sterlina|chf|franchi|jpy|yen)\s*(?:in|a|su|to|converti\s+in)\s*(eur|euro|usd|dollari|dollaro|gbp|sterline|sterlina|chf|franchi|jpy|yen)/);
+  if (!m) return null;
+
+  const amount = parseFloat(m[1].replace(",", "."));
+  const mapCur = {
+    eur: "EUR", euro: "EUR",
+    usd: "USD", dollari: "USD", dollaro: "USD",
+    gbp: "GBP", sterline: "GBP", sterlina: "GBP",
+    chf: "CHF", franchi: "CHF",
+    jpy: "JPY", yen: "JPY"
+  };
+  const from = mapCur[m[2]];
+  const to = mapCur[m[3]];
+  if (!from || !to || !Number.isFinite(amount)) return null;
+  if (from === to) {
+    return `💱 <strong>${amount} ${from}</strong> corrispondono a <strong>${amount} ${to}</strong>.`;
+  }
+
+  const cacheKey = `fx_${from}_${to}_${amount}`;
+  if (externalQueryCache.has(cacheKey)) return externalQueryCache.get(cacheKey);
+
+  try {
+    const resp = await fetch(`https://api.frankfurter.app/latest?amount=${encodeURIComponent(amount)}&from=${from}&to=${to}`);
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    const converted = data && data.rates ? data.rates[to] : null;
+    if (typeof converted === "number") {
+      const out = `💱 <strong>${amount} ${from}</strong> ≈ <strong>${converted.toFixed(2)} ${to}</strong> <span style="color:#64748b;">(fonte: Frankfurter / BCE)</span>`;
+      externalQueryCache.set(cacheKey, out);
+      return out;
+    }
+  } catch (e) {
+    return null;
+  }
+  return null;
+}
+
+// ============================================================================
+// [SEZ-ARTURO-API-IT] METEO (OPEN-METEO), RICETTE IN ITALIANO E TERMINI
+// ============================================================================
+const localItalianRecipes = {
+  "baba": {
+    title: "Babà napoletano (ricetta classica)",
+    ingredients: "250 g farina forte (manitoba), 3 uova intere + 1 tuorlo, 50 g burro morbido, 25 g zucchero, 10 g lievito di birra fresco, 1 pizzico di sale. Per la bagna: 500 ml acqua, 250 g zucchero, scorza di limone/arancia, rum o liquore per babà a piacere.",
+    steps: "Impasta farina, lievito, zucchero, uova e sale, poi unisci il burro morbido a poco a poco fino a ottenere un impasto elastico. Fai lievitare fino al raddoppio, versa negli stampini imburrati e fai lievitare ancora. Cuoci a 180 °C per circa 20-25 minuti, fai intiepidire e inzuppa nella bagna tiepida."
+  },
+  "carbonara": {
+    title: "Pasta alla carbonara",
+    ingredients: "320 g spaghetti o mezze maniche, 150 g guanciale, 4 tuorli, 80 g pecorino romano grattugiato, pepe nero in grani.",
+    steps: "Rosola il guanciale a listarelle a fuoco dolce finché diventa croccante, poi mettilo da parte tenendo il grasso. Mescola tuorli, pecorino e abbondante pepe. Scola la pasta al dente, uniscila al guanciale fuori dal fuoco con un goccio di acqua di cottura, poi aggiungi la crema di uova e pecorino mescolando velocemente per creare una crema senza far rapprendere troppo."
+  },
+  "tiramisu": {
+    title: "Tiramisù classico",
+    ingredients: "500 g mascarpone, 4 uova fresche, 100 g zucchero, 300 g savoiardi, caffè espresso freddo zuccherato a piacere, cacao amaro.",
+    steps: "Monta i tuorli con metà zucchero e aggiungi il mascarpone; monta gli albumi a neve con il resto dello zucchero e incorporali delicatamente. Inzuppa velocemente i savoiardi nel caffè, fai uno strato, copri con crema al mascarpone, ripeti e spolvera con cacao amaro prima del riposo in frigo."
+  }
+};
+
+function resolveLocalRecipe(qNorm) {
+  if (!/\b(ricetta|ricette|cucina|cucinare|ingredienti|preparare)\b/.test(qNorm)) {
+    return null;
+  }
+
+  for (const [key, rec] of Object.entries(localItalianRecipes)) {
+    if (qNorm.includes(key)) {
+      return (
+        `🍝 <strong>${rec.title}</strong><br><br>` +
+        `<strong>Ingredienti:</strong> ${rec.ingredients}<br><br>` +
+        `<strong>Preparazione:</strong> ${rec.steps}`
+      );
+    }
+  }
+
+  return (
+    `🍳 Posso darti ricette classiche in italiano (ad esempio prova a scrivere <em>"ricetta babà"</em>, <em>"ricetta carbonara"</em> o <em>"ricetta tiramisù"</em>) oppure cercare un termine generale.`
+  );
+}
+
+function weatherCodeToItalian(code) {
+  const map = {
+    0: "☀️ Sereno",
+    1: "🌤️ Prevalentemente sereno",
+    2: "⛅ Parzialmente nuvoloso",
+    3: "☁️ Coperto / Nuvoloso",
+    45: "🌫️ Nebbia",
+    48: "🌫️ Nebbia con brina",
+    51: "🌦️ Pioviggine leggera",
+    53: "🌦️ Pioviggine moderata",
+    55: "🌧️ Pioviggine intensa",
+    61: "🌧️ Pioggia debole",
+    63: "🌧️ Pioggia moderata",
+    65: "🌧️ Pioggia forte",
+    71: "🌨️ Neve debole",
+    73: "🌨️ Neve moderata",
+    75: "❄️ Neve forte",
+    80: "🌦️ Rovesci di pioggia",
+    95: "⛈️ Temporale"
+  };
+  return map[code] || "🌡️ Condizioni variabili";
+}
+
+async function resolveWeatherIt(qNorm) {
+  const m = qNorm.match(/\b(?:meteo|che\s+tempo\s+fa|previsioni\s+meteo)\s+(?:a|ad|in|di|per)?\s*([a-z\s]{2,30})$/);
+  if (!m) return null;
+
+  const city = m[1].trim();
+  if (!city || /\b(scuola|istituto|checchi|argo|modulo|form)\b/.test(city)) return null;
+
+  const cacheKey = `wx_${city}`;
+  if (externalQueryCache.has(cacheKey)) return externalQueryCache.get(cacheKey);
+
+  try {
+    const geoResp = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=it&format=json`);
+    if (!geoResp.ok) return null;
+    const geoData = await geoResp.json();
+    const place = geoData && Array.isArray(geoData.results) ? geoData.results[0] : null;
+    if (!place) return null;
+
+    const wxResp = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto`);
+    if (!wxResp.ok) return null;
+    const wxData = await wxResp.json();
+    const cur = wxData && wxData.current ? wxData.current : null;
+    if (!cur) return null;
+
+    const out =
+      `🌡️ <strong>Meteo — ${place.name}${place.admin1 ? " (" + place.admin1 + ")" : ""}:</strong><br><br>` +
+      `• <strong>Stato:</strong> ${weatherCodeToItalian(cur.weather_code)}<br>` +
+      `• <strong>Temperatura:</strong> <code>${cur.temperature_2m} °C</code> (percepita <code>${cur.apparent_temperature} °C</code>)<br>` +
+      `• <strong>Umidità:</strong> <code>${cur.relative_humidity_2m}%</code> · <strong>Vento:</strong> <code>${cur.wind_speed_10m} km/h</code> <span style="color:#64748b;">(Open-Meteo)</span>`;
+
+    externalQueryCache.set(cacheKey, out);
+    return out;
+  } catch (e) {
+    return null;
+  }
+}
+
+const _prevProcessUserQueryArturoExtra = processUserQuery;
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+  const cleanQuery = normalizeBasic(rawQuery);
+  const qNorm = normalizeFormText(cleanQuery);
+
+  if (qNorm) {
+    const personaReply = resolveArturoPersona(rawQuery, qNorm);
+    if (personaReply) {
+      rispondiBot(personaReply);
+      return;
+    }
+
+    const timeReply = resolveWorldTime(qNorm);
+    if (timeReply) {
+      rispondiBot(timeReply);
+      return;
+    }
+
+    const fxReply = await resolveCurrencyConversion(qNorm);
+    if (fxReply) {
+      rispondiBot(fxReply);
+      return;
+    }
+
+    const recipeReply = resolveLocalRecipe(qNorm);
+    if (recipeReply) {
+      rispondiBot(recipeReply);
+      return;
+    }
+
+    const weatherReply = await resolveWeatherIt(qNorm);
+    if (weatherReply) {
+      rispondiBot(weatherReply);
+      return;
+    }
+  }
+
+  return await _prevProcessUserQueryArturoExtra(query);
+};
