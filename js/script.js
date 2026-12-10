@@ -4670,3 +4670,119 @@ processUserQuery = async function(query) {
     return await _prevProcessUserQueryEdu(query);
   }
 };
+// ============================================================================
+// [SEZ-ARTURO-FORM-SCRUTINI] MODULI PROGRAMMI SVOLTI, RELAZIONI FINALI E PRESA VISIONE
+// ============================================================================
+const arturoFormsScrutini = [
+  {
+    id: "prog_svolto_1_5",
+    title: "PROGRAMMA SVOLTO Classi I-II-III-IV-V",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLoOmjDQAcThAkSE4gOQ-9u9UQzhQVDgzWExKQ0o2NDE1UkJMSENTSlVJSy4u",
+    keys: ["programma svolto", "programmi svolti", "programma classi", "programma 1 2 3 4 5", "programma i ii iii iv v"],
+    note: "Modulo per l'invio del programma svolto delle classi I, II, III, IV e V."
+  },
+  {
+    id: "prog_svolto_5",
+    title: "PROGRAMMA SVOLTO CLASSI V",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLoOmjDQAcThAkSE4gOQ-9u9UNDVJT0tYUTZQWlZITEJCSU43U1VTTFpGTS4u",
+    keys: ["programma svolto classi v", "programma svolto quinta", "programma quinta", "programma classi quinte", "programma v"],
+    note: "Modulo specifico per il programma svolto delle classi quinte (Classi V)."
+  },
+  {
+    id: "rel_finale_5",
+    title: "RELAZIONE FINALE DEL DOCENTE CLASSI V",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLoOmjDQAcThAkSE4gOQ-9u9UQ1RIWUlPTkNaWjFKQkJCUlVQNDYzRzhMTS4u",
+    keys: ["relazione finale classi v", "relazione finale docente classi v", "relazione finale quinta", "relazione classi quinte", "relazione finale v"],
+    note: "Modulo per la relazione finale del docente riferita alle classi quinte (Classi V)."
+  },
+  {
+    id: "rel_finale_1_4",
+    title: "RELAZIONE FINALE CLASSI I - II - III - IV",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLoOmjDQAcThAkSE4gOQ-9u9UNldVT1ZHNFVVMFpJTFVNTFc2VUI5VUtYRy4u",
+    keys: ["relazione finale", "relazioni finali", "relazione finale classi", "relazione 1 2 3 4", "relazione i ii iii iv"],
+    note: "Modulo per la relazione finale delle classi I, II, III e IV."
+  },
+  {
+    id: "presa_visione_prog",
+    title: "FILE PRESA VISIONE PROGRAMMI SVOLTI",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLoOmjDQAcThAkSE4gOQ-9u9URVExNERQOUtSVDA3SENEQUw1MDgySk1IWS4u",
+    keys: ["presa visione", "presa visione programmi", "presa visione programmi svolti", "file presa visione", "visione programmi"],
+    note: "Modulo per il caricamento/presa visione dei programmi svolti."
+  }
+];
+
+function formatScrutiniFormCard(item) {
+  return (
+    `📝 <strong>${item.title}</strong><br><br>` +
+    `${item.note}<br><br>` +
+    `🔗 <a href="${item.url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri il modulo Microsoft Forms</a>`
+  );
+}
+
+function resolveScrutiniForms(qNorm) {
+  if (!qNorm) return null;
+
+  // Se l'utente chiede in generale moduli su programmi svolti / relazioni finali / scrutini
+  if (/^(?:form|moduli|modulo)\s+(?:programmi\s+svolti|programma\s+svolto|relazioni\s+finali|relazione\s+finale|scrutini|fine\s+anno)$/.test(qNorm)) {
+    let html = `📋 <strong>Moduli disponibili per Programmi Svolti, Relazioni Finali e Presa Visione:</strong><br><br>`;
+    arturoFormsScrutini.forEach((f, idx) => {
+      html += `${idx + 1}. <strong>${f.title}</strong> — <a href="${f.url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri Form</a><br>`;
+    });
+    return html;
+  }
+
+  // Distinzione mirata tra Classi V e Classi I-IV / I-V prima del match generico
+  const asksFifth = /\b(quinta|quinte|classe\s*v|classi\s*v|5\s*[a-z]*|quinti)\b/.test(qNorm);
+  const asksRelazione = /\b(relazione|relazioni)\b/.test(qNorm);
+  const asksProgramma = /\b(programma|programmi)\b/.test(qNorm);
+  const asksPresaVisione = /\b(presa\s+visione|visione)\b/.test(qNorm);
+
+  if (asksPresaVisione) {
+    return formatScrutiniFormCard(arturoFormsScrutini[4]);
+  }
+
+  if (asksRelazione && asksFifth) {
+    return formatScrutiniFormCard(arturoFormsScrutini[2]);
+  }
+
+  if (asksRelazione) {
+    return formatScrutiniFormCard(arturoFormsScrutini[3]);
+  }
+
+  if (asksProgramma && asksFifth) {
+    return formatScrutiniFormCard(arturoFormsScrutini[1]);
+  }
+
+  if (asksProgramma) {
+    return formatScrutiniFormCard(arturoFormsScrutini[0]);
+  }
+
+  // Match per parole chiave esatte
+  for (const item of arturoFormsScrutini) {
+    if (item.keys.some(k => qNorm.includes(k))) {
+      return formatScrutiniFormCard(item);
+    }
+  }
+
+  return null;
+}
+
+const _prevProcessUserQueryScrutini = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+  const cleanQuery = typeof normalizeBasic === "function" ? normalizeBasic(rawQuery) : rawQuery.toLowerCase();
+  const qNorm = typeof normalizeFormText === "function" ? normalizeFormText(cleanQuery) : cleanQuery;
+
+  if (qNorm && typeof rispondiBot === "function") {
+    const formReply = resolveScrutiniForms(qNorm);
+    if (formReply) {
+      rispondiBot(formReply);
+      return;
+    }
+  }
+
+  if (_prevProcessUserQueryScrutini) {
+    return await _prevProcessUserQueryScrutini(query);
+  }
+};
