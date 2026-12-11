@@ -7128,7 +7128,7 @@ processUserQuery = async function(query) {
 };
 // ============================================================================
 // [SEZ-27-AFORISMI] AFORISMI, CITAZIONI E FRASI DEL GIORNO IN ITALIANO
-// (Zero API Key — Rotazione senza ripetizioni + fallback Wikipedia IT, zero conflitti)
+// (Gestisce "un altro / un'altra / ancora" dopo un aforisma senza conflitti con le barzellette)
 // ============================================================================
 const ARTURO_AFORISMI_27 = [
   {
@@ -7206,6 +7206,7 @@ const ARTURO_AFORISMI_27 = [
 ];
 
 let _arturoUltimoIndiceAforisma27 = -1;
+let _arturoUltimoTurnoEraAforisma27 = false;
 
 function arturoNormAforismi27(raw) {
   return String(raw || "")
@@ -7238,6 +7239,7 @@ function arturoPickAforisma27(filterText) {
 
   const chosen = candidatePool[Math.floor(Math.random() * candidatePool.length)];
   _arturoUltimoIndiceAforisma27 = chosen.idx;
+  _arturoUltimoTurnoEraAforisma27 = true;
 
   const testoSafe = String(chosen.testo).replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const autoreSafe = String(chosen.autore).replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -7259,17 +7261,33 @@ async function resolveAforismi27(rawQuery) {
       q
     )
   ) {
+    _arturoUltimoTurnoEraAforisma27 = false;
     return null;
   }
 
+  // Se l'utente chiede esplicitamente una barzelletta/colmo/indovinello, resetta il flag aforisma
+  if (/\b(?:barzellett\w*|colmo|indovinell\w*|battut\w*)\b/.test(q)) {
+    _arturoUltimoTurnoEraAforisma27 = false;
+    return null;
+  }
+
+  // Continuazione ("un altro", "un'altra", "un'altro", "ancora") solo se l'ultimo turno era un aforisma
+  const isContinuation =
+    _arturoUltimoTurnoEraAforisma27 &&
+    /^(?:un\s+altr[oa]|un\s+altr|ancora|dimmene\s+un\s+altr[oa]|dammi\s+un\s+altr[oa])$/.test(q);
+
   const isAforismaQuery =
+    isContinuation ||
     /\b(?:aforism\w*|citazion\w*|massim\w*|proverbi\w*|frase\s+del\s+giorno|una\s+frase|dimmi\s+una\s+frase|motivami|ispirami)\b/.test(
       q
     );
 
-  if (!isAforismaQuery) return null;
+  if (!isAforismaQuery) {
+    _arturoUltimoTurnoEraAforisma27 = false;
+    return null;
+  }
 
-  // Se chiede un aforisma/citazione su un tema o autore specifico (es. "citazione di Einstein", "aforisma sullo studio")
+  // Se chiede un aforisma/citazione su un tema o autore specifico
   const topicMatch = rawQuery.match(
     /(?:aforism\w*|citazion\w*|frase|massim\w*|proverbi\w*)\s+(?:di|su|sul|sulla|sullo|sui|sugli|sulle|riguardo\s+a|intorno\s+a)\s+(.+)$/i
   );
@@ -7291,7 +7309,10 @@ async function resolveAforismi27(rawQuery) {
 
     if (typeof fetchWikipediaSummaryIT24 === "function" && topic.length >= 2) {
       const wikiAuthorOrTopic = await fetchWikipediaSummaryIT24(topic);
-      if (wikiAuthorOrTopic) return wikiAuthorOrTopic;
+      if (wikiAuthorOrTopic) {
+        _arturoUltimoTurnoEraAforisma27 = false;
+        return wikiAuthorOrTopic;
+      }
     }
   }
 
