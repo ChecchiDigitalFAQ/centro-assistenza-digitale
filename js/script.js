@@ -8963,7 +8963,7 @@ processUserQuery = async function(query) {
 };
 // ============================================================================
 // [SEZ-37-FAQ-RAPIDE-SCUOLA] CONTENITORE MODULARE FAQ RAPIDE (FAMIGLIE / SCUOLA)
-// (Aggiungi nuove Q&A semplicemente copiando un oggetto dentro ARTURO_FAQ_RAPIDE_37)
+// (Aggiungi nuove Q&A copiando un oggetto dentro ARTURO_FAQ_RAPIDE_37)
 // ============================================================================
 function arturoNormFAQ37(raw) {
   return String(raw || "")
@@ -8976,7 +8976,7 @@ function arturoNormFAQ37(raw) {
     .trim();
 }
 
-// Filtro anti-conflitto: protegge le parole chiave riservate alle sezioni precedenti
+// Filtro anti-conflitto: protegge le parole chiave riservate alle altre sezioni
 function arturoIsReservedByOtherSections37(q) {
   return /\b(?:password|credenziali|attiva\w*\s+account|office\s*365|teams|presa\s+di\s+servizio|b03|sala\s+conferenze|prenot\w*\s+laboratori\w*|orario\s+(?:uffici|segreteria)|appuntament\w*\s+collaborator\w*|terza\s+fascia|punteggi\w*|ferie|permess\w*\s+bre\w*|visita\s+fiscal\w*|iva|split\s+payment|catastale|codice\s+fiscale|media\s+voti|limite\s+assenze|pcto|pdp|pei)\b/.test(
     q
@@ -8985,23 +8985,29 @@ function arturoIsReservedByOtherSections37(q) {
 
 // ============================================================================
 // ARCHIVIO FAQ RAPIDE — Per aggiungere una nuova domanda, copia un blocco { ... }
-// Regola: inserisci sempre paroleChiave specifiche (almeno 3-5) e frasiChiave
 // ============================================================================
 const ARTURO_FAQ_RAPIDE_37 = [
   {
     id: "mancata-ricezione-email",
     titolo: "Mancata ricezione comunicazioni / e-mail dall'Istituto",
-    // Frasi esatte che attivano subito la risposta (100% sicure)
     frasiChiave: [
+      "mancata mail",
+      "mancata email",
+      "mancata ricezione",
       "non mi e arrivata una comunicazione",
       "non mi e arrivata la mail",
+      "non mi e arrivata l email",
       "non ricevo le mail",
       "non ricevo comunicazioni",
       "email corretta ma non arriva",
       "indirizzo email corretto ma non"
     ],
-    // Oppure devono coincidere almeno 2 parole di questo elenco:
     paroleChiave: [
+      "mancata",
+      "mancato",
+      "ricezione",
+      "ricevuta",
+      "ricevuto",
       "email",
       "mail",
       "comunicazione",
@@ -9045,29 +9051,26 @@ const ARTURO_FAQ_RAPIDE_37 = [
 function resolveFAQRapide37(rawQuery) {
   try {
     const q = arturoNormFAQ37(rawQuery);
-    if (!q || q.length < 6) return null;
+    if (!q || q.length < 4) return null;
 
-    // Non interviene su argomenti gestiti dalle altre sezioni
     if (arturoIsReservedByOtherSections37(q)) return null;
 
-    const queryTokens = new Set(q.split(" ").filter(w => w.length >= 3));
+    const queryTokens = new Set(q.split(" ").filter(w => w.length >= 2));
     let bestMatch = null;
     let bestScore = 0;
 
     for (const item of ARTURO_FAQ_RAPIDE_37) {
       let score = 0;
 
-      // Controllo frasi chiave esatte (punteggio pieno immediato)
       if (Array.isArray(item.frasiChiave)) {
         for (const phrase of item.frasiChiave) {
           const normPhrase = arturoNormFAQ37(phrase);
           if (normPhrase && q.includes(normPhrase)) {
-            score += 5;
+            score += 6;
           }
         }
       }
 
-      // Controllo parole chiave singole (ne servono almeno 2 per evitare falsi positivi)
       let keywordHits = 0;
       if (Array.isArray(item.paroleChiave)) {
         for (const kw of item.paroleChiave) {
@@ -9088,7 +9091,6 @@ function resolveFAQRapide37(rawQuery) {
       }
     }
 
-    // Soglia minima di sicurezza: >= 4 punti (quindi almeno 2 parole chiave o 1 frase chiave)
     if (bestMatch && bestScore >= 4) {
       return bestMatch.risposta;
     }
