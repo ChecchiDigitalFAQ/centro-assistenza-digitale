@@ -7530,3 +7530,61 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryDidattica28(query);
   }
 };
+// ============================================================================
+// [SEZ-29-ORARIO-UFFICI-SEGRETERIA] ORARIO UFFICI E SEGRETERIA — I.I.S. "A. CHECCHI"
+// (Intercetta "orario uffici / segreteria" prima del fallback o dei contatti generici)
+// ============================================================================
+function arturoNormOrarioUffici29(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function resolveOrarioUfficiSegreteria29(rawQuery) {
+  const q = arturoNormOrarioUffici29(rawQuery);
+  if (!q) return null;
+
+  // Evita conflitti con fuso orario, alba/tramonto o orario scolastico delle lezioni
+  if (/\b(?:fuso\s+orario|alba|tramonto|orario\s+(?:scolastic\w*|lezion\w*|class\w*|docent\w*))\b/.test(q)) {
+    return null;
+  }
+
+  const isOfficeHoursQuery =
+    /\b(?:orari\w*\s+(?:di\s+|della\s+|degli\s+|dei\s+)?(?:segreteria|uffici\w*|amministrazion\w*|didattica|personale)|apertura\s+(?:segreteria|uffici\w*)|quando\s+(?:apre|e\s+aperta|risponde)\s+(?:la\s+segreteria|gli\s+uffici))\b/.test(
+      q
+    );
+
+  if (!isOfficeHoursQuery) return null;
+
+  return (
+    `🕒 <strong>Orario Segreteria e Uffici — I.I.S. "A. Checchi"</strong><br><br>` +
+    `Per verificare gli orari aggiornati di ricevimento al pubblico e di sportello della <strong>Segreteria</strong> e degli <strong>Uffici</strong> (o per fissare/chiedere informazioni prima di recarti in sede):<br><br>` +
+    `• <strong>Sito ufficiale dell'Istituto:</strong> <a href="https://www.istitutochecchi.edu.it" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">www.istitutochecchi.edu.it</a><br>` +
+    `• <strong>Telefono Centralino / Segreteria:</strong> +39 0571 20889 / 22292<br>` +
+    `• <strong>Email istituzionale:</strong> FIIS00300C@istruzione.it<br>` +
+    `• <strong>PEC:</strong> FIIS00300C@pec.istruzione.it`
+  );
+}
+
+const _prevProcessQueryOrarioUffici29 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply29 = resolveOrarioUfficiSegreteria29(rawQuery);
+    if (reply29) {
+      rispondiBot(reply29);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryOrarioUffici29) {
+    return await _prevProcessQueryOrarioUffici29(query);
+  }
+};
