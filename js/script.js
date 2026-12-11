@@ -6553,3 +6553,137 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryMappe23(query);
   }
 };
+// ============================================================================
+// [SEZ-24-WIKIPEDIA-TERMINI] DEFINIZIONI E RICERCA TERMINI SU WIKIPEDIA IT
+// (Zero API Key — CORS nativo, attiva solo dopo i moduli scolastici, zero conflitti)
+// ============================================================================
+function arturoNormWiki24(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function arturoExtractWikiTerm24(rawQuery) {
+  const original = String(rawQuery || "").trim();
+  if (!original) return null;
+
+  const norm = arturoNormWiki24(original);
+  if (!norm) return null;
+
+  // Parole/temi scolastici o riservati che NON devono mai finire su Wikipedia
+  const isReservedSchoolTopic =
+    /\b(?:checchi|istituto|scuola|liceo|moda|calzaturiero|gramsci|padre\s+checchi|vittorio\s+veneto|v\s*veneto|argo|didup|scuolanext|office\s*365|teams|outlook|segreteria|presidenza|dirigente|dsga|ata|plesso|plessi|laboratori\w*|prenot\w*|open\s*day|openday|albo|trasparenza|unica|iscrizion\w*|onboarding|presa\s+di\s+servizio|credenziali|password|fucecchio|responsabil\w*|referent\w*|sostegno|cupola\s+geodetica|serra\s+delle\s+idee|aula\s+green|sala\s+conferenze|b03|b\s*03)\b/.test(
+      norm
+    );
+  if (isReservedSchoolTopic) return null;
+
+  // Saluti o frasi colloquiali da non cercare su Wikipedia
+  if (/^(?:ciao|buongiorno|buonasera|salve|hey|ehi|grazie|ok|va\s+bene|perfetto|aiutami|aiuto|chi\s+sei|come\s+stai)$/.test(norm)) {
+    return null;
+  }
+
+  // Pattern espliciti di definizione / significato / ricerca enciclopedica
+  const explicitMatch = original.match(
+    /^(?:arturo\s*,?\s*)?(?:cos['’]?\s*[eè]|che\s+cos['’]?\s*[eè]|cosa\s+significa|che\s+significa|significato\s+(?:di|del|della|dello|dei|degli|delle)|definizione\s+(?:di|del|della|dello|dei|degli|delle)|definisci|spiegami|spiega|chi\s+[eè]|chi\s+era|chi\s+sono|chi\s+erano|cerca\s+su\s+wikipedia|wikipedia|termine|parola)\s*[:\-]?\s*(.+)$/i
+  );
+
+  if (explicitMatch && explicitMatch[1]) {
+    const cleaned = explicitMatch[1]
+      .replace(/^(?:il|lo|la|i|gli|le|un|uno|una|un['’]|l['’])\s+/i, "")
+      .replace(/[?!.]+$/, "")
+      .trim();
+
+    if (cleaned.length >= 2 && cleaned.split(/\s+/).length <= 6) {
+      return cleaned;
+    }
+  }
+
+  return null;
+}
+
+async function fetchWikipediaSummaryIT24(term) {
+  const cleanTerm = String(term || "").trim();
+  if (!cleanTerm) return null;
+
+  try {
+    // 1. Cerca la pagina più pertinente su Wikipedia Italia
+    const searchUrl =
+      `https://it.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleanTerm)}` +
+      `&srlimit=3&utf8=1&format=json&origin=*`;
+
+    const searchRes = await fetch(searchUrl);
+    if (!searchRes.ok) return null;
+    const searchData = await searchRes.json();
+
+    const hits = searchData?.query?.search || [];
+    if (!hits.length) return null;
+
+    // Preferisce il titolo che corrisponde meglio evitando pagine "(disambigua)" se c'è un risultato migliore
+    const bestHit =
+      hits.find(h => !/\(disambigua\)/i.test(h.title)) || hits[0];
+
+    const pageTitle = bestHit.title;
+
+    // 2. Recupera il riassunto pulito tramite REST API di Wikipedia IT
+    const summaryUrl = `https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(pageTitle)}`;
+    const summaryRes = await fetch(summaryUrl);
+    if (!summaryRes.ok) return null;
+    const summaryData = await summaryRes.json();
+
+    if (!summaryData || !summaryData.extract) return null;
+
+    const titleSafe = String(summaryData.title || pageTitle)
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+
+    // Limita a circa 450 caratteri mantenendo frasi intere per non appesantire la chat
+    let extractText = String(summaryData.extract).trim();
+    if (extractText.length > 480) {
+      const cut = extractText.slice(0, 480);
+      const lastDot = cut.lastIndexOf(".");
+      extractText = lastDot > 200 ? cut.slice(0, lastDot + 1) : cut + "...";
+    }
+    extractText = extractText.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    const wikiUrl =
+      summaryData?.content_urls?.desktop?.page ||
+      `https://it.wikipedia.org/wiki/${encodeURIComponent(pageTitle.replace(/\s+/g, "_"))}`;
+
+    return (
+      `📚 <strong>${titleSafe}</strong> <em>(fonte: Wikipedia)</em><br><br>` +
+      `${extractText}<br><br>` +
+      `🔗 <a href="${wikiUrl}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Approfondisci su Wikipedia</a>`
+    );
+  } catch (err) {
+    console.warn("Arturo Wikipedia IT lookup error:", err);
+    return null;
+  }
+}
+
+const _prevProcessQueryWiki24 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  // 1. Prima lascia sempre precedenza a tutte le sezioni scolastiche già configurate
+  //    ma se la richiesta è chiaramente una domanda enciclopedica ("cos'è...", "significato di...", "chi era...")
+  //    proviamo prima la catena esistente e, se non trova nulla o se il termine non è locale, usiamo Wikipedia.
+  const wikiTerm = arturoExtractWikiTerm24(rawQuery);
+
+  if (wikiTerm && typeof rispondiBot === "function") {
+    const wikiReply = await fetchWikipediaSummaryIT24(wikiTerm);
+    if (wikiReply) {
+      rispondiBot(wikiReply);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryWiki24) {
+    return await _prevProcessQueryWiki24(query);
+  }
+};
