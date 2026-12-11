@@ -7336,3 +7336,167 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryAforismi27(query);
   }
 };
+// ============================================================================
+// [SEZ-28-DIDATTICA-CHIMICA-LINGUE] TAVOLA PERIODICA E TRADUTTORE RAPIDO
+// (Zero API Key — Supporto Chimica/Scienze e Lingue Straniere, zero conflitti)
+// ============================================================================
+function arturoNormDidattica28(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const ARTURO_ELEMENTI_CHIMICI_28 = [
+  { z: 1, s: "H", nome: "Idrogeno", massa: "1,008", cat: "Non metallo" },
+  { z: 2, s: "He", nome: "Elio", massa: "4,0026", cat: "Gas nobile" },
+  { z: 3, s: "Li", nome: "Litio", massa: "6,94", cat: "Metallo alcalino" },
+  { z: 6, s: "C", nome: "Carbonio", massa: "12,011", cat: "Non metallo" },
+  { z: 7, s: "N", nome: "Azoto", massa: "14,007", cat: "Non metallo" },
+  { z: 8, s: "O", nome: "Ossigeno", massa: "15,999", cat: "Non metallo" },
+  { z: 9, s: "F", nome: "Fluoro", massa: "18,998", cat: "Alogeno" },
+  { z: 10, s: "Ne", nome: "Neon", massa: "20,180", cat: "Gas nobile" },
+  { z: 11, s: "Na", nome: "Sodio", massa: "22,990", cat: "Metallo alcalino" },
+  { z: 12, s: "Mg", nome: "Magnesio", massa: "24,305", cat: "Metallo alcalino-terroso" },
+  { z: 13, s: "Al", nome: "Alluminio", massa: "26,982", cat: "Metallo di post-transizione" },
+  { z: 14, s: "Si", nome: "Silicio", massa: "28,085", cat: "Semimetallo" },
+  { z: 15, s: "P", nome: "Fosforo", massa: "30,974", cat: "Non metallo" },
+  { z: 16, s: "S", nome: "Zolfo", massa: "32,06", cat: "Non metallo" },
+  { z: 17, s: "Cl", nome: "Cloro", massa: "35,45", cat: "Alogeno" },
+  { z: 19, s: "K", nome: "Potassio", massa: "39,098", cat: "Metallo alcalino" },
+  { z: 20, s: "Ca", nome: "Calcio", massa: "40,078", cat: "Metallo alcalino-terroso" },
+  { z: 26, s: "Fe", nome: "Ferro", massa: "55,845", cat: "Metallo di transizione" },
+  { z: 29, s: "Cu", nome: "Rame", massa: "63,546", cat: "Metallo di transizione" },
+  { z: 30, s: "Zn", nome: "Zinco", massa: "65,38", cat: "Metallo di transizione" },
+  { z: 47, s: "Ag", nome: "Argento", massa: "107,87", cat: "Metallo di transizione" },
+  { z: 50, s: "Sn", nome: "Stagno", massa: "118,71", cat: "Metallo di post-transizione" },
+  { z: 53, s: "I", nome: "Iodio", massa: "126,90", cat: "Alogeno" },
+  { z: 79, s: "Au", nome: "Oro", massa: "196,97", cat: "Metallo di transizione" },
+  { z: 80, s: "Hg", nome: "Mercurio", massa: "200,59", cat: "Metallo di transizione" },
+  { z: 82, s: "Pb", nome: "Piombo", massa: "207,2", cat: "Metallo di post-transizione" },
+  { z: 92, s: "U", nome: "Uranio", massa: "238,03", cat: "Attinoide" }
+];
+
+function resolveChimica28(q) {
+  const hasChemContext =
+    /\b(?:numero\s+atomico|simbolo\s+chimico|massa\s+atomica|peso\s+atomico|tavola\s+periodica|elemento\s+chimico|chimica)\b/.test(
+      q
+    );
+  if (!hasChemContext) return null;
+
+  const found = ARTURO_ELEMENTI_CHIMICI_28.find(el => {
+    const elNameNorm = arturoNormDidattica28(el.nome);
+    const elSymNorm = el.s.toLowerCase();
+    return (
+      new RegExp(`\\b${elNameNorm}\\b`).test(q) ||
+      new RegExp(`\\b(?:simbolo|elemento)\\s+${elSymNorm}\\b`).test(q)
+    );
+  });
+
+  if (!found) return null;
+
+  return (
+    `⚗️ <strong>Tavola Periodica — ${found.nome} (${found.s})</strong><br><br>` +
+    `• <strong>Simbolo chimico:</strong> ${found.s}<br>` +
+    `• <strong>Numero atomico (Z):</strong> ${found.z}<br>` +
+    `• <strong>Massa atomica standard:</strong> ${found.massa} u<br>` +
+    `• <strong>Categoria:</strong> ${found.cat}`
+  );
+}
+
+async function resolveTraduttore28(rawQuery) {
+  // Esempi: "traduci in inglese buon pomeriggio", "come si dice scuola in spagnolo", "traduci in francese grazie mille"
+  const langMap = {
+    inglese: { code: "en", label: "Inglese" },
+    francese: { code: "fr", label: "Francese" },
+    spagnolo: { code: "es", label: "Spagnolo" },
+    tedesco: { code: "de", label: "Tedesco" },
+    portoghese: { code: "pt", label: "Portoghese" }
+  };
+
+  let targetLangKey = null;
+  let textToTranslate = null;
+
+  const patternA = rawQuery.match(
+    /^(?:arturo\s*,?\s*)?traduci\s+in\s+(inglese|francese|spagnolo|tedesco|portoghese)\s*[:\-]?\s*(.+)$/i
+  );
+  const patternB = rawQuery.match(
+    /^(?:arturo\s*,?\s*)?(?:come\s+si\s+dice|traduzione\s+di)\s+(.+?)\s+in\s+(inglese|francese|spagnolo|tedesco|portoghese)[?!.]*$/i
+  );
+
+  if (patternA) {
+    targetLangKey = patternA[1].toLowerCase();
+    textToTranslate = patternA[2].replace(/[?!.]+$/, "").trim();
+  } else if (patternB) {
+    textToTranslate = patternB[1].replace(/[?!.]+$/, "").trim();
+    targetLangKey = patternB[2].toLowerCase();
+  }
+
+  if (!targetLangKey || !textToTranslate || !langMap[targetLangKey]) return null;
+
+  const lang = langMap[targetLangKey];
+  try {
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(textToTranslate)}&langpair=it|${lang.code}`;
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const data = await res.json();
+    const translated = data?.responseData?.translatedText;
+    if (!translated) return null;
+
+    const srcSafe = textToTranslate.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const dstSafe = String(translated).replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    return (
+      `🌐 <strong>Traduzione Italiano → ${lang.label}</strong><br><br>` +
+      `• <strong>Testo originale:</strong> ${srcSafe}<br>` +
+      `• <strong>Traduzione (${lang.label}):</strong> <strong>${dstSafe}</strong>`
+    );
+  } catch (err) {
+    console.warn("Arturo Traduttore API error:", err);
+    return null;
+  }
+}
+
+async function resolveDidattica28(rawQuery) {
+  const q = arturoNormDidattica28(rawQuery);
+  if (!q) return null;
+
+  // Protezione anti-conflitto con argomenti scolastici interni
+  if (
+    /\b(?:checchi|istituto|scuola|liceo|moda|calzaturiero|gramsci|padre\s+checchi|vittorio\s+veneto|v\s*veneto|argo|office|unica|albo|trasparenza|open\s*day|laboratori\w*|prenot\w*|segreteria|presidenza|onboarding|presa\s+di\s+servizio|credenziali|password)\b/.test(
+      q
+    )
+  ) {
+    return null;
+  }
+
+  const chemReply = resolveChimica28(q);
+  if (chemReply) return chemReply;
+
+  const transReply = await resolveTraduttore28(rawQuery);
+  if (transReply) return transReply;
+
+  return null;
+}
+
+const _prevProcessQueryDidattica28 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply28 = await resolveDidattica28(rawQuery);
+    if (reply28) {
+      rispondiBot(reply28);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryDidattica28) {
+    return await _prevProcessQueryDidattica28(query);
+  }
+};
