@@ -8966,7 +8966,7 @@ processUserQuery = async function(query) {
 // ⚠️ POSIZIONARE IN FONDO A script.js (DOPO [SEZ-16-ROUTING-E-DISAMBIGUAZIONE])
 // Binari separati:
 // 1. Nulla osta (procedura uscita/entrata)
-// 2. Richiesta disponibilità per trasferimento da altro Istituto (Form)
+// 2. Richiesta disponibilità per trasferimento da altro Istituto (Form + D.L. 127/2025 + scadenze)
 // 3. Richiesta cambio sezione / indirizzo scolastico (Form)
 // 4. Mancata ricezione comunicazioni / e-mail
 // ============================================================================
@@ -8995,8 +8995,6 @@ function arturoMatchIntentModuliStudenti37(q) {
   }
 
   // BINARIO 2: Trasferimento da altro Istituto / disponibilità posti in entrata
-  // Esempi: "venire da un'altra scuola", "trasferirmi al checchi", "passaggio da altro istituto",
-  //         "posti disponibili per trasferimento", "iscrivere mio figlio da un'altra scuola"
   const hasExternalOrigin = /\b(?:altr\w*\s+(?:scuol\w*|istitut\w*|liceo|tecnico|professionale)|da\s+fuori|provenienza)\b/.test(
     q
   );
@@ -9013,7 +9011,6 @@ function arturoMatchIntentModuliStudenti37(q) {
   }
 
   // BINARIO 3: Cambio sezione / classe / indirizzo interno all'Istituto
-  // Esempi: "vorrei cambiare sezione", "posso cambiare classe?", "passare da scientifico a moda"
   const hasChangeAction = /\b(?:cambi\w*|spost\w*|passar\w*|passaggio|riorient\w*|modific\w*)\b/.test(q);
   const hasSchoolTarget = /\b(?:sezion\w*|indirizz\w*|class[ei]\b|cors\w*|percors\w*|liceo|tecnico|professionale|moda|calzaturiero|scientifico|linguistico|sportivo|afm|manutenzione)\b/.test(
     q
@@ -9059,7 +9056,7 @@ const ARTURO_FAQ_RAPIDE_37 = [
       `<strong>2. Studente di un'altra scuola che vuole trasferirsi al "Checchi" (Ingresso da altro Istituto):</strong><br>` +
       `• <em>Prima</em> di chiedere il nulla osta alla scuola di provenienza, compila il modulo online per verificare la disponibilità posti:<br>` +
       `🔗 <a href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLp7rTwZSfwpHiX-_ph9lLhZUNTVZSENEQ0lWVE5IRkVDT1VTNkJKUzM1Vy4u" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri il modulo — Richiesta Disponibilità per Trasferimento da altro Istituto</a><br>` +
-      `• Solo dopo la conferma di disponibilità da parte della segreteria del "Checchi", richiedi il <strong>Nulla Osta</strong> alla scuola di provenienza e consegnalo all'Ufficio Didattica per perfezionare l'iscrizione.`
+      `• Solo dopo la conferma di disponibilità ricevuta via e-mail dalla segreteria del "Checchi", richiedi il <strong>Nulla Osta</strong> alla scuola di provenienza e consegnalo all'Ufficio Didattica per perfezionare l'iscrizione.`
   },
   {
     id: "modulo-trasferimento-altro-istituto",
@@ -9089,9 +9086,16 @@ const ARTURO_FAQ_RAPIDE_37 = [
     ],
     risposta:
       `🏫 <strong>Richiesta Disponibilità per Trasferimento da altro Istituto</strong><br><br>` +
-      `Se lo studente proviene da un'altra scuola e desidera trasferirsi all'I.I.S. "A. Checchi", il primo passaggio obbligatorio è verificare la disponibilità di posti tramite il modulo ufficiale online:<br><br>` +
-      `🔗 <a href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLp7rTwZSfwpHiX-_ph9lLhZUNTVZSENEQ0lWVE5IRkVDT1VTNkJKUzM1Vy4u" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri il modulo — Richiesta Disponibilità per Trasferimento da altro Istituto</a><br><br>` +
-      `• <strong>Cosa succede dopo:</strong> l'Ufficio Didattica verifica la capienza nelle classi dell'indirizzo richiesto e comunica l'esito alla famiglia. Solo dopo la conferma positiva occorrerà richiedere il <strong>Nulla Osta</strong> alla scuola di provenienza.`
+      `Per richiedere la verifica preliminare dei posti disponibili in ingresso da un altro Istituto scolastico, i genitori devono compilare esclusivamente il modulo digitale ufficiale (la compilazione non costituisce iscrizione né garanzia di accoglimento fino alla conferma via e-mail):<br><br>` +
+      `🔗 <a href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLp7rTwZSfwpHiX-_ph9lLhZUNTVZSENEQ0lWVE5IRkVDT1VTNkJKUzM1Vy4u" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri il modulo digitale — Richiesta Disponibilità per Trasferimento da altro Istituto</a><br><br>` +
+      `• <strong>Tempi e scadenze ufficiali:</strong><br>` +
+      `  – <strong>Apertura modulo:</strong> dalle ore <strong>8.00 del 17/06/2026</strong>.<br>` +
+      `  – <strong>Scadenza invio:</strong> entro e non oltre le ore <strong>8.00 del 06/07/2026</strong> <em>(le domande pervenute oltre tale data non saranno evase)</em>.<br>` +
+      `  – <strong>Risposta dell'Istituto:</strong> gli esiti saranno inviati <strong>entro il 18/07/2026</strong> direttamente all'<strong>indirizzo e-mail del genitore/tutore</strong> indicato nel modulo digitale, con tutte le istruzioni per completare il trasferimento.<br><br>` +
+      `• <strong>Modalità ed Esami Integrativi (D.L. 9 settembre 2025, n. 127 — L. 30 ottobre 2025, n. 164):</strong><br>` +
+      `  – <strong>Classi del Biennio (1° e 2° anno):</strong> è possibile richiedere l'iscrizione alla corrispondente classe di altro indirizzo, articolazione o opzione <strong>senza dover sostenere alcun esame integrativo</strong>; i docenti della classe di destinazione predisporranno interventi didattici di riallineamento per favorire il successo formativo.<br>` +
+      `  – <strong>Classi del Triennio (dal 3° anno):</strong> il passaggio ad altro indirizzo, articolazione o opzione può essere richiesto, concesso e accettato <strong>solo dopo lo scrutinio finale</strong> ed è subordinato al superamento di un <strong>esame integrativo</strong>, che si svolge in un'unica sessione prima dell'inizio delle lezioni dell'anno successivo (presumibilmente nella <strong>prima settimana di settembre</strong>). Nella e-mail di accettazione verranno indicate tutte le informazioni sugli eventuali esami integrativi da sostenere.<br><br>` +
+      `• <strong>Contatti Ufficio Alunni / Didattica:</strong> Viale Antonio Gramsci, 7 — Tel. <code>+39 0571 20889 / 22292</code> · E-mail: <code>FIIS00300C@istruzione.it</code>`
   },
   {
     id: "modulo-cambio-sezione-indirizzo",
@@ -9162,7 +9166,7 @@ const ARTURO_FAQ_RAPIDE_37 = [
       `📬 <strong>Mancata Ricezione di Comunicazioni / E-mail dall'Istituto</strong><br><br>` +
       `Se hai inserito un indirizzo e-mail corretto ma non hai ricevuto la comunicazione o l'esito di una richiesta, verifica questi passaggi:<br><br>` +
       `• <strong>1. Controlla la cartella Spam / Posta indesiderata:</strong> molti provider (Gmail, Libero, Virgilio, Hotmail, ecc.) filtrano automaticamente i messaggi automatici della scuola; verifica anche la scheda <em>Promozioni</em> o <em>Aggiornamenti</em>.<br>` +
-      `• <strong>2. Attendi i tempi tecnici di lavorazione:</strong> per le richieste inviate tramite moduli online, l'esito viene inviato generalmente entro <strong>48 ore lavorative</strong>.<br>` +
+      `• <strong>2. Attendi i tempi tecnici di lavorazione:</strong> per le richieste inviate tramite moduli online, l'esito viene inviato generalmente entro <strong>48 ore lavorative</strong> (per il trasferimento da altro Istituto gli esiti sono inviati entro il <strong>18/07/2026</strong>).<br>` +
       `• <strong>3. Verifica eventuali refusi o casella piena:</strong> assicurati che la casella non abbia esaurito lo spazio di archiviazione e che non ci siano spazi o errori di digitazione.<br>` +
       `• <strong>4. Contatta l'Ufficio Didattica (Alunni/Famiglie):</strong> per verifiche sull'anagrafica genitori/alunni puoi rivolgerti all'<strong>Uff. DIDATTICA</strong> in Viale Gramsci, 7 (Lunedì 14.00–16.00; Mercoledì e Giovedì 10.30–13.00).`
   }
