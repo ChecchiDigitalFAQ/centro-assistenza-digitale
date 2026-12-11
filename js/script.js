@@ -7593,3 +7593,57 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryOrarioUffici29(query);
   }
 };
+// ============================================================================
+// [SEZ-30-APPUNTAMENTO-COLLABORATORI-DS] APPUNTAMENTO CON I COLLABORATORI DEL DS
+// (Separata da [SEZ-12] responsabili/organigramma e [SEZ-29] orario uffici)
+// ============================================================================
+function arturoNormAppuntamentoDS30(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function resolveAppuntamentoCollaboratoriDS30(rawQuery) {
+  const q = arturoNormAppuntamentoDS30(rawQuery);
+  if (!q) return null;
+
+  const isAppointmentDSQuery =
+    /\b(?:appuntament\w*\s+(?:con\s+)?(?:i\s+)?collaborator\w*(?:\s+del\s+(?:dirigente|ds|preside))?|richied\w*\s+(?:un\s+)?appuntament\w*\s+collaborator\w*|collaborator\w*\s+del\s+(?:dirigente|ds|preside)|ricevimento\s+collaborator\w*(?:\s+(?:del\s+)?(?:dirigente|ds|preside))?|prenotazion\w*\s+ricevimento\s+collaborator\w*)\b/.test(
+      q
+    );
+
+  if (!isAppointmentDSQuery) return null;
+
+  return (
+    `📅 <strong>Richiesta di Prenotazione Ricevimento — Collaboratori del Dirigente Scolastico</strong><br><br>` +
+    `Attraverso il servizio online dell'<strong>IIS “A. Checchi”</strong> puoi richiedere un appuntamento con uno dei <strong>Collaboratori del Dirigente Scolastico</strong>, che prenderà in carico la richiesta e la valuterà in base alla disponibilità indicata.<br><br>` +
+    `• <strong>Dati richiesti nel modulo:</strong> <strong>Nome e Cognome</strong> richiedente (obbligatori), <strong>Recapito telefonico</strong> e <strong>Indirizzo e-mail</strong> attivo e corretto (obbligatorio).<br><br>` +
+    `• <strong>Avvertenze prima dell'invio:</strong> verifica con attenzione tutti i dati inseriti. Le informazioni fornite vengono utilizzate esclusivamente per la gestione della richiesta di appuntamento.<br><br>` +
+    `• <strong>Esito e tempi di risposta:</strong> l'esito viene comunicato <strong>esclusivamente tramite posta elettronica</strong> all'indirizzo indicato nel modulo. Se entro <strong>48 ore</strong> dall'invio non ricevi alcuna comunicazione, controlla anche la cartella <strong>Posta indesiderata (Spam)</strong>.<br><br>` +
+    `🔗 <strong>Compila la richiesta online:</strong> ` +
+    `<a href="https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Richiedi un appuntamento con i collaboratori del Dirigente Scolastico</a>`
+  );
+}
+
+const _prevProcessQueryAppuntamentoDS30 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply30 = resolveAppuntamentoCollaboratoriDS30(rawQuery);
+    if (reply30) {
+      rispondiBot(reply30);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryAppuntamentoDS30) {
+    return await _prevProcessQueryAppuntamentoDS30(query);
+  }
+};
