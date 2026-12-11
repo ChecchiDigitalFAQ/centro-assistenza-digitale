@@ -5577,3 +5577,78 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryIndirizzi13(query);
   }
 };
+// ============================================================================
+// [SEZ-14-FORMAZIONE-SICUREZZA] FORMAZIONE OBBLIGATORIA E SICUREZZA SUL LAVORO
+// (Separata da FIGURE_SICUREZZA in [SEZ-04] per evitare conflitti)
+// ============================================================================
+function arturoNormSicurezza14(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function resolveFormazioneSicurezza(rawQuery) {
+  const q = arturoNormSicurezza14(rawQuery);
+  if (!q) return null;
+
+  // Lascia passare le domande dirette sulle sole figure (ASPP / RLS / responsabile sicurezza) a [SEZ-04]
+  const isOnlySafetyRoleQuery =
+    /^(?:chi\s+(?:e|sono)\s+(?:il\s+|i\s+|le\s+)?)?(?:figure\s+sicurezza|aspp|rls|responsabile\s+sicurezza|addetto\s+sicurezza)$/.test(
+      q
+    );
+  if (isOnlySafetyRoleQuery) return null;
+
+  const isSafetyTrainingQuery =
+    /\b(?:formazione\s+e\s+sicurezza|sicurezza\s+e\s+formazione|salute\s+e\s+sicurezza|sicurezza\s+sul\s+lavoro|formazione\s+sicurezza|corso\s+sicurezza|corsi\s+sicurezza|attestat\w+\s+sicurezza|d\s*lgs\s*81|81\s*2008|primo\s+soccorso|antincendio|bls\s*d|preposti?|piano\s+di\s+emergenza|evacuazione)\b/.test(
+      q
+    ) ||
+    (/\b(?:formazione|corso|corsi|attestato|attestati|aggiornamento)\b/.test(q) &&
+      /\b(?:sicurezza|obbligatoria|docenti|personale|ata|neoassunti)\b/.test(q));
+
+  if (!isSafetyTrainingQuery) return null;
+
+  // Legge direttamente FIGURE_SICUREZZA da [SEZ-04] senza duplicare i nomi
+  let figureSicurezzaHtml = "";
+  if (typeof schoolRolesData !== "undefined" && Array.isArray(schoolRolesData)) {
+    const secRole = schoolRolesData.find(r => r.id === "FIGURE_SICUREZZA");
+    if (secRole && secRole.html) {
+      figureSicurezzaHtml =
+        `• <strong>Figure di riferimento d'Istituto (da Organigramma):</strong><br>` +
+        `${secRole.html.replace(/^.*?<br>/i, "")}<br><br>`;
+    }
+  }
+
+  return (
+    `🦺 <strong>Formazione e Salute e Sicurezza sul Lavoro (D.Lgs. 81/2008)</strong><br><br>` +
+    figureSicurezzaHtml +
+    `• <strong>Formazione obbligatoria e attestati:</strong><br>` +
+    `  – Percorsi di formazione generale e specifica sulla sicurezza sul lavoro (D.Lgs. 81/2008), aggiornamenti quinquennali e corsi dedicati (Primo Soccorso / BLS-D, Antincendio, Preposti).<br>` +
+    `  – Per il <strong>personale neoassunto / in presa di servizio</strong>: gli attestati già conseguiti (formazione generale, specifica, primo soccorso, ecc.) vanno consegnati/caricati secondo la procedura di presa di servizio.<br><br>` +
+    `🔗 <strong>Approfondimenti sul sito ufficiale:</strong><br>` +
+    `• <a href="https://www.istitutochecchi.edu.it/onboarding-nuovi-docenti-2/" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Sezione Salute e Sicurezza / Onboarding Nuovi Docenti</a><br>` +
+    `• <a href="https://www.istitutochecchi.edu.it/procedura-compilazione-e-invio-presa-di-servizio/" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Procedura Presa di Servizio (consegna attestati sicurezza)</a>`
+  );
+}
+
+const _prevProcessQuerySicurezza14 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply14 = resolveFormazioneSicurezza(rawQuery);
+    if (reply14) {
+      rispondiBot(reply14);
+      return;
+    }
+  }
+
+  if (_prevProcessQuerySicurezza14) {
+    return await _prevProcessQuerySicurezza14(query);
+  }
+};
