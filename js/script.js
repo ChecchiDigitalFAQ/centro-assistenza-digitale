@@ -5415,8 +5415,75 @@ processUserQuery = async function(query) {
   }
 };
 // ============================================================================
-// [SEZ-13-INDIRIZZI-STUDIO] OFFERTA FORMATIVA E INDIRIZZI DI STUDIO
+// [SEZ-13-INDIRIZZI-STUDIO] OFFERTA FORMATIVA E INDIRIZZI DI STUDIO (DA SITO UFFICIALE)
 // ============================================================================
+const schoolStudyTracksData = [
+  {
+    id: "LICEO_SCIENTIFICO",
+    area: "Licei",
+    title: "Liceo Scientifico",
+    shortDesc: "Competenze avanzate negli studi scientifico-tecnologici, con particolare approfondimento delle scienze matematiche, fisiche e naturali accanto alla cultura umanistica.",
+    url: "https://www.istitutochecchi.edu.it/indirizzo-di-studio/liceo-scientifico/",
+    keywords: ["liceo scientifico"]
+  },
+  {
+    id: "SCIENZE_APPLICATE",
+    area: "Licei",
+    title: "Liceo Scientifico – Opzione Scienze Applicate",
+    shortDesc: "Favorisce l'acquisizione delle conoscenze e dei metodi propri della matematica, della fisica, delle scienze naturali e dell'informatica, con forte approccio laboratoriale.",
+    url: "https://www.istitutochecchi.edu.it/indirizzo-di-studio/",
+    keywords: ["scienze applicate", "opzione scienze applicate"]
+  },
+  {
+    id: "LICEO_LINGUISTICO",
+    area: "Licei",
+    title: "Liceo Linguistico",
+    shortDesc: "Consente di approfondire lo studio di tre lingue e culture straniere nel quadro delle tipiche materie liceali.",
+    url: "https://www.istitutochecchi.edu.it/indirizzo-di-studio/",
+    keywords: ["liceo linguistico", "linguistico"]
+  },
+  {
+    id: "LICEO_SPORTIVO",
+    area: "Licei",
+    title: "Liceo Scientifico – Sezione ad indirizzo Sportivo",
+    shortDesc: "Dà modo di approfondire le scienze motorie e le discipline sportive all'interno di una solida preparazione liceale.",
+    url: "https://www.istitutochecchi.edu.it/indirizzo-di-studio/",
+    keywords: ["liceo sportivo", "indirizzo sportivo", "sportivo"]
+  },
+  {
+    id: "AFM",
+    area: "Istituto Tecnico",
+    title: "Amministrazione, Finanza e Marketing (AFM)",
+    shortDesc: "Fornisce competenze generali nel campo dei macrofenomeni economici nazionali e internazionali, della normativa civilistica e fiscale e dei sistemi aziendali.",
+    url: "https://www.istitutochecchi.edu.it/indirizzo-di-studio/",
+    keywords: ["amministrazione finanza e marketing", "amministrazione finanza marketing", "afm", "ragioneria", "istituto tecnico"]
+  },
+  {
+    id: "MANUTENZIONE",
+    area: "Istituto Professionale",
+    title: "Manutenzione e Assistenza Tecnica",
+    shortDesc: "Prepara a gestire, organizzare ed effettuare interventi di installazione, manutenzione ordinaria, diagnostica e riparazione di apparati e impianti.",
+    url: "https://www.istitutochecchi.edu.it/indirizzo-di-studio/",
+    keywords: ["manutenzione e assistenza tecnica", "manutenzione assistenza tecnica", "manutenzione", "manutenzioni"]
+  },
+  {
+    id: "PRODUZIONI_INDUSTRIALI",
+    area: "Istituto Professionale",
+    title: "Produzioni Industriali ed Artigianali",
+    shortDesc: "Forma figure in grado di intervenire nei processi di lavorazione, fabbricazione, assemblaggio e commercializzazione di prodotti industriali e artigianali.",
+    url: "https://www.istitutochecchi.edu.it/indirizzo-di-studio/",
+    keywords: ["produzioni industriali ed artigianali", "produzioni industriali", "ipia"]
+  },
+  {
+    id: "SISTEMA_MODA",
+    area: "Istituto Tecnico / Sistema Moda",
+    title: "Sistema Moda – Articolazione Calzaturiero",
+    shortDesc: "Sviluppa competenze specifiche nell'ambito delle diverse realtà ideativo-creative, progettuali, produttive e di marketing del settore moda e calzaturiero.",
+    url: "https://www.istitutochecchi.edu.it/indirizzo-di-studio/",
+    keywords: ["sistema moda", "articolazione calzaturiero", "indirizzo moda", "indirizzo calzaturiero"]
+  }
+];
+
 function arturoNormIndirizziStudio(raw) {
   return String(raw || "")
     .toLowerCase()
@@ -5432,36 +5499,64 @@ function resolveIndirizziStudio(rawQuery) {
   const q = arturoNormIndirizziStudio(rawQuery);
   if (!q) return null;
 
-  // Evita conflitto con gli indirizzi civici / sedi dell'Istituto
-  const isCivicAddress =
-    /\b(?:indirizzo\s+civico|indirizzi\s+civici|indirizzo\s+sede|indirizzi\s+sedi|dove\s+si\s+trova|dov\s+e|via\s+gramsci|piazza\s+vittorio|padre\s+checchi|mappa|indicazioni)\b/.test(
+  // Evita conflitto con gli indirizzi civici / sedi dell'Istituto o con i responsabili
+  const isCivicOrRole =
+    /\b(?:indirizzo\s+civico|indirizzi\s+civici|indirizzo\s+sede|indirizzi\s+sedi|dove\s+si\s+trova|dov\s+e|via\s+gramsci|piazza\s+vittorio|padre\s+checchi|mappa|indicazioni|responsabile|responsabili|referente|referenti|sostegno|laboratorio|laboratori)\b/.test(
       q
     ) || /^indirizzi(?:\s+delle\s+sedi|\s+dell\s+istituto)?$/.test(q);
 
-  if (isCivicAddress) return null;
+  if (isCivicOrRole) return null;
 
-  const isStudyTrackQuery =
+  // Controllo se l'utente chiede informazioni su uno specifico percorso di studio
+  const asksInfoOnTrack =
+    /\b(?:cos\s+e|cosa\s+si\s+studia|come\s+funziona|info|informazioni|dettagli|descrizione|sbocchi|materie|indirizzo|percorso|corso)\b/.test(
+      q
+    );
+
+  if (asksInfoOnTrack) {
+    // Ordina per lunghezza keyword decrescente per evitare che "liceo scientifico" copra "scienze applicate"
+    const sortedTracks = [...schoolStudyTracksData].sort((a, b) => {
+      const maxA = Math.max(...a.keywords.map(k => k.length));
+      const maxB = Math.max(...b.keywords.map(k => k.length));
+      return maxB - maxA;
+    });
+
+    const specificTrack = sortedTracks.find(track =>
+      track.keywords.some(kw => q.includes(arturoNormIndirizziStudio(kw)))
+    );
+
+    if (specificTrack) {
+      return (
+        `🎓 <strong>${specificTrack.title}</strong> <em>(${specificTrack.area})</em><br><br>` +
+        `${specificTrack.shortDesc}<br><br>` +
+        `🔗 Approfondisci quadro orario e dettagli sulla pagina ufficiale: ` +
+        `<a href="${specificTrack.url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Scheda Percorso di Studio</a>`
+      );
+    }
+  }
+
+  // Richiesta elenco completo percorsi di studio / offerta formativa
+  const isGeneralStudyList =
     /\b(?:indirizzi?\s+di\s+studio|indirizzo\s+scolastico|cosa\s+si\s+studia|che\s+si\s+studia|offerta\s+formativa|corsi\s+di\s+studio|percorsi\s+di\s+studio|percorsi\s+formativi|che\s+scuole?\s+ci\s+sono|quali\s+scuole|diplomi?|piano\s+di\s+studi)\b/.test(
       q
     ) ||
     (/\bindirizzi?\b/.test(q) && /\b(?:studio|studi|scuola|scuole|formativ\w+|liceo|tecnic\w+|professionale|moda|checchi)\b/.test(q));
 
-  if (!isStudyTrackQuery) return null;
+  if (!isGeneralStudyList) return null;
+
+  const itemsHtml = schoolStudyTracksData
+    .map(
+      t =>
+        `• <strong>${t.title}</strong> <em>(${t.area})</em><br>` +
+        `<span style="display:inline-block;margin:2px 0 8px 12px;color:#334155;">${t.shortDesc}</span>`
+    )
+    .join("<br>");
 
   return (
-    `🎓 <strong>Indirizzi di Studio e Offerta Formativa — I.I.S. "A. Checchi"</strong><br><br>` +
-    `• <strong>Plesso Liceo:</strong><br>` +
-    `  – Liceo Linguistico<br>` +
-    `  – Liceo Scientifico<br>` +
-    `  – Liceo Scientifico – Opzione Scienze Applicate<br>` +
-    `  – Liceo Scientifico – Sezione ad indirizzo Sportivo<br><br>` +
-    `• <strong>Sede Centrale:</strong><br>` +
-    `  – Amministrazione, Finanza e Marketing (AFM)<br>` +
-    `  – Manutenzione e Assistenza Tecnica<br><br>` +
-    `• <strong>Plesso Moda e Calzaturiero:</strong><br>` +
-    `  – Sistema Moda / Calzaturiero<br><br>` +
-    `ℹ️ Per i quadri orari, le articolazioni e i dettagli aggiornati consulta il sito ufficiale ` +
-    `<a href="https://www.istitutochecchi.edu.it" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">www.istitutochecchi.edu.it</a>.`
+    `🎓 <strong>Percorsi di Studio e Offerta Formativa — I.I.S. "A. Checchi"</strong><br><br>` +
+    `${itemsHtml}<br><br>` +
+    `🔗 Consulta le schede complete, i quadri orari e gli sbocchi sul sito ufficiale: ` +
+    `<a href="https://www.istitutochecchi.edu.it/indirizzo-di-studio/" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Percorsi di Studio — Istituto Checchi</a>`
   );
 }
 
