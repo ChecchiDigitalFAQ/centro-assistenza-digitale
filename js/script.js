@@ -5036,236 +5036,122 @@ processUserQuery = async function(query) {
   }
 };
 // ============================================================================
-// [SEZ-ARTURO-FORM-ACCESSO-RAPIDO-FIX] PULIZIA LISTA FORM, CREDENZIALI O365 E PIANI LAVORO
+// [SEZ-ARTURO-MODULI-DIGITALI-PATCH] PULIZIA LISTA FORM E REGOLA CREDENZIALI O365
 // ============================================================================
-const arturoRemovedFormMatchers = [
-  /segnalazione\s+guasti\s+tecnici\s*\/\s*informatici\s+e\s+manutenzione/i,
-  /form\s+richiesta\s+uso\s+auditorium\s*\/\s*aula\s+magna/i,
-  /richiesta\s+uso\s+auditorium/i
-];
+const ARTURO_O365_FORM_URL =
+  "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLj4zz1gGh1lHt6F4YBRjHN1UNUkzTFhEQTBGRDBBODg4QlkwTjkyRUM4Ry4u";
 
-const arturoCredenzialiO365Form = {
-  title: "RICHIESTA CREDENZIALI OFFICE365",
-  url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLj4zz1gGh1lHt6F4YBRjHN1UNUkzTFhEQTBGRDBBODg4QlkwTjkyRUM4Ry4u"
-};
+const ARTURO_O365_NOTE_HTML =
+  `<div style="margin-top:6px;padding:8px 10px;background:#eff6ff;border-left:3px solid #1e3a8a;border-radius:4px;font-size:0.92em;line-height:1.45;">` +
+  `⚠️ <strong>Validità per plesso:</strong> questo modulo è valido <strong>solo</strong> per studenti e docenti dei plessi <strong>Liceo</strong> e <strong>Moda e Calzaturiero</strong>.<br>` +
+  `🏫 <strong>Sede Centrale:</strong> se appartieni alla Sede Centrale, prova prima in autonomia seguendo la <strong>guida al ripristino password Microsoft 365 Education</strong>; se non riesci a risolvere, rivolgiti all'<strong>Assistente Tecnico della Sede Centrale</strong>.` +
+  `</div>`;
 
-const arturoPianiLavoroForms = {
-  liceoIteItt: {
-    title: "PIANO LAVORO ANNUALE DOCENTE INDIRIZZO LICEO_ITE_ITT",
-    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLoOmjDQAcThAkSE4gOQ-9u9UMlpWOVQwWFpLWFZJVVNNV0ZaVzhMNzgyNi4u"
-  },
-  ipiaPrime: {
-    title: "PIANO DI LAVORO ANNUALE DOCENTE IPIA e Classi Prime ITE/ITT",
-    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLoOmjDQAcThAkSE4gOQ-9u9UQ1RIWUlPTkNaWjFKQkJCUlVQNDYzRzhMTS4u"
-  }
-};
+function arturoPatchSingleBubble(bubbleEl) {
+  if (!bubbleEl || bubbleEl.dataset.arturoFormsPatched === "1") return;
+  const fullText = bubbleEl.textContent || "";
+  if (!/Elenco Moduli Digitali \(Microsoft Forms\)/i.test(fullText)) return;
 
-function arturoIsRemovedFormItem(textOrHtml) {
-  const txt = String(textOrHtml || "");
-  return arturoRemovedFormMatchers.some(rx => rx.test(txt));
-}
+  bubbleEl.dataset.arturoFormsPatched = "1";
 
-function arturoFilterRemovedFormsFromHtml(html) {
-  if (typeof html !== "string" || !html) return html;
-  if (!arturoIsRemovedFormItem(html)) return html;
+  let html = bubbleEl.innerHTML;
 
-  try {
-    const container = document.createElement("div");
-    container.innerHTML = html;
-
-    // Rimuove blocchi/card/righe che contengono le voci escluse
-    const candidates = Array.from(container.querySelectorAll("div, li, p, tr, article, section"));
-    candidates.reverse().forEach(el => {
-      if (!el.parentNode) return;
-      const hasChildCandidate = el.querySelector("div, li, p, tr, article, section");
-      if (!hasChildCandidate && arturoIsRemovedFormItem(el.innerText || el.textContent)) {
-        // Risale all'eventuale contenitore immediato del singolo elemento se è un titolo/riga
-        let target = el;
-        while (
-          target.parentNode &&
-          target.parentNode !== container &&
-          target.parentNode.children.length === 1
-        ) {
-          target = target.parentNode;
-        }
-        target.remove();
+  // 1. Sostituisce il link e aggiunge le precisazioni sulla voce 1 (Credenziali / Reset Password Microsoft 365)
+  html = html.replace(
+    /(1\.\s*(?:<strong>|<b>)?Reset Password\s*\/\s*Recupero Credenziali Microsoft 365[^]*?)(?=(?:<br\s*\/?>\s*){1,3}(?:<strong>|<b>)?2\.)/i,
+    function(match) {
+      let updated = match.replace(/href\s*=\s*["'][^"']*["']/i, `href="${ARTURO_O365_FORM_URL}"`);
+      if (!/Validità per plesso:/i.test(updated)) {
+        updated += ARTURO_O365_NOTE_HTML;
       }
-    });
-
-    return container.innerHTML;
-  } catch (e) {
-    return html;
-  }
-}
-
-function arturoRenderCredenzialiO365Reply() {
-  return (
-    `🔑 <strong>${arturoCredenzialiO365Form.title}</strong><br><br>` +
-    `• <strong>Plessi Liceo e Moda e Calzaturiero:</strong> questo modulo è valido <strong>solo</strong> per studenti e docenti appartenenti ai plessi <strong>Liceo</strong> e <strong>Moda e Calzaturiero</strong>.<br>` +
-    `🔗 <a href="${arturoCredenzialiO365Form.url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri Form Richiesta Credenziali Office365</a><br><br>` +
-    `• <strong>Sede Centrale:</strong> se appartieni alla <strong>Sede Centrale</strong>, prova prima in autonomia seguendo la <strong>guida al ripristino della password Microsoft 365 Education</strong> (chiedimi pure <em>"guida ripristino password microsoft 365"</em> se ti serve allegata); se non riesci a risolvere, rivolgiti all'<strong>Assistente Tecnico della Sede Centrale</strong>.`
+      return updated;
+    }
   );
-}
 
-function arturoRenderPianiLavoroReply(q) {
-  const isIpiaOrPrime = /\b(?:ipia|moda|calzaturiero|prime\s+ite|prime\s+itt|classi\s+prime|prima\s+ite|prima\s+itt|classe\s+prima)\b/.test(q);
-  const isLiceoIteItt = /\b(?:liceo|ite|itt|linguistico|scientifico|sportivo|afm|cat|informatica)\b/.test(q) && !/\b(?:prime|prima)\b/.test(q);
-
-  if (isIpiaOrPrime && !isLiceoIteItt) {
-    return (
-      `📝 <strong>${arturoPianiLavoroForms.ipiaPrime.title}</strong><br><br>` +
-      `🔗 <a href="${arturoPianiLavoroForms.ipiaPrime.url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri il modulo Microsoft Forms</a><br><br>` +
-      `ℹ️ <em>Se oltre ai moduli online cerchi anche eventuali <strong>moduli/modelli in PDF</strong>, fammelo sapere così verifichiamo a quali moduli ti riferisci.</em>`
-    );
-  }
-
-  if (isLiceoIteItt && !isIpiaOrPrime) {
-    return (
-      `📝 <strong>${arturoPianiLavoroForms.liceoIteItt.title}</strong><br><br>` +
-      `🔗 <a href="${arturoPianiLavoroForms.liceoIteItt.url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri il modulo Microsoft Forms</a><br><br>` +
-      `ℹ️ <em>Se oltre ai moduli online cerchi anche eventuali <strong>moduli/modelli in PDF</strong>, fammelo sapere così verifichiamo a quali moduli ti riferisci.</em>`
-    );
-  }
-
-  return (
-    `⚠️ Per i <strong>Piani di Lavoro</strong> esistono sia <strong>moduli/form online</strong> sia eventuali <strong>moduli/modelli in PDF</strong>: per non darti una risposta sbagliata, <strong>a quali moduli ti riferisci esattamente?</strong><br><br>` +
-    `1. <strong>${arturoPianiLavoroForms.liceoIteItt.title}</strong> → <a href="${arturoPianiLavoroForms.liceoIteItt.url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri Form</a><br>` +
-    `2. <strong>${arturoPianiLavoroForms.ipiaPrime.title}</strong> → <a href="${arturoPianiLavoroForms.ipiaPrime.url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri Form</a><br><br>` +
-    `📄 <em>Se cerchi un <strong>modulo in PDF</strong> o un altro documento specifico, indicamelo pure così lo distinguiamo chiaramente.</em>`
+  // 2. Elimina completamente la voce 2 (Segnalazione Guasti Tecnici / Informatici e Manutenzione)
+  html = html.replace(
+    /(?:<br\s*\/?>\s*)*(?:<strong>|<b>)?2\.\s*Segnalazione Guasti Tecnici\s*\/\s*Informatici e Manutenzione[\s\S]*?(?=(?:<br\s*\/?>\s*)*(?:<strong>|<b>)?3\.)/i,
+    ""
   );
-}
 
-function resolveAccessoRapidoFormsFix(qNorm) {
-  if (!qNorm) return null;
+  // 3. Elimina completamente la voce 18 (Form Richiesta Uso Auditorium / Aula Magna)
+  html = html.replace(
+    /(?:<br\s*\/?>\s*)*(?:<strong>|<b>)?18\.\s*Form Richiesta Uso Auditorium\s*\/\s*Aula Magna[\s\S]*?(?=(?:<br\s*\/?>\s*)*(?:<strong>|<b>)?19\.|$)/i,
+    ""
+  );
 
-  const q = qNorm
-    .replace(/\boffice\s*365\b/g, "office365")
-    .replace(/\bmicrosoft\s*365\b/g, "microsoft365")
-    .replace(/\bpiani\s+di\s+lavoro\b/g, "piano di lavoro")
-    .replace(/\bpiano\s+lavoro\b/g, "piano di lavoro");
+  // 4. Rinumerazione progressiva ordinata (1, 2, 3...) e aggiornamento conteggio moduli
+  let counter = 0;
+  html = html.replace(/(^|<br\s*\/?>\s*)(<strong>|<b>)?(\d+)\.(\s+)/gi, function(_, prefix, tag, _num, space) {
+    counter += 1;
+    return `${prefix}${tag || ""}${counter}.${space}`;
+  });
 
-  // Blocca risposte dirette sulle voci rimosse
-  if (/\b(?:segnalazione\s+guasti|guasti\s+tecnici|guasti\s+informatici|uso\s+auditorium|aula\s+magna|prenotazione\s+auditorium)\b/.test(q)) {
-    return (
-      "ℹ️ Questo modulo non è attualmente disponibile tra i moduli attivi dell'assistente.<br><br>" +
-      "Puoi controllare l'elenco aggiornato dei <strong>Moduli Digitali (Form)</strong> oppure rivolgerTi agli uffici/referenti competenti dell'Istituto."
-    );
+  if (counter > 0) {
+    html = html.replace(/\(\s*\d+\s+moduli\s*\)/i, `(${counter} moduli)`);
   }
 
-  // Richiesta credenziali / reset password Office365
-  if (/\b(?:credenziali\s+office365|credenziali\s+microsoft365|credenziali\s+office|reset\s+password|recupero\s+credenziali|ripristino\s+password)\b/.test(q)) {
-    return arturoRenderCredenzialiO365Reply();
-  }
-
-  // Piani di lavoro
-  if (/\b(?:piano\s+di\s+lavoro|piano\s+annuale|modulo\s+piano|form\s+piano)\b/.test(q)) {
-    return arturoRenderPianiLavoroReply(q);
-  }
-
-  return null;
+  bubbleEl.innerHTML = html;
 }
 
-// Filtra le voci escluse anche quando rispondiBot stampa elenchi di form
-const _prevRispondiBotFormsFix = typeof rispondiBot === "function" ? rispondiBot : null;
-if (_prevRispondiBotFormsFix) {
-  rispondiBot = function(html, ...rest) {
-    const cleaned = arturoFilterRemovedFormsFromHtml(html);
-    return _prevRispondiBotFormsFix.call(this, cleaned, ...rest);
-  };
+function arturoScanAllBubbles() {
+  document.querySelectorAll("div, article, section, li").forEach(el => {
+    if (
+      el.children.length > 0 &&
+      /Elenco Moduli Digitali \(Microsoft Forms\)/i.test(el.textContent || "") &&
+      (el.textContent || "").length < 15000
+    ) {
+      // Prende il contenitore più interno che racchiude l'intero elenco
+      const innerMatch = Array.from(el.querySelectorAll("div, article, section")).find(child =>
+        /Elenco Moduli Digitali \(Microsoft Forms\)/i.test(child.textContent || "")
+      );
+      if (!innerMatch) {
+        arturoPatchSingleBubble(el);
+      }
+    }
+  });
 }
 
-const _prevProcessUserQueryAccessoRapidoFix = typeof processUserQuery === "function" ? processUserQuery : null;
-
+// Intercetta anche eventuali risposte dirette su credenziali / reset password e voci rimosse
+const _prevProcessQueryModuliPatch = typeof processUserQuery === "function" ? processUserQuery : null;
 processUserQuery = async function(query) {
-  const rawQuery = (query || "").trim();
-  const cleanQuery = typeof normalizeBasic === "function" ? normalizeBasic(rawQuery) : rawQuery.toLowerCase();
-  const qNorm = typeof normalizeFormText === "function" ? normalizeFormText(cleanQuery) : cleanQuery;
+  const raw = (query || "").trim();
+  const norm = typeof normalizeBasic === "function" ? normalizeBasic(raw) : raw.toLowerCase();
 
-  if (qNorm && typeof rispondiBot === "function") {
-    const fixReply = resolveAccessoRapidoFormsFix(qNorm);
-    if (fixReply) {
-      rispondiBot(fixReply);
+  if (/\b(?:segnalazione\s+guasti|guasti\s+tecnici|guasti\s+informatici|uso\s+auditorium|aula\s+magna|prenotazione\s+auditorium)\b/.test(norm)) {
+    if (typeof rispondiBot === "function") {
+      rispondiBot("ℹ️ Questo modulo non è attualmente disponibile tra i moduli attivi dell'Istituto.");
       return;
     }
   }
 
-  if (_prevProcessUserQueryAccessoRapidoFix) {
-    return await _prevProcessUserQueryAccessoRapidoFix(query);
+  if (/\b(?:credenziali\s+office\s*365|credenziali\s+microsoft\s*365|reset\s+password|recupero\s+credenziali|ripristino\s+password)\b/.test(norm)) {
+    if (typeof rispondiBot === "function") {
+      rispondiBot(
+        `🔑 <strong>Reset Password / Recupero Credenziali Microsoft 365 &amp; Teams</strong><br><br>` +
+        `🔗 <a href="${ARTURO_O365_FORM_URL}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Compila il Modulo Digitale (Microsoft Forms)</a>` +
+        ARTURO_O365_NOTE_HTML
+      );
+      return;
+    }
+  }
+
+  if (_prevProcessQueryModuliPatch) {
+    return await _prevProcessQueryModuliPatch(query);
   }
 };
-// ============================================================================
-// [SEZ-ARTURO-FIX-LISTA-DOM] RIMOZIONE DEFINITIVA VOCI ESCLUSE DA LISTE E DOM CHAT
-// ============================================================================
-const arturoExcludedFormPatterns = [
-  /segnalazione\s+guasti\s+tecnici\s*\/\s*informatici\s+e\s+manutenzione/i,
-  /form\s+richiesta\s+uso\s+auditorium\s*\/\s*aula\s+magna/i,
-  /richiesta\s+uso\s+auditorium/i
-];
 
-function arturoMatchesExcludedForm(text) {
-  const s = String(text || "");
-  return arturoExcludedFormPatterns.some(rx => rx.test(s));
-}
-
-function arturoCleanExcludedFormsInDom(rootNode) {
-  const scope = rootNode && rootNode.querySelectorAll ? rootNode : document.body;
-  if (!scope) return;
-
-  // Cerca i nodi che contengono il titolo della voce esclusa
-  const nodes = Array.from(scope.querySelectorAll("div, li, p, tr, article, section, b, strong, h3, h4"));
-  nodes.forEach(el => {
-    if (!el || !el.parentNode) return;
-    const rawText = (el.textContent || "").trim();
-    if (!arturoMatchesExcludedForm(rawText)) return;
-
-    // Evita di cancellare l'intero contenitore della chat o l'intera lista di 26 moduli
-    if (rawText.length > 600) return;
-
-    // Risale fino al blocco/scheda della singola voce (es. un div o li contenuto dentro un elenco più grande)
-    let block = el;
-    while (
-      block.parentNode &&
-      block.parentNode !== document.body &&
-      (block.parentNode.textContent || "").trim().length <= 4000 &&
-      arturoMatchesExcludedForm(block.parentNode.textContent || "")
-    ) {
-      // Se il genitore contiene più voci numerate (es. "1. ... 2. ... 3. ..."), ci fermiamo al figlio diretto
-      const parentText = block.parentNode.textContent || "";
-      const numberedItemsCount = (parentText.match(/\b\d+\.\s+[A-ZÀ-Ü]/g) || []).length;
-      if (numberedItemsCount >= 2) break;
-      block = block.parentNode;
-    }
-
-    if (block && block.parentNode && block !== document.body) {
-      block.remove();
-    }
-  });
-}
-
-// Osserva nuovi messaggi o liste inserite nella pagina e ripulisce le voci escluse
+// Osservatore attivo su tutta la chat quando clicchi il pulsante in Accesso Rapido
 if (typeof window !== "undefined" && typeof MutationObserver !== "undefined") {
-  const arturoDomCleanerObserver = new MutationObserver(mutations => {
-    for (const m of mutations) {
-      for (const added of m.addedNodes) {
-        if (added && added.nodeType === 1) {
-          arturoCleanExcludedFormsInDom(added);
-        }
-      }
-    }
-  });
-
-  const startArturoDomCleaner = () => {
+  const obs = new MutationObserver(() => arturoScanAllBubbles());
+  const initObs = () => {
     if (!document.body) return;
-    arturoCleanExcludedFormsInDom(document.body);
-    arturoDomCleanerObserver.observe(document.body, {
-      childList: true,
-      subtree: true
-    });
+    arturoScanAllBubbles();
+    obs.observe(document.body, { childList: true, subtree: true });
   };
-
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", startArturoDomCleaner);
+    document.addEventListener("DOMContentLoaded", initObs);
   } else {
-    startArturoDomCleaner();
+    initObs();
   }
 }
