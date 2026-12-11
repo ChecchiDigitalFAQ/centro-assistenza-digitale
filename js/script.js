@@ -7532,7 +7532,7 @@ processUserQuery = async function(query) {
 };
 // ============================================================================
 // [SEZ-29-ORARIO-UFFICI-SEGRETERIA] ORARIO UFFICI E SEGRETERIA — I.I.S. "A. CHECCHI"
-// (Intercetta "orario uffici / segreteria" prima del fallback o dei contatti generici)
+// (Sede Viale Gramsci, 7 — Didattica, Personale e Amministrativo)
 // ============================================================================
 function arturoNormOrarioUffici29(raw) {
   return String(raw || "")
@@ -7562,12 +7562,17 @@ function resolveOrarioUfficiSegreteria29(rawQuery) {
   if (!isOfficeHoursQuery) return null;
 
   return (
-    `🕒 <strong>Orario Segreteria e Uffici — I.I.S. "A. Checchi"</strong><br><br>` +
-    `Per verificare gli orari aggiornati di ricevimento al pubblico e di sportello della <strong>Segreteria</strong> e degli <strong>Uffici</strong> (o per fissare/chiedere informazioni prima di recarti in sede):<br><br>` +
-    `• <strong>Sito ufficiale dell'Istituto:</strong> <a href="https://www.istitutochecchi.edu.it" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">www.istitutochecchi.edu.it</a><br>` +
-    `• <strong>Telefono Centralino / Segreteria:</strong> +39 0571 20889 / 22292<br>` +
-    `• <strong>Email istituzionale:</strong> FIIS00300C@istruzione.it<br>` +
-    `• <strong>PEC:</strong> FIIS00300C@pec.istruzione.it`
+    `🕒 <strong>Orario di Apertura al Pubblico — Uffici di Segreteria (Viale Gramsci, 7)</strong><br><br>` +
+    `Ricevimento al pubblico per <strong>Alunni, Famiglie e Personale Scolastico</strong>:<br><br>` +
+    `• <strong>Uff. DIDATTICA (Alunni):</strong><br>` +
+    `  – Lunedì: dalle 14.00 alle 16.00<br>` +
+    `  – Mercoledì – Giovedì: dalle 10.30 alle 13.00<br><br>` +
+    `• <strong>Uff. PERSONALE:</strong><br>` +
+    `  – Lunedì: dalle 14.00 alle 16.00<br>` +
+    `  – Mercoledì – Giovedì: dalle 10.30 alle 13.00<br><br>` +
+    `• <strong>Uff. AMMINISTRATIVO:</strong><br>` +
+    `  – Lunedì: dalle 14.00 alle 16.00<br>` +
+    `  – Mercoledì – Giovedì: dalle 10.30 alle 13.00`
   );
 }
 
