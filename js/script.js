@@ -5800,6 +5800,41 @@ function resolveSmartRouting16(rawQuery) {
           : null;
       }
     }
+
+    if (pending === "UNICA_AMBIGUA") {
+      if (/\b(?:mim|ministero|iscrizion\w*|orientamento|piattaforma|famiglie)\b/.test(q)) {
+        return typeof resolvePiattaformaUnicaIscrizioni === "function"
+          ? resolvePiattaformaUnicaIscrizioni("piattaforma unica iscrizioni")
+          : null;
+      }
+      if (/\b(?:argo|registro|docenti|personale)\b/.test(q)) {
+        return { forwardQuery: "argo" };
+      }
+    }
+
+    if (pending === "ISCRIZIONI_AMBIGUE") {
+      if (/\b(?:scuola|prima|prime|unica|mim|online|checchi|anno)\b/.test(q)) {
+        return typeof resolvePiattaformaUnicaIscrizioni === "function"
+          ? resolvePiattaformaUnicaIscrizioni("iscrizioni online piattaforma unica")
+          : null;
+      }
+      if (/\b(?:corsi|corso|eventi|evento|open|form|moduli|attivita)\b/.test(q)) {
+        return { forwardQuery: "moduli digitali" };
+      }
+    }
+
+    if (pending === "PRENOTAZIONE_AMBIGUA") {
+      if (/\b(?:open\s*day|openday|visita|orientamento)\b/.test(q)) {
+        return typeof resolveOpenDay20 === "function"
+          ? resolveOpenDay20("open day")
+          : null;
+      }
+      if (/\b(?:laboratori\w*|lab|bibliotec\w*|aul\w*|cupol\w*|serra|sala|conferenz\w*|b03|teams|outlook|office)\b/.test(q)) {
+        return typeof resolvePrenotazioneLaboratori === "function"
+          ? resolvePrenotazioneLaboratori("come prenotare laboratori teams outlook")
+          : null;
+      }
+    }
   }
   arturoPendingTopic16 = null;
 
@@ -5807,7 +5842,7 @@ function resolveSmartRouting16(rawQuery) {
   // 1. DISAMBIGUAZIONE PREVENTIVA SU DOMANDE TROPPO GENERICHE (ZERO CONFLITTI)
   // --------------------------------------------------------------------------
 
-  // 1A. Utente chiede solo "ho dimenticato la password" / "recupero credenziali" senza dire quale sistema
+  // 1A. Password / credenziali generiche
   const asksGenericCredentials =
     /\b(?:credenziali|password|recupero|recuperare|ripristino|reset)\b/.test(q) &&
     !/\b(?:argo|office|365|microsoft|google|spid|cie)\b/.test(q);
@@ -5822,7 +5857,7 @@ function resolveSmartRouting16(rawQuery) {
     );
   }
 
-  // 1B. Utente scrive solo "indirizzi" (ambiguo tra indirizzi civici delle sedi e indirizzi di studio)
+  // 1B. Parola "indirizzi" da sola
   if (/^(?:gli\s+|quali\s+sono\s+gli\s+)?indirizzi$/.test(qClean)) {
     arturoPendingTopic16 = "INDIRIZZI_AMBIGUI";
     return (
@@ -5830,6 +5865,39 @@ function resolveSmartRouting16(rawQuery) {
       `Scrivimi una delle due opzioni:<br>` +
       `• <strong>Indirizzi di studio</strong> <em>(Licei, Istituto Tecnico, Professionale, Sistema Moda)</em><br>` +
       `• <strong>Indirizzi delle sedi</strong> <em>(Dove si trovano Sede Centrale, Liceo e Moda/Calzaturiero)</em>`
+    );
+  }
+
+  // 1C. Parola "unica" da sola
+  if (/^(?:cos\s+e\s+|che\s+cos\s+e\s+)?unica$/.test(qClean)) {
+    arturoPendingTopic16 = "UNICA_AMBIGUA";
+    return (
+      `🔎 <strong>A quale piattaforma "Unica" ti riferisci?</strong><br><br>` +
+      `Scrivimi una delle due opzioni:<br>` +
+      `• <strong>Piattaforma Unica MIM</strong> <em>(Iscrizioni online, Scuola in Chiaro, Orientamento ed E-Portfolio)</em><br>` +
+      `• <strong>Argo UNICA</strong> <em>(Area del registro elettronico Argo per il personale scolastico)</em>`
+    );
+  }
+
+  // 1D. Parola "iscrizione" / "iscrizioni" da sola
+  if (/^(?:come\s+fare\s+l\s+|fare\s+l\s+|info\s+|informazioni\s+)?iscrizion[ei]$/.test(qClean)) {
+    arturoPendingTopic16 = "ISCRIZIONI_AMBIGUE";
+    return (
+      `📝 <strong>A quale tipo di iscrizione ti riferisci?</strong><br><br>` +
+      `Scrivimi una delle due opzioni:<br>` +
+      `• <strong>Iscrizione a scuola (Classi Prime)</strong> <em>(Piattaforma ministeriale Unica MIM e codice meccanografico)</em><br>` +
+      `• <strong>Iscrizione a corsi, eventi o attività interne</strong> <em>(Moduli Digitali / Forms dell'Istituto)</em>`
+    );
+  }
+
+  // 1E. Parola "prenotazione" / "prenotazioni" / "prenota" da sola
+  if (/^(?:come\s+fare\s+(?:una\s+|la\s+)?|info\s+|informazioni\s+)?prenot(?:a|azion[ei])$/.test(qClean)) {
+    arturoPendingTopic16 = "PRENOTAZIONE_AMBIGUA";
+    return (
+      `📅 <strong>Cosa devi prenotare?</strong><br><br>` +
+      `Scrivimi una delle due opzioni:<br>` +
+      `• <strong>Laboratori, Sala Conferenze B03, Biblioteca o Aule</strong> <em>(tramite Teams o Outlook)</em><br>` +
+      `• <strong>Open Day 2026/27</strong> <em>(Modulo prenotazione visite per studenti e famiglie)</em>`
     );
   }
 
@@ -5845,9 +5913,21 @@ function resolveSmartRouting16(rawQuery) {
     }
   }
 
+  // 2B-0. Presa di Servizio ([SEZ-17])
+  if (
+    /\b(?:presa\s+di\s+servizio|presadiservizio|compilazione\s+presa\s+di\s+servizio|invio\s+presa\s+di\s+servizio|modulo\s+presa\s+di\s+servizio|prendere\s+servizio)\b/.test(
+      q
+    )
+  ) {
+    if (typeof resolvePresaDiServizio === "function") {
+      const rPresa = resolvePresaDiServizio(q);
+      if (rPresa) return rPresa;
+    }
+  }
+
   // 2B. Onboarding Nuovi Docenti / Neoassunti ([SEZ-15])
   if (
-    /\b(?:onboarding|neo\s*assunt\w*|neoassunt\w*|nuov\w+\s+docent\w*|presa\s+di\s+servizio|vademecum|checklist\s+docenti|referente\s+onboarding)\b/.test(
+    /\b(?:onboarding|neo\s*assunt\w*|neoassunt\w*|nuov\w+\s+docent\w*|vademecum|checklist\s+docenti|referente\s+onboarding)\b/.test(
       q
     )
   ) {
@@ -5868,6 +5948,12 @@ function resolveSmartRouting16(rawQuery) {
     }
   }
 
+  // 2C-bis. Prenotazione Laboratori, Sala Conferenze B03, Biblioteca e Aule ([SEZ-19])
+  if (typeof resolvePrenotazioneLaboratori === "function") {
+    const rPren = resolvePrenotazioneLaboratori(q);
+    if (rPren && typeof rPren === "string") return rPren;
+  }
+
   // 2D. Responsabili / Referenti / Laboratori / Sostegno ([SEZ-12] + [SEZ-04])
   if (/\b(?:responsabile|sostegno|laboratorio)\b/.test(q)) {
     if (typeof resolveCoerenzaArgoResponsabili === "function") {
@@ -5885,6 +5971,24 @@ function resolveSmartRouting16(rawQuery) {
   if (typeof resolveIndirizziStudio === "function") {
     const rStudio = resolveIndirizziStudio(q);
     if (rStudio) return rStudio;
+  }
+
+  // 2F. Piattaforma Unica MIM e Iscrizioni Online ([SEZ-18])
+  if (typeof resolvePiattaformaUnicaIscrizioni === "function") {
+    const rUnica = resolvePiattaformaUnicaIscrizioni(q);
+    if (rUnica && typeof rUnica === "string") return rUnica;
+  }
+
+  // 2F-bis. Open Day 2026/27 ([SEZ-20])
+  if (typeof resolveOpenDay20 === "function") {
+    const rOpenDay = resolveOpenDay20(q);
+    if (rOpenDay) return rOpenDay;
+  }
+
+  // 2G. Albo Pretorio Online e Amministrazione Trasparente ([SEZ-21])
+  if (typeof resolveAlboETrasparenza21 === "function") {
+    const rAlboTrasp = resolveAlboETrasparenza21(q);
+    if (rAlboTrasp) return rAlboTrasp;
   }
 
   return null;
@@ -6210,5 +6314,85 @@ processUserQuery = async function(query) {
 
   if (_prevProcessQueryOpenDay20) {
     return await _prevProcessQueryOpenDay20(query);
+  }
+};
+// ============================================================================
+// [SEZ-21-ALBO-TRASPARENZA] ALBO PRETORIO ONLINE E AMMINISTRAZIONE TRASPARENTE
+// (Separata da [SEZ-12] Argo Registro Elettronico per evitare conflitti)
+// ============================================================================
+function arturoNormAlboTrasp21(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function resolveAlboETrasparenza21(rawQuery) {
+  const q = arturoNormAlboTrasp21(rawQuery);
+  if (!q) return null;
+
+  // 1. ALBO PRETORIO ONLINE (Codice Istituto SG19005)
+  const isAlboQuery =
+    /\b(?:albo\s+on\s*line|albo\s+pretorio|albo\s+scolastico|albo\s+istituto|atti\s+albo|pubblicazione\s+atti|albo\s+atti|consultare\s+l\s+albo|dove\s+trovo\s+l\s+albo)\b/.test(
+      q
+    ) ||
+    /^albo$/.test(q);
+
+  if (isAlboQuery) {
+    return (
+      `📌 <strong>Albo Pretorio Online — I.I.S. "A. Checchi"</strong><br><br>` +
+      `L'<strong>Albo Pretorio Online</strong> è lo spazio ufficiale di pubblicità legale dell'Istituto (codice ente <strong>SG19005</strong>) in cui vengono pubblicati gli atti amministrativi aventi effetto di pubblicità legale (determine, avvisi, bandi, graduatorie, decreti e provvedimenti).<br><br>` +
+      `• <strong>Cosa puoi consultare:</strong> atti in corso di pubblicazione, numero di registro, oggetto, date di inizio/fine affissione e relativi allegati scaricabili.<br><br>` +
+      `🔗 <strong>Accedi al portale ufficiale:</strong> ` +
+      `<a href="https://www.portaleargo.it/albopretorio/online/#/SG19005/atti" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Albo Pretorio Online — I.I.S. "A. Checchi"</a>`
+    );
+  }
+
+  // 2. AMMINISTRAZIONE TRASPARENTE (D.Lgs. 33/2013 — Codice Cliente SG19005)
+  const isTrasparenzaQuery =
+    /\b(?:amministrazione\s+trasparente|trasparenza\s+pa|trasparenza\s+amministrativa|portale\s+trasparenza|d\s*lgs\s*33|33\s*2013|bandi\s+di\s+gara\s+e\s+contratti|provvedimenti\s+dirigenziali|dati\s+sui\s+pagamenti|prevenzione\s+della\s+corruzione|titolari\s+di\s+incarichi\s+dirigenziali|affidamenti\s+di\s+somma\s+urgenza)\b/.test(
+      q
+    ) ||
+    /^(?:la\s+)?trasparenza$/.test(q);
+
+  if (isTrasparenzaQuery) {
+    return (
+      `🏛️ <strong>Amministrazione Trasparente — I.I.S. "A. Checchi"</strong><br><br>` +
+      `La sezione <strong>Amministrazione Trasparente</strong> garantisce l'accessibilità totale ai dati e ai documenti relativi all'organizzazione e all'attività dell'Istituto (D.Lgs. 33/2013 — codice ente <strong>SG19005</strong>).<br><br>` +
+      `• <strong>Principali sezioni ordinate per tipologia sul portale:</strong><br>` +
+      `  – <em>Disposizioni generali:</em> Piano triennale per la prevenzione della corruzione e della trasparenza, riferimenti normativi e atti generali.<br>` +
+      `  – <em>Organizzazione:</em> Titolari di incarichi dirigenziali, articolazione degli uffici, telefono e posta elettronica.<br>` +
+      `  – <em>Consulenti e collaboratori / Personale:</em> incarichi conferiti, contrattazione integrativa e dati sul personale.<br>` +
+      `  – <em>Provvedimenti:</em> Provvedimenti dirigenziali e atti amministrativi.<br>` +
+      `  – <em>Bandi di gara e contratti:</em> procedure di affidamento, CIG, contratti pubblici PNRR/PNC e affidamenti di somma urgenza.<br>` +
+      `  – <em>Bilanci e Pagamenti dell'amministrazione:</em> bilancio preventivo e consuntivo, dati sui pagamenti e registro mandati.<br>` +
+      `  – <em>Controlli e rilievi sull'amministrazione / Altri contenuti:</em> accesso civico e prevenzione della corruzione.<br><br>` +
+      `🔗 <strong>Accedi al portale ufficiale:</strong> ` +
+      `<a href="https://trasparenza-pa.net/?codcli=SG19005" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Amministrazione Trasparente — I.I.S. "A. Checchi"</a>`
+    );
+  }
+
+  return null;
+}
+
+const _prevProcessQueryAlboTrasp21 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply21 = resolveAlboETrasparenza21(rawQuery);
+    if (reply21) {
+      rispondiBot(reply21);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryAlboTrasp21) {
+    return await _prevProcessQueryAlboTrasp21(query);
   }
 };
