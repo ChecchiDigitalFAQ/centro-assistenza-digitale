@@ -6088,7 +6088,7 @@ function resolvePrenotazioneLaboratori(rawQuery) {
     );
 
   const isTeamsOrOutlookLabGuide =
-    /\b(?:prenota[_\s]+laboratori|app\s+prenota|prenotazione\s+(?:da\s+|su\s+|tramite\s+)?(?:teams|outlook|office))\b/.test(
+    /\b(?:prenota[_\s]+laboratori|app\s+prenota|prenotazione\s+(?:da\s+|su\s+|tramite\s+)?(?:teams|outlook|office)|tutorial\s+prenotazion\w*)\b/.test(
       q
     );
 
@@ -6100,19 +6100,23 @@ function resolvePrenotazioneLaboratori(rawQuery) {
     `📅 <strong>Prenotazione Digitale — Laboratori, Biblioteca e Aule (I.I.S. "A. Checchi")</strong><br><br>` +
     `La prenotazione da parte dei docenti avviene <strong>esclusivamente in modalità digitale</strong> su piattaforma <strong>Microsoft 365</strong> ed è valida per:<br>` +
     `• <strong>Spazi inclusi:</strong> laboratori di tutte le sedi, <strong>Biblioteca</strong> e <strong>Aula Green</strong> (Sede Centrale), <strong>Aula Conferenze</strong> e <strong>Cupola Geodetica "Serra delle Idee"</strong> (Sede Liceo).<br><br>` +
-    `• <strong>Tramite Microsoft Teams su PC (App <em>Prenota_Laboratori</em>):</strong><br>` +
+    `• <strong>1) Tramite Microsoft Teams su PC (App <em>Prenota_Laboratori</em> — prima attivazione obbligatoria da PC):</strong><br>` +
     `  1. Apri lo <strong>Store</strong> in Microsoft Teams.<br>` +
     `  2. Cerca <strong>Prenota_Laboratori</strong>.<br>` +
     `  3. Seleziona <strong>Aggiungi</strong>, <strong>Installa</strong> o <strong>Apri</strong>.<br>` +
     `  4. Clicca su <strong>Accetta</strong> o <strong>Consenti</strong> per i consensi richiesti.<br>` +
-    `  5. Attendi l'<strong>approvazione dell'amministratore</strong>.<br>` +
-    `  6. Una volta approvata, l'app è pronta all'uso.<br><br>` +
-    `• <strong>Tramite Outlook (Web su <a href="https://www.office.com/" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">office.com</a> o app smartphone):</strong><br>` +
-    `  – Crea l'evento/convocazione dal calendario indicando titolo, motivazione, categoria e inviando la richiesta: riceverai una mail di conferma all'indirizzo <strong>nomecognome@istitutochecchi.edu.it</strong>.<br>` +
-    `  – Per <strong>annullare</strong> una prenotazione: apri la convocazione/evento e clicca su <strong>Annulla</strong> e poi su <strong>Invia</strong>.<br><br>` +
-    `• <strong>Laboratori di informatica e assistenza tecnica:</strong><br>` +
-    `  – I docenti di informatica possono richiedere all'Assistente Tecnico la prenotazione dei laboratori di informatica anche per <strong>lunghi periodi</strong>.<br>` +
-    `  – Per assistenza: contatta <strong>Luca Vorraro</strong> su chat <strong>Teams</strong> oppure scrivi a <strong>lucavorraro@istitutochecchi.edu.it</strong>.`
+    `  5. Attendi l'<strong>autorizzazione dell'amministratore</strong>.<br>` +
+    `  6. Dopo l'approvazione, l'app è pronta all'uso.<br><br>` +
+    `• <strong>2) Tramite Outlook (Web su <a href="https://www.office.com/" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">office.com</a> o app smartphone):</strong><br>` +
+    `  – Crea un nuovo evento/convocazione sul calendario invitando il laboratorio interessato, inserendo titolo, orario, categoria e motivazione, poi clicca su <strong>Invia</strong>: dopo pochi secondi riceverai una mail di conferma.<br>` +
+    `  – Per <strong>annullare</strong> una prenotazione: apri la convocazione, clicca su <strong>Annulla</strong> e poi su <strong>Invia</strong>.<br><br>` +
+    `• <strong>Laboratori di informatica (lunghi periodi):</strong><br>` +
+    `  – I docenti di informatica possono richiedere all'Assistente Tecnico la prenotazione dei laboratori di informatica anche per <strong>lunghi periodi</strong>.<br><br>` +
+    `🎥 <strong>Video Tutorial e Guide Operative:</strong><br>` +
+    `• <a href="https://fiis00300c-my.sharepoint.com/personal/lucavorraro_istitutochecchi_edu_it/_layouts/15/stream.aspx?id=%2Fpersonal%2Flucavorraro%5Fistitutochecchi%5Fedu%5Fit%2FDocuments%2FVideoTutorial%20Prenotazione%20Laboratori%2Emp4&referrer=StreamWebApp%2EWeb&referrerScenario=AddressBarCopied%2Eview%2E8dddecd3%2Da943%2D4fc1%2D883a%2De85e41b2dab3" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Video Tutorial — Prenotazione Laboratori da Outlook</a><br>` +
+    `• <a href="https://fiis00300c-my.sharepoint.com/:v:/r/personal/lucavorraro_istitutochecchi_edu_it/Documents/VideoTutorial%20Visualizza%20Prenotazioni%20Laboratori.mov?csf=1&web=1&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=qbPAcH" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Video Tutorial — Visualizza Prenotazioni Laboratori</a><br><br>` +
+    `💬 <strong>Assistenza Tecnica:</strong> ` +
+    `<a href="https://teams.microsoft.com/l/chat/0/0?users=lucavorraro@istitutochecchi.edu.it" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Contatta l'Assistente Tecnico Luca Vorraro su Microsoft Teams</a>`
   );
 }
 
