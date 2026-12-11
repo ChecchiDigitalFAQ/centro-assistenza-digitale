@@ -5193,3 +5193,79 @@ processUserQuery = async function(query) {
     return await _prevProcessUserQueryAccessoRapidoFix(query);
   }
 };
+// ============================================================================
+// [SEZ-ARTURO-FIX-LISTA-DOM] RIMOZIONE DEFINITIVA VOCI ESCLUSE DA LISTE E DOM CHAT
+// ============================================================================
+const arturoExcludedFormPatterns = [
+  /segnalazione\s+guasti\s+tecnici\s*\/\s*informatici\s+e\s+manutenzione/i,
+  /form\s+richiesta\s+uso\s+auditorium\s*\/\s*aula\s+magna/i,
+  /richiesta\s+uso\s+auditorium/i
+];
+
+function arturoMatchesExcludedForm(text) {
+  const s = String(text || "");
+  return arturoExcludedFormPatterns.some(rx => rx.test(s));
+}
+
+function arturoCleanExcludedFormsInDom(rootNode) {
+  const scope = rootNode && rootNode.querySelectorAll ? rootNode : document.body;
+  if (!scope) return;
+
+  // Cerca i nodi che contengono il titolo della voce esclusa
+  const nodes = Array.from(scope.querySelectorAll("div, li, p, tr, article, section, b, strong, h3, h4"));
+  nodes.forEach(el => {
+    if (!el || !el.parentNode) return;
+    const rawText = (el.textContent || "").trim();
+    if (!arturoMatchesExcludedForm(rawText)) return;
+
+    // Evita di cancellare l'intero contenitore della chat o l'intera lista di 26 moduli
+    if (rawText.length > 600) return;
+
+    // Risale fino al blocco/scheda della singola voce (es. un div o li contenuto dentro un elenco più grande)
+    let block = el;
+    while (
+      block.parentNode &&
+      block.parentNode !== document.body &&
+      (block.parentNode.textContent || "").trim().length <= 4000 &&
+      arturoMatchesExcludedForm(block.parentNode.textContent || "")
+    ) {
+      // Se il genitore contiene più voci numerate (es. "1. ... 2. ... 3. ..."), ci fermiamo al figlio diretto
+      const parentText = block.parentNode.textContent || "";
+      const numberedItemsCount = (parentText.match(/\b\d+\.\s+[A-ZÀ-Ü]/g) || []).length;
+      if (numberedItemsCount >= 2) break;
+      block = block.parentNode;
+    }
+
+    if (block && block.parentNode && block !== document.body) {
+      block.remove();
+    }
+  });
+}
+
+// Osserva nuovi messaggi o liste inserite nella pagina e ripulisce le voci escluse
+if (typeof window !== "undefined" && typeof MutationObserver !== "undefined") {
+  const arturoDomCleanerObserver = new MutationObserver(mutations => {
+    for (const m of mutations) {
+      for (const added of m.addedNodes) {
+        if (added && added.nodeType === 1) {
+          arturoCleanExcludedFormsInDom(added);
+        }
+      }
+    }
+  });
+
+  const startArturoDomCleaner = () => {
+    if (!document.body) return;
+    arturoCleanExcludedFormsInDom(document.body);
+    arturoDomCleanerObserver.observe(document.body, {
+      childList: true,
+      subtree: true
+    });
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startArturoDomCleaner);
+  } else {
+    startArturoDomCleaner();
+  }
+}
