@@ -5707,3 +5707,205 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryOnboarding15(query);
   }
 };
+// ============================================================================
+// [SEZ-16-ROUTING-E-DISAMBIGUAZIONE] COORDINATORE ANTI-CONFLITTO E SINONIMI
+// ============================================================================
+let arturoPendingTopic16 = null;
+
+function arturoNormalize16(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function arturoExpandSynonyms16(q) {
+  return q
+    // Sinonimi credenziali / accesso
+    .replace(/\b(?:non\s+riesco\s+ad\s+entrare|non\s+entro|ho\s+perso\s+la\s+password|ho\s+dimenticato\s+la\s+password|account\s+bloccato|sbloccare\s+account)\b/g, "recupero credenziali password")
+    .replace(/\b(?:registro\s+elettronico|scuolanext|did\s*up)\b/g, "argo")
+    .replace(/\b(?:teams|posta\s+istituzionale|email\s+scuola|account\s+microsoft|office)\b/g, "office 365")
+    // Sinonimi onboarding
+    .replace(/\bon\s+boarding\b/g, "onboarding")
+    // Sinonimi ruoli / responsabili
+    .replace(/\b(?:chi\s+si\s+occupa\s+di|chi\s+si\s+occupa\s+del|chi\s+gestisce|chi\s+coordina|chi\s+e\s+il\s+prof\s+di|chi\s+e\s+il\s+docente\s+di)\b/g, "responsabile")
+    .replace(/\b(?:fiduciario|fiduciari|referente|referenti|responsabili)\b/g, "responsabile")
+    .replace(/\b(?:lab|laboratori)\b/g, "laboratorio")
+    .replace(/\b(?:plessi)\b/g, "plesso")
+    // Sinonimi offerta formativa
+    .replace(/\b(?:che\s+scuole\s+avete|quali\s+scuole\s+ci\s+sono|cosa\s+si\s+fa|che\s+indirizzo\s+scegliere|materie\s+di\s+studio|offerta\s+didattica)\b/g, "indirizzi di studio")
+    // Sinonimi sicurezza
+    .replace(/\b(?:corso\s+sulla\s+sicurezza|attestato\s+sicurezza|normativa\s+sicurezza|piano\s+evacuazione|prove\s+evacuazione)\b/g, "formazione e sicurezza")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function resolveSmartRouting16(rawQuery) {
+  const qClean = arturoNormalize16(rawQuery);
+  if (!qClean) return null;
+
+  const q = arturoExpandSynonyms16(qClean);
+
+  // --------------------------------------------------------------------------
+  // 0. RISOLUZIONE CONTESTO IN SOSPESO (se nel turno prima abbiamo chiesto chiarimento)
+  // --------------------------------------------------------------------------
+  if (arturoPendingTopic16 && qClean.split(" ").length <= 5) {
+    const pending = arturoPendingTopic16;
+    arturoPendingTopic16 = null;
+
+    if (pending === "PASSWORD_AMBIGUA") {
+      if (/\b(?:argo|registro)\b/.test(q)) {
+        return typeof resolveCoerenzaArgoResponsabili === "function"
+          ? resolveCoerenzaArgoResponsabili("recupero credenziali argo")
+          : null;
+      }
+      if (/\b(?:office|365|microsoft|teams|posta|email)\b/.test(q)) {
+        return { forwardQuery: "recupero credenziali office 365" };
+      }
+    }
+
+    if (pending === "INDIRIZZI_AMBIGUI") {
+      if (/\b(?:studio|studi|scuola|scuole|corsi|percorsi|offerta|liceo|tecnico|professionale)\b/.test(q)) {
+        return typeof resolveIndirizziStudio === "function"
+          ? resolveIndirizziStudio("indirizzi di studio")
+          : null;
+      }
+      if (/\b(?:sedi|sede|civici|civico|via|dove|mappa|plesso|plessi)\b/.test(q)) {
+        return { forwardQuery: "sedi dell istituto" };
+      }
+    }
+
+    if (pending === "RESPONSABILI_AMBIGUI") {
+      if (/\b(?:plesso|liceo|moda|calzaturiero|centrale|gramsci)\b/.test(q)) {
+        return typeof resolveCoerenzaArgoResponsabili === "function"
+          ? resolveCoerenzaArgoResponsabili("responsabili plesso " + qClean)
+          : null;
+      }
+      if (/\b(?:laboratorio|veneto|checchi)\b/.test(q)) {
+        return typeof resolveCoerenzaArgoResponsabili === "function"
+          ? resolveCoerenzaArgoResponsabili("responsabili laboratorio " + qClean)
+          : null;
+      }
+      if (/\b(?:sostegno|inclusione|h)\b/.test(q)) {
+        return typeof resolveCoerenzaArgoResponsabili === "function"
+          ? resolveCoerenzaArgoResponsabili("responsabili sostegno " + qClean)
+          : null;
+      }
+    }
+  }
+  arturoPendingTopic16 = null;
+
+  // --------------------------------------------------------------------------
+  // 1. DISAMBIGUAZIONE PREVENTIVA SU DOMANDE TROPPO GENERICHE (ZERO CONFLITTI)
+  // --------------------------------------------------------------------------
+
+  // 1A. Utente chiede solo "ho dimenticato la password" / "recupero credenziali" senza dire quale sistema
+  const asksGenericCredentials =
+    /\b(?:credenziali|password|recupero|recuperare|ripristino|reset)\b/.test(q) &&
+    !/\b(?:argo|office|365|microsoft|google|spid|cie)\b/.test(q);
+
+  if (asksGenericCredentials && qClean.split(" ").length <= 6) {
+    arturoPendingTopic16 = "PASSWORD_AMBIGUA";
+    return (
+      `🔐 <strong>Per quale servizio devi recuperare credenziali o password?</strong><br><br>` +
+      `Scrivimi una delle due opzioni:<br>` +
+      `• <strong>Argo</strong> <em>(Registro Elettronico / didUP — per studenti, famiglie, docenti e ATA)</em><br>` +
+      `• <strong>Office 365</strong> <em>(Account istituzionale @istitutochecchi.edu.it e Microsoft Teams)</em>`
+    );
+  }
+
+  // 1B. Utente scrive solo "indirizzi" (ambiguo tra indirizzi civici delle sedi e indirizzi di studio)
+  if (/^(?:gli\s+|quali\s+sono\s+gli\s+)?indirizzi$/.test(qClean)) {
+    arturoPendingTopic16 = "INDIRIZZI_AMBIGUI";
+    return (
+      `🧭 <strong>Quali indirizzi stai cercando?</strong><br><br>` +
+      `Scrivimi una delle due opzioni:<br>` +
+      `• <strong>Indirizzi di studio</strong> <em>(Licei, Istituto Tecnico, Professionale, Sistema Moda)</em><br>` +
+      `• <strong>Indirizzi delle sedi</strong> <em>(Dove si trovano Sede Centrale, Liceo e Moda/Calzaturiero)</em>`
+    );
+  }
+
+  // --------------------------------------------------------------------------
+  // 2. PRIORITÀ ORDINATA TRA LE SEZIONI ESISTENTI
+  // --------------------------------------------------------------------------
+
+  // 2A. Argo / didUP (priorità massima, mai deviare su Office 365)
+  if (/\bargo\b/.test(q) && /\b(?:credenziali|password|recupero|accesso|login|sbloccare|utente)\b/.test(q)) {
+    if (typeof resolveCoerenzaArgoResponsabili === "function") {
+      const rArgo = resolveCoerenzaArgoResponsabili("recupero credenziali argo");
+      if (rArgo) return rArgo;
+    }
+  }
+
+  // 2B. Onboarding Nuovi Docenti / Neoassunti ([SEZ-15])
+  if (
+    /\b(?:onboarding|neo\s*assunt\w*|neoassunt\w*|nuov\w+\s+docent\w*|presa\s+di\s+servizio|vademecum|checklist\s+docenti|referente\s+onboarding)\b/.test(
+      q
+    )
+  ) {
+    if (typeof resolveOnboardingNeoassunti === "function") {
+      const rOnb = resolveOnboardingNeoassunti(q);
+      if (rOnb) return rOnb;
+    }
+  }
+
+  // 2C. Formazione e Sicurezza ([SEZ-14] — esclude le sole figure ASPP/RLS gestite da [SEZ-04])
+  if (
+    /\b(?:formazione\s+e\s+sicurezza|sicurezza\s+sul\s+lavoro|salute\s+e\s+sicurezza|81\s*2008|primo\s+soccorso|antincendio|bls\s*d)\b/.test(q) ||
+    (/\b(?:formazione|attestat\w+|cors\w+)\b/.test(q) && /\bsicurezza\b/.test(q))
+  ) {
+    if (typeof resolveFormazioneSicurezza === "function") {
+      const rSic = resolveFormazioneSicurezza(q);
+      if (rSic) return rSic;
+    }
+  }
+
+  // 2D. Responsabili / Referenti / Laboratori / Sostegno ([SEZ-12] + [SEZ-04])
+  if (/\b(?:responsabile|sostegno|laboratorio)\b/.test(q)) {
+    if (typeof resolveCoerenzaArgoResponsabili === "function") {
+      const rResp = resolveCoerenzaArgoResponsabili(q);
+      if (rResp) {
+        if (/Quali responsabili o referenti stai cercando/i.test(rResp)) {
+          arturoPendingTopic16 = "RESPONSABILI_AMBIGUI";
+        }
+        return rResp;
+      }
+    }
+  }
+
+  // 2E. Indirizzi di studio / Offerta formativa ([SEZ-13])
+  if (typeof resolveIndirizziStudio === "function") {
+    const rStudio = resolveIndirizziStudio(q);
+    if (rStudio) return rStudio;
+  }
+
+  return null;
+}
+
+const _prevProcessQueryRouter16 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const routed = resolveSmartRouting16(rawQuery);
+    if (routed) {
+      if (typeof routed === "object" && routed.forwardQuery) {
+        if (_prevProcessQueryRouter16) {
+          return await _prevProcessQueryRouter16(routed.forwardQuery);
+        }
+        return;
+      }
+      rispondiBot(routed);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryRouter16) {
+    return await _prevProcessQueryRouter16(query);
+  }
+};
