@@ -6948,3 +6948,370 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryAstro25(query);
   }
 };
+// ============================================================================
+// [SEZ-26-CURIOSITA-E-API-DIDATTICHE] ACCADDE OGGI, GEOGRAFIA E CURIOSITÀ
+// (Zero API Key — CORS nativo, zero conflitti con le sezioni dell'Istituto)
+// ============================================================================
+function arturoNormCuriosita26(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// 1. ACCADDE OGGI NELLA STORIA (Wikipedia IT OnThisDay API)
+async function fetchAccaddeOggi26() {
+  try {
+    const now = new Date();
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const dd = String(now.getDate()).padStart(2, "0");
+
+    const url = `https://it.wikipedia.org/api/rest_v1/feed/onthisday/events/${mm}/${dd}`;
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const data = await res.json();
+
+    const events = Array.isArray(data?.events) ? data.events : [];
+    if (!events.length) return null;
+
+    // Prende 4 eventi storici significativi distribuiti nel tempo
+    const step = Math.max(1, Math.floor(events.length / 4));
+    const selected = [];
+    for (let i = 0; i < events.length && selected.length < 4; i += step) {
+      selected.push(events[i]);
+    }
+
+    const dateLabel = now.toLocaleDateString("it-IT", { day: "numeric", month: "long" });
+    let html = `📜 <strong>Accadde oggi nella storia (${dateLabel})</strong> <em>(fonte: Wikipedia)</em><br><br>`;
+    selected.forEach(ev => {
+      const year = ev.year || "";
+      const text = String(ev.text || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      html += `• <strong>${year}:</strong> ${text}<br>`;
+    });
+    return html;
+  } catch (err) {
+    console.warn("Arturo Accadde Oggi error:", err);
+    return null;
+  }
+}
+
+// 2. GEOGRAFIA E STATI DEL MONDO (REST Countries API — ricerca anche in italiano)
+async function fetchCountryInfo26(countryName) {
+  const cleanName = String(countryName || "").trim();
+  if (!cleanName || cleanName.length < 3) return null;
+
+  try {
+    const url = `https://restcountries.com/v3.1/translation/${encodeURIComponent(cleanName)}`;
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const list = await res.json();
+    if (!Array.isArray(list) || !list.length) return null;
+
+    const c = list[0];
+    const nomeIt = c?.translations?.ita?.common || c?.name?.common || cleanName;
+    const capitale = Array.isArray(c.capital) ? c.capital.join(", ") : "N/D";
+    const regione = c.subregion || c.region || "N/D";
+    const popolazione = c.population ? Number(c.population).toLocaleString("it-IT") : "N/D";
+    const superficie = c.area ? `${Number(c.area).toLocaleString("it-IT")} km²` : "N/D";
+    const lingue = c.languages ? Object.values(c.languages).join(", ") : "N/D";
+    const valute = c.currencies
+      ? Object.values(c.currencies)
+          .map(v => `${v.name}${v.symbol ? " (" + v.symbol + ")" : ""}`)
+          .join(", ")
+      : "N/D";
+    const flagEmoji = c.flag || "🌍";
+
+    return (
+      `${flagEmoji} <strong>Scheda Geografica — ${nomeIt}</strong><br><br>` +
+      `• <strong>Capitale:</strong> ${capitale}<br>` +
+      `• <strong>Area geografica:</strong> ${regione}<br>` +
+      `• <strong>Popolazione:</strong> ${popolazione} abitanti<br>` +
+      `• <strong>Superficie:</strong> ${superficie}<br>` +
+      `• <strong>Lingue ufficiali:</strong> ${lingue}<br>` +
+      `• <strong>Valuta:</strong> ${valute}`
+    );
+  } catch (err) {
+    console.warn("Arturo REST Countries error:", err);
+    return null;
+  }
+}
+
+// 3. CURIOSITÀ / VOCE CASUALE DALL'ENCICLOPEDIA (Wikipedia IT Random Summary)
+async function fetchCuriositaCasuale26() {
+  try {
+    const url = `https://it.wikipedia.org/api/rest_v1/page/random/summary`;
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data || !data.extract) return null;
+
+    const title = String(data.title || "Curiosità").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    let extract = String(data.extract).trim();
+    if (extract.length > 420) {
+      const cut = extract.slice(0, 420);
+      const dot = cut.lastIndexOf(".");
+      extract = dot > 180 ? cut.slice(0, dot + 1) : cut + "...";
+    }
+    extract = extract.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    const pageUrl =
+      data?.content_urls?.desktop?.page ||
+      `https://it.wikipedia.org/wiki/${encodeURIComponent(String(data.title || "").replace(/\s+/g, "_"))}`;
+
+    return (
+      `💡 <strong>Lo sapevi che? — ${title}</strong> <em>(fonte: Wikipedia)</em><br><br>` +
+      `${extract}<br><br>` +
+      `🔗 <a href="${pageUrl}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Leggi la voce completa</a>`
+    );
+  } catch (err) {
+    console.warn("Arturo Curiosità error:", err);
+    return null;
+  }
+}
+
+async function resolveCuriositaEDidattica26(rawQuery) {
+  const q = arturoNormCuriosita26(rawQuery);
+  if (!q) return null;
+
+  // Escludi sempre argomenti scolastici dell'Istituto
+  if (
+    /\b(?:checchi|istituto|scuola|liceo|moda|calzaturiero|gramsci|padre\s+checchi|vittorio\s+veneto|v\s*veneto|argo|office|unica|albo|trasparenza|open\s*day|laboratori\w*|prenot\w*|segreteria|presidenza|onboarding|presa\s+di\s+servizio|credenziali|password)\b/.test(
+      q
+    )
+  ) {
+    return null;
+  }
+
+  // A. Accadde oggi nella storia
+  if (/\b(?:accadde\s+oggi|eventi\s+di\s+oggi|cosa\s+e\s+successo\s+oggi|oggi\s+nella\s+storia|ricorrenze\s+di\s+oggi)\b/.test(q)) {
+    return await fetchAccaddeOggi26();
+  }
+
+  // B. Curiosità / Lo sapevi che
+  if (/\b(?:dimmi\s+una\s+curiosita|una\s+curiosita|curiosita|lo\s+sapevi\s+che|argomento\s+casuale|sorprendimi)\b/.test(q)) {
+    return await fetchCuriositaCasuale26();
+  }
+
+  // C. Geografia / Stati del mondo (es. "capitale del Giappone", "quanti abitanti ha la Spagna", "scheda geografica Brasile")
+  const geoMatch = rawQuery.match(
+    /^(?:arturo\s*,?\s*)?(?:qual\s+[eè]\s+la\s+capitale\s+(?:di|del|della|dello|dei|degli|delle)|capitale\s+(?:di|del|della|dello|dei|degli|delle)|quanti\s+abitanti\s+ha\s+(?:il|lo|la|l['’])?|popolazione\s+(?:di|del|della|dello)|valuta\s+(?:di|del|della|dello)|lingua\s+(?:di|del|della|dello)|scheda\s+(?:paese|stato|geografica)\s+(?:di|del|della|dello)?|info\s+paese)\s+(.+)$/i
+  );
+  if (geoMatch && geoMatch[1]) {
+    const countryCandidate = geoMatch[1].replace(/[?!.]+$/, "").trim();
+    const countryReply = await fetchCountryInfo26(countryCandidate);
+    if (countryReply) return countryReply;
+  }
+
+  return null;
+}
+
+const _prevProcessQueryCuriosita26 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply26 = await resolveCuriositaEDidattica26(rawQuery);
+    if (reply26) {
+      rispondiBot(reply26);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryCuriosita26) {
+    return await _prevProcessQueryCuriosita26(query);
+  }
+};
+// ============================================================================
+// [SEZ-27-AFORISMI] AFORISMI, CITAZIONI E FRASI DEL GIORNO IN ITALIANO
+// (Zero API Key — Rotazione senza ripetizioni + fallback Wikipedia IT, zero conflitti)
+// ============================================================================
+const ARTURO_AFORISMI_27 = [
+  {
+    testo: "La cultura è ciò che resta quando si è dimenticato tutto ciò che si è imparato.",
+    autore: "Edouard Herriot"
+  },
+  {
+    testo: "L'educazione non è il riempimento di un secchio, ma l'accensione di un fuoco.",
+    autore: "William Butler Yeats"
+  },
+  {
+    testo: "Non è mai troppo tardi per essere ciò che avresti voluto essere.",
+    autore: "George Eliot"
+  },
+  {
+    testo: "Il dubbio è l'inizio della saggezza.",
+    autore: "Aristotele"
+  },
+  {
+    testo: "La curiosità ha la sua ragione d'essere.",
+    autore: "Albert Einstein"
+  },
+  {
+    testo: "Chi ha un perché per vivere può sopportare quasi ogni come.",
+    autore: "Friedrich Nietzsche"
+  },
+  {
+    testo: "La semplicità è l'ultima sofisticazione.",
+    autore: "Leonardo da Vinci"
+  },
+  {
+    testo: "Non smettere mai di imparare, perché la vita non smette mai di insegnare.",
+    autore: "Anonimo"
+  },
+  {
+    testo: "Il successo è la somma di piccoli sforzi ripetuti giorno dopo giorno.",
+    autore: "Robert Collier"
+  },
+  {
+    testo: "Sapere di non sapere è una buona cosa.",
+    autore: "Socrate"
+  },
+  {
+    testo: "La fantasia è più importante del sapere, perché il sapere è limitato.",
+    autore: "Albert Einstein"
+  },
+  {
+    testo: "Ogni difficoltà nasconde un'opportunità.",
+    autore: "Albert Einstein"
+  },
+  {
+    testo: "Il modo migliore per predire il futuro è crearlo.",
+    autore: "Peter Drucker"
+  },
+  {
+    testo: "Leggere è viaggiare senza muoversi.",
+    autore: "Anonimo"
+  },
+  {
+    testo: "La pazienza è amara, ma il suo frutto è dolce.",
+    autore: "Jean-Jacques Rousseau"
+  },
+  {
+    testo: "Nessun vento è favorevole per il marinaio che non sa a quale porto vuole approdare.",
+    autore: "Lucio Anneo Seneca"
+  },
+  {
+    testo: "Fai ciò che puoi, con quello che hai, dove sei.",
+    autore: "Theodore Roosevelt"
+  },
+  {
+    testo: "La mente non è un vaso da riempire, ma una legna da far ardere.",
+    autore: "Plutarco"
+  }
+];
+
+let _arturoUltimoIndiceAforisma27 = -1;
+
+function arturoNormAforismi27(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function arturoPickAforisma27(filterText) {
+  const cleanFilter = arturoNormAforismi27(filterText);
+  let pool = ARTURO_AFORISMI_27.map((item, idx) => ({ ...item, idx }));
+
+  if (cleanFilter) {
+    const matches = pool.filter(
+      item =>
+        arturoNormAforismi27(item.autore).includes(cleanFilter) ||
+        arturoNormAforismi27(item.testo).includes(cleanFilter)
+    );
+    if (matches.length) {
+      pool = matches;
+    }
+  }
+
+  let candidatePool = pool.filter(item => item.idx !== _arturoUltimoIndiceAforisma27);
+  if (!candidatePool.length) candidatePool = pool;
+
+  const chosen = candidatePool[Math.floor(Math.random() * candidatePool.length)];
+  _arturoUltimoIndiceAforisma27 = chosen.idx;
+
+  const testoSafe = String(chosen.testo).replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const autoreSafe = String(chosen.autore).replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  return (
+    `💬 <strong>Aforisma</strong><br><br>` +
+    `<em>“${testoSafe}”</em><br>` +
+    `— <strong>${autoreSafe}</strong>`
+  );
+}
+
+async function resolveAforismi27(rawQuery) {
+  const q = arturoNormAforismi27(rawQuery);
+  if (!q) return null;
+
+  // Evita conflitti con argomenti scolastici dell'Istituto
+  if (
+    /\b(?:checchi|istituto|scuola|liceo|moda|calzaturiero|gramsci|padre\s+checchi|vittorio\s+veneto|v\s*veneto|argo|office|unica|albo|trasparenza|open\s*day|laboratori\w*|prenot\w*|segreteria|presidenza|onboarding|presa\s+di\s+servizio|credenziali|password)\b/.test(
+      q
+    )
+  ) {
+    return null;
+  }
+
+  const isAforismaQuery =
+    /\b(?:aforism\w*|citazion\w*|massim\w*|proverbi\w*|frase\s+del\s+giorno|una\s+frase|dimmi\s+una\s+frase|motivami|ispirami)\b/.test(
+      q
+    );
+
+  if (!isAforismaQuery) return null;
+
+  // Se chiede un aforisma/citazione su un tema o autore specifico (es. "citazione di Einstein", "aforisma sullo studio")
+  const topicMatch = rawQuery.match(
+    /(?:aforism\w*|citazion\w*|frase|massim\w*|proverbi\w*)\s+(?:di|su|sul|sulla|sullo|sui|sugli|sulle|riguardo\s+a|intorno\s+a)\s+(.+)$/i
+  );
+
+  if (topicMatch && topicMatch[1]) {
+    const topic = topicMatch[1]
+      .replace(/^(?:il|lo|la|i|gli|le|un|uno|una)\s+/i, "")
+      .replace(/[?!.]+$/, "")
+      .trim();
+
+    const localMatch = ARTURO_AFORISMI_27.find(
+      item =>
+        arturoNormAforismi27(item.autore).includes(arturoNormAforismi27(topic)) ||
+        arturoNormAforismi27(item.testo).includes(arturoNormAforismi27(topic))
+    );
+    if (localMatch) {
+      return arturoPickAforisma27(topic);
+    }
+
+    if (typeof fetchWikipediaSummaryIT24 === "function" && topic.length >= 2) {
+      const wikiAuthorOrTopic = await fetchWikipediaSummaryIT24(topic);
+      if (wikiAuthorOrTopic) return wikiAuthorOrTopic;
+    }
+  }
+
+  return arturoPickAforisma27("");
+}
+
+const _prevProcessQueryAforismi27 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply27 = await resolveAforismi27(rawQuery);
+    if (reply27) {
+      rispondiBot(reply27);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryAforismi27) {
+    return await _prevProcessQueryAforismi27(query);
+  }
+};
