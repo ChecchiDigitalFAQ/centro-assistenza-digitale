@@ -5909,3 +5909,55 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryRouter16(query);
   }
 };
+// ============================================================================
+// [SEZ-17-PRESA-DI-SERVIZIO] PROCEDURA COMPILAZIONE E INVIO PRESA DI SERVIZIO
+// ============================================================================
+function arturoNormPresaServizio17(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function resolvePresaDiServizio(rawQuery) {
+  const q = arturoNormPresaServizio17(rawQuery);
+  if (!q) return null;
+
+  const isPresaServizioQuery =
+    /\b(?:presa\s+di\s+servizio|presadiservizio|compilazione\s+presa\s+di\s+servizio|invio\s+presa\s+di\s+servizio|modulo\s+presa\s+di\s+servizio|modulistica\s+presa\s+di\s+servizio|prendere\s+servizio)\b/.test(
+      q
+    );
+
+  if (!isPresaServizioQuery) return null;
+
+  return (
+    `📋 <strong>Presa di Servizio — Sintesi Procedura (I.I.S. "A. Checchi")</strong><br><br>` +
+    `• <strong>Compilazione e invio:</strong> il documento va compilato e inviato seguendo la procedura indicata nella pagina dedicata dell'Istituto.<br>` +
+    `• <strong>Formato richiesto:</strong> non sono accettati moduli compilati a mano o documentazione cartacea.<br>` +
+    `• <strong>In caso di difficoltà con l'invio via e-mail:</strong> se impossibilitati all'invio tramite e-mail, seguire le indicazioni previste per il giorno stesso della presa di servizio.<br><br>` +
+    `🔗 <strong>Approfondimento e modulistica ufficiale:</strong> ` +
+    `<a href="https://www.istitutochecchi.edu.it/procedura-compilazione-e-invio-presa-di-servizio/" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Procedura Compilazione e Invio Presa di Servizio</a>`
+  );
+}
+
+const _prevProcessQueryPresa17 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply17 = resolvePresaDiServizio(rawQuery);
+    if (reply17) {
+      rispondiBot(reply17);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryPresa17) {
+    return await _prevProcessQueryPresa17(query);
+  }
+};
