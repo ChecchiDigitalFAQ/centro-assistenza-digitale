@@ -8303,3 +8303,230 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryCF33(query);
   }
 };
+// ============================================================================
+// [SEZ-34-UFFICIO-PERSONALE] PUNTEGGIO SERVIZIO, FERIE E PRONTUARIO ASSENZE
+// (Versione Anti-Conflitto: separa studenti/esami/calendario scolastico dal personale)
+// ============================================================================
+function arturoNormPersonale34(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, " ")
+    .replace(/[^a-z0-9\s\/\-.,%]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// Filtro di sicurezza: blocca SEZ-34 se la domanda riguarda studenti, esami scolastici o altre sezioni
+function arturoIsOutOfScopePersonale34(q) {
+  return /\b(?:alunn\w*|student\w*|ragazz\w*|genitor\w*|famigli\w*|class[ei]\b|argo|didup|uscita\s+anticipat\w*|entrata\s+posticipat\w*|giustificazion\w*|assenze\s+(?:alunn\w*|student\w*|scolastic\w*)|esame\s+di\s+stato|esami\s+di\s+stato|maturita|esami\s+integrativ\w*|esami\s+di\s+idoneita|esami\s+di\s+riparazione|debito\s+formativo|calendario\s+scolastico|vacanze\s+(?:di\s+)?(?:natale|pasqua|estive)|credenziali|password|office|teams|presa\s+di\s+servizio|orario\s+(?:uffici|segreteria|lezioni)|appuntament\w*)\b/.test(
+    q
+  );
+}
+
+// 1. Calcolo punteggio servizio supplenze (Docenti o ATA)
+function arturoCalcolaPunteggioServizio34(q) {
+  const hasScoreWord = /\b(?:punteggi\w*|valutazion\w*\s+servizi\w*)\b/.test(q);
+  if (!hasScoreWord) return null;
+
+  // Se l'utente scrive solo "punteggio" o "calcola punteggio" senza giorni/mesi, chiede chiarimento
+  const daysMatch = q.match(/\b(\d{1,3})\s*(?:giorni|gg)\b/);
+  const monthsMatch = q.match(/\b(\d{1,2})\s*(?:mesi|mese)\b/);
+
+  if (!daysMatch && !monthsMatch) {
+    if (/^(?:calcol\w*\s+)?punteggi\w*(?:\s+(?:servizi\w*|docent\w*|ata|gps))?$/.test(q)) {
+      return (
+        `🧮 <strong>Calcolo Punteggio Servizio Supplenze</strong><br><br>` +
+        `Specifica se si tratta di personale <strong>Docente</strong> o <strong>ATA</strong> e indica il numero di <strong>giorni</strong> o <strong>mesi</strong>, ad esempio:<br>` +
+        `• <em>"calcola punteggio docenti 135 giorni"</em><br>` +
+        `• <em>"punteggio ata 4 mesi"</em>`
+      );
+    }
+    return null;
+  }
+
+  const isATA = /\b(?:ata|collaborator\w*\s+scolastic\w*|assistent\w*\s+amministrativ\w*|assistent\w*\s+tecnic\w*)\b/.test(q);
+  const isAltroProfiloATA = isATA && /\b(?:altro\s+profilo|diverso\s+profilo|non\s+specifico)\b/.test(q);
+
+  let mesiEquivalenti = 0;
+  let dettaglioGiorni = "";
+
+  if (daysMatch) {
+    const giorni = parseInt(daysMatch[1], 10);
+    if (!giorni || giorni <= 0 || giorni > 366) return null;
+    const mesiInteri = Math.floor(giorni / 30);
+    const restoGiorni = giorni % 30;
+    const frazioneMese = restoGiorni > 15 ? 1 : 0;
+    mesiEquivalenti = mesiInteri + frazioneMese;
+    dettaglioGiorni = `${giorni} giorni (${mesiInteri} mesi pieni + ${restoGiorni} gg residui → ${frazioneMese ? "+1 mese (>15 gg)" : "nessun mese aggiuntivo ≤15 gg"})`;
+  } else {
+    const mesi = parseInt(monthsMatch[1], 10);
+    if (!mesi || mesi <= 0 || mesi > 12) return null;
+    mesiEquivalenti = mesi;
+    dettaglioGiorni = `${mesi} mesi`;
+  }
+
+  if (isATA) {
+    const puntiPerMese = isAltroProfiloATA ? 0.10 : 0.50;
+    const maxAnnuale = isAltroProfiloATA ? 1.20 : 6.00;
+    const mesiCapped = Math.min(mesiEquivalenti, 12);
+    const totalePunti = Math.min(mesiCapped * puntiPerMese, maxAnnuale);
+    const fmtPunti = totalePunti.toFixed(2).replace(".", ",");
+    const fmtMax = maxAnnuale.toFixed(2).replace(".", ",");
+
+    return (
+      `🧮 <strong>Calcolo Indicativo Punteggio Servizio ATA (${isAltroProfiloATA ? "Altro profilo" : "Profilo specifico"})</strong><br><br>` +
+      `• <strong>Periodo considerato:</strong> ${dettaglioGiorni}<br>` +
+      `• <strong>Mesi valutabili (tetto max 12 mesi/a.s.):</strong> ${mesiCapped} mesi<br>` +
+      `• <strong>Punteggio indicativo:</strong> <strong>${fmtPunti} punti</strong> <em>(massimo annuale di riferimento: ${fmtMax} punti)</em><br>` +
+      `• <strong>Nota operativa:</strong> verifica sempre il bando/ordinanza ministeriale vigente ed eventuali riduzioni.`
+    );
+  } else {
+    const puntiPerMese = 2;
+    const maxAnnuale = 12;
+    const mesiCapped = Math.min(mesiEquivalenti, 6);
+    const totalePunti = Math.min(mesiCapped * puntiPerMese, maxAnnuale);
+
+    return (
+      `🧮 <strong>Calcolo Indicativo Punteggio Servizio Docenti (GPS / Graduatorie d'Istituto)</strong><br><br>` +
+      `• <strong>Periodo considerato:</strong> ${dettaglioGiorni}<br>` +
+      `• <strong>Mesi valutabili (tetto max 6 mesi / 166 gg = 12 punti/a.s.):</strong> ${mesiCapped} mesi<br>` +
+      `• <strong>Punteggio indicativo:</strong> <strong>${totalePunti} punti</strong> <em>(massimo annuale di riferimento: ${maxAnnuale} punti)</em><br>` +
+      `• <strong>Nota operativa:</strong> per il punteggio pieno annuale (12 punti) occorrono almeno 166 giorni nell'anno scolastico; verifica sempre l'ordinanza GPS vigente.`
+    );
+  }
+}
+
+// 2. Calcolo proporzionale delle ferie (su 360 giorni convenzionali)
+function arturoCalcolaFerie34(q) {
+  if (!/\b(?:ferie|maturazion\w*\s+ferie|calcol\w*\s+ferie)\b/.test(q)) {
+    return null;
+  }
+
+  const daysMatch = q.match(/\b(\d{1,3})\s*(?:giorni|gg)\b/);
+  if (!daysMatch) {
+    if (/^(?:calcol\w*\s+)?ferie(?:\s+(?:supplent\w*|personale|docent\w*|ata))?$/.test(q)) {
+      return (
+        `🏖️ <strong>Calcolo Proporzionale Ferie (Ufficio Personale)</strong><br><br>` +
+        `Indica i <strong>giorni di servizio</strong> del contratto (ed eventualmente se supera i 3 anni di anzianità), ad esempio:<br>` +
+        `• <em>"calcola ferie 120 giorni"</em><br>` +
+        `• <em>"ferie 180 giorni oltre 3 anni"</em>`
+      );
+    }
+    return null;
+  }
+
+  const giorniServizio = parseInt(daysMatch[1], 10);
+  if (!giorniServizio || giorniServizio <= 0 || giorniServizio > 366) return null;
+
+  const oltreTreAnni = /\b(?:oltre\s+3\s+anni|piu\s+di\s+3\s+anni|superiore\s+a\s+3\s+anni|anzianita\s+3\s+anni)\b/.test(q);
+  const giorniBaseAnnuo = oltreTreAnni ? 32 : 30;
+  const ferieMaturation = (giorniServizio / 360) * giorniBaseAnnuo;
+  const arrotondate = Math.round(ferieMaturation * 2) / 2;
+
+  const fmtCalc = ferieMaturation.toFixed(2).replace(".", ",");
+  const fmtRound = String(arrotondate).replace(".", ",");
+
+  return (
+    `🏖️ <strong>Calcolo Proporzionale Ferie Maturate (Ufficio Personale)</strong><br><br>` +
+    `• <strong>Giorni di servizio considerati:</strong> ${giorniServizio} giorni (su base annua convenzionale di 360 gg)<br>` +
+    `• <strong>Fascia di anzianità applicata:</strong> ${oltreTreAnni ? "Oltre 3 anni di servizio (32 gg/anno)" : "Fino a 3 anni di servizio (30 gg/anno)"}<br>` +
+    `• <strong>Maturazione teorica esatta:</strong> <strong>${fmtCalc} giorni</strong> (valore indicativo arrotondato: <strong>${fmtRound} gg</strong>)<br>` +
+    `• <strong>Nota operativa:</strong> verifica eventuali periodi non utili alla maturazione, l'articolazione oraria (5 o 6 giorni) e le regole di fruizione/liquidazione CCNL.`
+  );
+}
+
+// 3. Prontuario rapido assenze, permessi, malattia e Legge 104 (con disambiguazione)
+function arturoProntuarioAssenze34(q) {
+  // Disambiguazione se l'utente scrive solo "permessi" o "assenze personale"
+  if (/^(?:permess\w*|assenze\s+personale|assenze\s+docent\w*|assenze\s+ata)$/.test(q)) {
+    return (
+      `📋 <strong>Prontuario Assenze e Permessi — Ufficio Personale</strong><br><br>` +
+      `Specifica quale tipologia ti interessa:<br>` +
+      `• <strong>Permessi retribuiti</strong> (motivi personali/familiari, lutto, matrimonio, concorsi/esami)<br>` +
+      `• <strong>Permessi brevi</strong> (recupero entro 2 mesi e tetto annuo)<br>` +
+      `• <strong>Malattia e visite fiscali</strong> (fasce di reperibilità e certificato INPS)<br>` +
+      `• <strong>Legge 104 / Congedo parentale</strong>`
+    );
+  }
+
+  if (/\b(?:permess\w*\s+retribuit\w*|motivi\s+personali|motivi\s+familiari|permess\w*\s+(?:per\s+)?lutto|permess\w*\s+(?:per\s+)?matrimonio|permess\w*\s+(?:per\s+)?concors\w*|permess\w*\s+(?:per\s+)?esam\w*)\b/.test(q)) {
+    return (
+      `📌 <strong>Permessi Retribuiti e Motivi Personali (CCNL Istruzione e Ricerca)</strong><br><br>` +
+      `• <strong>Motivi personali o familiari:</strong> fruibili su domanda dell'interessato, con documentazione o autocertificazione nei casi previsti dal CCNL vigente.<br>` +
+      `• <strong>Lutto:</strong> 3 giorni retribuiti per evento (coniuge/parte dell'unione civile, parenti entro il 2° grado o affini di 1° grado).<br>` +
+      `• <strong>Matrimonio:</strong> 15 giorni consecutivi retribuiti.<br>` +
+      `• <strong>Esami e concorsi:</strong> 8 giorni complessivi per anno scolastico (inclusi i giorni di viaggio se documentati).`
+    );
+  }
+
+  if (/\b(?:permess\w*\s+bre\w*|recupero\s+permess\w*)\b/.test(q)) {
+    return (
+      `⏱️ <strong>Permessi Brevi (Ufficio Personale)</strong><br><br>` +
+      `• <strong>Durata massima giornaliera:</strong> fino alla metà dell'orario giornaliero di servizio/insegnamento (nel rispetto dei limiti CCNL).<br>` +
+      `• <strong>Tetto annuo:</strong> non può superare l'orario settimanale di lezione/servizio (18 ore docenti, 36 ore ATA).<br>` +
+      `• <strong>Recupero:</strong> le ore fruite vanno recuperate entro i <strong>2 mesi successivi</strong>; in caso di mancato recupero per fatto del dipendente si applica la trattenuta economica.`
+    );
+  }
+
+  if (/\b(?:malatti\w*|visita\s+fiscal\w*|visite\s+fiscal\w*|fasce\s+(?:di\s+)?reperibilita|certificato\s+medic\w*|certificato\s+inps)\b/.test(q)) {
+    return (
+      `🩺 <strong>Malattia, Certificato Medico e Visite Fiscali (Promemoria Ufficio Personale)</strong><br><br>` +
+      `• <strong>Comunicazione tempestiva:</strong> avvisare l'Istituto prima dell'inizio dell'orario di servizio per consentire le sostituzioni.<br>` +
+      `• <strong>Certificato telematico:</strong> il medico invia il certificato all'INPS (verificare numero di protocollo e prognosi).<br>` +
+      `• <strong>Fasce di reperibilità:</strong> fasce orarie previste per il pubblico impiego (ordinariamente <strong>10:00–12:00</strong> e <strong>17:00–19:00</strong>, salvo esclusioni/esenzioni normate).`
+    );
+  }
+
+  if (/\b(?:legge\s*104|104\s*92|permess\w*\s+104|congedo\s+parental\w*)\b/.test(q)) {
+    return (
+      `♿ <strong>Legge 104/1992 e Congedo Parentale (Ufficio Personale)</strong><br><br>` +
+      `• <strong>Permessi L. 104/1992 (art. 33, comma 3):</strong> fino a <strong>3 giorni di permesso mensile</strong> retribuito (frazionabili anche a ore secondo disciplina applicativa), previa presentazione del verbale di disabilità grave e della relativa documentazione.<br>` +
+      `• <strong>Congedo parentale:</strong> fruibile a mesi, giorni o ore nei limiti di età e durata complessiva previsti dalla normativa vigente e dal CCNL.`
+    );
+  }
+
+  return null;
+}
+
+function resolveUfficioPersonale34(rawQuery) {
+  try {
+    const q = arturoNormPersonale34(rawQuery);
+    if (!q) return null;
+
+    if (arturoIsOutOfScopePersonale34(q)) return null;
+
+    const puntReply = arturoCalcolaPunteggioServizio34(q);
+    if (puntReply) return puntReply;
+
+    const ferieReply = arturoCalcolaFerie34(q);
+    if (ferieReply) return ferieReply;
+
+    const assenzeReply = arturoProntuarioAssenze34(q);
+    if (assenzeReply) return assenzeReply;
+
+    return null;
+  } catch (err) {
+    console.warn("Arturo SEZ-34 error:", err);
+    return null;
+  }
+}
+
+const _prevProcessQueryPersonale34 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply34 = resolveUfficioPersonale34(rawQuery);
+    if (reply34) {
+      rispondiBot(reply34);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryPersonale34) {
+    return await _prevProcessQueryPersonale34(query);
+  }
+};
