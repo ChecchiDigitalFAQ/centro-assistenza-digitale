@@ -8962,31 +8962,87 @@ processUserQuery = async function(query) {
   }
 };
 // ============================================================================
-// [SEZ-37-FAQ-RAPIDE-SCUOLA] CONTENITORE MODULARE FAQ RAPIDE (FAMIGLIE / SCUOLA)
-// (Aggiungi nuove Q&A copiando un oggetto dentro ARTURO_FAQ_RAPIDE_37)
+// [SEZ-37-MODULI-E-FAQ-PRIORITARIE] MODULI FORMS STUDENTI/FAMIGLIE & FAQ RAPIDE
+// ⚠️ POSIZIONARE IN FONDO A script.js (DOPO [SEZ-16-ROUTING-E-DISAMBIGUAZIONE])
+// In questo modo i moduli specifici e le nuove FAQ hanno priorità assoluta
+// sulle parole generiche ("indirizzo", "mail", ecc.) ed evitano falsi positivi.
 // ============================================================================
 function arturoNormFAQ37(raw) {
   return String(raw || "")
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .replace(/['’]/g, " ")
+    .replace(/['’\/\-]/g, " ")
     .replace(/[^a-z0-9\s]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
 
-// Filtro anti-conflitto: protegge le parole chiave riservate alle altre sezioni
-function arturoIsReservedByOtherSections37(q) {
-  return /\b(?:password|credenziali|attiva\w*\s+account|office\s*365|teams|presa\s+di\s+servizio|b03|sala\s+conferenze|prenot\w*\s+laboratori\w*|orario\s+(?:uffici|segreteria)|appuntament\w*\s+collaborator\w*|terza\s+fascia|punteggi\w*|ferie|permess\w*\s+bre\w*|visita\s+fiscal\w*|iva|split\s+payment|catastale|codice\s+fiscale|media\s+voti|limite\s+assenze|pcto|pdp|pei)\b/.test(
-    q
-  );
-}
-
 // ============================================================================
-// ARCHIVIO FAQ RAPIDE — Per aggiungere una nuova domanda, copia un blocco { ... }
+// ARCHIVIO MODULI & FAQ RAPIDE — Per aggiungere nuove voci, copia un { ... }
 // ============================================================================
 const ARTURO_FAQ_RAPIDE_37 = [
+  {
+    id: "modulo-cambio-sezione-indirizzo",
+    titolo: "Richiesta cambio sezione / indirizzo scolastico (Microsoft Forms)",
+    frasiChiave: [
+      "richiesta cambio sezione indirizzo scolastico",
+      "richiesta cambio sezione",
+      "richiesta cambio indirizzo",
+      "cambio sezione",
+      "cambiare sezione",
+      "cambio indirizzo",
+      "cambiare indirizzo",
+      "cambio classe",
+      "passaggio ad altro indirizzo",
+      "modulo cambio sezione",
+      "modulo cambio indirizzo"
+    ],
+    paroleChiave: [
+      "cambio",
+      "cambiare",
+      "passaggio",
+      "sezione",
+      "indirizzo",
+      "classe",
+      "richiesta",
+      "modulo"
+    ],
+    risposta:
+      `🔄 <strong>Richiesta Cambio Sezione / Indirizzo Scolastico</strong><br><br>` +
+      `Per richiedere il cambio di sezione o il passaggio ad altro indirizzo di studio all'interno dell'I.I.S. "A. Checchi", compila l'apposito modulo ufficiale online:<br><br>` +
+      `🔗 <a href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLp7rTwZSfwpHiX-_ph9lLhZUOFQ4RTVSOU9YNVlOUE9USVRLQU5PVTNLMS4u" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri il modulo — Richiesta Cambio Sezione / Indirizzo Scolastico</a><br><br>` +
+      `• <strong>Nota operativa:</strong> le istanze vengono valutate dal Dirigente Scolastico compatibilmente con la capienza delle classi, la normativa sulla sicurezza e i criteri stabiliti dagli Organi Collegiali.`
+  },
+  {
+    id: "modulo-trasferimento-altro-istituto",
+    titolo: "Richiesta disponibilità per trasferimento da altro Istituto (Microsoft Forms)",
+    frasiChiave: [
+      "richiesta disponibilita per trasferimento da altro istituto",
+      "disponibilita per trasferimento",
+      "trasferimento da altro istituto",
+      "trasferimento da altra scuola",
+      "nulla osta trasferimento",
+      "trasferimento al checchi",
+      "passaggio da altro istituto",
+      "modulo trasferimento"
+    ],
+    paroleChiave: [
+      "trasferimento",
+      "disponibilita",
+      "istituto",
+      "scuola",
+      "nulla",
+      "osta",
+      "provenienza",
+      "modulo"
+    ],
+    risposta:
+      `🏫 <strong>Richiesta Disponibilità per Trasferimento da altro Istituto</strong><br><br>` +
+      `Per verificare la disponibilità di posti e presentare richiesta di trasferimento verso l'I.I.S. "A. Checchi" da un altro Istituto scolastico, compila il modulo ufficiale online:<br><br>` +
+      `🔗 <a href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLp7rTwZSfwpHiX-_ph9lLhZUNTVZSENEQ0lWVE5IRkVDT1VTNkJKUzM1Vy4u" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri il modulo — Richiesta Disponibilità per Trasferimento da altro Istituto</a><br><br>` +
+      `• <strong>Nota operativa:</strong> dopo la verifica della disponibilità posti da parte della segreteria didattica, l'Istituto comunicherà l'esito per il rilascio del nulla osta dalla scuola di provenienza.`
+  },
   {
     id: "mancata-ricezione-email",
     titolo: "Mancata ricezione comunicazioni / e-mail dall'Istituto",
@@ -9022,16 +9078,16 @@ const ARTURO_FAQ_RAPIDE_37 = [
       `📬 <strong>Mancata Ricezione di Comunicazioni / E-mail dall'Istituto</strong><br><br>` +
       `Se hai inserito un indirizzo e-mail corretto ma non hai ricevuto la comunicazione o l'esito di una richiesta, verifica questi passaggi:<br><br>` +
       `• <strong>1. Controlla la cartella Spam / Posta indesiderata:</strong> molti provider (Gmail, Libero, Virgilio, Hotmail, ecc.) filtrano automaticamente i messaggi automatici della scuola; verifica anche la scheda <em>Promozioni</em> o <em>Aggiornamenti</em>.<br>` +
-      `• <strong>2. Attendi i tempi tecnici di lavorazione:</strong> per le richieste inviate tramite moduli online (es. prenotazione ricevimento Collaboratori DS), l'esito viene inviato generalmente entro <strong>48 ore lavorative</strong>.<br>` +
+      `• <strong>2. Attendi i tempi tecnici di lavorazione:</strong> per le richieste inviate tramite moduli online, l'esito viene inviato generalmente entro <strong>48 ore lavorative</strong>.<br>` +
       `• <strong>3. Verifica eventuali refusi o casella piena:</strong> assicurati che la casella non abbia esaurito lo spazio di archiviazione e che non ci siano spazi o errori di digitazione.<br>` +
-      `• <strong>4. Contatta l'Ufficio Didattica (Alunni/Famiglie):</strong> se il problema riguarda le comunicazioni ordinarie agli alunni o l'anagrafica genitori, puoi rivolgerti all'<strong>Uff. DIDATTICA</strong> in Viale Gramsci, 7 (Lunedì 14.00–16.00; Mercoledì e Giovedì 10.30–13.00).`
+      `• <strong>4. Contatta l'Ufficio Didattica (Alunni/Famiglie):</strong> per verifiche sull'anagrafica genitori/alunni puoi rivolgerti all'<strong>Uff. DIDATTICA</strong> in Viale Gramsci, 7 (Lunedì 14.00–16.00; Mercoledì e Giovedì 10.30–13.00).`
   }
 
-  // 👇 PER AGGIUNGERE UNA NUOVA DOMANDA IN FUTURO, COPIA E INCOLLA QUI SOTTO 👇
+  // 👇 PER AGGIUNGERE UNA NUOVA DOMANDA O UN NUOVO MODULO IN FUTURO, COPIA QUI SOTTO 👇
   /*
   ,{
     id: "nome-univoco-faq",
-    titolo: "Titolo breve della domanda",
+    titolo: "Titolo breve della domanda o del modulo",
     frasiChiave: [
       "frase tipica senza accenti"
     ],
@@ -9043,7 +9099,7 @@ const ARTURO_FAQ_RAPIDE_37 = [
     ],
     risposta:
       `📌 <strong>Titolo della Risposta</strong><br><br>` +
-      `Testo chiaro della risposta qui...`
+      `Testo chiaro della risposta o link qui...`
   }
   */
 ];
@@ -9053,8 +9109,6 @@ function resolveFAQRapide37(rawQuery) {
     const q = arturoNormFAQ37(rawQuery);
     if (!q || q.length < 4) return null;
 
-    if (arturoIsReservedByOtherSections37(q)) return null;
-
     const queryTokens = new Set(q.split(" ").filter(w => w.length >= 2));
     let bestMatch = null;
     let bestScore = 0;
@@ -9062,15 +9116,17 @@ function resolveFAQRapide37(rawQuery) {
     for (const item of ARTURO_FAQ_RAPIDE_37) {
       let score = 0;
 
+      // Frase chiave esatta: priorità massima (+8 punti)
       if (Array.isArray(item.frasiChiave)) {
         for (const phrase of item.frasiChiave) {
           const normPhrase = arturoNormFAQ37(phrase);
           if (normPhrase && q.includes(normPhrase)) {
-            score += 6;
+            score += 8;
           }
         }
       }
 
+      // Parole chiave: ne servono almeno 2 per attivarsi
       let keywordHits = 0;
       if (Array.isArray(item.paroleChiave)) {
         for (const kw of item.paroleChiave) {
