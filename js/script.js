@@ -431,10 +431,13 @@ const schoolRolesData = [
   { id: "DIRIGENTE_SCOLASTICO", category: "Dirigenza", role: "Dirigente Scolastica", people: ["Prof.ssa Genny Pellitteri"], html: "👩‍💼 <strong>Dirigente Scolastica:</strong><br>• <strong>Prof.ssa Genny Pellitteri</strong>", triggers: ["dirigente", "dirigente scolastica", "preside", "genny pellitteri", "pellitteri"] },
   { id: "DSGA", category: "Uffici Amministrativi", role: "Direttore dei Servizi Generali e Amministrativi (DSGA)", people: ["Dott. Alessandro Pepe"], html: "🧾 <strong>DSGA (Direttore dei Servizi Generali e Amministrativi):</strong><br>• <strong>Dott. Alessandro Pepe</strong>", triggers: ["dsga", "direttore servizi generali", "direttore amministrativo", "alessandro pepe", "pepe"] },
   { id: "VICEPRESIDENZA", category: "Collaboratori Dirigente", role: "Collaboratori del Dirigente Scolastico", people: ["Prof. Francesco Donato", "Prof.ssa Nella Frediani"], html: "👥 <strong>Collaboratori del Dirigente Scolastico:</strong><br>• <strong>Prof. Francesco Donato</strong><br>• <strong>Prof.ssa Nella Frediani</strong>", triggers: ["vicepreside", "vicepresidi", "collaboratori dirigente", "collaboratore dirigente", "donato", "frediani"] },
+  { id: "PLESSO_LICEO", category: "Responsabili di Plesso", role: "Responsabili / Referenti Plesso Liceo", people: ["Prof.ssa Canu", "Prof. Frati"], html: "🏫 <strong>Responsabili / Referenti – Plesso Liceo:</strong><br>• <strong>Prof.ssa Canu</strong><br>• <strong>Prof. Frati</strong>", triggers: ["responsabile plesso liceo", "responsabili plesso liceo", "referente plesso liceo", "referenti plesso liceo", "canu", "frati"] },
+  { id: "PLESSO_MODA", category: "Responsabili di Plesso", role: "Responsabili / Referenti Plesso Moda e Calzaturiero", people: ["Prof. Galleni", "Prof. Palmieri"], html: "🏫 <strong>Responsabili / Referenti – Plesso Moda e Calzaturiero:</strong><br>• <strong>Prof. Galleni</strong><br>• <strong>Prof. Palmieri</strong>", triggers: ["responsabile plesso moda", "responsabili plesso moda", "responsabile plesso calzaturiero", "referente plesso moda", "referente plesso calzaturiero"] },
+  { id: "PLESSO_CENTRALE", category: "Responsabili di Plesso", role: "Responsabile / Referente Sede Centrale", people: ["Prof.ssa Lalli"], html: "🏫 <strong>Responsabile / Referente – Sede Centrale:</strong><br>• <strong>Prof.ssa Lalli</strong>", triggers: ["responsabile sede centrale", "responsabili sede centrale", "responsabile plesso centrale", "referente sede centrale", "lalli"] },
   { id: "FS_INCLUSIONE", category: "Funzioni Strumentali", role: "FS Inclusione (Referenti H)", people: ["Testa", "Cillerai"], html: "🧩 <strong>Funzione Strumentale Inclusione (Referenti H):</strong><br>• <strong>Testa – Cillerai</strong>", triggers: ["fs inclusione", "referente h", "referenti h", "funzione strumentale inclusione", "chi si occupa di inclusione", "chi si occupa dell inclusione", "referente inclusione"] },
   { id: "SOSTEGNO_LICEO", category: "Responsabili per il Sostegno", role: "Responsabile per il Sostegno – Plesso Liceo", people: ["Prof.ssa Federica Frisone"], html: "🤝 <strong>Responsabile per il Sostegno – Plesso Liceo:</strong><br>• <strong>Prof.ssa Federica Frisone</strong>", triggers: ["responsabile sostegno liceo", "sostegno liceo", "frisone"] },
-  { id: "SOSTEGNO_MODA", category: "Responsabili per il Sostegno", role: "Responsabile per il Sostegno – Plesso Moda e Calzaturiero", people: ["Prof. Cristian Gaetani"], html: "🤝 <strong>Responsabile per il Sostegno – Plesso Moda e Calzaturiero:</strong><br>• <strong>Prof. Cristian Gaetani</strong>", triggers: ["responsabile sostegno moda", "sostegno moda", "gaetani"] },
-  { id: "SOSTEGNO_CENTRALE", category: "Responsabili per il Sostegno", role: "Responsabili per il Sostegno – Sede Centrale", people: ["Testa", "Cillerai"], html: "🤝 <strong>Responsabili per il Sostegno – Sede Centrale:</strong><br>• <strong>Testa – Cillerai</strong>", triggers: ["responsabile sostegno sede centrale", "sostegno centrale"] },
+  { id: "SOSTEGNO_MODA", category: "Responsabili per il Sostegno", role: "Responsabile per il Sostegno – Plesso Moda e Calzaturiero", people: ["Prof. Cristian Gaetani"], html: "🤝 <strong>Responsabile per il Sostegno – Plesso Moda e Calzaturiero:</strong><br>• <strong>Prof. Cristian Gaetani</strong>", triggers: ["responsabile sostegno moda", "responsabile sostegno calzaturiero", "sostegno moda", "sostegno calzaturiero", "gaetani"] },
+  { id: "SOSTEGNO_CENTRALE", category: "Responsabili per il Sostegno", role: "Responsabili per il Sostegno – Sede Centrale", people: ["Testa", "Cillerai"], html: "🤝 <strong>Responsabili per il Sostegno – Sede Centrale:</strong><br>• <strong>Testa – Cillerai</strong>", triggers: ["responsabile sostegno sede centrale", "responsabili sostegno sede centrale", "sostegno centrale"] },
   { id: "TEAM_DIGITALE", category: "Team Digitale", role: "Team Digitale e Animatore Digitale", people: ["Donato", "Frediani", "Bolzan", "Turini", "Vorraro", "Ziino"], html: "💻 <strong>Team Digitale:</strong><br>• <strong>Animatore Digitale:</strong> Donato<br>• <strong>Team Docenti:</strong> Frediani – Bolzan – Turini<br>• <strong>Personale ATA:</strong> Vorraro, Ziino", triggers: ["team digitale", "animatore digitale", "chi e l animatore digitale", "chi fa parte del team digitale"] },
   { id: "FIGURE_SICUREZZA", category: "Figure Sicurezza", role: "Figure Sicurezza (ASPP e RLS)", people: ["Palmieri (ASPP)", "Diazzi (RLS)"], html: "🦺 <strong>Figure Sicurezza:</strong><br>• <strong>ASPP:</strong> Palmieri<br>• <strong>RLS:</strong> Diazzi", triggers: ["figure sicurezza", "aspp", "rls", "responsabile sicurezza", "addetto sicurezza"] }
 ];
@@ -5170,31 +5173,96 @@ if (typeof window !== "undefined" && typeof MutationObserver !== "undefined") {
   }
 }
 // ============================================================================
-// [SEZ-12-COERENZA-ARGO-RESPONSABILI] GUARDRAIL ARGO, RESPONSABILI PLESSO E LABORATORI
+// [SEZ-12-COERENZA-ARGO-RESPONSABILI] ARGO, DISAMBIGUAZIONE RESPONSABILI E LABORATORI
 // ============================================================================
-function resolveCoerenzaArgoResponsabili(qNorm) {
-  if (!qNorm) return null;
+let arturoPendingResponsabiliContext = false;
 
-  const q = qNorm
-    .replace(/\bresponsabili\b/g, "responsabile")
-    .replace(/\breferenti\b/g, "referente")
-    .replace(/\blaboratori\b/g, "laboratorio")
-    .replace(/\bplessi\b/g, "plesso")
-    .replace(/\bdid\s*up\b/g, "didup")
-    .replace(/\bargo\s+scuolanext\b/g, "argo");
+function arturoEscapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function arturoNormalizeQuery12(raw) {
+  let s = typeof normalizeBasic === "function" ? normalizeBasic(raw) : String(raw || "").toLowerCase();
+  s = s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return s;
+}
+
+function arturoFindRoleHtml(roleId, fallbackHtml) {
+  if (typeof schoolRolesData !== "undefined" && Array.isArray(schoolRolesData)) {
+    const found = schoolRolesData.find(r => r.id === roleId);
+    if (found && found.html) return found.html;
+  }
+  return fallbackHtml;
+}
+
+function arturoFormatLabsTable(labsList, titleLabel) {
+  const rows = labsList
+    .map(
+      item =>
+        `<tr>` +
+        `<td style="padding:5px 8px;border-bottom:1px solid #e2e8f0;"><strong>${arturoEscapeHtml(item.lab)}</strong></td>` +
+        `<td style="padding:5px 8px;border-bottom:1px solid #e2e8f0;">${arturoEscapeHtml(item.sede)}</td>` +
+        `<td style="padding:5px 8px;border-bottom:1px solid #e2e8f0;">${arturoEscapeHtml(item.responsabile)}</td>` +
+        `</tr>`
+    )
+    .join("");
+
+  return (
+    `🖥️ <strong>${titleLabel}</strong><br><br>` +
+    `<table style="width:100%;border-collapse:collapse;font-size:0.92em;background:#ffffff;border:1px solid #cbd5e1;border-radius:4px;">` +
+    `<thead><tr style="background:#eff6ff;color:#1e3a8a;text-align:left;">` +
+    `<th style="padding:6px 8px;border-bottom:1px solid #cbd5e1;">Laboratorio</th>` +
+    `<th style="padding:6px 8px;border-bottom:1px solid #cbd5e1;">Sede</th>` +
+    `<th style="padding:6px 8px;border-bottom:1px solid #cbd5e1;">Responsabile</th>` +
+    `</tr></thead>` +
+    `<tbody>${rows}</tbody>` +
+    `</table>`
+  );
+}
+
+function resolveCoerenzaArgoResponsabili(qRaw) {
+  const q = arturoNormalizeQuery12(qRaw);
+  if (!q) return null;
+
+  // --------------------------------------------------------------------------
+  // 0. GESTIONE RISPOSTA BREVE DOPO DISAMBIGUAZIONE ("responsabili" -> "plesso" / "laboratori" / "sostegno")
+  // --------------------------------------------------------------------------
+  let effectiveQuery = q;
+  if (arturoPendingResponsabiliContext && q.split(" ").length <= 4) {
+    if (/\b(?:plesso|plessi|liceo|moda|calzaturiero|sede\s+centrale|centrale|gramsci)\b/.test(q)) {
+      effectiveQuery = "responsabili plesso " + q;
+    } else if (/\b(?:laboratorio|laboratori|lab|v\s*veneto|veneto|checchi)\b/.test(q)) {
+      effectiveQuery = "responsabili laboratori " + q;
+    } else if (/\b(?:sostegno|inclusione|h)\b/.test(q)) {
+      effectiveQuery = "responsabili sostegno " + q;
+    }
+  }
+  arturoPendingResponsabiliContext = false;
 
   // --------------------------------------------------------------------------
   // 1. CREDENZIALI / PASSWORD ARGO E DIDUP (Priorità assoluta: mai deviare su Office 365)
   // --------------------------------------------------------------------------
-  const mentionsArgo = /\b(?:argo|didup)\b/.test(q);
-  const asksCredenzialiOAccesso =
-    /\b(?:credenziali|password|recupero|recuperare|ripristino|ripristinare|reset|resettare|dimenticata|dimenticato|accesso|login|sbloccare|sblocco|utente)\b/.test(q);
+  const mentionsArgo = /\b(?:argo|didup|did\s*up|scuolanext)\b/.test(effectiveQuery);
+  const asksCredenziali =
+    /\b(?:credenziali|password|recupero|recuperare|ripristino|ripristinare|reset|resettare|dimenticata|dimenticato|accesso|login|sbloccare|sblocco|utente)\b/.test(
+      effectiveQuery
+    );
 
-  if (mentionsArgo && asksCredenzialiOAccesso) {
+  if (mentionsArgo && asksCredenziali) {
     return (
       `🔐 <strong>Recupero Credenziali / Password Argo (didUP)</strong><br><br>` +
-      `⚠️ <em>Nota: questo portale è distinto dall'account scolastico Microsoft 365 (@istitutochecchi.edu.it).</em><br><br>` +
-      `• <strong>Recupero in autonomia:</strong> nella schermata di accesso di <strong>Argo / didUP</strong> clicca su <strong>"Password dimenticata?"</strong> (oppure <em>"Recupera password"</em>) e inserisci il codice scuola e l'indirizzo email personale associato al tuo profilo per ricevere il link di reimpostazione.<br>` +
+      `⚠️ <em>Nota: il registro elettronico Argo usa credenziali distinte rispetto all'account Microsoft 365 (@istitutochecchi.edu.it).</em><br><br>` +
+      `• <strong>Recupero in autonomia:</strong> nella schermata di accesso di <strong>Argo / didUP</strong> clicca su <strong>"Password dimenticata?"</strong> (o <em>"Recupera password"</em>), inserisci il codice scuola e l'email personale registrata per ricevere il link di reimpostazione.<br>` +
       `• <strong>Email non aggiornata o account bloccato:</strong><br>` +
       `  – <strong>Studenti e Famiglie:</strong> rivolgersi alla <strong>Segreteria Didattica</strong>.<br>` +
       `  – <strong>Docenti e Personale ATA:</strong> rivolgersi alla <strong>Segreteria del Personale</strong>.`
@@ -5202,39 +5270,127 @@ function resolveCoerenzaArgoResponsabili(qNorm) {
   }
 
   // --------------------------------------------------------------------------
-  // 2. RESPONSABILE / REFERENTE / FIDUCIARIO DI PLESSO (Mai deviare su elenco sedi)
+  // 2. INTENTO "RESPONSABILE / REFERENTE" (Gerarchia anti-conflitto collegata a [SEZ-04])
   // --------------------------------------------------------------------------
-  const asksFiguraRuolo =
-    /\b(?:responsabile|referente|fiduciario|coordinatore|vicepreside|collaboratore\s+del\s+dirigente)\b/.test(q);
-  const mentionsPlesso =
-    /\b(?:plesso|liceo|moda|calzaturiero|sede\s+centrale|ite|itt|ipia)\b/.test(q);
+  const asksResponsabile =
+    /\b(?:responsabile|responsabili|referente|referenti|fiduciario|fiduciari)\b/.test(effectiveQuery);
+  const asksSostegno = /\b(?:sostegno|inclusione)\b/.test(effectiveQuery);
+  const asksLaboratorio = /\b(?:laboratorio|laboratori|lab)\b/.test(effectiveQuery);
+  const asksPlessoWord = /\b(?:plesso|plessi)\b/.test(effectiveQuery);
 
-  if (asksFiguraRuolo && mentionsPlesso && !/\blaboratorio\b/.test(q)) {
-    let plessoLabel = "del plesso richiesto";
-    if (/\bliceo\b/.test(q)) plessoLabel = "del <strong>Plesso Liceo</strong>";
-    else if (/\b(?:moda|calzaturiero)\b/.test(q)) plessoLabel = "del <strong>Plesso Moda e Calzaturiero</strong>";
-    else if (/\b(?:sede\s+centrale|ite|itt|ipia)\b/.test(q)) plessoLabel = "della <strong>Sede Centrale</strong>";
+  const isLiceo = /\bliceo\b/.test(effectiveQuery);
+  const isModa = /\b(?:moda|calzaturiero)\b/.test(effectiveQuery);
+  const isCentrale = /\b(?:sede\s+centrale|centrale|gramsci)\b/.test(effectiveQuery);
 
-    return (
-      `👤 <strong>Responsabile / Referente ${plessoLabel}</strong><br><br>` +
-      `Al momento l'elenco nominativo aggiornato dei responsabili di plesso non è inserito direttamente in questa chat.<br><br>` +
-      `• Per conoscere il nominativo ufficiale dell'anno scolastico in corso puoi consultare la sezione <strong>Organigramma / Circolari</strong> sul sito dell'Istituto (<a href="https://www.istitutochecchi.edu.it" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">www.istitutochecchi.edu.it</a>).<br>` +
-      `• In alternativa puoi contattare direttamente la <strong>Segreteria / Presidenza</strong> dell'Istituto.`
+  const labsSource = typeof schoolLabsData !== "undefined" && Array.isArray(schoolLabsData) ? schoolLabsData : [];
+
+  // 2A. SOSTEGNO (es. "responsabile sostegno liceo", "responsabili sostegno")
+  if (asksSostegno && (asksResponsabile || isLiceo || isModa || isCentrale)) {
+    const hLiceo = arturoFindRoleHtml(
+      "SOSTEGNO_LICEO",
+      "🤝 <strong>Responsabile per il Sostegno – Plesso Liceo:</strong><br>• <strong>Prof.ssa Federica Frisone</strong>"
     );
+    const hModa = arturoFindRoleHtml(
+      "SOSTEGNO_MODA",
+      "🤝 <strong>Responsabile per il Sostegno – Plesso Moda e Calzaturiero:</strong><br>• <strong>Prof. Cristian Gaetani</strong>"
+    );
+    const hCentrale = arturoFindRoleHtml(
+      "SOSTEGNO_CENTRALE",
+      "🤝 <strong>Responsabili per il Sostegno – Sede Centrale:</strong><br>• <strong>Testa – Cillerai</strong>"
+    );
+
+    if (isLiceo) return hLiceo;
+    if (isModa) return hModa;
+    if (isCentrale) return hCentrale;
+    return `${hLiceo}<br><br>${hModa}<br><br>${hCentrale}`;
   }
 
-  // --------------------------------------------------------------------------
-  // 3. RESPONSABILI / REFERENTI LABORATORI (Singolare e plurale coerenti)
-  // --------------------------------------------------------------------------
-  const asksLaboratori =
-    /\blaboratorio\b/.test(q) &&
-    /\b(?:responsabile|referente|gestione|assistente|tecnico|ufficio\s+tecnico|elenco|chi\s+e|chi\s+sono)\b/.test(q);
+  // 2B. LABORATORI (es. "responsabili laboratori", "responsabile laboratorio informatica", "responsabili laboratori gramsci")
+  const matchedSpecificLabs = labsSource.filter(item => {
+    const labNorm = arturoNormalizeQuery12(item.lab);
+    if (effectiveQuery.includes(labNorm)) return true;
+    return Array.isArray(item.keywords) && item.keywords.some(kw => effectiveQuery.includes(arturoNormalizeQuery12(kw)));
+  });
 
-  if (asksLaboratori) {
+  if (asksLaboratorio || (asksResponsabile && matchedSpecificLabs.length > 0)) {
+    if (matchedSpecificLabs.length > 0) {
+      return arturoFormatLabsTable(matchedSpecificLabs, "Responsabile / Referente di Laboratorio");
+    }
+
+    if (/\b(?:v\s*veneto|veneto)\b/.test(effectiveQuery) || isModa) {
+      const filtered = labsSource.filter(l => /veneto/i.test(l.sede));
+      return arturoFormatLabsTable(filtered, "Responsabili di Laboratorio — Sede V. Veneto (Moda / Calzaturiero)");
+    }
+    if (/\bchecchi\b/.test(effectiveQuery) || isLiceo) {
+      const filtered = labsSource.filter(l => /checchi/i.test(l.sede));
+      return arturoFormatLabsTable(filtered, "Responsabili di Laboratorio — Sede Checchi (Liceo)");
+    }
+    if (isCentrale) {
+      const filtered = labsSource.filter(l => /gramsci/i.test(l.sede));
+      return arturoFormatLabsTable(filtered, "Responsabili di Laboratorio — Sede Gramsci (Centrale)");
+    }
+
+    if (labsSource.length > 0) {
+      return arturoFormatLabsTable(labsSource, "Responsabili di Laboratorio dell'Istituto");
+    }
+  }
+
+  // 2C. PLESSO ESPLICITO ("responsabile plesso liceo", "responsabile plesso moda", "responsabili di plesso")
+  const pLiceoHtml = arturoFindRoleHtml(
+    "PLESSO_LICEO",
+    "🏫 <strong>Responsabili / Referenti – Plesso Liceo:</strong><br>• <strong>Prof.ssa Canu</strong><br>• <strong>Prof. Frati</strong>"
+  );
+  const pModaHtml = arturoFindRoleHtml(
+    "PLESSO_MODA",
+    "🏫 <strong>Responsabili / Referenti – Plesso Moda e Calzaturiero:</strong><br>• <strong>Prof. Galleni</strong><br>• <strong>Prof. Palmieri</strong>"
+  );
+  const pCentraleHtml = arturoFindRoleHtml(
+    "PLESSO_CENTRALE",
+    "🏫 <strong>Responsabile / Referente – Sede Centrale:</strong><br>• <strong>Prof.ssa Lalli</strong>"
+  );
+
+  if (asksResponsabile && asksPlessoWord) {
+    if (isLiceo) return pLiceoHtml;
+    if (isModa) return pModaHtml;
+    if (isCentrale) return pCentraleHtml;
+    return `${pLiceoHtml}<br><br>${pModaHtml}<br><br>${pCentraleHtml}`;
+  }
+
+  // 2D. DOMANDA NATURALE SUL PLESSO SENZA SPECIFICARE "PLESSO" O "SOSTEGNO"
+  // Esempio: "chi è il responsabile di moda?" / "responsabile liceo" / "responsabile sede centrale"
+  if (asksResponsabile && (isModa || isLiceo || isCentrale)) {
+    if (isModa) {
+      const sModaHtml = arturoFindRoleHtml(
+        "SOSTEGNO_MODA",
+        "🤝 <strong>Responsabile per il Sostegno – Plesso Moda e Calzaturiero:</strong><br>• <strong>Prof. Cristian Gaetani</strong>"
+      );
+      return `${pModaHtml}<br><br>${sModaHtml}`;
+    }
+    if (isLiceo) {
+      const sLiceoHtml = arturoFindRoleHtml(
+        "SOSTEGNO_LICEO",
+        "🤝 <strong>Responsabile per il Sostegno – Plesso Liceo:</strong><br>• <strong>Prof.ssa Federica Frisone</strong>"
+      );
+      return `${pLiceoHtml}<br><br>${sLiceoHtml}`;
+    }
+    if (isCentrale) {
+      const sCentraleHtml = arturoFindRoleHtml(
+        "SOSTEGNO_CENTRALE",
+        "🤝 <strong>Responsabili per il Sostegno – Sede Centrale:</strong><br>• <strong>Testa – Cillerai</strong>"
+      );
+      return `${pCentraleHtml}<br><br>${sCentraleHtml}`;
+    }
+  }
+
+  // 2E. UTENTE SCRIVE SOLO "RESPONSABILI" / "RESPONSABILE" / "REFERENTI" (Disambiguazione senza tirare a indovinare)
+  if (/^(?:chi\s+sono\s+i\s+|chi\s+e\s+il\s+|elenco\s+)?(?:responsabile|responsabili|referente|referenti)$/.test(effectiveQuery)) {
+    arturoPendingResponsabiliContext = true;
     return (
-      `🖥️ <strong>Responsabili e Referenti dei Laboratori</strong><br><br>` +
-      `• La gestione operativa e il supporto tecnico dei laboratori didattici e informatici sono affidati ai rispettivi <strong>Docenti Referenti di Laboratorio</strong> (individuati nell'organigramma annuale d'Istituto) in collaborazione con gli <strong>Assistenti Tecnici</strong> dei relativi settori e con l'<strong>Ufficio Tecnico</strong>.<br>` +
-      `• Per conoscere il nominativo specifico del docente referente o dell'assistente tecnico di un singolo laboratorio (Informatica, Lingue, Chimica/Fisica, Moda/Calzaturiero, Meccanica/Elettronica), consulta l'<strong>Organigramma</strong> sul sito ufficiale <a href="https://www.istitutochecchi.edu.it" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">www.istitutochecchi.edu.it</a> oppure rivolgiti all'<strong>Ufficio Tecnico / Segreteria</strong>.`
+      `👤 <strong>Quali responsabili o referenti stai cercando?</strong><br><br>` +
+      `Puoi scrivermi direttamente una di queste opzioni:<br>` +
+      `• <strong>Responsabili di Plesso</strong> <em>(Liceo, Moda e Calzaturiero, Sede Centrale)</em><br>` +
+      `• <strong>Responsabili di Laboratorio</strong> <em>(V. Veneto, Checchi, Gramsci)</em><br>` +
+      `• <strong>Responsabili per il Sostegno</strong> <em>(Liceo, Moda e Calzaturiero, Sede Centrale)</em>`
     );
   }
 
@@ -5245,11 +5401,9 @@ const _prevProcessQueryCoerenza12 = typeof processUserQuery === "function" ? pro
 
 processUserQuery = async function(query) {
   const rawQuery = (query || "").trim();
-  const cleanQuery = typeof normalizeBasic === "function" ? normalizeBasic(rawQuery) : rawQuery.toLowerCase();
-  const qNorm = typeof normalizeFormText === "function" ? normalizeFormText(cleanQuery) : cleanQuery;
 
-  if (qNorm && typeof rispondiBot === "function") {
-    const reply12 = resolveCoerenzaArgoResponsabili(qNorm);
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply12 = resolveCoerenzaArgoResponsabili(rawQuery);
     if (reply12) {
       rispondiBot(reply12);
       return;
