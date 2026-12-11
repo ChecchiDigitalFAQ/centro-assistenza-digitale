@@ -8964,8 +8964,11 @@ processUserQuery = async function(query) {
 // ============================================================================
 // [SEZ-37-MODULI-E-FAQ-PRIORITARIE] MODULI FORMS STUDENTI/FAMIGLIE & FAQ RAPIDE
 // ⚠️ POSIZIONARE IN FONDO A script.js (DOPO [SEZ-16-ROUTING-E-DISAMBIGUAZIONE])
-// In questo modo i moduli specifici e le nuove FAQ hanno priorità assoluta
-// sulle parole generiche ("indirizzo", "mail", ecc.) ed evitano falsi positivi.
+// Binari separati:
+// 1. Nulla osta (procedura uscita/entrata)
+// 2. Richiesta disponibilità per trasferimento da altro Istituto (Form)
+// 3. Richiesta cambio sezione / indirizzo scolastico (Form)
+// 4. Mancata ricezione comunicazioni / e-mail
 // ============================================================================
 function arturoNormFAQ37(raw) {
   return String(raw || "")
@@ -8978,10 +8981,118 @@ function arturoNormFAQ37(raw) {
     .trim();
 }
 
+// Controllo intelligente per separare senza conflitti i 3 intenti studenti/famiglie
+function arturoMatchIntentModuliStudenti37(q) {
+  // Esclude richieste tecniche o del personale (cambio password, mobilità docenti/ATA, prenotazione aula)
+  const isTechOrStaff = /\b(?:password|credenziali|account|office|teams|docent\w*|ata\b|personale|mobilita|ruolo|laboratori\w*|b03)\b/.test(
+    q
+  );
+  if (isTechOrStaff) return null;
+
+  // BINARIO 1: Nulla Osta (priorità dedicata se menzionato esplicitamente "nulla osta")
+  if (/\bnulla\s+osta\b/.test(q)) {
+    return "procedura-nulla-osta";
+  }
+
+  // BINARIO 2: Trasferimento da altro Istituto / disponibilità posti in entrata
+  // Esempi: "venire da un'altra scuola", "trasferirmi al checchi", "passaggio da altro istituto",
+  //         "posti disponibili per trasferimento", "iscrivere mio figlio da un'altra scuola"
+  const hasExternalOrigin = /\b(?:altr\w*\s+(?:scuol\w*|istitut\w*|liceo|tecnico|professionale)|da\s+fuori|provenienza)\b/.test(
+    q
+  );
+  const hasIncomingVerb = /\b(?:trasfer\w*|venire|passare|passaggio|arrivare|inseriment\w*|iscriv\w*|iscrizion\w*|entrar\w*|disponibilita)\b/.test(
+    q
+  );
+  const isDirectTransferAsk =
+    /\b(?:trasferiment\w*\s+(?:al\s+checchi|in\s+questo\s+istituto|in\s+corso\s+d\s+anno|scolastic\w*)|disponibilita\s+(?:posti|per\s+trasferimento)|posti\s+disponibili\s+per\s+trasferimento)\b/.test(
+      q
+    );
+
+  if ((hasExternalOrigin && hasIncomingVerb) || isDirectTransferAsk) {
+    return "modulo-trasferimento-altro-istituto";
+  }
+
+  // BINARIO 3: Cambio sezione / classe / indirizzo interno all'Istituto
+  // Esempi: "vorrei cambiare sezione", "posso cambiare classe?", "passare da scientifico a moda"
+  const hasChangeAction = /\b(?:cambi\w*|spost\w*|passar\w*|passaggio|riorient\w*|modific\w*)\b/.test(q);
+  const hasSchoolTarget = /\b(?:sezion\w*|indirizz\w*|class[ei]\b|cors\w*|percors\w*|liceo|tecnico|professionale|moda|calzaturiero|scientifico|linguistico|sportivo|afm|manutenzione)\b/.test(
+    q
+  );
+
+  if (hasChangeAction && hasSchoolTarget && !hasExternalOrigin) {
+    return "modulo-cambio-sezione-indirizzo";
+  }
+
+  return null;
+}
+
 // ============================================================================
 // ARCHIVIO MODULI & FAQ RAPIDE — Per aggiungere nuove voci, copia un { ... }
 // ============================================================================
 const ARTURO_FAQ_RAPIDE_37 = [
+  {
+    id: "procedura-nulla-osta",
+    titolo: "Richiesta Nulla Osta per trasferimento (Procedura in uscita e in entrata)",
+    frasiChiave: [
+      "richiesta nulla osta",
+      "chiedere il nulla osta",
+      "rilascio nulla osta",
+      "come funziona il nulla osta",
+      "modulo nulla osta",
+      "nulla osta per trasferimento"
+    ],
+    paroleChiave: [
+      "nulla",
+      "osta",
+      "trasferimento",
+      "rilascio",
+      "uscita",
+      "entrata"
+    ],
+    risposta:
+      `📄 <strong>Nulla Osta al Trasferimento — Come funziona</strong><br><br>` +
+      `La procedura cambia a seconda che lo studente <strong>esca dall'I.I.S. "A. Checchi"</strong> oppure <strong>arrivi da un altro Istituto</strong>:<br><br>` +
+      `<strong>1. Studente del "Checchi" che vuole trasferirsi in un'altra scuola (Nulla Osta in uscita):</strong><br>` +
+      `• Verifica prima presso la nuova scuola la <strong>disponibilità di posti</strong> nell'indirizzo e nella classe desiderata.<br>` +
+      `• Presenta richiesta scritta e motivata al Dirigente Scolastico (firmata da entrambi i genitori/tutori con copia dei documenti d'identità, o dallo studente se maggiorenne) presso l'<strong>Ufficio Didattica</strong> (Viale Gramsci, 7) o via e-mail (<code>FIIS00300C@istruzione.it</code>).<br>` +
+      `• Ottenuto il <strong>Nulla Osta</strong>, consegnalo alla nuova scuola, che richiederà formalmente al "Checchi" il fascicolo personale dello studente.<br><br>` +
+      `<strong>2. Studente di un'altra scuola che vuole trasferirsi al "Checchi" (Ingresso da altro Istituto):</strong><br>` +
+      `• <em>Prima</em> di chiedere il nulla osta alla scuola di provenienza, compila il modulo online per verificare la disponibilità posti:<br>` +
+      `🔗 <a href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLp7rTwZSfwpHiX-_ph9lLhZUNTVZSENEQ0lWVE5IRkVDT1VTNkJKUzM1Vy4u" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri il modulo — Richiesta Disponibilità per Trasferimento da altro Istituto</a><br>` +
+      `• Solo dopo la conferma di disponibilità da parte della segreteria del "Checchi", richiedi il <strong>Nulla Osta</strong> alla scuola di provenienza e consegnalo all'Ufficio Didattica per perfezionare l'iscrizione.`
+  },
+  {
+    id: "modulo-trasferimento-altro-istituto",
+    titolo: "Richiesta disponibilità per trasferimento da altro Istituto (Microsoft Forms)",
+    frasiChiave: [
+      "richiesta disponibilita per trasferimento da altro istituto",
+      "disponibilita per trasferimento",
+      "trasferimento da altro istituto",
+      "trasferimento da altra scuola",
+      "trasferimento al checchi",
+      "trasferirmi al checchi",
+      "venire da un altra scuola",
+      "venire da un altro istituto",
+      "passaggio da altro istituto",
+      "passaggio da altra scuola",
+      "modulo trasferimento"
+    ],
+    paroleChiave: [
+      "trasferimento",
+      "trasferirmi",
+      "disponibilita",
+      "istituto",
+      "scuola",
+      "provenienza",
+      "posti",
+      "modulo"
+    ],
+    risposta:
+      `🏫 <strong>Richiesta Disponibilità per Trasferimento da altro Istituto</strong><br><br>` +
+      `Se lo studente proviene da un'altra scuola e desidera trasferirsi all'I.I.S. "A. Checchi", il primo passaggio obbligatorio è verificare la disponibilità di posti tramite il modulo ufficiale online:<br><br>` +
+      `🔗 <a href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLp7rTwZSfwpHiX-_ph9lLhZUNTVZSENEQ0lWVE5IRkVDT1VTNkJKUzM1Vy4u" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri il modulo — Richiesta Disponibilità per Trasferimento da altro Istituto</a><br><br>` +
+      `• <strong>Cosa succede dopo:</strong> l'Ufficio Didattica verifica la capienza nelle classi dell'indirizzo richiesto e comunica l'esito alla famiglia. Solo dopo la conferma positiva occorrerà richiedere il <strong>Nulla Osta</strong> alla scuola di provenienza.`
+  },
   {
     id: "modulo-cambio-sezione-indirizzo",
     titolo: "Richiesta cambio sezione / indirizzo scolastico (Microsoft Forms)",
@@ -8994,9 +9105,11 @@ const ARTURO_FAQ_RAPIDE_37 = [
       "cambio indirizzo",
       "cambiare indirizzo",
       "cambio classe",
+      "cambiare classe",
       "passaggio ad altro indirizzo",
       "modulo cambio sezione",
-      "modulo cambio indirizzo"
+      "modulo cambio indirizzo",
+      "riorientamento"
     ],
     paroleChiave: [
       "cambio",
@@ -9013,35 +9126,6 @@ const ARTURO_FAQ_RAPIDE_37 = [
       `Per richiedere il cambio di sezione o il passaggio ad altro indirizzo di studio all'interno dell'I.I.S. "A. Checchi", compila l'apposito modulo ufficiale online:<br><br>` +
       `🔗 <a href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLp7rTwZSfwpHiX-_ph9lLhZUOFQ4RTVSOU9YNVlOUE9USVRLQU5PVTNLMS4u" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri il modulo — Richiesta Cambio Sezione / Indirizzo Scolastico</a><br><br>` +
       `• <strong>Nota operativa:</strong> le istanze vengono valutate dal Dirigente Scolastico compatibilmente con la capienza delle classi, la normativa sulla sicurezza e i criteri stabiliti dagli Organi Collegiali.`
-  },
-  {
-    id: "modulo-trasferimento-altro-istituto",
-    titolo: "Richiesta disponibilità per trasferimento da altro Istituto (Microsoft Forms)",
-    frasiChiave: [
-      "richiesta disponibilita per trasferimento da altro istituto",
-      "disponibilita per trasferimento",
-      "trasferimento da altro istituto",
-      "trasferimento da altra scuola",
-      "nulla osta trasferimento",
-      "trasferimento al checchi",
-      "passaggio da altro istituto",
-      "modulo trasferimento"
-    ],
-    paroleChiave: [
-      "trasferimento",
-      "disponibilita",
-      "istituto",
-      "scuola",
-      "nulla",
-      "osta",
-      "provenienza",
-      "modulo"
-    ],
-    risposta:
-      `🏫 <strong>Richiesta Disponibilità per Trasferimento da altro Istituto</strong><br><br>` +
-      `Per verificare la disponibilità di posti e presentare richiesta di trasferimento verso l'I.I.S. "A. Checchi" da un altro Istituto scolastico, compila il modulo ufficiale online:<br><br>` +
-      `🔗 <a href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLp7rTwZSfwpHiX-_ph9lLhZUNTVZSENEQ0lWVE5IRkVDT1VTNkJKUzM1Vy4u" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri il modulo — Richiesta Disponibilità per Trasferimento da altro Istituto</a><br><br>` +
-      `• <strong>Nota operativa:</strong> dopo la verifica della disponibilità posti da parte della segreteria didattica, l'Istituto comunicherà l'esito per il rilascio del nulla osta dalla scuola di provenienza.`
   },
   {
     id: "mancata-ricezione-email",
@@ -9109,6 +9193,14 @@ function resolveFAQRapide37(rawQuery) {
     const q = arturoNormFAQ37(rawQuery);
     if (!q || q.length < 4) return null;
 
+    // 1. Controllo prioritario su intenti naturali separati (Nulla Osta vs Trasferimento vs Cambio Sezione)
+    const intentId = arturoMatchIntentModuliStudenti37(q);
+    if (intentId) {
+      const intentItem = ARTURO_FAQ_RAPIDE_37.find(x => x.id === intentId);
+      if (intentItem) return intentItem.risposta;
+    }
+
+    // 2. Controllo standard su frasiChiave e paroleChiave
     const queryTokens = new Set(q.split(" ").filter(w => w.length >= 2));
     let bestMatch = null;
     let bestScore = 0;
@@ -9116,7 +9208,6 @@ function resolveFAQRapide37(rawQuery) {
     for (const item of ARTURO_FAQ_RAPIDE_37) {
       let score = 0;
 
-      // Frase chiave esatta: priorità massima (+8 punti)
       if (Array.isArray(item.frasiChiave)) {
         for (const phrase of item.frasiChiave) {
           const normPhrase = arturoNormFAQ37(phrase);
@@ -9126,7 +9217,6 @@ function resolveFAQRapide37(rawQuery) {
         }
       }
 
-      // Parole chiave: ne servono almeno 2 per attivarsi
       let keywordHits = 0;
       if (Array.isArray(item.paroleChiave)) {
         for (const kw of item.paroleChiave) {
