@@ -8530,3 +8530,248 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryPersonale34(query);
   }
 };
+// ============================================================================
+// [SEZ-35-CALCOLO-GRADUATORIE-ATA] CALCOLO PUNTEGGIO TERZA FASCIA ATA (D.M. 89/2024)
+// (Titolo di accesso + Titoli culturali + Servizio statale/paritaria + Disclaimer)
+// ============================================================================
+function arturoNormATA35(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, " ")
+    .replace(/[^a-z0-9\s\/\-.,%]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const ARTURO_DISCLAIMER_ATA_35 =
+  `<br><br><em>(Nota: il presente calcolo ha valore puramente indicativo e di supporto operativo. Potrebbero sussistere variazioni normative, clausole di salvaguardia, specifiche valutazioni dei titoli o aggiornamenti ministeriali; pertanto non ci si assume alcuna responsabilità sull'esito e si raccomanda sempre di effettuare una verifica puntuale sulla normativa vigente e sugli atti ufficiali.)</em>`;
+
+// Converte il voto del titolo di accesso in punteggio su base 10
+function arturoConvertiVotoAccessoATA35(q) {
+  // Esempi: "voto 85/100", "diploma 85", "voto 48/60", "media 7.5", "giudizio ottimo"
+  const fracMatch = q.match(/\b(?:voto|diploma|titolo|media)?\s*(\d{1,3}(?:[.,]\d{1,2})?)\s*\/\s*(100|60|10)\b/);
+  if (fracMatch) {
+    const num = parseFloat(fracMatch[1].replace(",", "."));
+    const den = parseInt(fracMatch[2], 10);
+    if (num > 0 && num <= den) {
+      const punti = (num / den) * 10;
+      return {
+        punti,
+        descrizione: `Voto ${String(num).replace(".", ",")}/${den} rapportato in decimi`
+      };
+    }
+  }
+
+  const plainVoteMatch = q.match(/\b(?:voto|diploma)\s+(?:di\s+)?(\d{2,3})\b/);
+  if (plainVoteMatch) {
+    const val = parseInt(plainVoteMatch[1], 10);
+    if (val >= 60 && val <= 100) {
+      return { punti: val / 10, descrizione: `Voto ${val}/100 rapportato in decimi` };
+    }
+    if (val >= 36 && val <= 59) {
+      return { punti: (val / 60) * 10, descrizione: `Voto ${val}/60 rapportato in decimi` };
+    }
+  }
+
+  const mediaMatch = q.match(/\bmedia\s+(?:del\s+|di\s+)?(\d{1,2}(?:[.,]\d{1,2})?)\b/);
+  if (mediaMatch) {
+    const val = parseFloat(mediaMatch[1].replace(",", "."));
+    if (val >= 6 && val <= 10) {
+      return { punti: val, descrizione: `Media scolastica ${String(val).replace(".", ",")}/10` };
+    }
+  }
+
+  if (/\b(?:giudizio\s+ottimo|con\s+ottimo)\b/.test(q)) {
+    return { punti: 9.0, descrizione: "Giudizio complessivo: Ottimo" };
+  }
+  if (/\b(?:giudizio\s+distinto|con\s+distinto)\b/.test(q)) {
+    return { punti: 8.0, descrizione: "Giudizio complessivo: Distinto" };
+  }
+  if (/\b(?:giudizio\s+buono|con\s+buono)\b/.test(q)) {
+    return { punti: 7.0, descrizione: "Giudizio complessivo: Buono" };
+  }
+  if (/\b(?:giudizio\s+sufficiente|con\s+sufficiente|senza\s+voto)\b/.test(q)) {
+    return { punti: 6.0, descrizione: "Giudizio Sufficiente / titolo senza voto" };
+  }
+
+  return null;
+}
+
+function resolveGraduatorieATA35(rawQuery) {
+  try {
+    const q = arturoNormATA35(rawQuery);
+    if (!q) return null;
+
+    // Protezione: non intercettare argomenti studenti, esami o altre sezioni
+    if (/\b(?:alunn\w*|student\w*|maturita|esame\s+di\s+stato|argo|didup|credenziali|password|office|orario)\b/.test(q)) {
+      return null;
+    }
+
+    const hasATAContext =
+      /\b(?:terza\s+fascia\s+ata|3\s*fascia\s+ata|graduatori\w*\s+ata|punteggi\w*\s+(?:terza\s+fascia\s+)?ata|titol\w*\s+ata|dm\s*89)\b/.test(
+        q
+      );
+
+    // Richiesta guida / parametri per il calcolo terza fascia ATA
+    if (
+      hasATAContext &&
+      !/\d/.test(q) &&
+      !/\b(?:ottimo|distinto|buono|sufficiente|laurea|certificazion\w*|dattilografia|qualifica)\b/.test(q)
+    ) {
+      return (
+        `📊 <strong>Calcolo Punteggio Graduatorie Terza Fascia ATA (D.M. 89/2024)</strong><br><br>` +
+        `Posso calcolare il punteggio complessivo (<strong>Titolo di accesso + Titoli culturali + Servizio</strong>). Scrivi i dati che vuoi sommare, ad esempio:<br>` +
+        `• <em>"calcola terza fascia ata profilo AA voto 85/100 laurea certificazione informatica 12 mesi"</em><br>` +
+        `• <em>"punteggio terza fascia ata CS voto 75/100 qualifica osa 180 giorni"</em><br>` +
+        `• <em>"punteggio ata AT voto 48/60 6 mesi paritaria"</em>` +
+        ARTURO_DISCLAIMER_ATA_35
+      );
+    }
+
+    if (!hasATAContext) return null;
+
+    // Identificazione profilo ATA (default: AA)
+    let profiloCode = "AA";
+    let profiloLabel = "Assistente Amministrativo (AA)";
+    if (/\b(?:collaborator\w*\s+scolastic\w*|\bcs\b|bidell\w*)\b/.test(q)) {
+      profiloCode = "CS";
+      profiloLabel = "Collaboratore Scolastico (CS)";
+    } else if (/\b(?:operator\w*\s+scolastic\w*|\bos\b)\b/.test(q)) {
+      profiloCode = "OS";
+      profiloLabel = "Operatore Scolastico (OS)";
+    } else if (/\b(?:assistent\w*\s+tecnic\w*|\bat\b)\b/.test(q)) {
+      profiloCode = "AT";
+      profiloLabel = "Assistente Tecnico (AT)";
+    }
+
+    let totale = 0;
+    const righe = [];
+
+    // 1. Titolo di accesso
+    const accesso = arturoConvertiVotoAccessoATA35(q);
+    if (accesso) {
+      totale += accesso.punti;
+      righe.push(
+        `• <strong>Titolo di accesso (${accesso.descrizione}):</strong> +${accesso.punti.toFixed(2).replace(".", ",")} pt`
+      );
+    }
+
+    // 2. Titoli culturali
+    let puntiCulturali = 0;
+    const dettagliCulturali = [];
+
+    if (/\blaurea\b/.test(q) && (profiloCode === "AA" || profiloCode === "AT")) {
+      puntiCulturali += 2.0;
+      dettagliCulturali.push("Laurea (+2,00 pt)");
+    }
+    if (/\b(?:qualifica\s+professionale|eqf\s*5)\b/.test(q) && profiloCode === "AA") {
+      puntiCulturali += 1.5;
+      dettagliCulturali.push("Attestato qualifica professionale amm.va (+1,50 pt)");
+    }
+    if (/\b(?:qualifica|osa|asacom|opi|socio\s*assistenzial\w*|socio\s*sanitari\w*)\b/.test(q) && (profiloCode === "CS" || profiloCode === "OS")) {
+      puntiCulturali += 1.0;
+      dettagliCulturali.push("Qualifica regionale socio-assistenziale/educativa (+1,00 pt)");
+    }
+    if (/\bdattilografia\b/.test(q) && profiloCode === "AA") {
+      puntiCulturali += 1.0;
+      dettagliCulturali.push("Attestato di dattilografia (+1,00 pt)");
+    }
+    if (/\bidoneita\s+concorso\b/.test(q)) {
+      const ptIdon = profiloCode === "AA" ? 1.0 : profiloCode === "AT" ? 2.0 : 0;
+      if (ptIdon > 0) {
+        puntiCulturali += ptIdon;
+        dettagliCulturali.push(`Idoneità concorso pubblico (+${ptIdon.toFixed(2).replace(".", ",")} pt)`);
+      }
+    }
+    if (/\b(?:certificazion\w*\s+informatic\w*|ecdl|icdl|eipass|pekit|ciad)\b/.test(q)) {
+      puntiCulturali += 0.25;
+      dettagliCulturali.push("Certificazione informatica/digitale (+0,25 pt)");
+    }
+
+    if (puntiCulturali > 0) {
+      totale += puntiCulturali;
+      righe.push(
+        `• <strong>Titoli culturali:</strong> +${puntiCulturali.toFixed(2).replace(".", ",")} pt <em>(${dettagliCulturali.join("; ")})</em>`
+      );
+    }
+
+    // 3. Servizio (giorni o mesi)
+    const daysMatch = q.match(/\b(\d{1,4})\s*(?:giorni|gg)\b/);
+    const monthsMatch = q.match(/\b(\d{1,3})\s*(?:mesi|mese)\b/);
+    let mesiValutabili = 0;
+    let descTempo = "";
+
+    if (daysMatch) {
+      const gg = parseInt(daysMatch[1], 10);
+      if (gg > 0) {
+        const mesiPieni = Math.floor(gg / 30);
+        const resto = gg % 30;
+        mesiValutabili = mesiPieni + (resto > 15 ? 1 : 0);
+        descTempo = `${gg} giorni → ${mesiValutabili} mesi valutabili`;
+      }
+    } else if (monthsMatch) {
+      const mm = parseInt(monthsMatch[1], 10);
+      if (mm > 0) {
+        mesiValutabili = mm;
+        descTempo = `${mm} mesi`;
+      }
+    }
+
+    if (mesiValutabili > 0) {
+      const isAltroProfilo = /\b(?:altro\s+profilo|diverso\s+profilo|docente)\b/.test(q);
+      const isParitaria = /\b(?:paritari\w*|non\s+statal\w*|privat\w*)\b/.test(q);
+
+      let coeff = 0.50;
+      if (isAltroProfilo) {
+        coeff = (profiloCode === "CS" || profiloCode === "OS") ? 0.15 : 0.10;
+      }
+      if (isParitaria) {
+        coeff = coeff / 2;
+      }
+
+      const puntiServizio = mesiValutabili * coeff;
+      totale += puntiServizio;
+      righe.push(
+        `• <strong>Servizio (${descTempo} · ${isAltroProfilo ? "altro profilo/docente" : "stesso profilo"} · ${isParitaria ? "scuola paritaria" : "scuola statale"}):</strong> +${puntiServizio.toFixed(2).replace(".", ",")} pt`
+      );
+    }
+
+    if (!righe.length) {
+      return (
+        `📊 <strong>Calcolo Punteggio Graduatorie Terza Fascia ATA (D.M. 89/2024)</strong><br><br>` +
+        `Non ho rilevato valori numerici o titoli specifici nella richiesta. Indica ad esempio il <strong>profilo</strong> (AA, AT, CS, OS), il <strong>voto del diploma</strong> (es. <em>voto 82/100</em>), eventuali <strong>titoli culturali</strong> (<em>laurea, dattilografia, qualifica, certificazione informatica</em>) e i <strong>mesi o giorni di servizio</strong>.` +
+        ARTURO_DISCLAIMER_ATA_35
+      );
+    }
+
+    return (
+      `🧮 <strong>Stima Punteggio Terza Fascia ATA — ${profiloLabel}</strong><br><br>` +
+      righe.join("<br>") +
+      `<br><br>• <strong>Totale stimato complessivo:</strong> <strong>${totale.toFixed(2).replace(".", ",")} punti</strong>` +
+      ARTURO_DISCLAIMER_ATA_35
+    );
+  } catch (err) {
+    console.warn("Arturo SEZ-35 error:", err);
+    return null;
+  }
+}
+
+const _prevProcessQueryATA35 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply35 = resolveGraduatorieATA35(rawQuery);
+    if (reply35) {
+      rispondiBot(reply35);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryATA35) {
+    return await _prevProcessQueryATA35(query);
+  }
+};
