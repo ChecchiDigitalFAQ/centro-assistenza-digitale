@@ -5036,15 +5036,30 @@ processUserQuery = async function(query) {
   }
 };
 // ============================================================================
-// [SEZ-ARTURO-MODULI-DIGITALI-PATCH] PULIZIA LISTA FORM E REGOLA CREDENZIALI O365
+// [SEZ-ARTURO-MODULI-DIGITALI-PATCH] PULIZIA LISTA FORM, REGOLA O365 E MINIGUIDA
 // ============================================================================
 const ARTURO_O365_FORM_URL =
   "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLj4zz1gGh1lHt6F4YBRjHN1UNUkzTFhEQTBGRDBBODg4QlkwTjkyRUM4Ry4u";
 
+const ARTURO_O365_RESET_PORTAL_URL =
+  "https://passwordreset.microsoftonline.com/";
+
 const ARTURO_O365_NOTE_HTML =
-  `<div style="margin-top:6px;padding:8px 10px;background:#eff6ff;border-left:3px solid #1e3a8a;border-radius:4px;font-size:0.92em;line-height:1.45;">` +
+  `<div style="margin-top:8px;padding:10px 12px;background:#eff6ff;border-left:3px solid #1e3a8a;border-radius:4px;font-size:0.92em;line-height:1.5;">` +
   `⚠️ <strong>Validità per plesso:</strong> questo modulo è valido <strong>solo</strong> per studenti e docenti dei plessi <strong>Liceo</strong> e <strong>Moda e Calzaturiero</strong>.<br>` +
-  `🏫 <strong>Sede Centrale:</strong> se appartieni alla Sede Centrale, prova prima in autonomia seguendo la <strong>guida al ripristino password Microsoft 365 Education</strong>; se non riesci a risolvere, rivolgiti all'<strong>Assistente Tecnico della Sede Centrale</strong>.` +
+  `🏫 <strong>Sede Centrale:</strong> se appartieni alla Sede Centrale, prova prima in autonomia seguendo la ` +
+  `<a href="${ARTURO_O365_RESET_PORTAL_URL}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">procedura online di ripristino password Microsoft 365</a> ` +
+  `oppure apri la mini-guida qui sotto; se non riesci a risolvere, rivolgiti all'<strong>Assistente Tecnico della Sede Centrale</strong>.` +
+  `<details style="margin-top:8px;background:#ffffff;border:1px solid #cbd5e1;border-radius:4px;padding:8px 10px;">` +
+  `<summary style="cursor:pointer;font-weight:bold;color:#1e3a8a;">📖 Mini-guida: ripristino password Microsoft 365 Education in autonomia</summary>` +
+  `<div style="margin-top:8px;color:#1e293b;">` +
+  `1. Vai sul portale ufficiale <a href="${ARTURO_O365_RESET_PORTAL_URL}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">passwordreset.microsoftonline.com</a> (oppure clicca su <em>"Non riesci ad accedere al tuo account?"</em> nella schermata di accesso Office 365 / Teams).<br>` +
+  `2. Inserisci il tuo indirizzo istituzionale completo (<strong>nome.cognome@istitutochecchi.edu.it</strong>) e trascrivi i caratteri di sicurezza mostrati a schermo.<br>` +
+  `3. Scegli il metodo di verifica che avevi configurato in precedenza (<strong>SMS</strong>, <strong>email secondaria personale</strong> oppure <strong>app Microsoft Authenticator</strong>) e inserisci il codice ricevuto.<br>` +
+  `4. Imposta una <strong>nuova password</strong> (almeno 8–12 caratteri, con lettere maiuscole, minuscole e numeri; evita nomi propri o password già usate in passato) e attendi circa 1–2 minuti prima di riaccedere.<br><br>` +
+  `🔧 <strong>Non hai impostato metodi di recupero o il portale segnala che il ripristino non è abilitato?</strong> Rivolgiti direttamente all'<strong>Assistente Tecnico della Sede Centrale</strong> per il reset manuale.` +
+  `</div>` +
+  `</details>` +
   `</div>`;
 
 function arturoPatchSingleBubble(bubbleEl) {
@@ -5056,7 +5071,7 @@ function arturoPatchSingleBubble(bubbleEl) {
 
   let html = bubbleEl.innerHTML;
 
-  // 1. Sostituisce il link e aggiunge le precisazioni sulla voce 1 (Credenziali / Reset Password Microsoft 365)
+  // 1. Sostituisce il link e aggiunge le precisazioni + mini-guida sulla voce 1 (Credenziali / Reset Password Microsoft 365)
   html = html.replace(
     /(1\.\s*(?:<strong>|<b>)?Reset Password\s*\/\s*Recupero Credenziali Microsoft 365[^]*?)(?=(?:<br\s*\/?>\s*){1,3}(?:<strong>|<b>)?2\.)/i,
     function(match) {
@@ -5101,7 +5116,6 @@ function arturoScanAllBubbles() {
       /Elenco Moduli Digitali \(Microsoft Forms\)/i.test(el.textContent || "") &&
       (el.textContent || "").length < 15000
     ) {
-      // Prende il contenitore più interno che racchiude l'intero elenco
       const innerMatch = Array.from(el.querySelectorAll("div, article, section")).find(child =>
         /Elenco Moduli Digitali \(Microsoft Forms\)/i.test(child.textContent || "")
       );
@@ -5112,7 +5126,7 @@ function arturoScanAllBubbles() {
   });
 }
 
-// Intercetta anche eventuali risposte dirette su credenziali / reset password e voci rimosse
+// Intercetta anche le richieste dirette in chat (es. "reset password microsoft", "guida ripristino password")
 const _prevProcessQueryModuliPatch = typeof processUserQuery === "function" ? processUserQuery : null;
 processUserQuery = async function(query) {
   const raw = (query || "").trim();
@@ -5125,7 +5139,7 @@ processUserQuery = async function(query) {
     }
   }
 
-  if (/\b(?:credenziali\s+office\s*365|credenziali\s+microsoft\s*365|reset\s+password|recupero\s+credenziali|ripristino\s+password)\b/.test(norm)) {
+  if (/\b(?:credenziali\s+office\s*365|credenziali\s+microsoft\s*365|reset\s+password|recupero\s+credenziali|ripristino\s+password|guida\s+ripristino)\b/.test(norm)) {
     if (typeof rispondiBot === "function") {
       rispondiBot(
         `🔑 <strong>Reset Password / Recupero Credenziali Microsoft 365 &amp; Teams</strong><br><br>` +
