@@ -5311,7 +5311,11 @@ function resolveCoerenzaArgoResponsabili(qRaw) {
     if (effectiveQuery.includes(labNorm)) return true;
     return Array.isArray(item.keywords) && item.keywords.some(kw => effectiveQuery.includes(arturoNormalizeQuery12(kw)));
   });
-
+const asksPrenotazioneLab =
+    /\b(?:prenot\w*|richied\w*\s+lab\w*|richiesta\s+lab\w*|uso\s+lab\w*|utilizz\w*\s+lab\w*|occup\w*\s+lab\w*)\b/.test(
+      effectiveQuery
+    );
+  if (asksPrenotazioneLab) return null;
   if (asksLaboratorio || (asksResponsabile && matchedSpecificLabs.length > 0)) {
     if (matchedSpecificLabs.length > 0) {
       return arturoFormatLabsTable(matchedSpecificLabs, "Responsabile / Referente di Laboratorio");
@@ -6042,5 +6046,90 @@ processUserQuery = async function(query) {
 
   if (_prevProcessQueryUnica18) {
     return await _prevProcessQueryUnica18(query);
+  }
+};
+// ============================================================================
+// [SEZ-19-PRENOTAZIONE-LABORATORI] PRENOTAZIONE LABORATORI, AULE E BIBLIOTECA
+// (Separata da [SEZ-12] responsabili laboratorio per evitare conflitti)
+// ============================================================================
+function arturoNormPrenotaLab19(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function resolvePrenotazioneLaboratori(rawQuery) {
+  const q = arturoNormPrenotaLab19(rawQuery);
+  if (!q) return null;
+
+  // Se l'utente chiede esplicitamente chi è il responsabile, lascia passare a [SEZ-12]
+  if (/\b(?:responsabil\w*|referent\w*|chi\s+e\s+il\s+responsabile)\b/.test(q) && !/\b(?:prenot\w*|annullar\w*)\b/.test(q)) {
+    return null;
+  }
+
+  // Se scrive solo "prenotazione" / "prenotazioni" / "prenota" senza oggetto, disambigua
+  if (/^(?:come\s+fare\s+(?:una\s+|la\s+)?|info\s+|informazioni\s+)?prenot(?:a|azion[ei])$/.test(q)) {
+    return { disambiguatePrenotazione: true };
+  }
+
+  const hasBookingVerb =
+    /\b(?:prenot\w*|richied\w*\s+(?:lab\w*|aul\w*|bibliotec\w*|cupol\w*)|richiesta\s+(?:lab\w*|aul\w*|bibliotec\w*|cupol\w*)|annull\w*\s+prenotazion\w*|disdic\w*\s+prenotazion\w*|visualizz\w*\s+prenotazion\w*|uso\s+(?:dei\s+laboratori|del\s+laboratorio|della\s+biblioteca|dell\s+aula)|utilizz\w*\s+(?:laboratori\w*|aul\w*|bibliotec\w*|cupol\w*))\b/.test(
+      q
+    );
+
+  const hasBookingSpace =
+    /\b(?:laboratori\w*|lab|prenota\s+laboratori|prenota_laboratori|bibliotec\w*|aula\s+green|aula\s+conferenze|cupola\s+geodetica|serra\s+delle\s+idee|palestr\w*)\b/.test(
+      q
+    );
+
+  const isTeamsOrOutlookLabGuide =
+    /\b(?:prenota[_\s]+laboratori|app\s+prenota|prenotazione\s+(?:da\s+|su\s+|tramite\s+)?(?:teams|outlook|office))\b/.test(
+      q
+    );
+
+  if (!isTeamsOrOutlookLabGuide && !(hasBookingVerb && hasBookingSpace) && !/\bprenota[_\s]+laboratori\b/.test(q)) {
+    return null;
+  }
+
+  return (
+    `📅 <strong>Prenotazione Digitale — Laboratori, Biblioteca e Aule (I.I.S. "A. Checchi")</strong><br><br>` +
+    `La prenotazione da parte dei docenti avviene <strong>esclusivamente in modalità digitale</strong> su piattaforma <strong>Microsoft 365</strong> ed è valida per:<br>` +
+    `• <strong>Spazi inclusi:</strong> laboratori di tutte le sedi, <strong>Biblioteca</strong> e <strong>Aula Green</strong> (Sede Centrale), <strong>Aula Conferenze</strong> e <strong>Cupola Geodetica "Serra delle Idee"</strong> (Sede Liceo).<br><br>` +
+    `• <strong>Tramite Microsoft Teams su PC (App <em>Prenota_Laboratori</em>):</strong><br>` +
+    `  1. Apri lo <strong>Store</strong> in Microsoft Teams.<br>` +
+    `  2. Cerca <strong>Prenota_Laboratori</strong>.<br>` +
+    `  3. Seleziona <strong>Aggiungi</strong>, <strong>Installa</strong> o <strong>Apri</strong>.<br>` +
+    `  4. Clicca su <strong>Accetta</strong> o <strong>Consenti</strong> per i consensi richiesti.<br>` +
+    `  5. Attendi l'<strong>approvazione dell'amministratore</strong>.<br>` +
+    `  6. Una volta approvata, l'app è pronta all'uso.<br><br>` +
+    `• <strong>Tramite Outlook (Web su <a href="https://www.office.com/" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">office.com</a> o app smartphone):</strong><br>` +
+    `  – Crea l'evento/convocazione dal calendario indicando titolo, motivazione, categoria e inviando la richiesta: riceverai una mail di conferma all'indirizzo <strong>nomecognome@istitutochecchi.edu.it</strong>.<br>` +
+    `  – Per <strong>annullare</strong> una prenotazione: apri la convocazione/evento e clicca su <strong>Annulla</strong> e poi su <strong>Invia</strong>.<br><br>` +
+    `• <strong>Laboratori di informatica e assistenza tecnica:</strong><br>` +
+    `  – I docenti di informatica possono richiedere all'Assistente Tecnico la prenotazione dei laboratori di informatica anche per <strong>lunghi periodi</strong>.<br>` +
+    `  – Per assistenza: contatta <strong>Luca Vorraro</strong> su chat <strong>Teams</strong> oppure scrivi a <strong>lucavorraro@istitutochecchi.edu.it</strong>.`
+  );
+}
+
+const _prevProcessQueryPrenotaLab19 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply19 = resolvePrenotazioneLaboratori(rawQuery);
+    if (reply19 && typeof reply19 === "string") {
+      rispondiBot(reply19);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryPrenotaLab19) {
+    return await _prevProcessQueryPrenotaLab19(query);
   }
 };
