@@ -6427,3 +6427,129 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryTrasp22(query);
   }
 };
+// ============================================================================
+// [SEZ-23-MAPPE-E-RICERCA-INDIRIZZI] MAPPE SEDI E RICERCA INDIRIZZI GENERICI
+// (Zero API Key — Mappa incorporata + link diretto Google Maps, zero conflitti)
+// ============================================================================
+function arturoNormMappe23(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function arturoExtractCustomAddress23(rawQuery) {
+  const original = String(rawQuery || "").trim();
+  if (!original) return null;
+
+  // 1. Frasi esplicite di ricerca indirizzo/luogo:
+  // "trovami questo indirizzo via Roma 4, Napoli", "cerca indirizzo ...", "mappa di ...", "dove si trova ..."
+  const explicitMatch = original.match(
+    /^(?:arturo\s*,?\s*)?(?:trovami|trova|cercami|cerca|mostrami|mostra|apri|visualizza|localizza|dove\s+si\s+trova|come\s+arrivo\s+a|come\s+arrivare\s+a|indicazioni\s+(?:per|stradali\s+per)|mappa\s+(?:di|del|della|dei|delle|per)?)\s*(?:questo\s+indirizzo|l['’]indirizzo|indirizzo|la\s+via|la\s+piazza|il\s+luogo)?\s*[:\-]?\s*(.+)$/i
+  );
+
+  if (explicitMatch && explicitMatch[1]) {
+    const candidate = explicitMatch[1].trim().replace(/[?!.]+$/, "").trim();
+    const normCand = arturoNormMappe23(candidate);
+
+    // Escludi richieste interne alla scuola (gestite dalle altre sezioni)
+    const isSchoolTopic =
+      /\b(?:checchi|scuola|istituto|liceo|moda|calzaturiero|gramsci|padre\s+checchi|vittorio\s+veneto|v\s*veneto|studio|studi|sedi|sede|plesso|plessi|laboratori\w*|segreteria|presidenza|argo|office|unica|albo|trasparenza|open\s*day|onboarding|presa\s+di\s+servizio)\b/.test(
+        normCand
+      );
+
+    if (!isSchoolTopic && candidate.length >= 4) {
+      return candidate;
+    }
+  }
+
+  // 2. Indirizzo scritto direttamente con toponimo italiano (es. "Via Roma, 4 Napoli" o "Piazza Duomo Milano")
+  const streetDirectMatch = original.match(
+    /^((?:via|viale|v\.le|piazza|p\.zza|piazzale|corso|c\.so|largo|vicolo|strada|contrada|lungarno|lungomare)\s+[a-zA-ZÀ-ÿ0-9\s.,'’\-]{3,})$/i
+  );
+  if (streetDirectMatch && streetDirectMatch[1]) {
+    const candidate = streetDirectMatch[1].trim().replace(/[?!.]+$/, "").trim();
+    const normCand = arturoNormMappe23(candidate);
+    if (!/\b(?:gramsci\s*7|padre\s+checchi|vittorio\s+veneto|v\s*veneto)\b/.test(normCand)) {
+      return candidate;
+    }
+  }
+
+  return null;
+}
+
+function arturoBuildEmbeddedMapHtml23(addressLabel) {
+  const encoded = encodeURIComponent(addressLabel);
+  const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encoded}`;
+  const googleDirectionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encoded}`;
+  const googleEmbedUrl = `https://maps.google.com/maps?q=${encoded}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
+
+  return (
+    `📍 <strong>Mappa trovata per:</strong> <em>${addressLabel.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</em><br><br>` +
+    `<div style="width:100%;max-width:520px;border-radius:10px;overflow:hidden;border:1px solid #cbd5e1;margin-bottom:10px;">` +
+    `<iframe src="${googleEmbedUrl}" width="100%" height="260" style="border:0;display:block;" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>` +
+    `</div>` +
+    `🔗 <a href="${googleMapsUrl}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri in Google Maps</a>` +
+    ` &nbsp;|&nbsp; ` +
+    `🧭 <a href="${googleDirectionsUrl}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Calcola indicazioni stradali</a>`
+  );
+}
+
+function resolveMappeEIndirizzi23(rawQuery) {
+  const q = arturoNormMappe23(rawQuery);
+  if (!q) return null;
+
+  // Mai intercettare "indirizzi di studio" o "indirizzi" da solo
+  if (/\bindirizz\w*\s+di\s+studio\b/.test(q) || /^(?:gli\s+|quali\s+sono\s+gli\s+)?indirizzi$/.test(q)) {
+    return null;
+  }
+
+  // 1. Ricerca indirizzo esterno inserito dall'utente (es. "trovami questo indirizzo via Roma, 4 Napoli")
+  const customAddress = arturoExtractCustomAddress23(rawQuery);
+  if (customAddress) {
+    return arturoBuildEmbeddedMapHtml23(customAddress);
+  }
+
+  // 2. Mappe delle sedi dell'I.I.S. "A. Checchi"
+  const isSchoolMapQuery =
+    /\b(?:mappa|mappe|google\s+maps|indicazion\w*\s+stradal\w*|come\s+arrivare|raggiungere\s+(?:la\s+|le\s+|l\s+)?sed\w*|dove\s+si\s+trova\w*|posizione\s+sed\w*|navigatore)\b/.test(
+      q
+    ) &&
+    /\b(?:checchi|scuola|istituto|sed\w*|liceo|moda|calzaturiero|gramsci|veneto|fucecchio)\b/.test(q);
+
+  if (isSchoolMapQuery) {
+    return (
+      `🗺️ <strong>Mappe e Indicazioni Stradali — Sedi I.I.S. "A. Checchi" (Fucecchio)</strong><br><br>` +
+      `• <strong>Sede Centrale (Viale Gramsci, 7):</strong> ` +
+      `<a href="https://www.google.com/maps/search/?api=1&query=Viale+Gramsci+7+Fucecchio+FI" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri su Google Maps</a><br>` +
+      `• <strong>Sede Liceo (Via Padre Checchi):</strong> ` +
+      `<a href="https://www.google.com/maps/search/?api=1&query=Via+Padre+Checchi+Fucecchio+FI" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri su Google Maps</a><br>` +
+      `• <strong>Sede Moda / Calzaturiero (Piazza V. Veneto):</strong> ` +
+      `<a href="https://www.google.com/maps/search/?api=1&query=Piazza+Vittorio+Veneto+Fucecchio+FI" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri su Google Maps</a>`
+    );
+  }
+
+  return null;
+}
+
+const _prevProcessQueryMappe23 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply23 = resolveMappeEIndirizzi23(rawQuery);
+    if (reply23) {
+      rispondiBot(reply23);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryMappe23) {
+    return await _prevProcessQueryMappe23(query);
+  }
+};
