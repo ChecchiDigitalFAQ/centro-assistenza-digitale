@@ -5414,3 +5414,71 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryCoerenza12(query);
   }
 };
+// ============================================================================
+// [SEZ-13-INDIRIZZI-STUDIO] OFFERTA FORMATIVA E INDIRIZZI DI STUDIO
+// ============================================================================
+function arturoNormIndirizziStudio(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function resolveIndirizziStudio(rawQuery) {
+  const q = arturoNormIndirizziStudio(rawQuery);
+  if (!q) return null;
+
+  // Evita conflitto con gli indirizzi civici / sedi dell'Istituto
+  const isCivicAddress =
+    /\b(?:indirizzo\s+civico|indirizzi\s+civici|indirizzo\s+sede|indirizzi\s+sedi|dove\s+si\s+trova|dov\s+e|via\s+gramsci|piazza\s+vittorio|padre\s+checchi|mappa|indicazioni)\b/.test(
+      q
+    ) || /^indirizzi(?:\s+delle\s+sedi|\s+dell\s+istituto)?$/.test(q);
+
+  if (isCivicAddress) return null;
+
+  const isStudyTrackQuery =
+    /\b(?:indirizzi?\s+di\s+studio|indirizzo\s+scolastico|cosa\s+si\s+studia|che\s+si\s+studia|offerta\s+formativa|corsi\s+di\s+studio|percorsi\s+di\s+studio|percorsi\s+formativi|che\s+scuole?\s+ci\s+sono|quali\s+scuole|diplomi?|piano\s+di\s+studi)\b/.test(
+      q
+    ) ||
+    (/\bindirizzi?\b/.test(q) && /\b(?:studio|studi|scuola|scuole|formativ\w+|liceo|tecnic\w+|professionale|moda|checchi)\b/.test(q));
+
+  if (!isStudyTrackQuery) return null;
+
+  return (
+    `🎓 <strong>Indirizzi di Studio e Offerta Formativa — I.I.S. "A. Checchi"</strong><br><br>` +
+    `• <strong>Plesso Liceo:</strong><br>` +
+    `  – Liceo Linguistico<br>` +
+    `  – Liceo Scientifico<br>` +
+    `  – Liceo Scientifico – Opzione Scienze Applicate<br>` +
+    `  – Liceo Scientifico – Sezione ad indirizzo Sportivo<br><br>` +
+    `• <strong>Sede Centrale:</strong><br>` +
+    `  – Amministrazione, Finanza e Marketing (AFM)<br>` +
+    `  – Manutenzione e Assistenza Tecnica<br><br>` +
+    `• <strong>Plesso Moda e Calzaturiero:</strong><br>` +
+    `  – Sistema Moda / Calzaturiero<br><br>` +
+    `ℹ️ Per i quadri orari, le articolazioni e i dettagli aggiornati consulta il sito ufficiale ` +
+    `<a href="https://www.istitutochecchi.edu.it" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">www.istitutochecchi.edu.it</a>.`
+  );
+}
+
+const _prevProcessQueryIndirizzi13 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply13 = resolveIndirizziStudio(rawQuery);
+    if (reply13) {
+      rispondiBot(reply13);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryIndirizzi13) {
+    return await _prevProcessQueryIndirizzi13(query);
+  }
+};
