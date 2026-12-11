@@ -8961,3 +8961,159 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryDocenti36(query);
   }
 };
+// ============================================================================
+// [SEZ-37-FAQ-RAPIDE-SCUOLA] CONTENITORE MODULARE FAQ RAPIDE (FAMIGLIE / SCUOLA)
+// (Aggiungi nuove Q&A semplicemente copiando un oggetto dentro ARTURO_FAQ_RAPIDE_37)
+// ============================================================================
+function arturoNormFAQ37(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// Filtro anti-conflitto: protegge le parole chiave riservate alle sezioni precedenti
+function arturoIsReservedByOtherSections37(q) {
+  return /\b(?:password|credenziali|attiva\w*\s+account|office\s*365|teams|presa\s+di\s+servizio|b03|sala\s+conferenze|prenot\w*\s+laboratori\w*|orario\s+(?:uffici|segreteria)|appuntament\w*\s+collaborator\w*|terza\s+fascia|punteggi\w*|ferie|permess\w*\s+bre\w*|visita\s+fiscal\w*|iva|split\s+payment|catastale|codice\s+fiscale|media\s+voti|limite\s+assenze|pcto|pdp|pei)\b/.test(
+    q
+  );
+}
+
+// ============================================================================
+// ARCHIVIO FAQ RAPIDE — Per aggiungere una nuova domanda, copia un blocco { ... }
+// Regola: inserisci sempre paroleChiave specifiche (almeno 3-5) e frasiChiave
+// ============================================================================
+const ARTURO_FAQ_RAPIDE_37 = [
+  {
+    id: "mancata-ricezione-email",
+    titolo: "Mancata ricezione comunicazioni / e-mail dall'Istituto",
+    // Frasi esatte che attivano subito la risposta (100% sicure)
+    frasiChiave: [
+      "non mi e arrivata una comunicazione",
+      "non mi e arrivata la mail",
+      "non ricevo le mail",
+      "non ricevo comunicazioni",
+      "email corretta ma non arriva",
+      "indirizzo email corretto ma non"
+    ],
+    // Oppure devono coincidere almeno 2 parole di questo elenco:
+    paroleChiave: [
+      "email",
+      "mail",
+      "comunicazione",
+      "comunicazioni",
+      "arrivata",
+      "arrivato",
+      "ricevo",
+      "spam",
+      "posta"
+    ],
+    risposta:
+      `📬 <strong>Mancata Ricezione di Comunicazioni / E-mail dall'Istituto</strong><br><br>` +
+      `Se hai inserito un indirizzo e-mail corretto ma non hai ricevuto la comunicazione o l'esito di una richiesta, verifica questi passaggi:<br><br>` +
+      `• <strong>1. Controlla la cartella Spam / Posta indesiderata:</strong> molti provider (Gmail, Libero, Virgilio, Hotmail, ecc.) filtrano automaticamente i messaggi automatici della scuola; verifica anche la scheda <em>Promozioni</em> o <em>Aggiornamenti</em>.<br>` +
+      `• <strong>2. Attendi i tempi tecnici di lavorazione:</strong> per le richieste inviate tramite moduli online (es. prenotazione ricevimento Collaboratori DS), l'esito viene inviato generalmente entro <strong>48 ore lavorative</strong>.<br>` +
+      `• <strong>3. Verifica eventuali refusi o casella piena:</strong> assicurati che la casella non abbia esaurito lo spazio di archiviazione e che non ci siano spazi o errori di digitazione.<br>` +
+      `• <strong>4. Contatta l'Ufficio Didattica (Alunni/Famiglie):</strong> se il problema riguarda le comunicazioni ordinarie agli alunni o l'anagrafica genitori, puoi rivolgerti all'<strong>Uff. DIDATTICA</strong> in Viale Gramsci, 7 (Lunedì 14.00–16.00; Mercoledì e Giovedì 10.30–13.00).`
+  }
+
+  // 👇 PER AGGIUNGERE UNA NUOVA DOMANDA IN FUTURO, COPIA E INCOLLA QUI SOTTO 👇
+  /*
+  ,{
+    id: "nome-univoco-faq",
+    titolo: "Titolo breve della domanda",
+    frasiChiave: [
+      "frase tipica senza accenti"
+    ],
+    paroleChiave: [
+      "parola1",
+      "parola2",
+      "parola3",
+      "parola4"
+    ],
+    risposta:
+      `📌 <strong>Titolo della Risposta</strong><br><br>` +
+      `Testo chiaro della risposta qui...`
+  }
+  */
+];
+
+function resolveFAQRapide37(rawQuery) {
+  try {
+    const q = arturoNormFAQ37(rawQuery);
+    if (!q || q.length < 6) return null;
+
+    // Non interviene su argomenti gestiti dalle altre sezioni
+    if (arturoIsReservedByOtherSections37(q)) return null;
+
+    const queryTokens = new Set(q.split(" ").filter(w => w.length >= 3));
+    let bestMatch = null;
+    let bestScore = 0;
+
+    for (const item of ARTURO_FAQ_RAPIDE_37) {
+      let score = 0;
+
+      // Controllo frasi chiave esatte (punteggio pieno immediato)
+      if (Array.isArray(item.frasiChiave)) {
+        for (const phrase of item.frasiChiave) {
+          const normPhrase = arturoNormFAQ37(phrase);
+          if (normPhrase && q.includes(normPhrase)) {
+            score += 5;
+          }
+        }
+      }
+
+      // Controllo parole chiave singole (ne servono almeno 2 per evitare falsi positivi)
+      let keywordHits = 0;
+      if (Array.isArray(item.paroleChiave)) {
+        for (const kw of item.paroleChiave) {
+          const normKw = arturoNormFAQ37(kw);
+          if (normKw && queryTokens.has(normKw)) {
+            keywordHits++;
+          }
+        }
+      }
+
+      if (keywordHits >= 2) {
+        score += keywordHits * 2;
+      }
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestMatch = item;
+      }
+    }
+
+    // Soglia minima di sicurezza: >= 4 punti (quindi almeno 2 parole chiave o 1 frase chiave)
+    if (bestMatch && bestScore >= 4) {
+      return bestMatch.risposta;
+    }
+
+    return null;
+  } catch (err) {
+    console.warn("Arturo SEZ-37 error:", err);
+    return null;
+  }
+}
+
+const _prevProcessQueryFAQ37 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply37 = resolveFAQRapide37(rawQuery);
+    if (reply37) {
+      rispondiBot(reply37);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryFAQ37) {
+    return await _prevProcessQueryFAQ37(query);
+  }
+};
