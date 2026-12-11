@@ -5961,3 +5961,86 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryPresa17(query);
   }
 };
+// ============================================================================
+// [SEZ-18-PIATTAFORMA-UNICA-ISCRIZIONI] PIATTAFORMA UNICA MIM E ISCRIZIONI ONLINE
+// (Protezione anti-conflitto sulle parole generiche "unica" e "iscrizioni")
+// ============================================================================
+function arturoNormUnica18(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function resolvePiattaformaUnicaIscrizioni(rawQuery) {
+  const q = arturoNormUnica18(rawQuery);
+  if (!q) return null;
+
+  // 1. Evita conflitto con "Argo UNICA"
+  if (/\bargo\b/.test(q)) return null;
+
+  // 2. Evita conflitto con iscrizioni ad altre attività/corsi/eventi interni
+  const isOtherEnrollment =
+    /\b(?:open\s*day|openday|cors\w*|sicurezza|fsl|pcto|esam\w*|git\w*|viagg\w*|progett\w*|laboratori\w*|event\w*|convegn\w*|certificazion\w*|lingu\w*|sportiv\w*|torne\w*|modul\w*|form)\b/.test(
+      q
+    );
+  if (isOtherEnrollment) return null;
+
+  // 3. Se l'utente scrive solo "unica", disambigua tra Unica MIM e Argo UNICA
+  if (/^(?:cos\s+e\s+|che\s+cos\s+e\s+)?unica$/.test(q)) {
+    return { disambiguateUnica: true };
+  }
+
+  // 4. Se l'utente scrive solo "iscrizione" / "iscrizioni" senza specificare a cosa, disambigua
+  if (/^(?:come\s+fare\s+l\s+|fare\s+l\s+|info\s+|informazioni\s+)?iscrizion[ei]$/.test(q)) {
+    return { disambiguateIscrizioni: true };
+  }
+
+  // 5. Trigger espliciti su Iscrizioni Scolastiche (Classi Prime), Codice Meccanografico e Piattaforma Unica MIM
+  const isUnicaOrSchoolEnrollmentQuery =
+    /\b(?:iscrizion\w*\s+on\s*line|iscrizion\w*\s+scolastic\w*|iscrizion\w*\s+class\w*\s+prim\w*|iscrizion\w*\s+al\s+checchi|iscrizion\w*\s+istituto|iscrizion\w*\s+superiori|come\s+iscriversi\s+a\s+scuola|come\s+iscriversi\s+al\s+checchi|domanda\s+di\s+iscrizione|gestione\s+iscrizioni|codice\s+meccanografico|codice\s+scuola|piattaforma\s+unica|unica\s+mim|unica\s+istruzione|portale\s+unica|scuola\s+in\s+chiaro|e\s*portfolio|comunica|docente\s+tutor|docente\s+orientatore)\b/.test(
+      q
+    ) ||
+    (/\bunica\b/.test(q) &&
+      /\b(?:iscrizion\w*|orientamento|ministero|mim|spid|cie|famiglie|genitori|studenti|portfolio|tutor)\b/.test(q));
+
+  if (!isUnicaOrSchoolEnrollmentQuery) return null;
+
+  return (
+    `🏛️ <strong>Piattaforma Unica (MIM) e Iscrizioni Online — I.I.S. "A. Checchi"</strong><br><br>` +
+    `<strong>Unica</strong> è la piattaforma digitale del Ministero dell'Istruzione e del Merito (MIM) dedicata a studenti e famiglie per orientamento, iscrizioni online e servizi scolastici.<br><br>` +
+    `• <strong>Codice Meccanografico I.I.S. "A. Checchi":</strong> <strong>FIIS00300C</strong> <em>(utile in fase di domanda o tramite la ricerca "Trova scuola" / "Scuola in Chiaro")</em>.<br>` +
+    `• <strong>Come accedere al servizio Iscrizioni Online:</strong> accedi con profilo <strong>Genitore / Esercente responsabilità genitoriale</strong> tramite <strong>SPID, CIE, CNS o eIDAS</strong> → menu <em>Servizi → Gestione iscrizioni</em> (servizio attivo 24 ore su 24, sabato e domenica compresi, nelle finestre stabilite annualmente dal MIM).<br>` +
+    `• <strong>Chi deve presentare la domanda online:</strong> solo gli alunni che si iscrivono alla <strong>classe prima</strong>. Per le classi successive alla prima l'iscrizione avviene <strong>d'ufficio</strong> (per eventuali cambi scuola/indirizzo rivolgersi direttamente alla Segreteria Didattica).<br>` +
+    `• <strong>Supporto alle famiglie:</strong> le segreterie scolastiche offrono assistenza nella compilazione e possono inserire la domanda online per conto della famiglia (anche in caso di genitori/alunni privi di codice fiscale).<br>` +
+    `• <strong>Altri strumenti su Unica:</strong><br>` +
+    `  – <em>Orientamento e Scuola in Chiaro:</em> schede degli istituti, statistiche studio/lavoro e scelta dei percorsi.<br>` +
+    `  – <em>E-Portfolio e Docente Tutor/Orientatore:</em> tracciamento delle competenze ed esperienze dello studente.<br>` +
+    `  – <em>ComUnica:</em> area di scambio digitale tra scuola e famiglia (dati anagrafici, deleghe, autorizzazioni, certificazioni).<br><br>` +
+    `🔗 <strong>Portali ufficiali:</strong><br>` +
+    `• <a href="https://unica.istruzione.gov.it/portale/it/orientamento/iscrizioni" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Iscrizioni on line — Piattaforma Unica (MIM)</a><br>` +
+    `• <a href="https://unica.istruzione.gov.it/portale/it/orientarsi" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Orientarsi e Scuola in Chiaro — Piattaforma Unica</a>`
+  );
+}
+
+const _prevProcessQueryUnica18 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply18 = resolvePiattaformaUnicaIscrizioni(rawQuery);
+    if (reply18 && typeof reply18 === "string") {
+      rispondiBot(reply18);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryUnica18) {
+    return await _prevProcessQueryUnica18(query);
+  }
+};
