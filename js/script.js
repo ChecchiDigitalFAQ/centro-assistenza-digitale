@@ -6158,3 +6158,57 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryPrenotaLab19(query);
   }
 };
+// ============================================================================
+// [SEZ-20-OPEN-DAY] PRENOTAZIONE OPEN DAY 2026/27 — I.I.S. "A. CHECCHI"
+// (Separata da [SEZ-18] iscrizioni Unica MIM e [SEZ-19] prenotazione laboratori)
+// ============================================================================
+function arturoNormOpenDay20(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function resolveOpenDay20(rawQuery) {
+  const q = arturoNormOpenDay20(rawQuery);
+  if (!q) return null;
+
+  const isOpenDayQuery =
+    /\b(?:open\s*day|openday|giornat\w*\s+apert\w*|visita\s+(?:la\s+|alla\s+)?scuola|visitare\s+(?:la\s+|l\s+)?istituto|orientamento\s+in\s+entrata)\b/.test(
+      q
+    );
+
+  if (!isOpenDayQuery) return null;
+
+  return (
+    `🏫 <strong>Open Day 2026/27 — Prenotazione Visite (I.I.S. "A. Checchi")</strong><br><br>` +
+    `Per partecipare agli incontri di orientamento e visitare le sedi e i laboratori dell'Istituto è possibile prenotarsi compilando il modulo ufficiale online:<br><br>` +
+    `• <strong>Modulo di prenotazione:</strong> <em>IIS CHECCHI - Open day 2026/27</em><br>` +
+    `• <strong>Destinatari:</strong> studenti delle scuole secondarie di primo grado e famiglie interessate a conoscere i percorsi Liceali, Tecnici e Professionali.<br>` +
+    `• <strong>Nota utile:</strong> per l'iscrizione ufficiale alle classi prime (tramite piattaforma ministeriale <strong>Unica MIM</strong>, codice meccanografico <strong>FIIS00300C</strong>) puoi chiedermi <em>"iscrizioni online"</em>; per vedere l'elenco completo dei percorsi puoi chiedermi <em>"indirizzi di studio"</em>.<br><br>` +
+    `🔗 <strong>Compila il modulo online:</strong> ` +
+    `<a href="https://forms.cloud.microsoft/pages/responsepage.aspx?id=3-SZcscZ5EyOihqidSeYLpAy0GbT4GZFsGjz_P2Zpd9UOVY3VTZPMlJGRVpUS0kwSUE5VzZKT1hHMC4u&route=shorturl" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">IIS CHECCHI - Open day 2026/27 (Microsoft Forms)</a>`
+  );
+}
+
+const _prevProcessQueryOpenDay20 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply20 = resolveOpenDay20(rawQuery);
+    if (reply20) {
+      rispondiBot(reply20);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryOpenDay20) {
+    return await _prevProcessQueryOpenDay20(query);
+  }
+};
