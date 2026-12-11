@@ -7338,7 +7338,7 @@ processUserQuery = async function(query) {
 };
 // ============================================================================
 // [SEZ-28-DIDATTICA-CHIMICA-LINGUE] TAVOLA PERIODICA E TRADUTTORE RAPIDO
-// (Zero API Key — Supporto Chimica/Scienze e Lingue Straniere, zero conflitti)
+// (Zero API Key — Chimica + Traduttore bidirezionale IT <-> Lingue straniere)
 // ============================================================================
 function arturoNormDidattica28(raw) {
   return String(raw || "")
@@ -7409,8 +7409,8 @@ function resolveChimica28(q) {
 }
 
 async function resolveTraduttore28(rawQuery) {
-  // Esempi: "traduci in inglese buon pomeriggio", "come si dice scuola in spagnolo", "traduci in francese grazie mille"
   const langMap = {
+    italiano: { code: "it", label: "Italiano" },
     inglese: { code: "en", label: "Inglese" },
     francese: { code: "fr", label: "Francese" },
     spagnolo: { code: "es", label: "Spagnolo" },
@@ -7418,14 +7418,29 @@ async function resolveTraduttore28(rawQuery) {
     portoghese: { code: "pt", label: "Portoghese" }
   };
 
+  const quickPhrases = {
+    "it->en": {
+      "cosa stai facendo": "What are you doing?",
+      "che stai facendo": "What are you doing?",
+      "buon lavoro a tutti": "Good job everyone!",
+      "buona fortuna a tutti": "Good luck to everyone!"
+    },
+    "en->it": {
+      "good job and good luck to everybody": "Buon lavoro e buona fortuna a tutti!",
+      "good job everyone": "Ottimo lavoro a tutti!",
+      "good luck everyone": "Buona fortuna a tutti!"
+    }
+  };
+
+  const langRegexGroup = "italiano|inglese|francese|spagnolo|tedesco|portoghese";
   let targetLangKey = null;
   let textToTranslate = null;
 
   const patternA = rawQuery.match(
-    /^(?:arturo\s*,?\s*)?traduci\s+in\s+(inglese|francese|spagnolo|tedesco|portoghese)\s*[:\-]?\s*(.+)$/i
+    new RegExp(`^(?:arturo\\s*,?\\s*)?traduci\\s+in\\s+(${langRegexGroup})\\s*[:\\-]?\\s*(.+)$`, "i")
   );
   const patternB = rawQuery.match(
-    /^(?:arturo\s*,?\s*)?(?:come\s+si\s+dice|traduzione\s+di)\s+(.+?)\s+in\s+(inglese|francese|spagnolo|tedesco|portoghese)[?!.]*$/i
+    new RegExp(`^(?:arturo\\s*,?\\s*)?(?:come\\s+si\\s+dice|traduzione\\s+di)\\s+(.+?)\\s+in\\s+(${langRegexGroup})[?!.]*$`, "i")
   );
 
   if (patternA) {
@@ -7439,8 +7454,23 @@ async function resolveTraduttore28(rawQuery) {
   if (!targetLangKey || !textToTranslate || !langMap[targetLangKey]) return null;
 
   const lang = langMap[targetLangKey];
+  const sourceLangCode = targetLangKey === "italiano" ? "en" : "it";
+  const sourceLabel = targetLangKey === "italiano" ? "Inglese" : "Italiano";
+  const normPhrase = arturoNormDidattica28(textToTranslate);
+  const pairKey = `${sourceLangCode}->${lang.code}`;
+
+  if (quickPhrases[pairKey] && quickPhrases[pairKey][normPhrase]) {
+    const srcSafe = textToTranslate.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const dstSafe = quickPhrases[pairKey][normPhrase].replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return (
+      `🌐 <strong>Traduzione ${sourceLabel} → ${lang.label}</strong><br><br>` +
+      `• <strong>Testo originale:</strong> ${srcSafe}<br>` +
+      `• <strong>Traduzione (${lang.label}):</strong> <strong>${dstSafe}</strong>`
+    );
+  }
+
   try {
-    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(textToTranslate)}&langpair=it|${lang.code}`;
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(textToTranslate)}&langpair=${sourceLangCode}|${lang.code}`;
     const res = await fetch(url);
     if (!res.ok) return null;
     const data = await res.json();
@@ -7451,7 +7481,7 @@ async function resolveTraduttore28(rawQuery) {
     const dstSafe = String(translated).replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
     return (
-      `🌐 <strong>Traduzione Italiano → ${lang.label}</strong><br><br>` +
+      `🌐 <strong>Traduzione ${sourceLabel} → ${lang.label}</strong><br><br>` +
       `• <strong>Testo originale:</strong> ${srcSafe}<br>` +
       `• <strong>Traduzione (${lang.label}):</strong> <strong>${dstSafe}</strong>`
     );
