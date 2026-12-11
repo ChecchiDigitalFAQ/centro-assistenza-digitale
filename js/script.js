@@ -5169,3 +5169,94 @@ if (typeof window !== "undefined" && typeof MutationObserver !== "undefined") {
     initObs();
   }
 }
+// ============================================================================
+// [SEZ-12-COERENZA-ARGO-RESPONSABILI] GUARDRAIL ARGO, RESPONSABILI PLESSO E LABORATORI
+// ============================================================================
+function resolveCoerenzaArgoResponsabili(qNorm) {
+  if (!qNorm) return null;
+
+  const q = qNorm
+    .replace(/\bresponsabili\b/g, "responsabile")
+    .replace(/\breferenti\b/g, "referente")
+    .replace(/\blaboratori\b/g, "laboratorio")
+    .replace(/\bplessi\b/g, "plesso")
+    .replace(/\bdid\s*up\b/g, "didup")
+    .replace(/\bargo\s+scuolanext\b/g, "argo");
+
+  // --------------------------------------------------------------------------
+  // 1. CREDENZIALI / PASSWORD ARGO E DIDUP (Priorità assoluta: mai deviare su Office 365)
+  // --------------------------------------------------------------------------
+  const mentionsArgo = /\b(?:argo|didup)\b/.test(q);
+  const asksCredenzialiOAccesso =
+    /\b(?:credenziali|password|recupero|recuperare|ripristino|ripristinare|reset|resettare|dimenticata|dimenticato|accesso|login|sbloccare|sblocco|utente)\b/.test(q);
+
+  if (mentionsArgo && asksCredenzialiOAccesso) {
+    return (
+      `🔐 <strong>Recupero Credenziali / Password Argo (didUP)</strong><br><br>` +
+      `⚠️ <em>Nota: questo portale è distinto dall'account scolastico Microsoft 365 (@istitutochecchi.edu.it).</em><br><br>` +
+      `• <strong>Recupero in autonomia:</strong> nella schermata di accesso di <strong>Argo / didUP</strong> clicca su <strong>"Password dimenticata?"</strong> (oppure <em>"Recupera password"</em>) e inserisci il codice scuola e l'indirizzo email personale associato al tuo profilo per ricevere il link di reimpostazione.<br>` +
+      `• <strong>Email non aggiornata o account bloccato:</strong><br>` +
+      `  – <strong>Studenti e Famiglie:</strong> rivolgersi alla <strong>Segreteria Didattica</strong>.<br>` +
+      `  – <strong>Docenti e Personale ATA:</strong> rivolgersi alla <strong>Segreteria del Personale</strong>.`
+    );
+  }
+
+  // --------------------------------------------------------------------------
+  // 2. RESPONSABILE / REFERENTE / FIDUCIARIO DI PLESSO (Mai deviare su elenco sedi)
+  // --------------------------------------------------------------------------
+  const asksFiguraRuolo =
+    /\b(?:responsabile|referente|fiduciario|coordinatore|vicepreside|collaboratore\s+del\s+dirigente)\b/.test(q);
+  const mentionsPlesso =
+    /\b(?:plesso|liceo|moda|calzaturiero|sede\s+centrale|ite|itt|ipia)\b/.test(q);
+
+  if (asksFiguraRuolo && mentionsPlesso && !/\blaboratorio\b/.test(q)) {
+    let plessoLabel = "del plesso richiesto";
+    if (/\bliceo\b/.test(q)) plessoLabel = "del <strong>Plesso Liceo</strong>";
+    else if (/\b(?:moda|calzaturiero)\b/.test(q)) plessoLabel = "del <strong>Plesso Moda e Calzaturiero</strong>";
+    else if (/\b(?:sede\s+centrale|ite|itt|ipia)\b/.test(q)) plessoLabel = "della <strong>Sede Centrale</strong>";
+
+    return (
+      `👤 <strong>Responsabile / Referente ${plessoLabel}</strong><br><br>` +
+      `Al momento l'elenco nominativo aggiornato dei responsabili di plesso non è inserito direttamente in questa chat.<br><br>` +
+      `• Per conoscere il nominativo ufficiale dell'anno scolastico in corso puoi consultare la sezione <strong>Organigramma / Circolari</strong> sul sito dell'Istituto (<a href="https://www.istitutochecchi.edu.it" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">www.istitutochecchi.edu.it</a>).<br>` +
+      `• In alternativa puoi contattare direttamente la <strong>Segreteria / Presidenza</strong> dell'Istituto.`
+    );
+  }
+
+  // --------------------------------------------------------------------------
+  // 3. RESPONSABILI / REFERENTI LABORATORI (Singolare e plurale coerenti)
+  // --------------------------------------------------------------------------
+  const asksLaboratori =
+    /\blaboratorio\b/.test(q) &&
+    /\b(?:responsabile|referente|gestione|assistente|tecnico|ufficio\s+tecnico|elenco|chi\s+e|chi\s+sono)\b/.test(q);
+
+  if (asksLaboratori) {
+    return (
+      `🖥️ <strong>Responsabili e Referenti dei Laboratori</strong><br><br>` +
+      `• La gestione operativa e il supporto tecnico dei laboratori didattici e informatici sono affidati ai rispettivi <strong>Docenti Referenti di Laboratorio</strong> (individuati nell'organigramma annuale d'Istituto) in collaborazione con gli <strong>Assistenti Tecnici</strong> dei relativi settori e con l'<strong>Ufficio Tecnico</strong>.<br>` +
+      `• Per conoscere il nominativo specifico del docente referente o dell'assistente tecnico di un singolo laboratorio (Informatica, Lingue, Chimica/Fisica, Moda/Calzaturiero, Meccanica/Elettronica), consulta l'<strong>Organigramma</strong> sul sito ufficiale <a href="https://www.istitutochecchi.edu.it" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">www.istitutochecchi.edu.it</a> oppure rivolgiti all'<strong>Ufficio Tecnico / Segreteria</strong>.`
+    );
+  }
+
+  return null;
+}
+
+const _prevProcessQueryCoerenza12 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+  const cleanQuery = typeof normalizeBasic === "function" ? normalizeBasic(rawQuery) : rawQuery.toLowerCase();
+  const qNorm = typeof normalizeFormText === "function" ? normalizeFormText(cleanQuery) : cleanQuery;
+
+  if (qNorm && typeof rispondiBot === "function") {
+    const reply12 = resolveCoerenzaArgoResponsabili(qNorm);
+    if (reply12) {
+      rispondiBot(reply12);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryCoerenza12) {
+    return await _prevProcessQueryCoerenza12(query);
+  }
+};
