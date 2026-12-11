@@ -7920,4 +7920,213 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryCDC31(query);
   }
 };
+// ============================================================================
+// [SEZ-32-SUPPORTO-SEGRETERIA-DSGA] STRUMENTI OPERATIVI PER SEGRETERIA, DSGA E COLLABORATORI DS
+// (Calcolo ore spezzoni, scorporo IVA / Split Payment, giorni lavorativi con API festività IT, prontuario)
+// ============================================================================
+function arturoNormUffici32(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, " ")
+    .replace(/[^a-z0-9\s\/\-\.,%]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 
+// 1. Calcolo spezzone orario e percentuale cattedra (es. "spezzone 12 ore su 18", "cattedra 15 ore")
+function arturoCalcolaSpezzone32(q) {
+  const match = q.match(
+    /\b(?:spezzone|cattedra|ore\s+supplenza|calcol\w*\s+ore|percentuale\s+ore)\s*(?:di\s+)?(\d+(?:[.,]\d+)?)\s*(?:ore|h)?(?:\s*(?:su|\/)\s*(\d+(?:[.,]\d+)?))?\b/
+  );
+  if (!match) return null;
+
+  const ore = parseFloat(match[1].replace(",", "."));
+  const cattedra = match[2] ? parseFloat(match[2].replace(",", ".")) : 18;
+  if (!ore || !cattedra || ore <= 0 || ore > 40) return null;
+
+  const perc = ((ore / cattedra) * 100).toFixed(2).replace(".", ",");
+  const trentaseiesimi = ((ore / cattedra) * 36).toFixed(2).replace(".", ",");
+
+  return (
+    `📊 <strong>Calcolo Spezzone Orario / Cattedra (Uff. Personale)</strong><br><br>` +
+    `• <strong>Ore assegnate:</strong> ${ore} ore su ${cattedra} ore settimanali<br>` +
+    `• <strong>Percentuale di servizio / retribuzione:</strong> <strong>${perc}%</strong><br>` +
+    `• <strong>Equivalente in 36esimi (riferimento ATA/amm.vo):</strong> ${trentaseiesimi}/36<br>` +
+    `• <strong>Nota contrattuale (CCNL Istruzione e Ricerca):</strong> le ferie maturano in proporzione al servizio prestato; per spezzoni fino a 6 ore settimanali verificare la disponibilità al completamento o l'attribuzione interna.`
+  );
+}
+
+// 2. Calcolo scorporo IVA / Split Payment PA per Ufficio Amministrativo e DSGA
+// Esempi: "scorpora iva 22% da 1220", "split payment 2440 euro", "calcola iva su 1000"
+function arturoCalcolaIVA32(q) {
+  const isSplitOrScorporo = /\b(?:scorpor\w*\s+iva|split\s+payment|scissione\s+dei\s+pagamenti|iva\s+inclusa)\b/.test(q);
+  const isAggiungiIva = /\b(?:calcol\w*\s+iva|aggiungi\s+iva|piu\s+iva)\b/.test(q);
+  if (!isSplitOrScorporo && !isAggiungiIva) return null;
+
+  const rateMatch = q.match(/\b(4|5|10|22)\s*%/);
+  const aliquota = rateMatch ? parseInt(rateMatch[1], 10) : 22;
+
+  // Estrae l'importo escludendo la percentuale dell'aliquota
+  const cleanedForAmount = q.replace(/\b(?:4|5|10|22)\s*%/g, " ");
+  const amountMatch = cleanedForAmount.match(/(\d+(?:[.,]\d{1,2})?)/);
+  if (!amountMatch) return null;
+
+  const importo = parseFloat(amountMatch[1].replace(",", "."));
+  if (!importo || importo <= 0) return null;
+
+  const fmt = n => n.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  if (isSplitOrScorporo) {
+    const imponibile = importo / (1 + aliquota / 100);
+    const iva = importo - imponibile;
+    return (
+      `🧾 <strong>Scorporo IVA / Split Payment PA (Uff. Amministrativo e DSGA)</strong><br><br>` +
+      `• <strong>Totale fattura (IVA ${aliquota}% inclusa):</strong> € ${fmt(importo)}<br>` +
+      `• <strong>Quota Imponibile (da liquidare al fornitore):</strong> <strong>€ ${fmt(imponibile)}</strong><br>` +
+      `• <strong>Quota IVA ${aliquota}% (Split Payment da versare all'Erario):</strong> <strong>€ ${fmt(iva)}</strong>`
+    );
+  } else {
+    const iva = importo * (aliquota / 100);
+    const totale = importo + iva;
+    return (
+      `🧾 <strong>Calcolo IVA ${aliquota}% su Imponibile (Uff. Amministrativo e DSGA)</strong><br><br>` +
+      `• <strong>Imponibile netto:</strong> € ${fmt(importo)}<br>` +
+      `• <strong>Quota IVA (${aliquota}%):</strong> <strong>€ ${fmt(iva)}</strong><br>` +
+      `• <strong>Totale complessivo fattura:</strong> <strong>€ ${fmt(totale)}</strong>`
+    );
+  }
+}
+
+// 3. Giorni lavorativi tra due date con esclusione festività nazionali italiane (Nager.Date API)
+async function arturoCalcolaGiorniLavorativi32(rawQuery) {
+  const q = arturoNormUffici32(rawQuery);
+  if (!/\b(?:giorni\s+lavorativi|calcol\w*\s+giorni|durata\s+supplenza|giorni\s+servizio)\b/.test(q)) {
+    return null;
+  }
+
+  const dates = rawQuery.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})\b/g);
+  if (!dates || dates.length < 2) {
+    return (
+      `📅 <strong>Calcolo Giorni Lavorativi e Durata Supplenze</strong><br><br>` +
+      `Per calcolare i giorni effettivi (escludendo domeniche e festività nazionali italiane) scrivi due date nel formato <strong>GG/MM/AAAA</strong>, ad esempio:<br>` +
+      `<em>"giorni lavorativi dal 07/01/2027 al 31/03/2027"</em>`
+    );
+  }
+
+  const parseITDate = str => {
+    const [d, m, y] = str.split(/[\/\-]/).map(Number);
+    return new Date(y, m - 1, d, 12, 0, 0);
+  };
+
+  const d1 = parseITDate(dates[0]);
+  const d2 = parseITDate(dates[1]);
+  if (isNaN(d1.getTime()) || isNaN(d2.getTime()) || d2 < d1) return null;
+
+  const years = Array.from(new Set([d1.getFullYear(), d2.getFullYear()]));
+  const holidaySet = new Set();
+
+  for (const yr of years) {
+    try {
+      const res = await fetch(`https://date.nager.at/api/v3/PublicHolidays/${yr}/IT`);
+      if (res.ok) {
+        const list = await res.json();
+        list.forEach(h => holidaySet.add(h.date));
+      }
+    } catch (_) {}
+  }
+
+  let totalDays = 0;
+  let workingDaysMonSat = 0;
+  let workingDaysMonFri = 0;
+
+  const cursor = new Date(d1);
+  while (cursor <= d2) {
+    totalDays++;
+    const dow = cursor.getDay(); // 0 = Dom, 6 = Sab
+    const iso = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, "0")}-${String(cursor.getDate()).padStart(2, "0")}`;
+    const isHoliday = holidaySet.has(iso);
+
+    if (dow !== 0 && !isHoliday) {
+      workingDaysMonSat++;
+      if (dow !== 6) workingDaysMonFri++;
+    }
+    cursor.setDate(cursor.getDate() + 1);
+  }
+
+  return (
+    `📅 <strong>Calcolo Giorni di Servizio e Lavorativi (${dates[0]} → ${dates[1]})</strong><br><br>` +
+    `• <strong>Giorni solari complessivi (ai fini giuridici/economici supplenza):</strong> <strong>${totalDays} giorni</strong><br>` +
+    `• <strong>Giorni lavorativi su 6 giorni (Lun–Sab, escluse domeniche e festività nazionali):</strong> <strong>${workingDaysMonSat} giorni</strong><br>` +
+    `• <strong>Giorni lavorativi su 5 giorni (Lun–Ven, settimana corta):</strong> <strong>${workingDaysMonFri} giorni</strong>`
+  );
+}
+
+// 4. Prontuario rapido per Segreteria, DSGA e Collaboratori del DS
+function arturoProntuarioUffici32(q) {
+  if (/\b(?:tipolog\w*\s+supplenz\w*|supplenz\w*\s+31\s+agosto|supplenz\w*\s+30\s+giugno|supplenz\w*\s+brevi)\b/.test(q)) {
+    return (
+      `📋 <strong>Tipologie di Supplenze Docenti e ATA (Promemoria Segreteria / Collaboratori DS)</strong><br><br>` +
+      `• <strong>Supplenze annuali (fino al 31 agosto):</strong> copertura di cattedre/posti vacanti e disponibili entro il 31 dicembre (organico di diritto), conferite da GaE / GPS tramite procedura informatizzata USP.<br>` +
+      `• <strong>Supplenze fino al termine delle attività didattiche (fino al 30 giugno):</strong> copertura di cattedre/posti non vacanti ma disponibili di fatto entro il 31 dicembre (organico di fatto, spezzoni > 6 ore non abbinati, posti in deroga sostegno).<br>` +
+      `• <strong>Supplenze brevi e saltuarie:</strong> conferite dal Dirigente Scolastico tramite graduatorie d'istituto (o interpello nazionale/locale in caso di esaurimento) per sostituzione di personale assente.`
+    );
+  }
+
+  if (/\b(?:cig|tracciabilita\s+flussi|codice\s+identificativo\s+gara|anac|mepa|affidamento\s+diretto)\b/.test(q)) {
+    return (
+      `🏛️ <strong>Promemoria Acquisti, CIG e Tracciabilità (Uff. Amministrativo e DSGA)</strong><br><br>` +
+      `• <strong>Codice Identificativo Gara (CIG):</strong> obbligatorio per le procedure di affidamento di lavori, servizi e forniture ai sensi del D.Lgs. 36/2023 (Codice dei Contratti Pubblici) e della L. 136/2010 sulla tracciabilità dei flussi finanziari.<br>` +
+      `• <strong>Digitalizzazione ciclo di vita dei contratti:</strong> acquisizione CIG tramite piattaforme certificate (MePA / PCP ANAC) e pubblicazione nella sezione <em>Amministrazione Trasparente → Bandi di gara e contratti</em>.`
+    );
+  }
+
+  if (/\b(?:accesso\s+agli\s+atti|accesso\s+documentale|accesso\s+civico|foia|241\s*90)\b/.test(q)) {
+    return (
+      `⚖️ <strong>Differenza tra Accesso Documentale (L. 241/90) e Accesso Civico (D.Lgs. 33/2013)</strong><br><br>` +
+      `• <strong>Accesso Documentale (L. 241/1990):</strong> richiede un interesse diretto, concreto e attuale collegato a una situazione giuridicamente tutelata (es. visione elaborati, atti concorsuali, fascicoli).<br>` +
+      `• <strong>Accesso Civico Semplice (art. 5, c. 1, D.Lgs. 33/2013):</strong> chiunque può richiedere documenti/dati di cui sia stata omessa la pubblicazione obbligatoria in <em>Amministrazione Trasparente</em>.<br>` +
+      `• <strong>Accesso Civico Generalizzato / FOIA (art. 5, c. 2, D.Lgs. 33/2013):</strong> chiunque può accedere a dati e documenti ulteriori detenuti dalla PA, nel rispetto dei limiti relativi alla tutela di interessi pubblici e privati (privacy).`
+    );
+  }
+
+  return null;
+}
+
+async function resolveSupportoUfficiDSGA32(rawQuery) {
+  const q = arturoNormUffici32(rawQuery);
+  if (!q) return null;
+
+  const spezzoneReply = arturoCalcolaSpezzone32(q);
+  if (spezzoneReply) return spezzoneReply;
+
+  const ivaReply = arturoCalcolaIVA32(q);
+  if (ivaReply) return ivaReply;
+
+  const giorniReply = await arturoCalcolaGiorniLavorativi32(rawQuery);
+  if (giorniReply) return giorniReply;
+
+  const prontuarioReply = arturoProntuarioUffici32(q);
+  if (prontuarioReply) return prontuarioReply;
+
+  return null;
+}
+
+const _prevProcessQueryUffici32 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply32 = await resolveSupportoUfficiDSGA32(rawQuery);
+    if (reply32) {
+      rispondiBot(reply32);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryUffici32) {
+    return await _prevProcessQueryUffici32(query);
+  }
+};
