@@ -4835,3 +4835,203 @@ processUserQuery = async function(query) {
     return await _prevProcessUserQueryTimetablePrivacy(query);
   }
 };
+// ============================================================================
+// [SEZ-ARTURO-FORM-DOCENTI-FIX] PROGRAMMI, PIANI DI LAVORO E RELAZIONI FINALI
+// ============================================================================
+const arturoDocentiHubData = {
+  programmi1_5: {
+    title: "PROGRAMMA SVOLTO Classi I-II-III-IV-V",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLoOmjDQAcThAkSE4gOQ-9u9UQzhQVDgzWExKQ0o2NDE1UkJMSENTSlVJSy4u",
+    note: "Modulo Microsoft Forms per il programma svolto delle classi I, II, III, IV e V."
+  },
+  programmi5: {
+    title: "PROGRAMMA SVOLTO CLASSI V",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLoOmjDQAcThAkSE4gOQ-9u9UNDVJT0tYUTZQWlZITEJCSU43U1VTTFpGTS4u",
+    note: "Modulo Microsoft Forms specifico per il programma svolto delle classi V."
+  },
+  presaVisione: {
+    title: "FILE PRESA VISIONE PROGRAMMI SVOLTI",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLoOmjDQAcThAkSE4gOQ-9u9URVExNERQOUtSVDA3SENEQUw1MDgySk1IWS4u",
+    note: "Modulo Microsoft Forms per la presa visione dei programmi svolti."
+  },
+  pianoLiceoIteItt: {
+    title: "PIANO LAVORO ANNUALE DOCENTE INDIRIZZO LICEO_ITE_ITT",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLoOmjDQAcThAkSE4gOQ-9u9UMlpWOVQwWFpLWFZJVVNNV0ZaVzhMNzgyNi4u",
+    note: "Modulo Microsoft Forms per il piano di lavoro annuale dei docenti degli indirizzi Liceo, ITE e ITT."
+  },
+  pianoIpiaPrime: {
+    title: "PIANO DI LAVORO ANNUALE DOCENTE IPIA e Classi Prime ITE/ITT",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLoOmjDQAcThAkSE4gOQ-9u9UQ1RIWUlPTkNaWjFKQkJCUlVQNDYzRzhMTS4u",
+    note: "Modulo Microsoft Forms per il piano di lavoro annuale dei docenti IPIA e delle classi prime ITE/ITT."
+  },
+  relazione1_4: {
+    title: "RELAZIONE FINALE CLASSI I - II - III - IV",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLoOmjDQAcThAkSE4gOQ-9u9UNldVT1ZHNFVVMFpJTFVNTFc2VUI5VUtYRy4u",
+    note: "Modulo Microsoft Forms per la relazione finale delle classi I, II, III e IV."
+  },
+  relazione5: {
+    title: "RELAZIONE FINALE DEL DOCENTE CLASSI V",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLoOmjDQAcThAkSE4gOQ-9u9UQ1RIWUlPTkNaWjFKQkJCUlVQNDYzRzhMTS4u",
+    note: "Modulo Microsoft Forms per la relazione finale del docente delle classi V."
+  }
+};
+
+function arturoLinkHtml(item) {
+  return (
+    `📝 <strong>${item.title}</strong><br><br>` +
+    `${item.note}<br><br>` +
+    `🔗 <a href="${item.url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri il modulo Microsoft Forms</a>`
+  );
+}
+
+function arturoHasFifthClass(text) {
+  return /\b(?:quinta|quinte|classe\s*v|classi\s*v|5\s*[a-z]*|quinti)\b/.test(text);
+}
+
+function arturoHasFirstToFourthClass(text) {
+  return /\b(?:prima|prime|seconda|seconde|terza|terze|quarta|quarte|classi\s*i\b|classi\s*1|1\s*-\s*4|i\s*-\s*iv|1\s*a\s*4|i\s*a\s*iv)\b/.test(text);
+}
+
+function resolveDocentiHubFix(qNorm) {
+  if (!qNorm) return null;
+
+  // Normalizza refusi frequenti e termini vicini
+  const q = qNorm
+    .replace(/\bdocen[ei]\b/g, "docente")
+    .replace(/\bprogrammi\s+svolti\b/g, "programma svolto")
+    .replace(/\bprogrammi\b/g, "programma")
+    .replace(/\bpiani\s+di\s+lavoro\b/g, "piano di lavoro")
+    .replace(/\bpiano\s+lavoro\b/g, "piano di lavoro")
+    .replace(/\brelazioni\s+finali\b/g, "relazione finale");
+
+  // --------------------------------------------------------------------------
+  // 1. PRESA VISIONE PROGRAMMI SVOLTI
+  // --------------------------------------------------------------------------
+  if (/\b(?:presa\s+visione|visione\s+programma)\b/.test(q)) {
+    return (
+      arturoLinkHtml(arturoDocentiHubData.presaVisione) +
+      `<br><br>💡 <em>Se invece devi compilare o inviare il programma svolto, dimmi se riguarda le <strong>Classi V</strong> o le <strong>Classi I–V</strong>.</em>`
+    );
+  }
+
+  // --------------------------------------------------------------------------
+  // 2. PROGRAMMI SVOLTI E RICERCHE VICINE AL CONTENUTO
+  // --------------------------------------------------------------------------
+  const asksProgramma =
+    /\b(?:programma\s+svolto|inserimento\s+programma|inserisci\s+programma|carica\s+programma|caricare\s+programma|invia\s+programma|inviare\s+programma|compila\s+programma|compilare\s+programma|dove\s+metto\s+(?:il\s+|i\s+)?programma|dove\s+carico\s+(?:il\s+|i\s+)?programma|materiale\s+programma|programma\s+di\s+fine\s+anno)\b/.test(q) ||
+    (/\bprogramma\b/.test(q) && /\b(?:form|modulo|moduli|caricare|inserire|inviare|compilare|fine\s+anno|scrutini)\b/.test(q));
+
+  if (asksProgramma) {
+    if (arturoHasFifthClass(q)) {
+      return (
+        arturoLinkHtml(arturoDocentiHubData.programmi5) +
+        `<br><br>📌 <em>Nota: questo modulo è specifico per le <strong>Classi V</strong>. Per le altre classi esiste il modulo dedicato alle Classi I–V.</em>`
+      );
+    }
+    if (arturoHasFirstToFourthClass(q) || /\b(?:classi\s*i\s*-\s*v|1\s*-\s*5|tutte\s+le\s+classi)\b/.test(q)) {
+      return (
+        arturoLinkHtml(arturoDocentiHubData.programmi1_5) +
+        `<br><br>📌 <em>Nota: se devi inviare il programma per una <strong>Classe V</strong>, usa il form specifico per le Classi V.</em>`
+      );
+    }
+
+    // Richiesta generica o "vicina" al tema: aiuta l'utente senza indovinare
+    return (
+      `📚 Ho trovato due moduli <strong>Microsoft Forms</strong> per i programmi svolti (più la presa visione). Quale ti serve?<br><br>` +
+      `1. <strong>${arturoDocentiHubData.programmi5.title}</strong> → <a href="${arturoDocentiHubData.programmi5.url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri Form Classi V</a><br>` +
+      `2. <strong>${arturoDocentiHubData.programmi1_5.title}</strong> → <a href="${arturoDocentiHubData.programmi1_5.url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri Form Classi I–V</a><br>` +
+      `3. <strong>${arturoDocentiHubData.presaVisione.title}</strong> → <a href="${arturoDocentiHubData.presaVisione.url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri Form Presa Visione</a><br><br>` +
+      `💡 <em>Dimmi pure la classe o cosa devi fare (es. "programma svolto classe V" o "presa visione") se vuoi che ti guidi meglio.</em>`
+    );
+  }
+
+  // --------------------------------------------------------------------------
+  // 3. PIANI DI LAVORO (LICEO_ITE_ITT vs IPIA e Classi Prime ITE/ITT + avviso PDF)
+  // --------------------------------------------------------------------------
+  const asksPianoLavoro =
+    /\b(?:piano\s+di\s+lavoro|piano\s+annuale|modulo\s+piano|form\s+piano)\b/.test(q);
+
+  if (asksPianoLavoro) {
+    const isIpiaOrPrime = /\b(?:ipia|moda|calzaturiero|prime\s+ite|prime\s+itt|classi\s+prime|prima\s+ite|prima\s+itt|classe\s+prima)\b/.test(q);
+    const isLiceoIteItt = /\b(?:liceo|ite|itt|linguistico|scientifico|sportivo|afm|cat|informatica)\b/.test(q) && !/\b(?:prime|prima)\b/.test(q);
+
+    if (isIpiaOrPrime && !isLiceoIteItt) {
+      return (
+        arturoLinkHtml(arturoDocentiHubData.pianoIpiaPrime) +
+        `<br><br>ℹ️ <em>Attenzione: per i piani di lavoro potrebbero esserci anche moduli/modelli in <strong>PDF</strong> sul sito. Se cerchi un file PDF anziché questo form online, fammelo sapere.</em>`
+      );
+    }
+
+    if (isLiceoIteItt && !isIpiaOrPrime) {
+      return (
+        arturoLinkHtml(arturoDocentiHubData.pianoLiceoIteItt) +
+        `<br><br>ℹ️ <em>Attenzione: per i piani di lavoro potrebbero esserci anche moduli/modelli in <strong>PDF</strong> sul sito. Se cerchi un file PDF anziché questo form online, fammelo sapere.</em>`
+      );
+    }
+
+    // Se scrive "modulo piano di lavoro" o generico: avvisa della possibile presenza di PDF e chiede a quali moduli si riferisce
+    return (
+      `⚠️ Per i <strong>Piani di Lavoro</strong> esistono sia <strong>moduli/form online</strong> sia (eventualmente) <strong>moduli/modelli in PDF</strong> presenti sul sito: non voglio darti un link sbagliato. <strong>A quali moduli ti riferisci esattamente?</strong><br><br>` +
+      `• <strong>Form online — ${arturoDocentiHubData.pianoLiceoIteItt.title}:</strong> <a href="${arturoDocentiHubData.pianoLiceoIteItt.url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri Form</a><br>` +
+      `• <strong>Form online — ${arturoDocentiHubData.pianoIpiaPrime.title}:</strong> <a href="${arturoDocentiHubData.pianoIpiaPrime.url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri Form</a><br>` +
+      `• <strong>Moduli/modelli in PDF:</strong> specificami se cerchi un documento PDF o quale indirizzo/classe ti interessa.`
+    );
+  }
+
+  // --------------------------------------------------------------------------
+  // 4. RELAZIONI FINALI (Classi I-IV vs Classi V, senza confondersi con i modelli del sito)
+  // --------------------------------------------------------------------------
+  const asksRelazione = /\b(?:relazione\s+finale|relazione\s+del\s+docente|relazione\s+docente)\b/.test(q);
+  const mentionsModelOrAtaOrVisite = /\b(?:modello|modelli|pdf|word|ata|collaboratore|assistente|visita\s+guidata|consiglio\s+di\s+classe|disciplinare|funzioni\s+strumentali|progetto|md_)\b/.test(q);
+
+  if (asksRelazione && !mentionsModelOrAtaOrVisite) {
+    const mentionsFormOrDocente = /\b(?:form|modulo|moduli|link|compila|invia|docente|classi|classe|quinta|quinte)\b/.test(q);
+
+    if (arturoHasFifthClass(q)) {
+      return (
+        arturoLinkHtml(arturoDocentiHubData.relazione5) +
+        `<br><br>⚠️ <em>Controlla che sia questo il modulo giusto: esiste anche <strong>${arturoDocentiHubData.relazione1_4.title}</strong> per le classi I–IV (oltre ai modelli scaricabili del sito).</em>`
+      );
+    }
+
+    if (arturoHasFirstToFourthClass(q)) {
+      return (
+        arturoLinkHtml(arturoDocentiHubData.relazione1_4) +
+        `<br><br>⚠️ <em>Controlla che sia questo il modulo giusto: esiste anche <strong>${arturoDocentiHubData.relazione5.title}</strong> per le classi V (oltre ai modelli scaricabili del sito).</em>`
+      );
+    }
+
+    // Se la richiesta è generica ("relazione finale" o "form relazione del docente") senza indicare la classe:
+    // chiarisce la differenza tra i due form e avvisa della presenza dei modelli del sito
+    if (mentionsFormOrDocente || q === "relazione finale") {
+      return (
+        `⚠️ I moduli per la <strong>Relazione Finale</strong> hanno titoli molto simili e sul sito sono presenti anche i <strong>modelli scaricabili</strong>. A quale ti riferisci esattamente?<br><br>` +
+        `1. <strong>${arturoDocentiHubData.relazione5.title}</strong> → <a href="${arturoDocentiHubData.relazione5.url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri Form Classi V</a><br>` +
+        `2. <strong>${arturoDocentiHubData.relazione1_4.title}</strong> → <a href="${arturoDocentiHubData.relazione1_4.url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri Form Classi I–IV</a><br><br>` +
+        `💡 <em>Se invece cerchi i <strong>modelli del sito</strong> (es. Consiglio di classe, disciplinare, visite guidate, ATA o progetti), scrivimi <strong>"modelli relazione finale"</strong> così non c'è confusione.</em>`
+      );
+    }
+  }
+
+  return null;
+}
+
+const _prevProcessUserQueryDocentiHubFix = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+  const cleanQuery = typeof normalizeBasic === "function" ? normalizeBasic(rawQuery) : rawQuery.toLowerCase();
+  const qNorm = typeof normalizeFormText === "function" ? normalizeFormText(cleanQuery) : cleanQuery;
+
+  if (qNorm && typeof rispondiBot === "function") {
+    const hubReply = resolveDocentiHubFix(qNorm);
+    if (hubReply) {
+      rispondiBot(hubReply);
+      return;
+    }
+  }
+
+  if (_prevProcessUserQueryDocentiHubFix) {
+    return await _prevProcessUserQueryDocentiHubFix(query);
+  }
+};
