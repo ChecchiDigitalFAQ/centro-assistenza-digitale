@@ -7647,3 +7647,445 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryAppuntamentoDS30(query);
   }
 };
+// ============================================================================
+// [SEZ-31-CLASSI-CONCORSO] ARCHIVIO COMPLETO CLASSI DI CONCORSO DOCENTI
+// (Tabella A, Tabella B ITP, Lingue, Sostegno + Accorpamenti D.M. 255/2023)
+// ============================================================================
+function arturoNormCDC31(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, " ")
+    .replace(/[^a-z0-9\s\-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// Registro completo classi di concorso vigenti (D.P.R. 19/2016 aggiornato al D.M. 255/2023)
+const ARTURO_CDC_COMPLETO_31 = [
+  // --- TABELLA A (Scuola Secondaria I e II grado) ---
+  { c: "A-01", d: "Arte e immagine nella scuola secondaria di I grado e Disegno e storia dell'arte nella scuola secondaria di II grado (accorpa ex A-01 e ex A-17)", checchi: "Presente nei percorsi liceali/tecnici ove previsto disegno", note: "Accorpamento D.M. 255/2023 tra ex A-01 (I grado) e ex A-17 (II grado)." },
+  { c: "A-02", d: "Design dei metalli, dell'oreficeria, delle pietre dure e delle gemme", checchi: "Non attiva nell'Istituto", note: "Licei artistici e istituti professionali del settore orafo." },
+  { c: "A-03", d: "Design della ceramica", checchi: "Non attiva nell'Istituto", note: "Licei artistici." },
+  { c: "A-04", d: "Design del libro", checchi: "Non attiva nell'Istituto", note: "Licei artistici." },
+  { c: "A-05", d: "Design del tessuto e della moda", checchi: "Area Moda (Licei artistici / indirizzo Moda)", note: "Progettazione artistica per la moda." },
+  { c: "A-06", d: "Design del vetro", checchi: "Non attiva nell'Istituto", note: "Licei artistici." },
+  { c: "A-07", d: "Discipline audiovisive", checchi: "Non attiva nell'Istituto", note: "Licei artistici." },
+  { c: "A-08", d: "Discipline geometriche, architettura, design d'arredamento e scenotecnica", checchi: "Non attiva nell'Istituto", note: "Licei artistici." },
+  { c: "A-09", d: "Discipline grafiche, pittoriche e scenografiche", checchi: "Non attiva nell'Istituto", note: "Licei artistici." },
+  { c: "A-10", d: "Discipline grafico-pubblicitarie", checchi: "Non attiva nell'Istituto", note: "Istituti professionali grafica e comunicazione." },
+  { c: "A-11", d: "Discipline letterarie e latino", checchi: "Attiva: Liceo Scientifico, Liceo Linguistico", note: "Italiano e Latino nei licei." },
+  { c: "A-12", d: "Discipline letterarie negli istituti di istruzione secondaria di I e II grado (accorpa ex A-12 e ex A-22)", checchi: "Attiva: Tutti gli indirizzi dell'Istituto", note: "Accorpamento D.M. 255/2023 tra ex A-12 (II grado) e ex A-22 (I grado). Italiano e Storia." },
+  { c: "A-13", d: "Discipline letterarie, latino e greco", checchi: "Non attiva (Liceo Classico)", note: "Italiano, Latino e Greco nel Liceo Classico." },
+  { c: "A-14", d: "Discipline plastiche, scultoree e scenoplastiche", checchi: "Non attiva nell'Istituto", note: "Licei artistici." },
+  { c: "A-15", d: "Discipline sanitarie", checchi: "Non attiva nell'Istituto", note: "Igiene, anatomia, fisiologia e patologia (Servizi socio-sanitari / Biotecnologie sanitarie)." },
+  { c: "A-16", d: "Disegno artistico e modellazione odontotecnica", checchi: "Non attiva nell'Istituto", note: "Indirizzo Odontotecnico." },
+  { c: "A-18", d: "Filosofia e Scienze umane", checchi: "Non attiva (Liceo Scienze Umane)", note: "Filosofia, Psicologia, Pedagogia, Sociologia e Antropologia." },
+  { c: "A-19", d: "Filosofia e Storia", checchi: "Attiva: Liceo Scientifico, Scienze Applicate, Linguistico, Sportivo", note: "Filosofia e Storia nei licei." },
+  { c: "A-20", d: "Fisica", checchi: "Attiva: Liceo Scientifico, Scienze Applicate, Linguistico, Sportivo", note: "Insegnamento della Fisica." },
+  { c: "A-21", d: "Geografia", checchi: "Attiva: AFM/RIM, Moda e Calzaturiero, Bienni", note: "Geografia generale ed economica." },
+  { c: "A-23", d: "Lingua italiana per discenti di lingua straniera (alloglotti)", checchi: "Attivabile su progetti alfabetizzazione L2 / CPIA", note: "Insegnamento dell'italiano L2." },
+  { c: "A-24", d: "Lingue e culture straniere negli istituti di istruzione secondaria di I e II grado (accorpa ex A-24 e ex A-25)", checchi: "Attiva: Tutti gli indirizzi (Inglese, Francese, Spagnolo, Tedesco)", note: "Accorpamento D.M. 255/2023. Codici lingua: AA24 Francese, AB24 Inglese, AC24 Spagnolo, AD24 Tedesco, AE24 Russo, AL24 Cinese." },
+  { c: "A-26", d: "Matematica", checchi: "Attiva: Liceo Scientifico, Scienze Applicate, Linguistico, Sportivo", note: "Matematica nei licei." },
+  { c: "A-27", d: "Matematica e Fisica", checchi: "Attiva: Liceo Scientifico, Scienze Applicate, Linguistico, Sportivo", note: "Classe congiunta per Matematica e Fisica." },
+  { c: "A-28", d: "Matematica e scienze (scuola secondaria di I grado)", checchi: "Scuola secondaria di I grado", note: "Matematica e scienze alle scuole medie." },
+  { c: "A-29", d: "Musica negli istituti di istruzione secondaria di I e II grado (accorpa ex A-29 e ex A-30)", checchi: "Scuola I grado / Liceo Musicale", note: "Accorpamento D.M. 255/2023 tra ex A-29 e ex A-30." },
+  { c: "A-31", d: "Scienze degli alimenti", checchi: "Non attiva nell'Istituto", note: "Istituti alberghieri (Enogastronomia e ospitalità alberghiera)." },
+  { c: "A-32", d: "Scienze della geologia e della mineralogia", checchi: "Non attiva nell'Istituto", note: "Istituti tecnici settore tecnologico." },
+  { c: "A-33", d: "Scienze e tecnologie aeronautiche", checchi: "Non attiva nell'Istituto", note: "Trasporti e logistica (conduzione del mezzo aereo)." },
+  { c: "A-34", d: "Scienze e tecnologie chimiche", checchi: "Attiva: Bienni Tecnico/Professionale, Moda/Calzaturiero, Manutenzione", note: "Chimica generale, organica e applicata." },
+  { c: "A-35", d: "Scienze e tecnologie della calzatura e della moda", checchi: "Attiva: Industria e Artigianato per il Made in Italy (Moda e Calzaturiero)", note: "Tecnologie dei materiali, calzatura e pelletteria." },
+  { c: "A-36", d: "Scienze e tecnologie della logistica", checchi: "Non attiva nell'Istituto", note: "Trasporti e logistica." },
+  { c: "A-37", d: "Scienze e tecnologie delle costruzioni, tecnologie e tecniche di rappresentazione grafica", checchi: "Attiva nel biennio per Tecnologie e tecniche di rappresentazione grafica", note: "Disegno tecnico, CAD e costruzioni." },
+  { c: "A-38", d: "Scienze e tecnologie delle costruzioni aeronautiche", checchi: "Non attiva nell'Istituto", note: "Costruzioni aeronautiche." },
+  { c: "A-39", d: "Scienze e tecnologie delle costruzioni navali", checchi: "Non attiva nell'Istituto", note: "Costruzioni navali." },
+  { c: "A-40", d: "Scienze e tecnologie elettriche ed elettroniche", checchi: "Attiva: Manutenzione e Assistenza Tecnica", note: "Elettrotecnica, elettronica e impianti elettrici." },
+  { c: "A-41", d: "Scienze e tecnologie informatiche", checchi: "Attiva: Liceo Scientifico Scienze Applicate, AFM / RIM", note: "Informatica, programmazione, reti e sistemi informativi." },
+  { c: "A-42", d: "Scienze e tecnologie meccaniche", checchi: "Attiva: Manutenzione e Assistenza Tecnica", note: "Meccanica, macchine e tecnologie meccaniche." },
+  { c: "A-43", d: "Scienze e tecnologie nautiche", checchi: "Non attiva nell'Istituto", note: "Conduzione del mezzo navale." },
+  { c: "A-44", d: "Scienze e tecnologie tessili, dell'abbigliamento e della moda", checchi: "Attiva: Industria e Artigianato per il Made in Italy (Moda e Calzaturiero)", note: "Progettazione tessile, confezione, abbigliamento e moda." },
+  { c: "A-45", d: "Scienze economico-aziendali", checchi: "Attiva: AFM e Relazioni Internazionali per il Marketing (RIM)", note: "Economia aziendale." },
+  { c: "A-46", d: "Scienze giuridico-economiche", checchi: "Attiva: AFM/RIM, Bienni Tecnico/Professionale, Liceo Sportivo", note: "Diritto ed Economia politica." },
+  { c: "A-47", d: "Scienze matematiche applicate", checchi: "Attiva: AFM/RIM, Moda e Calzaturiero, Manutenzione", note: "Matematica e matematica finanziaria nei tecnici e professionali." },
+  { c: "A-48", d: "Scienze motorie e sportive negli istituti di istruzione secondaria di I e II grado (accorpa ex A-48 e ex A-49)", checchi: "Attiva: Tutti gli indirizzi e Liceo Scientifico Sportivo", note: "Accorpamento D.M. 255/2023 tra ex A-48 (II grado) e ex A-49 (I grado)." },
+  { c: "A-50", d: "Scienze naturali, chimiche e biologiche", checchi: "Attiva: Tutti i Licei e Bienni", note: "Biologia, Chimica e Scienze della Terra." },
+  { c: "A-51", d: "Scienze, tecnologie e tecniche agrarie", checchi: "Non attiva nell'Istituto", note: "Istituti agrari." },
+  { c: "A-52", d: "Scienze, tecnologie e tecniche di produzioni animali", checchi: "Non attiva nell'Istituto", note: "Istituti agrari." },
+  { c: "A-53", d: "Storia della musica", checchi: "Non attiva (Liceo Musicale)", note: "Liceo Musicale." },
+  { c: "A-54", d: "Storia dell'arte", checchi: "Attiva: Licei e indirizzo Moda / Calzaturiero", note: "Storia dell'arte." },
+  { c: "A-55", d: "Strumento musicale negli istituti di istruzione secondaria di II grado", checchi: "Non attiva (Liceo Musicale)", note: "Liceo Musicale." },
+  { c: "A-56", d: "Strumento musicale nella scuola secondaria di I grado", checchi: "Scuola I grado a indirizzo musicale", note: "Scuole medie ad indirizzo musicale." },
+  { c: "A-57", d: "Tecnica della danza classica", checchi: "Non attiva (Liceo Coreutico)", note: "Liceo Coreutico." },
+  { c: "A-58", d: "Tecnica della danza contemporanea", checchi: "Non attiva (Liceo Coreutico)", note: "Liceo Coreutico." },
+  { c: "A-59", d: "Tecniche di accompagnamento alla danza", checchi: "Non attiva (Liceo Coreutico)", note: "Liceo Coreutico." },
+  { c: "A-60", d: "Tecnologia nella scuola secondaria di I grado", checchi: "Scuola secondaria di I grado", note: "Tecnologia alle scuole medie." },
+  { c: "A-61", d: "Tecnologie e tecniche delle comunicazioni multimediali", checchi: "Non attiva nell'Istituto", note: "Grafica e comunicazione / Audiovisivo." },
+  { c: "A-62", d: "Tecnologie e tecniche per la grafica", checchi: "Non attiva nell'Istituto", note: "Grafica e comunicazione." },
+  { c: "A-63", d: "Tecnologie musicali", checchi: "Non attiva (Liceo Musicale)", note: "Liceo Musicale." },
+  { c: "A-64", d: "Teoria, analisi e composizione", checchi: "Non attiva (Liceo Musicale)", note: "Liceo Musicale." },
+  { c: "A-65", d: "Teoria e tecnica della comunicazione", checchi: "Non attiva nell'Istituto", note: "Comunicazione." },
+  { c: "A-66", d: "Trattamento testi, dati ed applicazioni. Informatica (ad esaurimento — confluita in A-41)", checchi: "Confluita in A-41", note: "Classe ad esaurimento dal D.P.R. 19/2016." },
+
+  // --- TABELLA B (Insegnanti Tecnico-Pratici — ITP) ---
+  { c: "B-01", d: "Attività pratiche speciali (ITP)", checchi: "Istituti per sordi/ciechi", note: "ITP per scuole speciali." },
+  { c: "B-02", d: "Conversazione in lingua straniera (ITP)", checchi: "Attiva: Liceo Linguistico", note: "Docente madrelingua di conversazione (es. BB02 Inglese, BA02 Francese, BC02 Spagnolo, BD02 Tedesco)." },
+  { c: "B-03", d: "Laboratori di fisica (ITP)", checchi: "Attiva nei laboratori di Fisica", note: "ITP di Fisica." },
+  { c: "B-04", d: "Laboratori di liuteria (ITP)", checchi: "Non attiva nell'Istituto", note: "Liuteria." },
+  { c: "B-05", d: "Laboratorio di logistica (ITP)", checchi: "Non attiva nell'Istituto", note: "Trasporti e logistica." },
+  { c: "B-06", d: "Laboratorio di odontotecnica (ITP)", checchi: "Non attiva nell'Istituto", note: "Odontotecnico." },
+  { c: "B-07", d: "Laboratorio di ottica (ITP)", checchi: "Non attiva nell'Istituto", note: "Ottico." },
+  { c: "B-08", d: "Laboratori di produzioni industriali ed artigianali della ceramica (ITP)", checchi: "Non attiva nell'Istituto", note: "Ceramica." },
+  { c: "B-09", d: "Laboratori di scienze e tecnologie aeronautiche (ITP)", checchi: "Non attiva nell'Istituto", note: "Aeronautico." },
+  { c: "B-10", d: "Laboratori di scienze e tecnologie delle costruzioni aeronautiche (ITP)", checchi: "Non attiva nell'Istituto", note: "Costruzioni aeronautiche." },
+  { c: "B-11", d: "Laboratori di scienze e tecnologie agrarie (ITP)", checchi: "Non attiva nell'Istituto", note: "Agrario." },
+  { c: "B-12", d: "Laboratori di scienze e tecnologie chimiche e microbiologiche (ITP)", checchi: "Attiva nei laboratori di Chimica (bienni / indirizzi tecnici)", note: "ITP di Chimica." },
+  { c: "B-13", d: "Laboratori di scienze e tecnologie della calzatura e della moda (ITP)", checchi: "Attiva: Industria e Artigianato per il Made in Italy (Moda e Calzaturiero)", note: "ITP laboratori calzaturieri e pelletteria." },
+  { c: "B-14", d: "Laboratori di scienze e tecnologie delle costruzioni (ITP)", checchi: "Non attiva nell'Istituto", note: "CAT (Geometri)." },
+  { c: "B-15", d: "Laboratori di scienze e tecnologie elettriche ed elettroniche (ITP)", checchi: "Attiva: Manutenzione e Assistenza Tecnica", note: "ITP laboratori elettrici ed elettronici." },
+  { c: "B-16", d: "Laboratori di scienze e tecnologie informatiche (ITP)", checchi: "Attiva: Liceo Scienze Applicate, AFM / RIM", note: "ITP laboratori di informatica." },
+  { c: "B-17", d: "Laboratori di scienze e tecnologie meccaniche (ITP)", checchi: "Attiva: Manutenzione e Assistenza Tecnica", note: "ITP laboratori meccanici, macchine utensili e manutenzione." },
+  { c: "B-18", d: "Laboratori di scienze e tecnologie tessili, dell'abbigliamento e della moda (ITP)", checchi: "Attiva: Industria e Artigianato per il Made in Italy (Moda e Calzaturiero)", note: "ITP laboratori confezione, sartoria e modellistica." },
+  { c: "B-19", d: "Laboratori di servizi di ricettività alberghiera (ITP)", checchi: "Non attiva nell'Istituto", note: "Alberghiero." },
+  { c: "B-20", d: "Laboratori di servizi enogastronomici, settore cucina (ITP — accorpa anche ex B-21 settore sala e vendita)", checchi: "Non attiva nell'Istituto", note: "Accorpamento D.M. 255/2023 tra ex B-20 (cucina) e ex B-21 (sala e vendita)." },
+  { c: "B-22", d: "Laboratori di tecnologie e tecniche delle comunicazioni multimediali (ITP)", checchi: "Non attiva nell'Istituto", note: "Grafica e comunicazione." },
+  { c: "B-23", d: "Laboratori per i servizi socio-sanitari (ITP)", checchi: "Non attiva nell'Istituto", note: "Servizi socio-sanitari." },
+  { c: "B-24", d: "Laboratori di scienze e tecnologie nautiche (ITP)", checchi: "Non attiva nell'Istituto", note: "Nautico." },
+  { c: "B-25", d: "Laboratori di scienze e tecnologie delle costruzioni navali (ITP)", checchi: "Non attiva nell'Istituto", note: "Costruzioni navali." },
+  { c: "B-26", d: "Laboratorio di tecnologie del legno (ITP)", checchi: "Non attiva nell'Istituto", note: "Legno e arredo." },
+  { c: "B-27", d: "Laboratorio di tecnologie del marmo (ITP)", checchi: "Non attiva nell'Istituto", note: "Marmo." },
+  { c: "B-28", d: "Laboratorio di tecnologie orafe (ITP)", checchi: "Non attiva nell'Istituto", note: "Oreficeria." },
+  { c: "B-29", d: "Gabinetto fisioterapico (ITP)", checchi: "Istituti per ciechi", note: "Scuole speciali." },
+  { c: "B-30", d: "Addetto all'ufficio tecnico (ITP — ad esaurimento)", checchi: "Ad esaurimento", note: "Ufficio tecnico istituti tecnici/professionali." },
+  { c: "B-31", d: "Esercitazioni pratiche per centralinisti telefonici (ITP)", checchi: "Istituti per ciechi", note: "Scuole speciali." },
+  { c: "B-32", d: "Esercitazioni di pratica professionale (ITP)", checchi: "Istituti speciali", note: "Scuole speciali." },
+
+  // --- POSTI DI SOSTEGNO ---
+  { c: "ADSS", d: "Sostegno nella scuola secondaria di secondo grado", checchi: "Attiva: Tutti gli indirizzi dell'Istituto", note: "Posti di sostegno per alunni con disabilità (L. 104/92) nella scuola superiore." },
+  { c: "ADMM", d: "Sostegno nella scuola secondaria di primo grado", checchi: "Scuola secondaria di I grado", note: "Sostegno alle scuole medie." },
+  { c: "ADEE", d: "Sostegno nella scuola primaria", checchi: "Scuola primaria", note: "Sostegno alle scuole elementari." },
+  { c: "ADAA", d: "Sostegno nella scuola dell'infanzia", checchi: "Scuola dell'infanzia", note: "Sostegno alla scuola dell'infanzia." }
+];
+
+// Mappa vecchi codici accorpati dal D.M. 255/2023 verso il codice vigente
+const ARTURO_CDC_ACCORPAMENTI_31 = {
+  "A-17": { nuovo: "A-01", info: "La ex A-17 (Disegno e storia dell'arte II grado) è stata accorpata nella nuova A-01 dal D.M. 255/2023." },
+  "A-22": { nuovo: "A-12", info: "La ex A-22 (Italiano, storia e geografia I grado) è stata accorpata nella nuova A-12 dal D.M. 255/2023." },
+  "A-25": { nuovo: "A-24", info: "La ex A-25 (Lingua inglese e seconda lingua comunitaria I grado) è stata accorpata nella nuova A-24 dal D.M. 255/2023." },
+  "A-30": { nuovo: "A-29", info: "La ex A-30 (Musica I grado) è stata accorpata nella nuova A-29 dal D.M. 255/2023." },
+  "A-49": { nuovo: "A-48", info: "La ex A-49 (Scienze motorie I grado) è stata accorpata nella nuova A-48 dal D.M. 255/2023." },
+  "B-21": { nuovo: "B-20", info: "La ex B-21 (Laboratori di servizi enogastronomici, settore sala e vendita) è stata accorpata nella nuova B-20 dal D.M. 255/2023." }
+};
+
+const ARTURO_LINGUE_SUBCODICI_31 = {
+  AA: "Francese",
+  AB: "Inglese",
+  AC: "Spagnolo",
+  AD: "Tedesco",
+  AE: "Russo",
+  AF: "Arabo",
+  AG: "Cinese",
+  AH: "Giapponese",
+  AI: "Portoghese",
+  AL: "Cinese / Altre lingue"
+};
+
+function arturoParseCDCToken31(raw) {
+  const upper = String(raw || "").toUpperCase().replace(/\s+/g, "");
+  // Subcodici lingua tipo AB24, AA25, BB02
+  const langMatch = upper.match(/\b(A[A-L]|B[A-D])\-?(24|25|02)\b/);
+  if (langMatch) {
+    const prefix = langMatch[1];
+    const num = langMatch[2];
+    const langKey = "A" + prefix[1];
+    const lingua = ARTURO_LINGUE_SUBCODICI_31[langKey] || "Lingua straniera";
+    const baseCode = num === "02" ? "B-02" : num === "25" ? "A-25" : "A-24";
+    return { rawCode: `${prefix}${num}`, baseCode, lingua };
+  }
+
+  const stdMatch = upper.match(/\b([AB])\-?(\d{2})\b/);
+  if (stdMatch) {
+    return { rawCode: `${stdMatch[1]}-${stdMatch[2]}`, baseCode: `${stdMatch[1]}-${stdMatch[2]}`, lingua: null };
+  }
+
+  const sostMatch = upper.match(/\b(ADSS|ADMM|ADEE|ADAA)\b/);
+  if (sostMatch) {
+    return { rawCode: sostMatch[1], baseCode: sostMatch[1], lingua: null };
+  }
+
+  return null;
+}
+
+function arturoFormatCDCItem31(item, extraBanner) {
+  let html = `🎓 <strong>Classe di Concorso ${item.c}</strong><br><br>`;
+  if (extraBanner) {
+    html += `ℹ️ <em>${extraBanner}</em><br><br>`;
+  }
+  html += `• <strong>Denominazione ufficiale:</strong> ${item.d}<br>`;
+  html += `• <strong>Stato nell'I.I.S. "A. Checchi":</strong> ${item.checchi}<br>`;
+  html += `• <strong>Note operative:</strong> ${item.note}<br><br>`;
+  html += `🔗 <a href="https://www.mim.gov.it/titoli-di-accesso" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Verifica titoli di accesso ufficiali MIM</a>`;
+  return html;
+}
+
+function resolveClassiDiConcorso31(rawQuery) {
+  const q = arturoNormCDC31(rawQuery);
+  if (!q) return null;
+
+  const parsedToken = arturoParseCDCToken31(rawQuery);
+  const hasCDCContext =
+    /\b(?:class[ei]\s+di\s+concorso|cdc|abilitazion\w*|titol\w*\s+di\s+accesso|graduatori\w*|gps|gpe|mad|interpell\w*|cattedr\w*|itp|accorpament\w*\s+class\w*|dm\s*255)\b/.test(
+      q
+    ) || Boolean(parsedToken);
+
+  if (!hasCDCContext) return null;
+
+  // 1. Ricerca per codice specifico (es. A-41, A41, AB24, A-22, B-17, ADSS)
+  if (parsedToken) {
+    let lookupCode = parsedToken.baseCode;
+    let extraNote = "";
+
+    if (parsedToken.lingua) {
+      extraNote = `Subcodice <strong>${parsedToken.rawCode}</strong> relativo alla lingua <strong>${parsedToken.lingua}</strong>.`;
+    }
+
+    if (ARTURO_CDC_ACCORPAMENTI_31[lookupCode]) {
+      const acc = ARTURO_CDC_ACCORPAMENTI_31[lookupCode];
+      extraNote = (extraNote ? extraNote + " " : "") + acc.info;
+      lookupCode = acc.nuovo;
+    }
+
+    const found = ARTURO_CDC_COMPLETO_31.find(x => x.c === lookupCode);
+    if (found) {
+      return arturoFormatCDCItem31(found, extraNote);
+    }
+  }
+
+  // 2. Ricerca per materia / parola chiave (es. "classe di concorso informatica", "classe di concorso economia aziendale", "classe di concorso diritto")
+  const subjectTerm = q
+    .replace(/\b(?:qual|quali|e|sono|la|le|il|i|gli|un|una|di|del|della|dello|dei|degli|delle|per|insegnare|classe|classi|concorso|cdc|docenti|docente|materia|materie|cattedra|abilitazione|titoli|accesso)\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (subjectTerm.length >= 3) {
+    const matches = ARTURO_CDC_COMPLETO_31.filter(item => {
+      const hay = arturoNormCDC31(`${item.c} ${item.d} ${item.note} ${item.checchi}`);
+      return hay.includes(subjectTerm);
+    });
+
+    if (matches.length === 1) {
+      return arturoFormatCDCItem31(matches[0], "");
+    }
+
+    if (matches.length > 1) {
+      let html = `🎓 <strong>Classi di Concorso trovate per "${subjectTerm}"</strong><br><br>`;
+      matches.slice(0, 10).forEach(m => {
+        html += `• <strong>${m.c}</strong> — ${m.d}<br>  <em>(${m.checchi})</em><br>`;
+      });
+      if (matches.length > 10) {
+        html += `<br><em>Mostrati i primi 10 risultati su ${matches.length}. Specifica il codice esatto (es. A-41) per la scheda completa.</em>`;
+      }
+      return html;
+    }
+  }
+
+  // 3. Guida rapida se chiede genericamente "classi di concorso"
+  if (/\b(?:class[ei]\s+di\s+concorso|cdc)\b/.test(q)) {
+    return (
+      `🎓 <strong>Archivio Completo Classi di Concorso (D.P.R. 19/2016 e D.M. 255/2023)</strong><br><br>` +
+      `Posso rispondere su <strong>tutte</strong> le classi di concorso (Tabella A, Tabella B ITP, Lingue Straniere, Sostegno e vecchi codici accorpati). Prova a chiedere:<br>` +
+      `• Un codice: <em>"A-41"</em>, <em>"AB24"</em>, <em>"B-17"</em>, <em>"ADSS"</em>, oppure un vecchio codice come <em>"A-22"</em> o <em>"A-49"</em><br>` +
+      `• Una materia: <em>"classe di concorso informatica"</em>, <em>"classe di concorso economia aziendale"</em>, <em>"classe di concorso moda"</em><br><br>` +
+      `🔗 <a href="https://www.mim.gov.it/titoli-di-accesso" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Portale Ufficiale MIM — Titoli di accesso</a>`
+    );
+  }
+
+  return null;
+}
+
+const _prevProcessQueryCDC31 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply31 = resolveClassiDiConcorso31(rawQuery);
+    if (reply31) {
+      rispondiBot(reply31);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryCDC31) {
+    return await _prevProcessQueryCDC31(query);
+  }
+};
+// ============================================================================
+// [SEZ-33-CODICI-CATASTALI-E-CF] VERIFICA CODICE FISCALE E CODICI CATASTALI
+// (Supporto SIDI / Passweb / Segreteria Alunni e Personale — Zero API Key)
+// ============================================================================
+function arturoNormCF33(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// Comuni dell'area Empolese-Valdelsa, Valdarno Inferiore e principali capoluoghi
+const ARTURO_CODICI_CATASTALI_33 = {
+  fucecchio: { comune: "Fucecchio (FI)", codice: "D815" },
+  empoli: { comune: "Empoli (FI)", codice: "D403" },
+  castelfranco di sotto: { comune: "Castelfranco di Sotto (PI)", codice: "C113" },
+  santa croce sull arno: { comune: "Santa Croce sull'Arno (PI)", codice: "I177" },
+  san miniato: { comune: "San Miniato (PI)", codice: "I046" },
+  montopoli in val d arno: { comune: "Montopoli in Val d'Arno (PI)", codice: "F686" },
+  cerreto guidi: { comune: "Cerreto Guidi (FI)", codice: "C529" },
+  vinci: { comune: "Vinci (FI)", codice: "M059" },
+  capraia e limite: { comune: "Capraia e Limite (FI)", codice: "B684" },
+  montelupo fiorentino: { comune: "Montelupo Fiorentino (FI)", codice: "F551" },
+  castelfiorentino: { comune: "Castelfiorentino (FI)", codice: "C101" },
+  certaldo: { comune: "Certaldo (FI)", codice: "C540" },
+  firenze: { comune: "Firenze (FI)", codice: "D612" },
+  pisa: { comune: "Pisa (PI)", codice: "G702" },
+  pistoia: { comune: "Pistoia (PT)", codice: "G713" },
+  lucca: { comune: "Lucca (LU)", codice: "E715" },
+  prato: { comune: "Prato (PO)", codice: "G999" },
+  livorno: { comune: "Livorno (LI)", codice: "E625" },
+  siena: { comune: "Siena (SI)", codice: "I726" },
+  arezzo: { comune: "Arezzo (AR)", codice: "A390" },
+  grosseto: { comune: "Grosseto (GR)", codice: "E202" },
+  massa: { comune: "Massa (MS)", codice: "F023" },
+  roma: { comune: "Roma (RM)", codice: "H501" },
+  milano: { comune: "Milano (MI)", codice: "F205" },
+  napoli: { comune: "Napoli (NA)", codice: "F839" },
+  torino: { comune: "Torino (TO)", codice: "L219" },
+  bologna: { comune: "Bologna (BO)", codice: "A944" },
+  palermo: { comune: "Palermo (PA)", codice: "G273" }
+};
+
+function arturoVerificaCodiceFiscale33(cfRaw) {
+  const cf = String(cfRaw || "").toUpperCase().replace(/\s+/g, "");
+  if (!/^[A-Z]{6}[0-9LMNPQRSTUV]{2}[ABCDEHLMPRST][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]$/.test(cf)) {
+    return { valido: false, motivo: "Lunghezza o struttura dei 16 caratteri non conforme allo standard." };
+  }
+
+  const oddMap = {
+    "0": 1, "1": 0, "2": 5, "3": 7, "4": 9, "5": 13, "6": 15, "7": 17, "8": 19, "9": 21,
+    A: 1, B: 0, C: 5, D: 7, E: 9, F: 13, G: 15, H: 17, I: 19, J: 21,
+    K: 2, L: 4, M: 18, N: 20, O: 11, P: 3, Q: 6, R: 8, S: 12, T: 14,
+    U: 16, V: 10, W: 22, X: 25, Y: 24, Z: 23
+  };
+  const evenMap = {
+    "0": 0, "1": 1, "2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7": 7, "8": 8, "9": 9,
+    A: 0, B: 1, C: 2, D: 3, E: 4, F: 5, G: 6, H: 7, I: 8, J: 9,
+    K: 10, L: 11, M: 12, N: 13, O: 14, P: 15, Q: 16, R: 17, S: 18, T: 19,
+    U: 20, V: 21, W: 22, X: 23, Y: 24, Z: 25
+  };
+
+  let sum = 0;
+  for (let i = 0; i < 15; i++) {
+    const ch = cf[i];
+    sum += (i % 2 === 0) ? oddMap[ch] : evenMap[ch];
+  }
+  const expectedCheck = String.fromCharCode(65 + (sum % 26));
+  const actualCheck = cf[15];
+
+  if (expectedCheck !== actualCheck) {
+    return {
+      valido: false,
+      motivo: `Carattere di controllo errato: trovato <strong>${actualCheck}</strong>, atteso <strong>${expectedCheck}</strong>.`
+    };
+  }
+
+  const months = { A: "01", B: "02", C: "03", D: "04", E: "05", H: "06", L: "07", M: "08", P: "09", R: "10", S: "11", T: "12" };
+  const omocodiaDigits = { L: "0", M: "1", N: "2", P: "3", Q: "4", R: "5", S: "6", T: "7", U: "8", V: "9" };
+  const decodeNum = two => two.split("").map(c => omocodiaDigits[c] || c).join("");
+
+  const yy = decodeNum(cf.slice(6, 8));
+  const mm = months[cf[8]] || "??";
+  const ddRaw = parseInt(decodeNum(cf.slice(9, 11)), 10);
+  const sesso = ddRaw > 40 ? "Femminile (F)" : "Maschile (M)";
+  const giorno = String(ddRaw > 40 ? ddRaw - 40 : ddRaw).padStart(2, "0");
+  const catasto = cf.slice(11, 15);
+
+  // Cerca se il codice catastale è nella tabella rapida
+  const foundComune = Object.values(ARTURO_CODICI_CATASTALI_33).find(x => x.codice === catasto);
+
+  return {
+    valido: true,
+    cf,
+    sesso,
+    dataNascita: `${giorno}/${mm}/19${yy} (oppure 20${yy})`,
+    catasto: foundComune ? `${catasto} — ${foundComune.comune}` : `${catasto} (${catasto.startsWith("Z") ? "Stato Estero" : "Comune italiano"})`
+  };
+}
+
+function resolveCatastoECF33(rawQuery) {
+  const q = arturoNormCF33(rawQuery);
+  if (!q) return null;
+
+  // 1. Verifica Codice Fiscale esplicita
+  if (/\b(?:verifica|controlla|valida|codice\s+fiscale|cf)\b/.test(q)) {
+    const cfCandidate = rawQuery.toUpperCase().match(/\b[A-Z0-9]{16}\b/);
+    if (cfCandidate) {
+      const res = arturoVerificaCodiceFiscale33(cfCandidate[0]);
+      if (res.valido) {
+        return (
+          `🪪 <strong>Verifica Formale Codice Fiscale — VALIDO</strong><br><br>` +
+          `• <strong>Codice Fiscale:</strong> <code>${res.cf}</code><br>` +
+          `• <strong>Sesso:</strong> ${res.sesso}<br>` +
+          `• <strong>Giorno/Mese di nascita:</strong> ${res.dataNascita}<br>` +
+          `• <strong>Codice Catastale luogo di nascita:</strong> ${res.catasto}`
+        );
+      } else {
+        return (
+          `⚠️ <strong>Verifica Formale Codice Fiscale — NON VALIDO</strong><br><br>` +
+          `• <strong>Codice inserito:</strong> <code>${cfCandidate[0]}</code><br>` +
+          `• <strong>Esito controllo:</strong> ${res.motivo}`
+        );
+      }
+    }
+  }
+
+  // 2. Ricerca Codice Catastale / Belfiore di un Comune (es. "codice catastale Fucecchio", "codice belfiore Empoli")
+  const catMatch = q.match(/\b(?:codice\s+catastale|codice\s+belfiore|catastale\s+di|belfiore\s+di)\s+(?:di\s+|del\s+|di\s+)?(.+)$/);
+  if (catMatch && catMatch[1]) {
+    const cityKey = catMatch[1].trim();
+    const found = ARTURO_CODICI_CATASTALI_33[cityKey];
+    if (found) {
+      return (
+        `🏛️ <strong>Codice Catastale (Belfiore) — ${found.comune}</strong><br><br>` +
+        `• <strong>Codice Catastale:</strong> <strong><code>${found.codice}</code></strong> <em>(utile per SIDI, Passweb, contratti e anagrafiche)</em>`
+      );
+    }
+    return (
+      `🏛️ <strong>Ricerca Codice Catastale per "${cityKey}"</strong><br><br>` +
+      `Questo comune non è nell'elenco rapido locale. Puoi consultare l'archivio completo dell'Agenzia delle Entrate / ANPR:<br>` +
+      `🔗 <a href="https://www1.agenziaentrate.gov.it/servizi/codici/ricerca/VisualizzaTabella.php?ArcName=COM-ITA" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Tabella Codici Catastali Comuni — Agenzia delle Entrate</a>`
+    );
+  }
+
+  return null;
+}
+
+const _prevProcessQueryCF33 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply33 = resolveCatastoECF33(rawQuery);
+    if (reply33) {
+      rispondiBot(reply33);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryCF33) {
+    return await _prevProcessQueryCF33(query);
+  }
+};
