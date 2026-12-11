@@ -5652,3 +5652,58 @@ processUserQuery = async function(query) {
     return await _prevProcessQuerySicurezza14(query);
   }
 };
+// ============================================================================
+// [SEZ-15-ONBOARDING-NEOASSUNTI] ONBOARDING NUOVI DOCENTI E PERSONALE NEOASSUNTO
+// ============================================================================
+function arturoNormOnboarding15(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function resolveOnboardingNeoassunti(rawQuery) {
+  const q = arturoNormOnboarding15(rawQuery);
+  if (!q) return null;
+
+  const isOnboardingQuery =
+    /\b(?:on\s*boarding|onboarding|neo\s*assunt\w*|neoassunt\w*|nuov\w+\s+docent\w*|nuov\w+\s+assunt\w*|presa\s+di\s+servizio|vademecum|checklist\s+docenti|prime\s+informazioni|referente\s+onboarding|accoglienza\s+docenti)\b/.test(
+      q
+    );
+
+  if (!isOnboardingQuery) return null;
+
+  return (
+    `👋 <strong>Onboarding Nuovi Docenti e Personale Neoassunto — I.I.S. "A. Checchi"</strong><br><br>` +
+    `Percorso di accoglienza pensato per accompagnare i nuovi docenti nei primi giorni di servizio e facilitare l'accesso a risorse, modulistica e piattaforme dell'Istituto:<br><br>` +
+    `• <strong>Guide e Risorse:</strong> <em>Prime Informazioni</em>, <em>Checklist Docenti</em>, <em>Vademecum</em> e sezione <em>Conosci l'Istituto</em> (sedi, indirizzi di studio, servizi e strumenti digitali).<br>` +
+    `• <strong>Presa di Servizio:</strong> procedura ufficiale e modulistica per completare correttamente l'ingresso in servizio.<br>` +
+    `• <strong>Salute e Sicurezza sul Lavoro:</strong> formazione obbligatoria, aggiornamenti normativi e documentazione dedicata al personale neoassunto.<br>` +
+    `• <strong>Strumenti Digitali:</strong> Microsoft 365, Microsoft Teams, Microsoft Outlook, Registro Elettronico Argo e Argo UNICA.<br>` +
+    `• <strong>Contatti Utili:</strong> Referente Onboarding <strong>Prof. Francesco Donato</strong> — Ufficio Personale: <strong>fiis00300c@istruzione.it</strong>.<br><br>` +
+    `🔗 <strong>Pagina ufficiale:</strong> ` +
+    `<a href="https://www.istitutochecchi.edu.it/onboarding-nuovi-docenti-2/" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Onboarding Nuovi Docenti — Istituto Checchi</a>`
+  );
+}
+
+const _prevProcessQueryOnboarding15 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply15 = resolveOnboardingNeoassunti(rawQuery);
+    if (reply15) {
+      rispondiBot(reply15);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryOnboarding15) {
+    return await _prevProcessQueryOnboarding15(query);
+  }
+};
