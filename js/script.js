@@ -6317,10 +6317,9 @@ processUserQuery = async function(query) {
   }
 };
 // ============================================================================
-// [SEZ-21-ALBO-TRASPARENZA] ALBO PRETORIO ONLINE E AMMINISTRAZIONE TRASPARENTE
-// (Separata da [SEZ-12] Argo Registro Elettronico per evitare conflitti)
+// [SEZ-21-ALBO-PRETORIO] ALBO PRETORIO ONLINE — I.I.S. "A. CHECCHI"
 // ============================================================================
-function arturoNormAlboTrasp21(raw) {
+function arturoNormAlbo21(raw) {
   return String(raw || "")
     .toLowerCase()
     .normalize("NFD")
@@ -6331,68 +6330,100 @@ function arturoNormAlboTrasp21(raw) {
     .trim();
 }
 
-function resolveAlboETrasparenza21(rawQuery) {
-  const q = arturoNormAlboTrasp21(rawQuery);
+function resolveAlboPretorio21(rawQuery) {
+  const q = arturoNormAlbo21(rawQuery);
   if (!q) return null;
 
-  // 1. ALBO PRETORIO ONLINE (Codice Istituto SG19005)
   const isAlboQuery =
     /\b(?:albo\s+on\s*line|albo\s+pretorio|albo\s+scolastico|albo\s+istituto|atti\s+albo|pubblicazione\s+atti|albo\s+atti|consultare\s+l\s+albo|dove\s+trovo\s+l\s+albo)\b/.test(
       q
     ) ||
     /^albo$/.test(q);
 
-  if (isAlboQuery) {
-    return (
-      `📌 <strong>Albo Pretorio Online — I.I.S. "A. Checchi"</strong><br><br>` +
-      `L'<strong>Albo Pretorio Online</strong> è lo spazio ufficiale di pubblicità legale dell'Istituto (codice ente <strong>SG19005</strong>) in cui vengono pubblicati gli atti amministrativi aventi effetto di pubblicità legale (determine, avvisi, bandi, graduatorie, decreti e provvedimenti).<br><br>` +
-      `• <strong>Cosa puoi consultare:</strong> atti in corso di pubblicazione, numero di registro, oggetto, date di inizio/fine affissione e relativi allegati scaricabili.<br><br>` +
-      `🔗 <strong>Accedi al portale ufficiale:</strong> ` +
-      `<a href="https://www.portaleargo.it/albopretorio/online/#/SG19005/atti" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Albo Pretorio Online — I.I.S. "A. Checchi"</a>`
-    );
-  }
+  if (!isAlboQuery) return null;
 
-  // 2. AMMINISTRAZIONE TRASPARENTE (D.Lgs. 33/2013 — Codice Cliente SG19005)
-  const isTrasparenzaQuery =
-    /\b(?:amministrazione\s+trasparente|trasparenza\s+pa|trasparenza\s+amministrativa|portale\s+trasparenza|d\s*lgs\s*33|33\s*2013|bandi\s+di\s+gara\s+e\s+contratti|provvedimenti\s+dirigenziali|dati\s+sui\s+pagamenti|prevenzione\s+della\s+corruzione|titolari\s+di\s+incarichi\s+dirigenziali|affidamenti\s+di\s+somma\s+urgenza)\b/.test(
-      q
-    ) ||
-    /^(?:la\s+)?trasparenza$/.test(q);
-
-  if (isTrasparenzaQuery) {
-    return (
-      `🏛️ <strong>Amministrazione Trasparente — I.I.S. "A. Checchi"</strong><br><br>` +
-      `La sezione <strong>Amministrazione Trasparente</strong> garantisce l'accessibilità totale ai dati e ai documenti relativi all'organizzazione e all'attività dell'Istituto (D.Lgs. 33/2013 — codice ente <strong>SG19005</strong>).<br><br>` +
-      `• <strong>Principali sezioni ordinate per tipologia sul portale:</strong><br>` +
-      `  – <em>Disposizioni generali:</em> Piano triennale per la prevenzione della corruzione e della trasparenza, riferimenti normativi e atti generali.<br>` +
-      `  – <em>Organizzazione:</em> Titolari di incarichi dirigenziali, articolazione degli uffici, telefono e posta elettronica.<br>` +
-      `  – <em>Consulenti e collaboratori / Personale:</em> incarichi conferiti, contrattazione integrativa e dati sul personale.<br>` +
-      `  – <em>Provvedimenti:</em> Provvedimenti dirigenziali e atti amministrativi.<br>` +
-      `  – <em>Bandi di gara e contratti:</em> procedure di affidamento, CIG, contratti pubblici PNRR/PNC e affidamenti di somma urgenza.<br>` +
-      `  – <em>Bilanci e Pagamenti dell'amministrazione:</em> bilancio preventivo e consuntivo, dati sui pagamenti e registro mandati.<br>` +
-      `  – <em>Controlli e rilievi sull'amministrazione / Altri contenuti:</em> accesso civico e prevenzione della corruzione.<br><br>` +
-      `🔗 <strong>Accedi al portale ufficiale:</strong> ` +
-      `<a href="https://trasparenza-pa.net/?codcli=SG19005" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Amministrazione Trasparente — I.I.S. "A. Checchi"</a>`
-    );
-  }
-
-  return null;
+  return (
+    `📌 <strong>Albo Pretorio Online — I.I.S. "A. Checchi"</strong><br><br>` +
+    `L'<strong>Albo Pretorio Online</strong> è lo spazio ufficiale di pubblicità legale dell'Istituto (codice ente <strong>SG19005</strong>) in cui vengono pubblicati gli atti amministrativi aventi effetto di pubblicità legale (determine, avvisi, bandi, graduatorie, decreti e provvedimenti).<br><br>` +
+    `• <strong>Cosa puoi consultare:</strong> atti in corso di pubblicazione, numero di registro, oggetto, date di inizio/fine affissione e relativi allegati scaricabili.<br><br>` +
+    `🔗 <strong>Accedi al portale ufficiale:</strong> ` +
+    `<a href="https://www.portaleargo.it/albopretorio/online/#/SG19005/atti" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Albo Pretorio Online — I.I.S. "A. Checchi"</a>`
+  );
 }
 
-const _prevProcessQueryAlboTrasp21 = typeof processUserQuery === "function" ? processUserQuery : null;
+const _prevProcessQueryAlbo21 = typeof processUserQuery === "function" ? processUserQuery : null;
 
 processUserQuery = async function(query) {
   const rawQuery = (query || "").trim();
 
   if (rawQuery && typeof rispondiBot === "function") {
-    const reply21 = resolveAlboETrasparenza21(rawQuery);
+    const reply21 = resolveAlboPretorio21(rawQuery);
     if (reply21) {
       rispondiBot(reply21);
       return;
     }
   }
 
-  if (_prevProcessQueryAlboTrasp21) {
-    return await _prevProcessQueryAlboTrasp21(query);
+  if (_prevProcessQueryAlbo21) {
+    return await _prevProcessQueryAlbo21(query);
+  }
+};
+// ============================================================================
+// [SEZ-22-AMMINISTRAZIONE-TRASPARENTE] AMMINISTRAZIONE TRASPARENTE (D.LGS. 33/2013)
+// ============================================================================
+function arturoNormTrasparenza22(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function resolveAmministrazioneTrasparente22(rawQuery) {
+  const q = arturoNormTrasparenza22(rawQuery);
+  if (!q) return null;
+
+  const isTrasparenzaQuery =
+    /\b(?:amministrazione\s+trasparente|trasparenza\s+pa|trasparenza\s+amministrativa|portale\s+trasparenza|d\s*lgs\s*33|33\s*2013|bandi\s+di\s+gara\s+e\s+contratti|provvedimenti\s+dirigenziali|dati\s+sui\s+pagamenti|prevenzione\s+della\s+corruzione|titolari\s+di\s+incarichi\s+dirigenziali|affidamenti\s+di\s+somma\s+urgenza)\b/.test(
+      q
+    ) ||
+    /^(?:la\s+)?trasparenza$/.test(q);
+
+  if (!isTrasparenzaQuery) return null;
+
+  return (
+    `🏛️ <strong>Amministrazione Trasparente — I.I.S. "A. Checchi"</strong><br><br>` +
+    `La sezione <strong>Amministrazione Trasparente</strong> garantisce l'accessibilità totale ai dati e ai documenti relativi all'organizzazione e all'attività dell'Istituto (D.Lgs. 33/2013 — codice ente <strong>SG19005</strong>).<br><br>` +
+    `• <strong>Principali sezioni ordinate per tipologia sul portale:</strong><br>` +
+    `  – <em>Disposizioni generali:</em> Piano triennale per la prevenzione della corruzione e della trasparenza, riferimenti normativi e atti generali.<br>` +
+    `  – <em>Organizzazione:</em> Titolari di incarichi dirigenziali, articolazione degli uffici, telefono e posta elettronica.<br>` +
+    `  – <em>Consulenti e collaboratori / Personale:</em> incarichi conferiti, contrattazione integrativa e dati sul personale.<br>` +
+    `  – <em>Provvedimenti:</em> Provvedimenti dirigenziali e atti amministrativi.<br>` +
+    `  – <em>Bandi di gara e contratti:</em> procedure di affidamento, CIG, contratti pubblici PNRR/PNC e affidamenti di somma urgenza.<br>` +
+    `  – <em>Bilanci e Pagamenti dell'amministrazione:</em> bilancio preventivo e consuntivo, dati sui pagamenti e registro mandati.<br>` +
+    `  – <em>Controlli e rilievi sull'amministrazione / Altri contenuti:</em> accesso civico e prevenzione della corruzione.<br><br>` +
+    `🔗 <strong>Accedi al portale ufficiale:</strong> ` +
+    `<a href="https://trasparenza-pa.net/?codcli=SG19005" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Amministrazione Trasparente — I.I.S. "A. Checchi"</a>`
+  );
+}
+
+const _prevProcessQueryTrasp22 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply22 = resolveAmministrazioneTrasparente22(rawQuery);
+    if (reply22) {
+      rispondiBot(reply22);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryTrasp22) {
+    return await _prevProcessQueryTrasp22(query);
   }
 };
