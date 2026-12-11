@@ -6687,3 +6687,264 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryWiki24(query);
   }
 };
+// ============================================================================
+// [SEZ-25-ASTRONOMIA] DATI ASTRONOMICI, SISTEMA SOLARE E DISTANZE COSMICHE
+// (Zero API Key obbligatoria + fallback Wikipedia IT + supporto opzionale Solar System API)
+// ============================================================================
+const ARTURO_SOLAR_SYSTEM_TOKEN_25 = ""; // Opzionale: inserisci qui il token gratuito di api.le-systeme-solaire.net
+
+function arturoNormAstro25(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const ARTURO_ASTRO_BODIES_25 = {
+  luna: {
+    nome: "Luna (Satellite naturale della Terra)",
+    apiId: "lune",
+    distanza: "384.400 km in media dalla Terra (perigeo ~363.300 km, apogeo ~405.500 km; circa 1,28 secondi-luce)",
+    diametro: "3.474,8 km (circa 1/4 di quello terrestre)",
+    periodo: "27,32 giorni (rivoluzione siderale) — 29,53 giorni (ciclo completo delle fasi lunari)",
+    gravita: "1,62 m/s² (circa 1/6 di quella terrestre)",
+    curiosita: "Rivolge sempre la stessa faccia verso la Terra per effetto della rotazione sincrona."
+  },
+  sole: {
+    nome: "Sole (Stella del Sistema Solare)",
+    apiId: "soleil",
+    distanza: "149.597.870 km in media dalla Terra (1 Unità Astronomica = 1 UA; la luce impiega circa 8 minuti e 20 secondi)",
+    diametro: "1.392.700 km (circa 109 volte il diametro della Terra)",
+    periodo: "Circa 25 giorni all'equatore (rotazione) — 225-250 milioni di anni attorno al centro della Via Lattea",
+    gravita: "274 m/s² (circa 28 volte quella terrestre)",
+    curiosita: "Rappresenta da solo circa il 99,86% dell'intera massa del Sistema Solare."
+  },
+  mercurio: {
+    nome: "Mercurio (1° pianeta dal Sole)",
+    apiId: "mercure",
+    distanza: "57,9 milioni di km dal Sole (0,39 UA) — da 77 a 222 milioni di km dalla Terra",
+    diametro: "4.879 km",
+    periodo: "88 giorni terrestri (rivoluzione) — 58,6 giorni terrestri (rotazione)",
+    gravita: "3,7 m/s²",
+    curiosita: "È il pianeta più piccolo del Sistema Solare e ha un'escursione termica estrema (da -180 °C a +430 °C)."
+  },
+  venere: {
+    nome: "Venere (2° pianeta dal Sole)",
+    apiId: "venus",
+    distanza: "108,2 milioni di km dal Sole (0,72 UA) — distanza minima dalla Terra circa 38 milioni di km",
+    diametro: "12.104 km",
+    periodo: "224,7 giorni terrestri (rivoluzione) — 243 giorni terrestri (rotazione retrograda)",
+    gravita: "8,87 m/s²",
+    curiosita: "È il pianeta più caldo del Sistema Solare (~465 °C) a causa del densissimo effetto serra di CO₂."
+  },
+  terra: {
+    nome: "Terra (3° pianeta dal Sole)",
+    apiId: "terre",
+    distanza: "149,6 milioni di km dal Sole (1 UA) — 384.400 km dalla Luna",
+    diametro: "12.742 km (circonferenza equatoriale ~40.075 km)",
+    periodo: "365,256 giorni (rivoluzione) — 23h 56m 4s (rotazione siderale)",
+    gravita: "9,81 m/s²",
+    curiosita: "Unico corpo celeste finora noto a ospitare vita e acqua liquida stabile in superficie."
+  },
+  marte: {
+    nome: "Marte (4° pianeta dal Sole)",
+    apiId: "mars",
+    distanza: "227,9 milioni di km dal Sole (1,52 UA) — da 54,6 a 401 milioni di km dalla Terra",
+    diametro: "6.779 km",
+    periodo: "687 giorni terrestri (rivoluzione) — 24h 37m (rotazione, molto simile al giorno terrestre)",
+    gravita: "3,71 m/s²",
+    curiosita: "Ospita il Monte Olimpo, il vulcano più alto del Sistema Solare (oltre 21 km di altezza), e due lune: Phobos e Deimos."
+  },
+  giove: {
+    nome: "Giove (5° pianeta dal Sole)",
+    apiId: "jupiter",
+    distanza: "778,5 milioni di km dal Sole (5,20 UA) — da 588 a 968 milioni di km dalla Terra",
+    diametro: "139.820 km (circa 11 volte la Terra)",
+    periodo: "11,86 anni terrestri (rivoluzione) — 9h 55m (rotazione più rapida di tutti i pianeti)",
+    gravita: "24,79 m/s²",
+    curiosita: "È il pianeta più grande del Sistema Solare; la Grande Macchia Rossa è una tempesta anticiclonica più grande della Terra."
+  },
+  saturno: {
+    nome: "Saturno (6° pianeta dal Sole)",
+    apiId: "saturne",
+    distanza: "1,43 miliardi di km dal Sole (9,58 UA) — da 1,2 a 1,67 miliardi di km dalla Terra",
+    diametro: "116.460 km (esclusi gli anelli)",
+    periodo: "29,45 anni terrestri (rivoluzione) — 10h 33m (rotazione)",
+    gravita: "10,44 m/s²",
+    curiosita: "Ha una densità media inferiore a quella dell'acqua (0,687 g/cm³) e il sistema di anelli più esteso e luminoso."
+  },
+  urano: {
+    nome: "Urano (7° pianeta dal Sole)",
+    apiId: "uranus",
+    distanza: "2,87 miliardi di km dal Sole (19,2 UA)",
+    diametro: "50.724 km",
+    periodo: "84 anni terrestri (rivoluzione) — 17h 14m (rotazione retrograda)",
+    gravita: "8,69 m/s²",
+    curiosita: "Ruota quasi 'sdraiato' sulla propria orbita con un'inclinazione assiale di circa 98°."
+  },
+  nettuno: {
+    nome: "Nettuno (8° pianeta dal Sole)",
+    apiId: "neptune",
+    distanza: "4,50 miliardi di km dal Sole (30,1 UA)",
+    diametro: "49.244 km",
+    periodo: "164,8 anni terrestri (rivoluzione) — 16h 06m (rotazione)",
+    gravita: "11,15 m/s²",
+    curiosita: "È il pianeta più esterno del Sistema Solare e registra i venti più veloci (oltre 2.000 km/h)."
+  },
+  plutone: {
+    nome: "Plutone (Pianeta nano — Fascia di Kuiper)",
+    apiId: "pluton",
+    distanza: "5,91 miliardi di km in media dal Sole (39,5 UA)",
+    diametro: "2.377 km",
+    periodo: "248 anni terrestri (rivoluzione) — 6,39 giorni terrestri (rotazione)",
+    gravita: "0,62 m/s²",
+    curiosita: "Dal 2006 l'Unione Astronomica Internazionale lo classifica come pianeta nano."
+  }
+};
+
+function arturoFormatAstroCard25(body, highlightDistOnly) {
+  let html = `🪐 <strong>${body.nome}</strong><br><br>`;
+  if (highlightDistOnly) {
+    html += `• <strong>Distanza:</strong> ${body.distanza}<br>`;
+    html += `• <strong>Diametro:</strong> ${body.diametro}<br>`;
+    html += `• <strong>Periodo orbitale / rotazione:</strong> ${body.periodo}<br>`;
+    html += `• <strong>Gravità superficiale:</strong> ${body.gravita}<br>`;
+  } else {
+    html += `• <strong>Distanza:</strong> ${body.distanza}<br>`;
+    html += `• <strong>Diametro:</strong> ${body.diametro}<br>`;
+    html += `• <strong>Periodo orbitale / rotazione:</strong> ${body.periodo}<br>`;
+    html += `• <strong>Gravità superficiale:</strong> ${body.gravita}<br>`;
+  }
+  html += `• <strong>Nota scientifica:</strong> ${body.curiosita}`;
+  return html;
+}
+
+async function resolveAstronomia25(rawQuery) {
+  const q = arturoNormAstro25(rawQuery);
+  if (!q) return null;
+
+  // Evita conflitti con temi scolastici
+  if (/\b(?:checchi|istituto|scuola|liceo|plesso|sede|gramsci|veneto|argo|office|unica|albo|trasparenza|open\s*day|laboratori\w*|prenot\w*)\b/.test(q)) {
+    return null;
+  }
+
+  const asksDistance = /\b(?:quanto\s+dista\w*|distanza\s+(?:tra|dalla|dal|del|della|media)?|quanto\s+e\s+lontan\w*|quanti\s+km|quanti\s+chilometri)\b/.test(q);
+  const hasAstroContext =
+    asksDistance ||
+    /\b(?:pianet\w*|sistema\s+solare|astronomi\w*|galassia|via\s+lattea|anno\s+luce|anni\s+luce|velocita\s+della\s+luce|unita\s+astronomica|ecliss\w*|fasi\s+lunari|orbita|gravita|diametro|raggio|satellit\w*|stella|stelle|buco\s+nero|asteroide|cometa)\b/.test(
+      q
+    );
+
+  // 1. Domande specifiche sulle distanze tra coppie note
+  if (asksDistance) {
+    if (/\bterra\b/.test(q) && /\bluna\b/.test(q)) {
+      return arturoFormatAstroCard25(ARTURO_ASTRO_BODIES_25.luna, true);
+    }
+    if (/\bterra\b/.test(q) && /\bsole\b/.test(q)) {
+      return arturoFormatAstroCard25(ARTURO_ASTRO_BODIES_25.sole, true);
+    }
+    if (/\bterra\b/.test(q) && /\bmarte\b/.test(q)) {
+      return arturoFormatAstroCard25(ARTURO_ASTRO_BODIES_25.marte, true);
+    }
+  }
+
+  // 2. Costanti astronomiche principali (anno luce, velocità della luce, pianeti del sistema solare)
+  if (/\b(?:anno\s+luce|anni\s+luce)\b/.test(q)) {
+    return (
+      `✨ <strong>Anno Luce (Unità di distanza astronomica)</strong><br><br>` +
+      `• <strong>Cos'è:</strong> è la <strong>distanza</strong> percorsa dalla luce nel vuoto in un anno giuliano (365,25 giorni).<br>` +
+      `• <strong>Valore esatto:</strong> <strong>9.460.730.472.580,8 km</strong> (circa <strong>9.461 miliardi di km</strong>, pari a 63.241 Unità Astronomiche).<br>` +
+      `• <strong>Esempio:</strong> la stella più vicina al Sole, <em>Proxima Centauri</em>, dista circa <strong>4,24 anni luce</strong>.`
+    );
+  }
+
+  if (/\bvelocita\s+della\s+luce\b/.test(q)) {
+    return (
+      `⚡ <strong>Velocità della Luce nel Vuoto ($c$)</strong><br><br>` +
+      `• <strong>Valore esatto:</strong> <strong>299.792.458 metri al secondo</strong> (circa <strong>300.000 km/s</strong>, ovvero oltre 1,079 miliardi di km/h).<br>` +
+      `• <strong>Tempi di percorrenza:</strong> Terra → Luna in <strong>1,28 secondi</strong>; Sole → Terra in <strong>8 minuti e 20 secondi</strong>.`
+    );
+  }
+
+  if (/\b(?:pianeti\s+del\s+sistema\s+solare|quanti\s+pianeti|elenco\s+pianeti|ordine\s+dei\s+pianeti)\b/.test(q)) {
+    return (
+      `🌌 <strong>I 8 Pianeti del Sistema Solare (in ordine dal Sole)</strong><br><br>` +
+      `1. <strong>Mercurio</strong> (0,39 UA — roccioso)<br>` +
+      `2. <strong>Venere</strong> (0,72 UA — roccioso)<br>` +
+      `3. <strong>Terra</strong> (1,00 UA — roccioso)<br>` +
+      `4. <strong>Marte</strong> (1,52 UA — roccioso)<br>` +
+      `5. <strong>Giove</strong> (5,20 UA — gigante gassoso)<br>` +
+      `6. <strong>Saturno</strong> (9,58 UA — gigante gassoso)<br>` +
+      `7. <strong>Urano</strong> (19,2 UA — gigante ghiacciato)<br>` +
+      `8. <strong>Nettuno</strong> (30,1 UA — gigante ghiacciato)<br><br>` +
+      `<em>(Plutone è classificato dal 2006 come pianeta nano insieme a Cerere, Eris, Haumea e Makemake.)</em>`
+    );
+  }
+
+  // 3. Scheda corpo celeste specifico (se c'è contesto astronomico o richiesta di distanza/dati)
+  if (hasAstroContext) {
+    const bodyKeys = Object.keys(ARTURO_ASTRO_BODIES_25);
+    // Se compare "terra" insieme a un altro pianeta (es. "quanto dista giove dalla terra"), privilegia l'altro pianeta
+    const nonEarthMatch = bodyKeys.find(k => k !== "terra" && new RegExp(`\\b${k}\\b`).test(q));
+    const matchedKey = nonEarthMatch || bodyKeys.find(k => new RegExp(`\\b${k}\\b`).test(q));
+
+    if (matchedKey) {
+      const body = ARTURO_ASTRO_BODIES_25[matchedKey];
+
+      // Se l'utente ha configurato un token gratuito di Solar System OpenData, arricchisce i dati live
+      if (ARTURO_SOLAR_SYSTEM_TOKEN_25 && body.apiId) {
+        try {
+          const res = await fetch(`https://api.le-systeme-solaire.net/rest/bodies/${body.apiId}`, {
+            headers: { Authorization: `Bearer ${ARTURO_SOLAR_SYSTEM_TOKEN_25}` }
+          });
+          if (res.ok) {
+            const live = await res.json();
+            if (live && live.semimajorAxis) {
+              body.distanza = `${Number(live.semimajorAxis).toLocaleString("it-IT")} km (semiasse maggiore orbitale)`;
+            }
+          }
+        } catch (_) {}
+      }
+
+      return arturoFormatAstroCard25(body, asksDistance);
+    }
+
+    // 4. Fallback su Wikipedia IT per altri oggetti astronomici (es. "quanto dista Andromeda", "cos'è una supernova")
+    if (typeof fetchWikipediaSummaryIT24 === "function") {
+      const cleanedAstroTopic = rawQuery
+        .replace(/^(?:quanto\s+dista(?:no)?|distanza\s+(?:di|da|dalla|dal)|cos['’]?\s*[eè]|che\s+cos['’]?\s*[eè]|parlami\s+di|info\s+su)\s+/i, "")
+        .replace(/\b(?:dalla\s+terra|dal\s+sole)\b/gi, "")
+        .replace(/[?!.]+$/, "")
+        .trim();
+
+      if (cleanedAstroTopic.length >= 3) {
+        const wikiAstro = await fetchWikipediaSummaryIT24(cleanedAstroTopic);
+        if (wikiAstro) return wikiAstro;
+      }
+    }
+  }
+
+  return null;
+}
+
+const _prevProcessQueryAstro25 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply25 = await resolveAstronomia25(rawQuery);
+    if (reply25) {
+      rispondiBot(reply25);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryAstro25) {
+    return await _prevProcessQueryAstro25(query);
+  }
+};
