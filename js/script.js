@@ -8775,3 +8775,189 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryATA35(query);
   }
 };
+// ============================================================================
+// [SEZ-36-SUPPORTO-DOCENTI] STRUMENTI OPERATIVI PER DOCENTI E COORDINATORI
+// (Media voti + target sufficienza, limite assenze 75% D.P.R. 122/2009,
+//  prontuario PDP/PEI/PCTO/scrutini e griglie di valutazione)
+// ============================================================================
+function arturoNormDocenti36(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, " ")
+    .replace(/[^a-z0-9\s\/\-.,%]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// Filtro anti-conflitto: non intercetta domande di segreteria, ATA, DSGA o prenotazioni
+function arturoIsOutOfScopeDocenti36(q) {
+  return /\b(?:terza\s+fascia|ata|dsga|iva|split\s+payment|catastale|codice\s+fiscale|spezzone|cattedra|punteggi\w*\s+servizi\w*|ferie|permess\w*\s+bre\w*|visita\s+fiscal\w*|credenziali|password|office|teams|prenot\w*|appuntament\w*|orario\s+(?:uffici|segreteria))\b/.test(
+    q
+  );
+}
+
+// 1. Calcolo media voti e voto necessario per raggiungere il 6
+// Esempi: "calcola media voti 5, 6.5, 7, 5.5", "media voti 4.5 5 6"
+function arturoCalcolaMediaVoti36(q) {
+  if (!/\b(?:media\s+voti|calcol\w*\s+media|media\s+dei\s+voti|media\s+scolastica)\b/.test(q)) {
+    return null;
+  }
+
+  const rawNums = q.match(/\b\d{1,2}(?:[.,]\d{1,2})?\b/g);
+  if (!rawNums || rawNums.length < 2) {
+    return (
+      `🧮 <strong>Calcolatore Media Voti (Supporto Docenti)</strong><br><br>` +
+      `Inserisci almeno due voti separati da spazio o virgola, ad esempio:<br>` +
+      `• <em>"calcola media voti 5, 6.5, 7, 5.5"</em>`
+    );
+  }
+
+  const voti = rawNums
+    .map(n => parseFloat(n.replace(",", ".")))
+    .filter(v => !isNaN(v) && v >= 1 && v <= 10);
+
+  if (voti.length < 2) return null;
+
+  const somma = voti.reduce((acc, v) => acc + v, 0);
+  const media = somma / voti.length;
+  const mediaFmt = media.toFixed(2).replace(".", ",");
+  const votiFmt = voti.map(v => String(v).replace(".", ",")).join(" · ");
+
+  // Calcolo voto necessario nella prossima prova per arrivare a media 6,00
+  const votoTarget6 = 6 * (voti.length + 1) - somma;
+  let notaTarget = "";
+  if (media >= 6) {
+    notaTarget = `• <strong>Stato sufficienza:</strong> la media è già sufficiente (<strong>${mediaFmt}</strong>).`;
+  } else if (votoTarget6 <= 10) {
+    notaTarget = `• <strong>Obiettivo sufficienza (6,00):</strong> per portare la media al 6 con un'ulteriore verifica serve almeno <strong>${votoTarget6.toFixed(2).replace(".", ",")}</strong>.`;
+  } else {
+    notaTarget = `• <strong>Obiettivo sufficienza (6,00):</strong> con una sola verifica aggiuntiva (max 10) non si raggiunge ancora il 6,00 (occorrerebbero più prove o recupero).`;
+  }
+
+  return (
+    `🧮 <strong>Calcolo Media Voti (Supporto Docenti)</strong><br><br>` +
+    `• <strong>Voti inseriti (${voti.length}):</strong> ${votiFmt}<br>` +
+    `• <strong>Media aritmetica esatta:</strong> <strong>${mediaFmt}</strong><br>` +
+    notaTarget
+  );
+}
+
+// 2. Calcolo limite assenze 25% / frequenza minima 75% (D.P.R. 122/2009)
+// Esempi: "limite assenze 1056 ore", "calcola assenze massime 990 ore", "monte ore 891"
+function arturoCalcolaLimiteAssenze36(q) {
+  if (!/\b(?:limite\s+assenze|assenze\s+massime|monte\s+ore|validita\s+anno\s+scolastico|75\s*%|25\s*%)\b/.test(q)) {
+    return null;
+  }
+
+  const hoursMatch = q.match(/\b(\d{3,4})\s*(?:ore|h)?\b/);
+  if (!hoursMatch) {
+    return (
+      `📊 <strong>Calcolo Limite Assenze e Validità Anno Scolastico (D.P.R. 122/2009)</strong><br><br>` +
+      `Specifica il monte ore annuale dell'indirizzo (es. <em>"limite assenze 1056 ore"</em> per Tecnici/Professionali, <em>"limite assenze 891 ore"</em> per biennio Liceo, <em>"limite assenze 990 ore"</em> per triennio Liceo).`
+    );
+  }
+
+  const monteOre = parseInt(hoursMatch[1], 10);
+  if (!monteOre || monteOre < 200 || monteOre > 2000) return null;
+
+  const minPresenza = Math.ceil(monteOre * 0.75);
+  const maxAssenze = Math.floor(monteOre * 0.25);
+
+  return (
+    `📊 <strong>Calcolo Frequenza Minima e Limite Assenze (D.P.R. 122/2009, art. 14)</strong><br><br>` +
+    `• <strong>Monte ore annuale personalizzato:</strong> ${monteOre} ore<br>` +
+    `• <strong>Frequenza minima obbligatoria (75%):</strong> <strong>${minPresenza} ore</strong><br>` +
+    `• <strong>Limite massimo di assenze consentito (25%):</strong> <strong>${maxAssenze} ore</strong><br>` +
+    `• <strong>Nota per il Consiglio di Classe:</strong> restano salve le deroghe motivate e documentate deliberate dal Collegio dei Docenti (es. gravi motivi di salute, terapie, donazioni sangue, attività sportive agonistiche riconosciute), purché permangano gli elementi per procedere alla valutazione.`
+  );
+}
+
+// 3. Prontuario didattico: PDP/DSA, PEI/104, PCTO e Griglie di valutazione
+function arturoProntuarioDocenti36(q) {
+  // PDP / DSA / BES
+  if (/\b(?:pdp|piano\s+didattico\s+personalizzato|dsa|bes|strumenti\s+compensativi|misure\s+dispensative|170\s*2010)\b/.test(q)) {
+    return (
+      `📘 <strong>PDP, DSA (L. 170/2010) e BES (Promemoria Consiglio di Classe)</strong><br><br>` +
+      `• <strong>Tempi di redazione:</strong> il Piano Didattico Personalizzato (PDP) viene predisposto dal Consiglio di Classe (in raccordo con la famiglia e lo studente) di norma entro il <strong>primo trimestre</strong> (indicativamente entro novembre), o tempestivamente alla consegna della certificazione.<br>` +
+      `• <strong>Contenuti essenziali:</strong> individuazione per ciascuna disciplina degli <strong>strumenti compensativi</strong> (es. mappe concettuali, calcolatrice, sintesi vocale, formulari) e delle <strong>misure dispensative</strong> (es. dispensa dalla lettura ad alta voce, tempi aggiuntivi o riduzione quantitativa delle prove a parità di obiettivi).<br>` +
+      `• <strong>Valutazione:</strong> coerente con gli interventi pedagogico-didattici previsti nel PDP, verificando il raggiungimento degli obiettivi essenziali della disciplina.`
+    );
+  }
+
+  // PEI / GLO / Programmazione differenziata vs equipollente
+  if (/\b(?:pei|piano\s+educativo\s+individualizzato|glo|programmazione\s+differenziata|programmazione\s+equipollente|dlgs\s*66)\b/.test(q)) {
+    return (
+      `📗 <strong>PEI, GLO e Tipologie di Programmazione (D.Lgs. 66/2017 e D.I. 182/2020)</strong><br><br>` +
+      `• <strong>GLO (Gruppo di Lavoro Operativo):</strong> composto dal Consiglio di Classe, dai genitori, dallo studente (nella scuola secondaria di II grado) e dalle figure professionali/sanitarie di riferimento; elabora e verifica il <strong>PEI</strong> (provvisorio entro giugno, definitivo entro ottobre, verifiche intermedie e finale).<br>` +
+      `• <strong>Programmazione per obiettivi minimi / equipollente:</strong> consente il conseguimento del <strong>diploma di istruzione secondaria di II grado</strong> con valore legale (prove equipollenti all'Esame di Stato).<br>` +
+      `• <strong>Programmazione differenziata:</strong> prevede obiettivi non riconducibili ai programmi ministeriali; al termine del percorso scolastico rilascia l'<strong>attestato di credito formativo</strong> (con possibilità di rientro nel percorso ordinario previa verifica del CdC).`
+    );
+  }
+
+  // PCTO (ex Alternanza Scuola-Lavoro)
+  if (/\b(?:pcto|alternanza\s+scuola\s+lavoro|ore\s+pcto|monte\s+ore\s+pcto)\b/.test(q)) {
+    return (
+      `💼 <strong>PCTO — Percorsi per le Competenze Trasversali e l'Orientamento (Monte Ore Triennio)</strong><br><br>` +
+      `• <strong>Licei (Scientifico, Scienze Applicate, Linguistico, Sportivo):</strong> almeno <strong>90 ore</strong> nel triennio.<br>` +
+      `• <strong>Istituti Tecnici (AFM / RIM):</strong> almeno <strong>150 ore</strong> nel triennio.<br>` +
+      `• <strong>Istituti Professionali (Moda e Calzaturiero, Manutenzione e Assistenza Tecnica):</strong> almeno <strong>210 ore</strong> nel triennio.<br>` +
+      `• <strong>Nota Esame di Stato:</strong> lo svolgimento del PCTO costituisce requisito di ammissione all'Esame di Stato (salvo diverse disposizioni ministeriali annuali) ed è oggetto di esposizione nel colloquio d'esame.`
+    );
+  }
+
+  // Griglia / Rubrica di valutazione
+  if (/\b(?:griglia\s+(?:di\s+)?valutazione|rubrica\s+(?:di\s+)?valutazione|griglia\s+orale|griglia\s+scritto)\b/.test(q)) {
+    return (
+      `📝 <strong>Modello Rapido di Griglia di Valutazione (4 Livelli — Supporto Docenti)</strong><br><br>` +
+      `• <strong>Livello Base non raggiunto (Voto 3–5):</strong> conoscenze frammentarie o lacunose; difficoltà nell'applicare regole/procedure anche guidato; esposizione incerta con lessico generico.<br>` +
+      `• <strong>Livello Base / Sufficiente (Voto 6):</strong> conoscenze essenziali degli argomenti fondamentali; applicazione corretta in compiti semplici; esposizione comprensibile e sostanzialmente coerente.<br>` +
+      `• <strong>Livello Intermedio / Buono (Voto 7–8):</strong> conoscenze complete e ordinate; buona capacità di analisi e collegamento; esposizione chiara con uso appropriato del lessico disciplinare.<br>` +
+      `• <strong>Livello Avanzato / Ottimo (Voto 9–10):</strong> conoscenze approfondite e critiche; rielaborazione autonoma e originale anche in contesti nuovi; esposizione fluida, rigorosa e pienamente padronanza del linguaggio specifico.`
+    );
+  }
+
+  return null;
+}
+
+function resolveSupportoDocenti36(rawQuery) {
+  try {
+    const q = arturoNormDocenti36(rawQuery);
+    if (!q) return null;
+
+    if (arturoIsOutOfScopeDocenti36(q)) return null;
+
+    const mediaReply = arturoCalcolaMediaVoti36(q);
+    if (mediaReply) return mediaReply;
+
+    const assenzeReply = arturoCalcolaLimiteAssenze36(q);
+    if (assenzeReply) return assenzeReply;
+
+    const prontuarioReply = arturoProntuarioDocenti36(q);
+    if (prontuarioReply) return prontuarioReply;
+
+    return null;
+  } catch (err) {
+    console.warn("Arturo SEZ-36 error:", err);
+    return null;
+  }
+}
+
+const _prevProcessQueryDocenti36 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply36 = resolveSupportoDocenti36(rawQuery);
+    if (reply36) {
+      rispondiBot(reply36);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryDocenti36) {
+    return await _prevProcessQueryDocenti36(query);
+  }
+};
