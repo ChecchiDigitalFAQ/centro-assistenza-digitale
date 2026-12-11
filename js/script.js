@@ -5035,3 +5035,161 @@ processUserQuery = async function(query) {
     return await _prevProcessUserQueryDocentiHubFix(query);
   }
 };
+// ============================================================================
+// [SEZ-ARTURO-FORM-ACCESSO-RAPIDO-FIX] PULIZIA LISTA FORM, CREDENZIALI O365 E PIANI LAVORO
+// ============================================================================
+const arturoRemovedFormMatchers = [
+  /segnalazione\s+guasti\s+tecnici\s*\/\s*informatici\s+e\s+manutenzione/i,
+  /form\s+richiesta\s+uso\s+auditorium\s*\/\s*aula\s+magna/i,
+  /richiesta\s+uso\s+auditorium/i
+];
+
+const arturoCredenzialiO365Form = {
+  title: "RICHIESTA CREDENZIALI OFFICE365",
+  url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLj4zz1gGh1lHt6F4YBRjHN1UNUkzTFhEQTBGRDBBODg4QlkwTjkyRUM4Ry4u"
+};
+
+const arturoPianiLavoroForms = {
+  liceoIteItt: {
+    title: "PIANO LAVORO ANNUALE DOCENTE INDIRIZZO LICEO_ITE_ITT",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLoOmjDQAcThAkSE4gOQ-9u9UMlpWOVQwWFpLWFZJVVNNV0ZaVzhMNzgyNi4u"
+  },
+  ipiaPrime: {
+    title: "PIANO DI LAVORO ANNUALE DOCENTE IPIA e Classi Prime ITE/ITT",
+    url: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLoOmjDQAcThAkSE4gOQ-9u9UQ1RIWUlPTkNaWjFKQkJCUlVQNDYzRzhMTS4u"
+  }
+};
+
+function arturoIsRemovedFormItem(textOrHtml) {
+  const txt = String(textOrHtml || "");
+  return arturoRemovedFormMatchers.some(rx => rx.test(txt));
+}
+
+function arturoFilterRemovedFormsFromHtml(html) {
+  if (typeof html !== "string" || !html) return html;
+  if (!arturoIsRemovedFormItem(html)) return html;
+
+  try {
+    const container = document.createElement("div");
+    container.innerHTML = html;
+
+    // Rimuove blocchi/card/righe che contengono le voci escluse
+    const candidates = Array.from(container.querySelectorAll("div, li, p, tr, article, section"));
+    candidates.reverse().forEach(el => {
+      if (!el.parentNode) return;
+      const hasChildCandidate = el.querySelector("div, li, p, tr, article, section");
+      if (!hasChildCandidate && arturoIsRemovedFormItem(el.innerText || el.textContent)) {
+        // Risale all'eventuale contenitore immediato del singolo elemento se è un titolo/riga
+        let target = el;
+        while (
+          target.parentNode &&
+          target.parentNode !== container &&
+          target.parentNode.children.length === 1
+        ) {
+          target = target.parentNode;
+        }
+        target.remove();
+      }
+    });
+
+    return container.innerHTML;
+  } catch (e) {
+    return html;
+  }
+}
+
+function arturoRenderCredenzialiO365Reply() {
+  return (
+    `🔑 <strong>${arturoCredenzialiO365Form.title}</strong><br><br>` +
+    `• <strong>Plessi Liceo e Moda e Calzaturiero:</strong> questo modulo è valido <strong>solo</strong> per studenti e docenti appartenenti ai plessi <strong>Liceo</strong> e <strong>Moda e Calzaturiero</strong>.<br>` +
+    `🔗 <a href="${arturoCredenzialiO365Form.url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri Form Richiesta Credenziali Office365</a><br><br>` +
+    `• <strong>Sede Centrale:</strong> se appartieni alla <strong>Sede Centrale</strong>, prova prima in autonomia seguendo la <strong>guida al ripristino della password Microsoft 365 Education</strong> (chiedimi pure <em>"guida ripristino password microsoft 365"</em> se ti serve allegata); se non riesci a risolvere, rivolgiti all'<strong>Assistente Tecnico della Sede Centrale</strong>.`
+  );
+}
+
+function arturoRenderPianiLavoroReply(q) {
+  const isIpiaOrPrime = /\b(?:ipia|moda|calzaturiero|prime\s+ite|prime\s+itt|classi\s+prime|prima\s+ite|prima\s+itt|classe\s+prima)\b/.test(q);
+  const isLiceoIteItt = /\b(?:liceo|ite|itt|linguistico|scientifico|sportivo|afm|cat|informatica)\b/.test(q) && !/\b(?:prime|prima)\b/.test(q);
+
+  if (isIpiaOrPrime && !isLiceoIteItt) {
+    return (
+      `📝 <strong>${arturoPianiLavoroForms.ipiaPrime.title}</strong><br><br>` +
+      `🔗 <a href="${arturoPianiLavoroForms.ipiaPrime.url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri il modulo Microsoft Forms</a><br><br>` +
+      `ℹ️ <em>Se oltre ai moduli online cerchi anche eventuali <strong>moduli/modelli in PDF</strong>, fammelo sapere così verifichiamo a quali moduli ti riferisci.</em>`
+    );
+  }
+
+  if (isLiceoIteItt && !isIpiaOrPrime) {
+    return (
+      `📝 <strong>${arturoPianiLavoroForms.liceoIteItt.title}</strong><br><br>` +
+      `🔗 <a href="${arturoPianiLavoroForms.liceoIteItt.url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri il modulo Microsoft Forms</a><br><br>` +
+      `ℹ️ <em>Se oltre ai moduli online cerchi anche eventuali <strong>moduli/modelli in PDF</strong>, fammelo sapere così verifichiamo a quali moduli ti riferisci.</em>`
+    );
+  }
+
+  return (
+    `⚠️ Per i <strong>Piani di Lavoro</strong> esistono sia <strong>moduli/form online</strong> sia eventuali <strong>moduli/modelli in PDF</strong>: per non darti una risposta sbagliata, <strong>a quali moduli ti riferisci esattamente?</strong><br><br>` +
+    `1. <strong>${arturoPianiLavoroForms.liceoIteItt.title}</strong> → <a href="${arturoPianiLavoroForms.liceoIteItt.url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri Form</a><br>` +
+    `2. <strong>${arturoPianiLavoroForms.ipiaPrime.title}</strong> → <a href="${arturoPianiLavoroForms.ipiaPrime.url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri Form</a><br><br>` +
+    `📄 <em>Se cerchi un <strong>modulo in PDF</strong> o un altro documento specifico, indicamelo pure così lo distinguiamo chiaramente.</em>`
+  );
+}
+
+function resolveAccessoRapidoFormsFix(qNorm) {
+  if (!qNorm) return null;
+
+  const q = qNorm
+    .replace(/\boffice\s*365\b/g, "office365")
+    .replace(/\bmicrosoft\s*365\b/g, "microsoft365")
+    .replace(/\bpiani\s+di\s+lavoro\b/g, "piano di lavoro")
+    .replace(/\bpiano\s+lavoro\b/g, "piano di lavoro");
+
+  // Blocca risposte dirette sulle voci rimosse
+  if (/\b(?:segnalazione\s+guasti|guasti\s+tecnici|guasti\s+informatici|uso\s+auditorium|aula\s+magna|prenotazione\s+auditorium)\b/.test(q)) {
+    return (
+      "ℹ️ Questo modulo non è attualmente disponibile tra i moduli attivi dell'assistente.<br><br>" +
+      "Puoi controllare l'elenco aggiornato dei <strong>Moduli Digitali (Form)</strong> oppure rivolgerTi agli uffici/referenti competenti dell'Istituto."
+    );
+  }
+
+  // Richiesta credenziali / reset password Office365
+  if (/\b(?:credenziali\s+office365|credenziali\s+microsoft365|credenziali\s+office|reset\s+password|recupero\s+credenziali|ripristino\s+password)\b/.test(q)) {
+    return arturoRenderCredenzialiO365Reply();
+  }
+
+  // Piani di lavoro
+  if (/\b(?:piano\s+di\s+lavoro|piano\s+annuale|modulo\s+piano|form\s+piano)\b/.test(q)) {
+    return arturoRenderPianiLavoroReply(q);
+  }
+
+  return null;
+}
+
+// Filtra le voci escluse anche quando rispondiBot stampa elenchi di form
+const _prevRispondiBotFormsFix = typeof rispondiBot === "function" ? rispondiBot : null;
+if (_prevRispondiBotFormsFix) {
+  rispondiBot = function(html, ...rest) {
+    const cleaned = arturoFilterRemovedFormsFromHtml(html);
+    return _prevRispondiBotFormsFix.call(this, cleaned, ...rest);
+  };
+}
+
+const _prevProcessUserQueryAccessoRapidoFix = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+  const cleanQuery = typeof normalizeBasic === "function" ? normalizeBasic(rawQuery) : rawQuery.toLowerCase();
+  const qNorm = typeof normalizeFormText === "function" ? normalizeFormText(cleanQuery) : cleanQuery;
+
+  if (qNorm && typeof rispondiBot === "function") {
+    const fixReply = resolveAccessoRapidoFormsFix(qNorm);
+    if (fixReply) {
+      rispondiBot(fixReply);
+      return;
+    }
+  }
+
+  if (_prevProcessUserQueryAccessoRapidoFix) {
+    return await _prevProcessUserQueryAccessoRapidoFix(query);
+  }
+};
