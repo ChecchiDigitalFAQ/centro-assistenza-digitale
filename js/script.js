@@ -6049,7 +6049,7 @@ processUserQuery = async function(query) {
   }
 };
 // ============================================================================
-// [SEZ-19-PRENOTAZIONE-LABORATORI] PRENOTAZIONE LABORATORI, AULE E BIBLIOTECA
+// [SEZ-19-PRENOTAZIONE-LABORATORI] PRENOTAZIONE LABORATORI, SALA B03 E AULE
 // (Separata da [SEZ-12] responsabili laboratorio per evitare conflitti)
 // ============================================================================
 function arturoNormPrenotaLab19(raw) {
@@ -6063,16 +6063,37 @@ function arturoNormPrenotaLab19(raw) {
     .trim();
 }
 
+function resolveSalaConferenzeB03(q) {
+  const isSalaConferenzeQuery =
+    /\b(?:sala\s+conferenz\w*|b03|b\s*03)\b/.test(q);
+
+  if (!isSalaConferenzeQuery) return null;
+
+  // Se chiede solo il responsabile/gestore o come prenotare la B03, risponde con la scheda completa B03
+  return (
+    `🏛️ <strong>Prenotazione Sala Conferenze B03 — Sede Liceo</strong><br><br>` +
+    `• <strong>Canale obbligatorio:</strong> prenotazione esclusivamente tramite <strong>Microsoft Outlook</strong> (apposita risorsa su Microsoft 365). A differenza degli altri laboratori, <strong>non</strong> si usa l'app <em>Prenota Laboratori</em> ed è l'unica risorsa soggetta ad <strong>approvazione preventiva</strong>.<br><br>` +
+    `• <strong>Approvazione e contatti:</strong> le richieste sono sottoposte all'approvazione di <strong>Giuseppe Mirabella</strong> (incaricato della gestione prenotazioni della Sala Conferenze). Per comunicazioni, esigenze organizzative o predisposizione della sala puoi contattarlo tramite <strong>Outlook</strong>, <strong>Microsoft Teams</strong>, telefonicamente tramite la <strong>sede del Liceo</strong> o di persona.<br><br>` +
+    `• <strong>Anticipo e durata:</strong> si raccomanda di prenotare con almeno <strong>24/48 ore di anticipo</strong>. Per la didattica ordinaria, limita la prenotazione alle sole giornate effettivamente necessarie, evitando ove possibile prenotazioni continuative per lunghi periodi.<br><br>` +
+    `• <strong>Esigenze tecniche e organizzative nella richiesta:</strong> indica nel corpo della richiesta eventuali necessità (es. notebook, apertura preventiva di siti/app/presentazioni/video con relativo <strong>link</strong> copiato e incollato per predisporli sul PC della sala, postazioni informatiche aggiuntive, attrezzature specifiche). Se non serve nulla, scrivi: <strong>"Nessuna esigenza specifica"</strong>.<br><br>` +
+    `• <strong>Priorità e sovrapposizioni:</strong> conferenze, incontri con enti esterni, orientamento, seminari, eventi, riunioni istituzionali e iniziative rilevanti hanno <strong>priorità</strong> sull'uso didattico ordinario. In caso di sovrapposizioni o variazioni, <strong>non</strong> gestire autonomamente il cambio ma rivolgiti al <strong>Responsabile di Plesso</strong>.`
+  );
+}
+
 function resolvePrenotazioneLaboratori(rawQuery) {
   const q = arturoNormPrenotaLab19(rawQuery);
   if (!q) return null;
 
-  // Se l'utente chiede esplicitamente chi è il responsabile, lascia passare a [SEZ-12]
+  // 1. Priorità alla scheda dedicata per Sala Conferenze B03 (Sede Liceo)
+  const replySalaB03 = resolveSalaConferenzeB03(q);
+  if (replySalaB03) return replySalaB03;
+
+  // 2. Se l'utente chiede esplicitamente chi è il responsabile (esclusa la Sala Conferenze B03), lascia passare a [SEZ-12]
   if (/\b(?:responsabil\w*|referent\w*|chi\s+e\s+il\s+responsabile)\b/.test(q) && !/\b(?:prenot\w*|annullar\w*)\b/.test(q)) {
     return null;
   }
 
-  // Se scrive solo "prenotazione" / "prenotazioni" / "prenota" senza oggetto, disambigua
+  // 3. Se scrive solo "prenotazione" / "prenotazioni" / "prenota" senza oggetto, disambigua
   if (/^(?:come\s+fare\s+(?:una\s+|la\s+)?|info\s+|informazioni\s+)?prenot(?:a|azion[ei])$/.test(q)) {
     return { disambiguatePrenotazione: true };
   }
