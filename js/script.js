@@ -9651,3 +9651,253 @@ processUserQuery = async function(query) {
     return await _prevProcessQuerySF38(query);
   }
 };
+// ============================================================================
+// [SEZ-39-SCUOLE-GREEN] ACCORDO NAZIONALE RETE SCUOLE "GREEN"
+// ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-38])
+// Basato esclusivamente sul Protocollo Rete Nazionale Scuole "Green" (05/12/2019)
+// e sul PDF istituzionale dell'IIS "A. Checchi".
+// ============================================================================
+function arturoNormSG39(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’\/\-]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const PDF_SCUOLE_GREEN_URL =
+  "https://www.istitutochecchi.edu.it/download/818/scuole-green/3299/accordo-nazionale-della-rete-scuole-green.pdf";
+
+function arturoLinkPdfSG39(label) {
+  const text = label || "Scarica l'Accordo Nazionale Rete Scuole \"Green\" (PDF)";
+  return `<a href="${PDF_SCUOLE_GREEN_URL}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">${text}</a>`;
+}
+
+function arturoMatchIntentSG39(q) {
+  // 1. Logo della rete, uso su sito e carta intestata
+  if (/\b(?:logo|stemma|marchio|carta\s+intestata|pubblicar\w*\s+sul\s+sito)\b/.test(q)) {
+    return "sg-logo-utilizzo";
+  }
+
+  // 2. Obiettivi, Agenda 2030, plastica, riciclo, formazione e attività didattiche
+  if (
+    /\b(?:obiettiv\w*|agenda\s+2030|sviluppo\s+sostenibil\w*|ecosistem\w*|plastic\w*|raccolta\s+differenziat\w*|ricicl\w*|cambiament\w*\s+climatic\w*|attivita|didattic\w*|formazion\w*\s+docent\w*|conferenz\w*|mostr\w*|ict|itc)\b/.test(q)
+  ) {
+    return "sg-obiettivi-e-attivita";
+  }
+
+  // 3. Organi della rete: capofila, Consiglio di rete, Assemblea generale, Conferenza DDSS
+  if (
+    /\b(?:capofila|consiglio\s+di\s+rete|assemblea\s+general\w*|conferenz\w*\s+dei\s+dirigent\w*|organ\w*|referent\w*\s+provincial\w*|maggioranz\w*|due\s+terz\w*|21\s+rappresentant\w*|socrate|orazio|fontana)\b/.test(q)
+  ) {
+    return "sg-organizzazione-e-organi";
+  }
+
+  // 4. Adesione, recesso, durata, rinnovo triennale e sostituzione rappresentanti
+  if (
+    /\b(?:adesion\w*|aderir\w*|recess\w*|uscir\w*|lasciar\w*|durat\w*|validit\w*|scadenz\w*|rinnov\w*|triennal\w*|sostituzion\w*|avvicendament\w*|deliber\w*)\b/.test(q)
+  ) {
+    return "sg-adesione-recesso-durata";
+  }
+
+  // 5. Risorse professionali/finanziarie, sito web della rete e trasparenza / accesso agli atti
+  if (
+    /\b(?:risors\w*|finanziar\w*|profession\w*|sito\s+web|trasparenz\w*|accesso\s+agli\s+atti|241\s*1990|352|ptof|275\s*99)\b/.test(q)
+  ) {
+    return "sg-risorse-trasparenza-normativa";
+  }
+
+  // 6. Download diretto del PDF / accordo
+  if (/\b(?:pdf|scaric\w*|document\w*|testo\s+dell\s+accord\w*|protocollo|data\s+dell\s+accord\w*|5\s+dicembre\s+2019)\b/.test(q)) {
+    return "sg-documento-pdf";
+  }
+
+  return null;
+}
+
+const ARTURO_FAQ_SCUOLE_GREEN_39 = [
+  {
+    id: "sg-panoramica",
+    frasiChiave: [
+      "rete scuole green",
+      "scuole green",
+      "accordo scuole green",
+      "protocollo scuole green",
+      "cosa e la rete scuole green",
+      "cos e scuole green"
+    ],
+    risposta:
+      `🌿 <strong>Rete Nazionale Scuole "Green"</strong><br><br>` +
+      `È il collegamento in rete tra Istituzioni Scolastiche costituito tramite Protocollo di Intesa (sottoscritto il <strong>5 dicembre 2019</strong> ai sensi dell'art. 7 del <strong>DPR 275/99</strong>) per promuovere lo sviluppo sostenibile, il rispetto dell'ecosistema e i <strong>17 obiettivi dell'Agenda 2030</strong>.<br><br>` +
+      `📄 <strong>Documento ufficiale:</strong> ${arturoLinkPdfSG39("Accordo Nazionale Rete Scuole \"Green\" (PDF)")}`
+  },
+  {
+    id: "sg-documento-pdf",
+    frasiChiave: [
+      "scarica accordo scuole green",
+      "pdf scuole green",
+      "protocollo di intesa scuole green",
+      "quando e stato firmato accordo scuole green"
+    ],
+    risposta:
+      `📄 <strong>Accordo Nazionale Rete Scuole "Green" (PDF)</strong><br><br>` +
+      `Il protocollo di intesa è stato stipulato a <strong>Roma il 5 dicembre 2019</strong> tra le Istituzioni Scolastiche aderenti.<br><br>` +
+      `🔗 ${arturoLinkPdfSG39("Apri o scarica il PDF ufficiale dell'Accordo")}`
+  },
+  {
+    id: "sg-obiettivi-e-attivita",
+    frasiChiave: [
+      "obiettivi scuole green",
+      "agenda 2030 scuole green",
+      "attivita scuole green",
+      "plastica e riciclo scuole green",
+      "formazione docenti scuole green"
+    ],
+    risposta:
+      `♻️ <strong>Obiettivi e Attività della Rete Scuole "Green" (Art. 2)</strong><br><br>` +
+      `L'intesa promuove uno sviluppo sostenibile coerente con i <strong>17 obiettivi dell'Agenda 2030</strong> e con il <strong>PTOF</strong> delle scuole aderenti:<br>` +
+      `• <strong>Pratiche quotidiane con gli studenti:</strong> sensibilizzazione concreta su limitazione della plastica, raccolta differenziata, riciclo e contrasto ai cambiamenti climatici.<br>` +
+      `• <strong>Didattica e divulgazione:</strong> condivisione di pratiche didattiche innovative, incontri con esperti ecologici e climatologici, mostre, conferenze e collaborazioni con enti/associazioni.<br>` +
+      `• <strong>Formazione e materiali:</strong> formazione docenti, scambio metodologico (anche con l'uso delle ICT) e produzione/condivisione di materiali didattici per la rete.<br><br>` +
+      `📄 ${arturoLinkPdfSG39("Consulta il testo completo (PDF)")}`
+  },
+  {
+    id: "sg-logo-utilizzo",
+    frasiChiave: [
+      "logo scuole green",
+      "usare il logo scuole green",
+      "carta intestata scuole green",
+      "logo sul sito scuole green"
+    ],
+    risposta:
+      `🏷️ <strong>Utilizzo del Logo della Rete Scuole "Green" (Art. 1)</strong><br><br>` +
+      `Le scuole che stipulano il protocollo sono autorizzate a utilizzare il <strong>logo della Rete Nazionale Scuole "Green"</strong> per finalità coerenti con la rete stessa, includendo la pubblicazione sul <strong>sito istituzionale</strong> e l'impiego nella <strong>carta intestata</strong>.<br><br>` +
+      `📄 ${arturoLinkPdfSG39("Verifica l'Art. 1 nel PDF dell'Accordo")}`
+  },
+  {
+    id: "sg-organizzazione-e-organi",
+    frasiChiave: [
+      "scuole capofila scuole green",
+      "consiglio di rete scuole green",
+      "assemblea generale scuole green",
+      "conferenza dirigenti scolastici scuole green",
+      "organi rete scuole green"
+    ],
+    risposta:
+      `🏛️ <strong>Organizzazione e Organi della Rete (Art. 3)</strong><br><br>` +
+      `• <strong>Scuole capofila promotrici:</strong> Liceo Ginnasio Statale "Orazio" (Roma), Liceo Classico Statale "Socrate" (Roma) e Istituto Comprensivo "L. Fontana" (Roma).<br>` +
+      `• <strong>Conferenza dei Dirigenti Scolastici:</strong> convocata periodicamente con cadenza annuale (opera anche come conferenza di servizi ai sensi dell'art. 14 L. 241/1990 e DPR 275/1999).<br>` +
+      `• <strong>Consiglio di rete:</strong> presieduto dai DDSS delle scuole capofila con <strong>21 Dirigenti Scolastici</strong> (uno per regione) designati nella Conferenza; elabora proposte su risorse, indirizzi e nuove adesioni.<br>` +
+      `• <strong>Assemblea generale:</strong> composta dai referenti provinciali più 2 DS per provincia (almeno uno di istituto comprensivo), convocata annualmente (o in via straordinaria) per approvare il <em>Piano annuale delle attività</em>.<br><br>` +
+      `<em>Quorum:</em> sedute valide con almeno i <strong>due terzi</strong> dei membri e decisioni a <strong>maggioranza assoluta</strong>.<br><br>` +
+      `📄 ${arturoLinkPdfSG39("Consulta l'Art. 3 nel PDF dell'Accordo")}`
+  },
+  {
+    id: "sg-adesione-recesso-durata",
+    frasiChiave: [
+      "come aderire a scuole green",
+      "recesso scuole green",
+      "durata accordo scuole green",
+      "rinnovo scuole green",
+      "sostituzione rappresentanti scuole green"
+    ],
+    risposta:
+      `📆 <strong>Adesione, Recesso, Durata e Rinnovo (Art. 3 e Art. 5)</strong><br><br>` +
+      `• <strong>Adesione e recesso:</strong> possibili tramite <strong>richiesta scritta</strong> inoltrata alle scuole capofila (previa delibera dei competenti organi collegiali per l'adesione).<br>` +
+      `• <strong>Durata e rinnovo:</strong> l'accordo ha validità dalla sottoscrizione fino a eventuale richiesta di recesso, con <strong>rinnovo tacito a cadenza triennale</strong>.<br>` +
+      `• <strong>Durata organi:</strong> <em>Conferenza dei dirigenti scolastici</em> e <em>Assemblea generale</em> per tutta la durata della rete; <em>Consiglio di rete</em> a <strong>cadenza triennale</strong> (con possibilità per scuole/enti di sostituire i propri rappresentanti dandone comunicazione alla scuola capofila).<br><br>` +
+      `📄 ${arturoLinkPdfSG39("Scarica l'Accordo completo (PDF)")}`
+  },
+  {
+    id: "sg-risorse-trasparenza-normativa",
+    frasiChiave: [
+      "risorse finanziarie scuole green",
+      "trasparenza scuole green",
+      "accesso agli atti scuole green",
+      "sito web rete scuole green"
+    ],
+    risposta:
+      `⚖️ <strong>Risorse, Sito Web, Trasparenza e Accesso agli Atti (Art. 4 e Art. 6)</strong><br><br>` +
+      `• <strong>Risorse:</strong> ogni scuola mette a disposizione personale e professionalità secondo disponibilità e conformità al proprio <strong>PTOF</strong>; enti pubblici e privati possono erogare risorse finanziarie per iniziative comuni (eventi, convegni).<br>` +
+      `• <strong>Strumenti e sito web:</strong> è prevista la creazione di un <strong>sito web</strong> per conservare e condividere documentazione e materiali prodotti.<br>` +
+      `• <strong>Trasparenza e accesso:</strong> le scuole capofila assumono obblighi di trasparenza e pubblicità su azioni e risorse; resta fermo il diritto di accesso agli atti ai sensi della <strong>L. 241/1990</strong> (e ss.mm.ii., L. 15/2005) e del <strong>DPR 352/1992</strong>.<br><br>` +
+      `📄 ${arturoLinkPdfSG39("Apri il PDF ufficiale dell'Accordo")}`
+  }
+];
+
+function resolveScuoleGreen39(rawQuery) {
+  try {
+    const q = arturoNormSG39(rawQuery);
+    if (!q || q.length < 4) return null;
+
+    // 1. Ancoraggio obbligatorio alla Rete Scuole Green / Accordo Green / Agenda 2030 in rete scolastica
+    const hasExplicitGreen =
+      /\bscuol\w*\s+green\b/.test(q) ||
+      /\brete\s+green\b/.test(q) ||
+      /\baccord\w*\s+green\b/.test(q) ||
+      /\bconsiglio\s+di\s+rete\b/.test(q) ||
+      (/\bagenda\s+2030\b/.test(q) && /\b(?:scuol\w*|rete|green|ambient\w*|sostenibil\w*)\b/.test(q));
+
+    if (!hasExplicitGreen) {
+      return null;
+    }
+
+    // 2. Guardia anti-conflitto con altri sistemi dell'Istituto
+    const isOtherDomain = /\b(?:argo|teams|office|scuola\s+futura|pnrr|nulla\s+osta|recuper\w*\s+or[ae]|terza\s+fascia|orari\w*\s+uffici\w*|segreteria)\b/.test(q);
+    if (isOtherDomain && !/\bscuol\w*\s+green\b|\brete\s+green\b/.test(q)) {
+      return null;
+    }
+
+    // 3. Ricerca intento specifico
+    const matchedId = arturoMatchIntentSG39(q);
+    if (matchedId) {
+      const found = ARTURO_FAQ_SCUOLE_GREEN_39.find(item => item.id === matchedId);
+      if (found) return found.risposta;
+    }
+
+    // 4. Ricerca per frase chiave
+    for (const item of ARTURO_FAQ_SCUOLE_GREEN_39) {
+      if (Array.isArray(item.frasiChiave)) {
+        for (const phrase of item.frasiChiave) {
+          const normP = arturoNormSG39(phrase);
+          if (normP && q.includes(normP)) {
+            return item.risposta;
+          }
+        }
+      }
+    }
+
+    // 5. Fallback prudente solo per query brevi esplicite su Scuole Green
+    const words = q.split(" ").filter(Boolean);
+    if (hasExplicitGreen && words.length <= 4) {
+      const overview = ARTURO_FAQ_SCUOLE_GREEN_39.find(item => item.id === "sg-panoramica");
+      if (overview) return overview.risposta;
+    }
+
+    return null;
+  } catch (err) {
+    console.warn("Arturo SEZ-39 Scuole Green error:", err);
+    return null;
+  }
+}
+
+const _prevProcessQuerySG39 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply39 = resolveScuoleGreen39(rawQuery);
+    if (reply39) {
+      rispondiBot(reply39);
+      return;
+    }
+  }
+
+  if (_prevProcessQuerySG39) {
+    return await _prevProcessQuerySG39(query);
+  }
+};
