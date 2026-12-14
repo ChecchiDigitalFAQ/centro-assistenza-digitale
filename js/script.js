@@ -9035,8 +9035,8 @@ function arturoMatchIntentModuliStudenti37(q) {
 // ============================================================================
 // ARCHIVIO MODULI & FAQ RAPIDE — Per aggiungere nuove voci, copia un { ... }
 // ============================================================================
-const ARTURO_FAQ_RAPIDE_37 = [{
-    {
+const ARTURO_FAQ_RAPIDE_37 = [
+  {
     id: "orari-segreteria-e-sedi",
     titolo: "Orari Uffici di Segreteria e Sedi dell'Istituto",
     frasiChiave: [
