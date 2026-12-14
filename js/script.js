@@ -9035,7 +9035,40 @@ function arturoMatchIntentModuliStudenti37(q) {
 // ============================================================================
 // ARCHIVIO MODULI & FAQ RAPIDE — Per aggiungere nuove voci, copia un { ... }
 // ============================================================================
-const ARTURO_FAQ_RAPIDE_37 = [
+const ARTURO_FAQ_RAPIDE_37 = [{
+    id: "orari-segreteria-e-sedi",
+    titolo: "Orari Uffici di Segreteria e Sedi dell'Istituto",
+    frasiChiave: [
+      "orari e sedi",
+      "orario e sedi",
+      "sedi e orari",
+      "sedi e orario",
+      "orario uffici",
+      "orari uffici",
+      "orario segreteria",
+      "orari segreteria"
+    ],
+    paroleChiave: [
+      "orari",
+      "orario",
+      "sedi",
+      "sede",
+      "segreteria",
+      "uffici",
+      "ufficio"
+    ],
+    risposta:
+      `🏫 <strong>Orari Uffici di Segreteria e Sedi — I.I.S. "Arturo Checchi"</strong><br><br>` +
+      `🕒 <strong>ORARIO DI APERTURA AL PUBBLICO DEGLI UFFICI DI SEGRETERIA (Viale Gramsci, 7):</strong><br>` +
+      `Gli uffici sono aperti al pubblico (<em>Alunni, Famiglie e Personale Scolastico</em>) nei seguenti orari:<br>` +
+      `• <strong>Uff. DIDATTICA (Alunni):</strong> Lunedì <strong>14.00 – 16.00</strong> | Mercoledì e Giovedì <strong>10.30 – 13.00</strong><br>` +
+      `• <strong>Uff. PERSONALE:</strong> Lunedì <strong>14.00 – 16.00</strong> | Mercoledì e Giovedì <strong>10.30 – 13.00</strong><br>` +
+      `• <strong>Uff. AMMINISTRATIVO:</strong> Lunedì <strong>14.00 – 16.00</strong> | Mercoledì e Giovedì <strong>10.30 – 13.00</strong><br><br>` +
+      `📍 <strong>SEDI E PLESSI DELL'ISTITUTO (Fucecchio - FI):</strong><br>` +
+      `• <strong>Sede Centrale (Uffici di Segreteria, Presidenza, Tecnico AFM e Professionale Manutenzione):</strong> Viale Antonio Gramsci, 7 — 50054 Fucecchio (FI)<br>` +
+      `• <strong>Plesso Liceo (Scientifico, Scienze Applicate, Linguistico, Sportivo):</strong> Viale Antonio Gramsci / Via Padre Checchi — 50054 Fucecchio (FI)<br>` +
+      `• <strong>Plesso Moda e Calzaturiero (Sistema Moda e Produzioni Industriali/Artigianali):</strong> Via della Concia / Zona Industriale — 50054 Fucecchio (FI)`
+  },
   {
     id: "recupero-ore-permessi-brevi",
     titolo: "Recupero ore e permessi brevi (Personale Docente e ATA)",
