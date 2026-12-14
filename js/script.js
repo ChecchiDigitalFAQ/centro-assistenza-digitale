@@ -9901,3 +9901,259 @@ processUserQuery = async function(query) {
     return await _prevProcessQuerySG39(query);
   }
 };
+// ============================================================================
+// [SEZ-40-BIBLIOTECA-DIGITALE-MLOL] BIBLIOTECA DIGITALE "MLOL SCUOLA"
+// ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-39])
+// Logica prudente: interviene SOLO su richieste relative a MLOL / Biblioteca Digitale /
+// MediaLibrary / Prestito digitale e NON interferisce con password Office/Argo.
+// ============================================================================
+function arturoNormMLOL40(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’\/\-]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const MLOL_PORTALE_URL = "https://scuola.medialibrary.it/";
+const MLOL_GUIDA_CREDENZIALI_PDF =
+  "https://www.istitutochecchi.edu.it/download/812/mlol/5488/guida-per-ottenere-credenziali-mlol-scuola.pdf";
+const MLOL_GUIDA_UTENTE_PDF =
+  "https://www.istitutochecchi.edu.it/download/812/mlol/3277/mlol-scuola-guida-utente.pdf";
+
+function arturoLinkMLOL40(url, label) {
+  return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">${label}</a>`;
+}
+
+function arturoMatchIntentMLOL40(q) {
+  // 1. Ottenere, attivare o recuperare credenziali MLOL (Ente CHECCHI + @istitutochecchi.edu.it)
+  if (
+    /\b(?:credenzial\w*|password|pass|account|attiv\w*|otten\w*|richied\w*|recuper\w*|dimenticat\w*|ente|checchi|mail\s+istituzional\w*|primo\s+accesso|registr\w*)\b/.test(q)
+  ) {
+    return "mlol-credenziali";
+  }
+
+  // 2. Guide PDF da scaricare (guida utente e guida credenziali)
+  if (
+    /\b(?:guid\w*|manual\w*|pdf|istruzion\w*|scaric\w*|tutorial)\b/.test(q)
+  ) {
+    return "mlol-guide-pdf";
+  }
+
+  // 3. Come accedere / link al portale MLOL Scuola
+  if (
+    /\b(?:acced\w*|accesso|login|entrar\w*|link|sito|portale|piattaforma|indirizzo\s+web)\b/.test(q)
+  ) {
+    return "mlol-accesso-portale";
+  }
+
+  // 4. Risorse disponibili: ebook, audiolibri, edicola, quotidiani, prestito digitale
+  if (
+    /\b(?:ebook|e\s+book|libri|libro|audiolibr\w*|edicol\w*|quotidian\w*|rivist\w*|prestit\w*|catalog\w*|legger\w*|ascoltar\w*|open)\b/.test(q)
+  ) {
+    return "mlol-risorse-prestito";
+  }
+
+  // 5. Problemi di accesso / mail non riconosciuta / supporto
+  if (
+    /\b(?:problem\w*|non\s+(?:riesco|funziona|entra|arriva|trovo)|errore|blocc\w*|aiut\w*|assistenza)\b/.test(q)
+  ) {
+    return "mlol-problemi-supporto";
+  }
+
+  return null;
+}
+
+const ARTURO_FAQ_MLOL_40 = [
+  {
+    id: "mlol-credenziali",
+    frasiChiave: [
+      "credenziali mlol",
+      "ottenere credenziali mlol",
+      "password mlol",
+      "recupero password mlol",
+      "credenziali biblioteca digitale",
+      "primo accesso mlol",
+      "ente mlol checchi"
+    ],
+    risposta:
+      `🔑 <strong>Come ottenere o recuperare le credenziali MLOL Scuola</strong><br><br>` +
+      `Per attivare il tuo account o recuperare la password sulla biblioteca digitale <strong>MLOL Scuola</strong>:<br>` +
+      `1. Vai sul portale: 🔗 ${arturoLinkMLOL40(MLOL_PORTALE_URL, "scuola.medialibrary.it")}<br>` +
+      `2. Clicca su <strong>"Hai dimenticato le credenziali di accesso?"</strong><br>` +
+      `3. Compila i campi richiesti inserendo esattamente:<br>` +
+      `   • <strong>ENTE:</strong> <code>CHECCHI</code><br>` +
+      `   • <strong>MAIL ISTITUZIONALE:</strong> <code>nome.cognome@istitutochecchi.edu.it</code><br>` +
+      `4. Segui le istruzioni che riceverai nella tua casella istituzionale per impostare la password.<br><br>` +
+      `📄 <strong>Guida illustrata:</strong> ${arturoLinkMLOL40(MLOL_GUIDA_CREDENZIALI_PDF, "Scarica la Guida per ottenere credenziali MLOL Scuola (PDF)")}`
+  },
+  {
+    id: "mlol-guide-pdf",
+    frasiChiave: [
+      "guida mlol",
+      "guide mlol",
+      "manuale mlol",
+      "pdf mlol",
+      "guida biblioteca digitale",
+      "istruzioni mlol"
+    ],
+    risposta:
+      `📄 <strong>Guide ufficiali PDF — Biblioteca Digitale MLOL Scuola</strong><br><br>` +
+      `Puoi scaricare direttamente le due guide pubblicate sul sito dell'Istituto:<br>` +
+      `• 🔑 ${arturoLinkMLOL40(MLOL_GUIDA_CREDENZIALI_PDF, "Guida per ottenere credenziali MLOL Scuola (PDF)")}<br>` +
+      `• 📖 ${arturoLinkMLOL40(MLOL_GUIDA_UTENTE_PDF, "MLOL Scuola – Guida utente completa (PDF)")}<br><br>` +
+      `🔗 <strong>Portale di accesso:</strong> ${arturoLinkMLOL40(MLOL_PORTALE_URL, "scuola.medialibrary.it")}`
+  },
+  {
+    id: "mlol-accesso-portale",
+    frasiChiave: [
+      "accedere a mlol",
+      "accesso mlol",
+      "link mlol",
+      "sito mlol",
+      "portale mlol",
+      "entrare nella biblioteca digitale"
+    ],
+    risposta:
+      `🌐 <strong>Accesso alla Biblioteca Digitale MLOL Scuola</strong><br><br>` +
+      `1. Apri il portale ufficiale: 🔗 ${arturoLinkMLOL40(MLOL_PORTALE_URL, "https://scuola.medialibrary.it/")}<br>` +
+      `2. Seleziona l'ente <strong>CHECCHI</strong> e inserisci le tue credenziali personali (associate alla mail <code>nome.cognome@istitutochecchi.edu.it</code>).<br>` +
+      `3. Se non hai ancora attivato le credenziali, clicca su <strong>"Hai dimenticato le credenziali di accesso?"</strong> oppure consulta la guida:<br>` +
+      `   📄 ${arturoLinkMLOL40(MLOL_GUIDA_CREDENZIALI_PDF, "Guida per ottenere credenziali MLOL Scuola (PDF)")}`
+  },
+  {
+    id: "mlol-risorse-prestito",
+    frasiChiave: [
+      "cosa c e su mlol",
+      "prestito ebook mlol",
+      "audiolibri mlol",
+      "edicola mlol",
+      "quotidiani mlol",
+      "come prendere in prestito un libro su mlol"
+    ],
+    risposta:
+      `📚 <strong>Cosa offre la Biblioteca Digitale MLOL Scuola</strong><br><br>` +
+      `Attraverso ${arturoLinkMLOL40(MLOL_PORTALE_URL, "MLOL Scuola")} puoi consultare gratuitamente da PC, tablet o smartphone:<br>` +
+      `• <strong>E-book in prestito digitale:</strong> narrativa, saggistica e testi di studio.<br>` +
+      `• <strong>Edicola digitale:</strong> quotidiani e periodici nazionali e internazionali sfogliabili online.<br>` +
+      `• <strong>Audiolibri e risorse Open:</strong> audiolibri in streaming/download e migliaia di risorse educative ad accesso libero.<br><br>` +
+      `📖 <strong>Per tutti i dettagli sul prestito e la lettura:</strong> ${arturoLinkMLOL40(MLOL_GUIDA_UTENTE_PDF, "Scarica MLOL Scuola – Guida utente (PDF)")}`
+  },
+  {
+    id: "mlol-problemi-supporto",
+    frasiChiave: [
+      "non riesco ad accedere a mlol",
+      "problemi mlol",
+      "non mi arrivano le credenziali mlol",
+      "errore accesso biblioteca digitale"
+    ],
+    risposta:
+      `🛠️ <strong>Problemi di accesso a MLOL Scuola</strong><br><br>` +
+      `Se non riesci ad entrare su ${arturoLinkMLOL40(MLOL_PORTALE_URL, "scuola.medialibrary.it")}, verifica questi punti:<br>` +
+      `1. <strong>Ente selezionato:</strong> assicurati di aver indicato <strong>CHECCHI</strong>.<br>` +
+      `2. <strong>Mail istituzionale:</strong> usa il tuo indirizzo <code>nome.cognome@istitutochecchi.edu.it</code> e controlla anche la cartella <em>Posta indesiderata / Spam</em> su Outlook dopo aver cliccato su <em>"Hai dimenticato le credenziali di accesso?"</em>.<br>` +
+      `3. <strong>Guide passo-passo:</strong><br>` +
+      `   • 📄 ${arturoLinkMLOL40(MLOL_GUIDA_CREDENZIALI_PDF, "Guida per ottenere credenziali MLOL Scuola (PDF)")}<br>` +
+      `   • 📖 ${arturoLinkMLOL40(MLOL_GUIDA_UTENTE_PDF, "MLOL Scuola – Guida utente (PDF)")}`
+  },
+  {
+    id: "mlol-panoramica",
+    frasiChiave: [
+      "biblioteca digitale",
+      "mlol",
+      "mlol scuola",
+      "medialibrary",
+      "cos e mlol",
+      "cosa e la biblioteca digitale"
+    ],
+    risposta:
+      `📚 <strong>Biblioteca Digitale dell'Istituto — MLOL Scuola (MediaLibraryOnLine)</strong><br><br>` +
+      `<strong>MLOL Scuola</strong> è la biblioteca digitale gratuita dell'I.I.S. "A. Checchi" per accedere a e-book, audiolibri, quotidiani e risorse digitali.<br><br>` +
+      `🔗 <strong>Portale ufficiale:</strong> ${arturoLinkMLOL40(MLOL_PORTALE_URL, "https://scuola.medialibrary.it/")}<br><br>` +
+      `🔑 <strong>Come ottenere le credenziali (primo accesso / recupero):</strong><br>` +
+      `Clicca su <em>"Hai dimenticato le credenziali di accesso?"</em> e inserisci <strong>ENTE:</strong> <code>CHECCHI</code> + <strong>MAIL ISTITUZIONALE:</strong> <code>nome.cognome@istitutochecchi.edu.it</code>.<br><br>` +
+      `📄 <strong>Guide scaricabili (PDF):</strong><br>` +
+      `• ${arturoLinkMLOL40(MLOL_GUIDA_CREDENZIALI_PDF, "Guida per ottenere credenziali MLOL Scuola (PDF)")}<br>` +
+      `• ${arturoLinkMLOL40(MLOL_GUIDA_UTENTE_PDF, "MLOL Scuola – Guida utente (PDF)")}`
+  }
+];
+
+function resolveBibliotecaDigitaleMLOL40(rawQuery) {
+  try {
+    const q = arturoNormMLOL40(rawQuery);
+    if (!q || q.length < 4) return null;
+
+    // 1. ANCORAGGIO OBBLIGATORIO A MLOL / BIBLIOTECA DIGITALE / MEDIALIBRARY:
+    // Se la query parla solo di "credenziali", "password" o "mail istituzionale" SENZA nominare MLOL o la biblioteca,
+    // restituisce null così non entra in conflitto con i moduli password Office/Argo!
+    const hasExplicitMLOL =
+      /\bmlol\b/.test(q) ||
+      /\bmedialibrary\b/.test(q) ||
+      /\bmedia\s+library\b/.test(q) ||
+      /\bbibliotec\w*\s+digital\w*\b/.test(q) ||
+      (/\bbibliotec\w*\b/.test(q) && /\b(?:online|scuola|ebook|prestit\w*|credenzial\w*|acced\w*|guid\w*)\b/.test(q)) ||
+      /\b(?:ebook|e\s+book|audiolibr\w*|edicola\s+digital\w*)\b/.test(q);
+
+    if (!hasExplicitMLOL) {
+      return null;
+    }
+
+    // 2. Guardia anti-conflitto con altri portali
+    const isOtherDomain = /\b(?:argo|teams|office|scuola\s+futura|scuol\w*\s+green|nulla\s+osta|recuper\w*\s+or[ae]|terza\s+fascia)\b/.test(q);
+    if (isOtherDomain && !/\bmlol\b|\bmedialibrary\b|\bbibliotec\w*\s+digital\w*\b/.test(q)) {
+      return null;
+    }
+
+    // 3. Ricerca intento specifico
+    const matchedId = arturoMatchIntentMLOL40(q);
+    if (matchedId) {
+      const found = ARTURO_FAQ_MLOL_40.find(item => item.id === matchedId);
+      if (found) return found.risposta;
+    }
+
+    // 4. Ricerca per frase chiave
+    for (const item of ARTURO_FAQ_MLOL_40) {
+      if (Array.isArray(item.frasiChiave)) {
+        for (const phrase of item.frasiChiave) {
+          const normP = arturoNormMLOL40(phrase);
+          if (normP && q.includes(normP)) {
+            return item.risposta;
+          }
+        }
+      }
+    }
+
+    // 5. Fallback prudente solo per richieste brevi esplicite su MLOL / biblioteca digitale
+    const words = q.split(" ").filter(Boolean);
+    if (hasExplicitMLOL && words.length <= 4) {
+      const overview = ARTURO_FAQ_MLOL_40.find(item => item.id === "mlol-panoramica");
+      if (overview) return overview.risposta;
+    }
+
+    return null;
+  } catch (err) {
+    console.warn("Arturo SEZ-40 MLOL error:", err);
+    return null;
+  }
+}
+
+const _prevProcessQueryMLOL40 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply40 = resolveBibliotecaDigitaleMLOL40(rawQuery);
+    if (reply40) {
+      rispondiBot(reply40);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryMLOL40) {
+    return await _prevProcessQueryMLOL40(query);
+  }
+};
