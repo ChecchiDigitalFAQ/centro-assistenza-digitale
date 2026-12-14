@@ -10157,3 +10157,186 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryMLOL40(query);
   }
 };
+// ============================================================================
+// [SEZ-41-ARGO-PFI] PROGETTO FORMATIVO INDIVIDUALE (ARGO PFI)
+// ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-40])
+// Interviene SOLO su richieste che menzionano esplicitamente PFI o
+// Progetto/Piano Formativo Individuale, senza interferire con Argo/didUP generico.
+// ============================================================================
+function arturoNormPFI41(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’\/\-]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const ARGO_PFI_PORTALE_URL = "https://www.portaleargo.it/argopfi/";
+const CHECCHI_PFI_SERVIZIO_URL = "https://www.istitutochecchi.edu.it/servizio/argo-pfi/";
+
+function arturoLinkPFI41(url, label) {
+  return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">${label}</a>`;
+}
+
+function arturoMatchIntentPFI41(q) {
+  // 1. Tutor, compilazione, revisioni, allegati (PDP/PEI/UdA) e rendicontazione
+  if (
+    /\b(?:tutor|compil\w*|revision\w*|aggiornar\w*|allegat\w*|pdp|pei|uda|bilancio|ore|personalizzazion\w*|pdf|odt)\b/.test(q)
+  ) {
+    return "pfi-compilazione-tutor";
+  }
+
+  // 2. Approvazione Consiglio di Classe, visione famiglie (didUP Famiglia) e conservazione Gecodoc
+  if (
+    /\b(?:approva\w*|cdc|consiglio\s+di\s+classe|famigl\w*|genitor\w*|alunn\w*|didup|vist\w*|conservazion\w*|gecodoc|31\s+gennaio|scrutin\w*)\b/.test(q)
+  ) {
+    return "pfi-approvazione-famiglie-gecodoc";
+  }
+
+  // 3. Accesso, abilitazioni, link e pagina servizio Checchi
+  if (
+    /\b(?:acced\w*|accesso|login|entrar\w*|link|sito|portale|abilitazion\w*|utenz\w*|credenzial\w*)\b/.test(q)
+  ) {
+    return "pfi-accesso-link";
+  }
+
+  return null;
+}
+
+const ARTURO_FAQ_ARGO_PFI_41 = [
+  {
+    id: "pfi-compilazione-tutor",
+    frasiChiave: [
+      "compilare argo pfi",
+      "tutor pfi",
+      "revisione pfi",
+      "allegati pfi",
+      "come funziona argo pfi"
+    ],
+    risposta:
+      `📝 <strong>Compilazione, Tutor e Revisioni su Argo PFI</strong><br><br>` +
+      `<strong>Argo PFI</strong> gestisce il <strong>Progetto Formativo Individuale</strong> dello studente (dati anagrafici, bilancio personale, personalizzazione degli apprendimenti, valutazioni e allegati come PDP, PEI o UdA).<br><br>` +
+      `• <strong>Docenti Tutor:</strong> compilano, aggiornano e revisionano il PFI assegnato all'alunno (anche in vista degli scrutini), generando il documento in formato <strong>PDF/ODT</strong> e caricando gli allegati.<br>` +
+      `• <strong>Docenti del Consiglio di Classe:</strong> consultano i PFI aggiornati e i relativi allegati pubblicati dal tutor.<br><br>` +
+      `🔗 ${arturoLinkPFI41(ARGO_PFI_PORTALE_URL, "Portale Argo PFI")} | ${arturoLinkPFI41(CHECCHI_PFI_SERVIZIO_URL, "Scheda servizio sul sito Checchi")}`
+  },
+  {
+    id: "pfi-approvazione-famiglie-gecodoc",
+    frasiChiave: [
+      "pfi famiglie",
+      "pfi didup",
+      "approvazione pfi",
+      "pfi gecodoc",
+      "scadenza pfi"
+    ],
+    risposta:
+      `👨‍👩‍👧 <strong>Approvazione, Visione Famiglie e Conservazione (Gecodoc)</strong><br><br>` +
+      `• <strong>Approvazione e visibilità:</strong> il Consiglio di Classe approva il PFI predisposto e definisce la visibilità del documento e dei singoli allegati.<br>` +
+      `• <strong>Famiglie e studenti:</strong> possono consultare il PFI reso visibile e apporre il visto tramite <strong>didUP Famiglia</strong>.<br>` +
+      `• <strong>Conservazione:</strong> i PFI approvati e vistati possono essere inviati in conservazione documentale su <strong>Gecodoc</strong>.<br><br>` +
+      `🔗 ${arturoLinkPFI41(ARGO_PFI_PORTALE_URL, "Accedi ad Argo PFI")}`
+  },
+  {
+    id: "pfi-accesso-link",
+    frasiChiave: [
+      "link argo pfi",
+      "accedere ad argo pfi",
+      "abilitazione argo pfi"
+    ],
+    risposta:
+      `🔐 <strong>Accesso ad Argo PFI</strong><br><br>` +
+      `Puoi raggiungere il portale applicativo e la scheda informativa dell'Istituto dai link qui sotto:<br>` +
+      `• 🔗 ${arturoLinkPFI41(ARGO_PFI_PORTALE_URL, "Portale ufficiale Argo PFI")}<br>` +
+      `• 📄 ${arturoLinkPFI41(CHECCHI_PFI_SERVIZIO_URL, "Servizio Argo PFI — Sito I.I.S. A. Checchi")}<br><br>` +
+      `<em>Nota:</em> l'operatività sull'applicativo richiede le relative abilitazioni d'Istituto sul sistema Argo.`
+  },
+  {
+    id: "pfi-panoramica",
+    frasiChiave: [
+      "argo pfi",
+      "pfi",
+      "progetto formativo individuale",
+      "piano formativo individualizzato"
+    ],
+    risposta:
+      `📘 <strong>Argo PFI — Progetto Formativo Individuale</strong><br><br>` +
+      `<strong>Argo PFI</strong> è l'applicativo per la predisposizione, l'aggiornamento e la consultazione del <strong>Progetto Formativo Individuale</strong> dello studente, con condivisione verso il Consiglio di Classe, le famiglie (tramite <em>didUP Famiglia</em>) e la conservazione su <em>Gecodoc</em>.<br><br>` +
+      `• 🔗 ${arturoLinkPFI41(ARGO_PFI_PORTALE_URL, "Portale Argo PFI")}<br>` +
+      `• 📄 ${arturoLinkPFI41(CHECCHI_PFI_SERVIZIO_URL, "Scheda Servizio sul sito Checchi")}<br><br>` +
+      `<em>Puoi chiedermi anche:</em> "compilare argo pfi", "pfi famiglie didup" o "pfi gecodoc".`
+  }
+];
+
+function resolveArgoPFI41(rawQuery) {
+  try {
+    const q = arturoNormPFI41(rawQuery);
+    if (!q || q.length < 3) return null;
+
+    // 1. Ancoraggio obbligatorio a PFI / Progetto Formativo Individuale:
+    // Se l'utente scrive solo "argo" o "registro argo", non entra in conflitto.
+    const hasExplicitPFI =
+      /\bpfi\b/.test(q) ||
+      /\bprogett\w*\s+formativ\w*/.test(q) ||
+      /\bpian\w*\s+formativ\w*/.test(q);
+
+    if (!hasExplicitPFI) {
+      return null;
+    }
+    // Se l'utente cerca esplicitamente un verbale o una prova di recupero, lascia passare i moduli
+    if (/\b(?:verbal\w*|prov\w*\s+(?:scritt\w*|oral\w*)|correzion\w*\s+prov\w*)\b/.test(q)) {
+      return null;
+    }
+
+    // 2. Ricerca intento specifico
+    const matchedId = arturoMatchIntentPFI41(q);
+    if (matchedId) {
+      const found = ARTURO_FAQ_ARGO_PFI_41.find(item => item.id === matchedId);
+      if (found) return found.risposta;
+    }
+
+    // 3. Ricerca per frase chiave
+    for (const item of ARTURO_FAQ_ARGO_PFI_41) {
+      if (Array.isArray(item.frasiChiave)) {
+        for (const phrase of item.frasiChiave) {
+          const normP = arturoNormPFI41(phrase);
+          if (normP && q.includes(normP)) {
+            return item.risposta;
+          }
+        }
+      }
+    }
+
+    // 4. Fallback per query brevi esplicite su PFI ("argo pfi", "pfi")
+    const words = q.split(" ").filter(Boolean);
+    if (hasExplicitPFI && words.length <= 4) {
+      const overview = ARTURO_FAQ_ARGO_PFI_41.find(item => item.id === "pfi-panoramica");
+      if (overview) return overview.risposta;
+    }
+
+    return null;
+  } catch (err) {
+    console.warn("Arturo SEZ-41 Argo PFI error:", err);
+    return null;
+  }
+}
+
+const _prevProcessQueryPFI41 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply41 = resolveArgoPFI41(rawQuery);
+    if (reply41) {
+      rispondiBot(reply41);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryPFI41) {
+    return await _prevProcessQueryPFI41(query);
+  }
+};
