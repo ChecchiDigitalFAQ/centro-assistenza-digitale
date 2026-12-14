@@ -9067,7 +9067,7 @@ const ARTURO_FAQ_RAPIDE_37 = [{
       `📍 <strong>SEDI E PLESSI DELL'ISTITUTO (Fucecchio - FI):</strong><br>` +
       `• <strong>Sede Centrale (Uffici di Segreteria, Presidenza, Tecnico AFM e Professionale Manutenzione):</strong> Viale Antonio Gramsci, 7 — 50054 Fucecchio (FI)<br>` +
       `• <strong>Plesso Liceo (Scientifico, Scienze Applicate, Linguistico, Sportivo):</strong> Viale Antonio Gramsci / Via Padre Checchi — 50054 Fucecchio (FI)<br>` +
-      `• <strong>Plesso Moda e Calzaturiero (Sistema Moda e Produzioni Industriali/Artigianali):</strong> Via della Concia / Zona Industriale — 50054 Fucecchio (FI)`
+      `• <strong>Plesso Moda e Calzaturiero (Sistema Moda e Produzioni Industriali/Artigianali):</strong> Piazza Vittorio Veneto,21 — 50054 Fucecchio (FI)`
   },
   {
     id: "recupero-ore-permessi-brevi",
