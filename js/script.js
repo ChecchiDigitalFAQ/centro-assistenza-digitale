@@ -9593,4 +9593,61 @@ function resolveScuolaFutura38(rawQuery) {
     }
 
     // 2. GUARDIA ANTI-CONFLITTO CON ALTRE SEZIONI DELL'ISTITUTO:
-    // Se la query parla di altri sistemi
+    // Se la query parla di altri sistemi (Argo, Teams, Office, Nulla Osta, Recupero ore, Terza fascia)
+    // senza nominare esplicitamente "scuola futura", lascia passare alle sezioni competenti.
+    const isOtherDomain = /\b(?:argo|teams|office|nulla\s+osta|recuper\w*\s+or[ae]|terza\s+fascia|codice\s+fiscale)\b/.test(q);
+    if (isOtherDomain && !hasExplicitSFName) {
+      return null;
+    }
+
+    // 3. Ricerca intento specifico tramite regole semantiche
+    const matchedId = arturoMatchIntentSF38(q);
+    if (matchedId) {
+      const found = ARTURO_FAQ_SCUOLA_FUTURA_38.find(item => item.id === matchedId);
+      if (found) return found.risposta;
+    }
+
+    // 4. Ricerca per frase esatta (utile per domande generali come "cos'è scuola futura", "link scuola futura")
+    for (const item of ARTURO_FAQ_SCUOLA_FUTURA_38) {
+      if (Array.isArray(item.frasiChiave)) {
+        for (const phrase of item.frasiChiave) {
+          const normP = arturoNormSF38(phrase);
+          if (normP && q.includes(normP)) {
+            return item.risposta;
+          }
+        }
+      }
+    }
+
+    // 5. Fallback prudente: se l'utente ha scritto SOLO "scuola futura" (es. 2 parole), mostra la panoramica;
+    // se invece ha scritto una frase lunga e ambigua che non corrisponde a nessuna FAQ certa, NON inventa nulla (null).
+    const words = q.split(" ").filter(Boolean);
+    if (hasExplicitSFName && words.length <= 3) {
+      const overview = ARTURO_FAQ_SCUOLA_FUTURA_38.find(item => item.id === "sf-panoramica-generale");
+      if (overview) return overview.risposta;
+    }
+
+    return null;
+  } catch (err) {
+    console.warn("Arturo SEZ-38 Scuola Futura error:", err);
+    return null;
+  }
+}
+
+const _prevProcessQuerySF38 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply38 = resolveScuolaFutura38(rawQuery);
+    if (reply38) {
+      rispondiBot(reply38);
+      return;
+    }
+  }
+
+  if (_prevProcessQuerySF38) {
+    return await _prevProcessQuerySF38(query);
+  }
+};
