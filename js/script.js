@@ -10340,3 +10340,212 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryPFI41(query);
   }
 };
+// ============================================================================
+// [SEZ-42-LIBRI-DI-TESTO] ADOZIONI LIBRI DI TESTO A.S. 2026-2027
+// ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-41])
+// Logica prudente: interviene SOLO su richieste relative ai libri di testo /
+// adozioni per classe, evitando conflitti con MLOL/e-book, moduli o verbali.
+// ============================================================================
+function arturoNormLibri42(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’\/\-]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const LIBRI_LICEO_26_27_URL =
+  "https://www.istitutochecchi.edu.it/download/810/libri-di-testo/6945/liceo-adozioniperclasse_2026-27.pdf";
+const LIBRI_TECNICO_26_27_URL =
+  "https://www.istitutochecchi.edu.it/download/810/libri-di-testo/6943/tecnico-adozioniperclasse-2026-27.pdf";
+const LIBRI_IPIA_26_27_URL =
+  "https://www.istitutochecchi.edu.it/download/810/libri-di-testo/6944/ipia-adozioniperclasse_2026-27.pdf";
+
+function arturoLinkLibri42(url, label) {
+  return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">${label}</a>`;
+}
+
+function arturoMatchIntentLibri42(q) {
+  // 1. Indirizzo specifico: Liceo
+  if (/\b(?:lice\w*|scientific\w*|scienze\s+applicat\w*|linguistic\w*|sportiv\w*)\b/.test(q)) {
+    return "libri-liceo-26-27";
+  }
+
+  // 2. Indirizzo specifico: Tecnico
+  if (/\b(?:tecnic\w*|afm|amministrazion\w*\s+finanz\w*\s+marketing)\b/.test(q)) {
+    return "libri-tecnico-26-27";
+  }
+
+  // 3. Indirizzo specifico: IPIA / Professionale
+  if (/\b(?:ipia|professional\w*|manutenzion\w*|moda|calzaturier\w*|plesso\s+moda)\b/.test(q)) {
+    return "libri-ipia-26-27";
+  }
+
+  // 4. Come consultare / cercare per classe o materia
+  if (/\b(?:class\w*|sezion\w*|materi\w*|cercar\w*|trovar\w*|consult\w*|legger\w*|elench\w*|elenco)\b/.test(q)) {
+    return "libri-consultazione-classi";
+  }
+
+  return null;
+}
+
+const ARTURO_FAQ_LIBRI_TESTO_42 = [
+  {
+    id: "libri-liceo-26-27",
+    frasiChiave: [
+      "libri di testo liceo",
+      "adozioni libri liceo",
+      "libri liceo 2026 2027",
+      "adozioni per classe liceo"
+    ],
+    risposta:
+      `📘 <strong>Libri di Testo — Liceo (A.S. 2026–2027)</strong><br><br>` +
+      `Puoi aprire o scaricare l'elenco delle adozioni per classe del <strong>Liceo</strong> qui:<br>` +
+      `• 📄 ${arturoLinkLibri42(LIBRI_LICEO_26_27_URL, "Adozioni per classe — Liceo (PDF 2026–2027)")}<br><br>` +
+      `<em>Suggerimento:</em> una volta aperto il PDF, usa <code>Ctrl + F</code> (o la ricerca del browser/lettore PDF) per filtrare direttamente la tua <strong>classe</strong> o <strong>materia</strong>.`
+  },
+  {
+    id: "libri-tecnico-26-27",
+    frasiChiave: [
+      "libri di testo tecnico",
+      "adozioni libri tecnico",
+      "libri tecnico 2026 2027",
+      "adozioni per classe tecnico"
+    ],
+    risposta:
+      `📗 <strong>Libri di Testo — Istituto Tecnico (A.S. 2026–2027)</strong><br><br>` +
+      `Puoi aprire o scaricare l'elenco delle adozioni per classe dell'<strong>Istituto Tecnico</strong> qui:<br>` +
+      `• 📄 ${arturoLinkLibri42(LIBRI_TECNICO_26_27_URL, "Adozioni per classe — Tecnico (PDF 2026–2027)")}<br><br>` +
+      `<em>Suggerimento:</em> una volta aperto il PDF, usa <code>Ctrl + F</code> per cercare rapidamente la <strong>classe</strong> o la <strong>disciplina</strong> di interesse.`
+  },
+  {
+    id: "libri-ipia-26-27",
+    frasiChiave: [
+      "libri di testo ipia",
+      "libri di testo professionale",
+      "adozioni libri ipia",
+      "libri ipia 2026 2027",
+      "adozioni per classe ipia"
+    ],
+    risposta:
+      `📙 <strong>Libri di Testo — IPIA / Professionale (A.S. 2026–2027)</strong><br><br>` +
+      `Puoi aprire o scaricare l'elenco delle adozioni per classe <strong>IPIA</strong> qui:<br>` +
+      `• 📄 ${arturoLinkLibri42(LIBRI_IPIA_26_27_URL, "Adozioni per classe — IPIA (PDF 2026–2027)")}<br><br>` +
+      `<em>Suggerimento:</em> una volta aperto il PDF, usa <code>Ctrl + F</code> per individuare subito la tua <strong>classe</strong> e le relative materie.`
+  },
+  {
+    id: "libri-consultazione-classi",
+    frasiChiave: [
+      "come cercare i libri di testo",
+      "come consultare le adozioni libri",
+      "elenco libri per classe",
+      "libri di testo per classe"
+    ],
+    risposta:
+      `🔎 <strong>Come consultare i Libri di Testo per Classe (A.S. 2026–2027)</strong><br><br>` +
+      `1. Scegli il PDF relativo al tuo percorso di studi:<br>` +
+      `   • 📘 ${arturoLinkLibri42(LIBRI_LICEO_26_27_URL, "Liceo — Adozioni 2026–2027 (PDF)")}<br>` +
+      `   • 📗 ${arturoLinkLibri42(LIBRI_TECNICO_26_27_URL, "Tecnico — Adozioni 2026–2027 (PDF)")}<br>` +
+      `   • 📙 ${arturoLinkLibri42(LIBRI_IPIA_26_27_URL, "IPIA — Adozioni 2026–2027 (PDF)")}<br>` +
+      `2. Apri il documento e premi <code>Ctrl + F</code> (oppure usa la lente di ricerca su smartphone) digitando la sigla della <strong>classe</strong> (es. <code>1A</code>, <code>3B</code>) o il nome della <strong>materia</strong>.`
+  },
+  {
+    id: "libri-panoramica-26-27",
+    frasiChiave: [
+      "libri di testo",
+      "libro di testo",
+      "adozioni libri di testo",
+      "adozioni per classe",
+      "elenco libri di testo"
+    ],
+    risposta:
+      `📚 <strong>Libri di Testo — Adozioni per Classe (A.S. 2026–2027)</strong><br><br>` +
+      `Ecco i link diretti ai PDF ufficiali delle adozioni per l'anno scolastico <strong>2026–2027</strong> suddivisi per indirizzo:<br><br>` +
+      `• 📘 ${arturoLinkLibri42(LIBRI_LICEO_26_27_URL, "Liceo — Adozioni per classe 2026–2027 (PDF)")}<br>` +
+      `• 📗 ${arturoLinkLibri42(LIBRI_TECNICO_26_27_URL, "Tecnico — Adozioni per classe 2026–2027 (PDF)")}<br>` +
+      `• 📙 ${arturoLinkLibri42(LIBRI_IPIA_26_27_URL, "IPIA — Adozioni per classe 2026–2027 (PDF)")}<br><br>` +
+      `<em>Puoi chiedermi anche:</em> "libri di testo liceo", "libri di testo tecnico" o "libri di testo ipia".`
+  }
+];
+
+function resolveLibriDiTesto42(rawQuery) {
+  try {
+    const q = arturoNormLibri42(rawQuery);
+    if (!q || q.length < 4) return null;
+
+    // 1. GUARDIA ANTI-CONFLITTO CON MLOL / EBOOK / AUDIOLIBRI / VERBALI:
+    // Se l'utente cerca libri digitali/prestito su MLOL o un verbale/modulo, lascia passare le altre sezioni.
+    const isDigitalOrModuleConflict =
+      /\b(?:mlol|medialibrary|ebook|e\s+book|audiolibr\w*|edicol\w*|quotidian\w*|prestit\w*|verbal\w*|modul\w*)\b/.test(q);
+
+    if (isDigitalOrModuleConflict) {
+      return null;
+    }
+
+    // 2. ANCORAGGIO OBBLIGATORIO AI LIBRI DI TESTO / ADOZIONI:
+    // Deve comparire "libri di testo" / "libro di testo" / "adozion" / "testi scolastici"
+    // oppure la parola "libri" / "libro" abbinata a un indirizzo scolastico o "classe".
+    const hasExplicitTextbooks =
+      /\blibr\w*\s+di\s+test\w*\b/.test(q) ||
+      /\btest\w*\s+scolastic\w*\b/.test(q) ||
+      /\badozion\w*\b/.test(q) ||
+      (/\b(?:libr\w*|test\w*)\b/.test(q) &&
+        /\b(?:lice\w*|tecnic\w*|ipia|professional\w*|class\w*|2026|2027|scuol\w*|istitut\w*)\b/.test(q));
+
+    if (!hasExplicitTextbooks) {
+      return null;
+    }
+
+    // 3. Ricerca intento specifico (indirizzo o consultazione per classe)
+    const matchedId = arturoMatchIntentLibri42(q);
+    if (matchedId) {
+      const found = ARTURO_FAQ_LIBRI_TESTO_42.find(item => item.id === matchedId);
+      if (found) return found.risposta;
+    }
+
+    // 4. Ricerca per frase chiave
+    for (const item of ARTURO_FAQ_LIBRI_TESTO_42) {
+      if (Array.isArray(item.frasiChiave)) {
+        for (const phrase of item.frasiChiave) {
+          const normP = arturoNormLibri42(phrase);
+          if (normP && q.includes(normP)) {
+            return item.risposta;
+          }
+        }
+      }
+    }
+
+    // 5. Fallback per richieste brevi esplicite sui libri di testo
+    const words = q.split(" ").filter(Boolean);
+    if (hasExplicitTextbooks && words.length <= 5) {
+      const overview = ARTURO_FAQ_LIBRI_TESTO_42.find(item => item.id === "libri-panoramica-26-27");
+      if (overview) return overview.risposta;
+    }
+
+    return null;
+  } catch (err) {
+    console.warn("Arturo SEZ-42 Libri di testo error:", err);
+    return null;
+  }
+}
+
+const _prevProcessQueryLibri42 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply42 = resolveLibriDiTesto42(rawQuery);
+    if (reply42) {
+      rispondiBot(reply42);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryLibri42) {
+    return await _prevProcessQueryLibri42(query);
+  }
+};
