@@ -9036,6 +9036,7 @@ function arturoMatchIntentModuliStudenti37(q) {
 // ARCHIVIO MODULI & FAQ RAPIDE — Per aggiungere nuove voci, copia un { ... }
 // ============================================================================
 const ARTURO_FAQ_RAPIDE_37 = [{
+    {
     id: "orari-segreteria-e-sedi",
     titolo: "Orari Uffici di Segreteria e Sedi dell'Istituto",
     frasiChiave: [
@@ -9064,10 +9065,13 @@ const ARTURO_FAQ_RAPIDE_37 = [{
       `• <strong>Uff. DIDATTICA (Alunni):</strong> Lunedì <strong>14.00 – 16.00</strong> | Mercoledì e Giovedì <strong>10.30 – 13.00</strong><br>` +
       `• <strong>Uff. PERSONALE:</strong> Lunedì <strong>14.00 – 16.00</strong> | Mercoledì e Giovedì <strong>10.30 – 13.00</strong><br>` +
       `• <strong>Uff. AMMINISTRATIVO:</strong> Lunedì <strong>14.00 – 16.00</strong> | Mercoledì e Giovedì <strong>10.30 – 13.00</strong><br><br>` +
-      `📍 <strong>SEDI E PLESSI DELL'ISTITUTO (Fucecchio - FI):</strong><br>` +
-      `• <strong>Sede Centrale (Uffici di Segreteria, Presidenza, Tecnico AFM e Professionale Manutenzione):</strong> Viale Antonio Gramsci, 7 — 50054 Fucecchio (FI)<br>` +
-      `• <strong>Plesso Liceo (Scientifico, Scienze Applicate, Linguistico, Sportivo):</strong> Via Padre V. Checchi — 50054 Fucecchio (FI)<br>` +
-      `• <strong>Plesso Moda e Calzaturiero (Sistema Moda e Produzioni Industriali/Artigianali):</strong> Piazza Vittorio Veneto,21 — 50054 Fucecchio (FI)`
+      `📍 <strong>SEDI E PLESSI DELL'ISTITUTO (clicca sull'indirizzo per aprire Google Maps):</strong><br>` +
+      `• <strong>Sede Centrale (Uffici di Segreteria, Presidenza, Tecnico AFM e Professionale Manutenzione):</strong><br>` +
+      `  🗺️ <a href="https://www.google.com/maps/search/?api=1&query=Viale+Antonio+Gramsci+7+50054+Fucecchio+FI" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Viale Antonio Gramsci, 7 — 50054 Fucecchio (FI)</a><br>` +
+      `• <strong>Plesso Liceo (Scientifico, Scienze Applicate, Linguistico, Sportivo):</strong><br>` +
+      `  🗺️ <a href="https://www.google.com/maps/search/?api=1&query=Via+Padre+V.+Checchi+50054+Fucecchio+FI" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Via Padre V. Checchi — 50054 Fucecchio (FI)</a><br>` +
+      `• <strong>Plesso Moda e Calzaturiero (Sistema Moda e Produzioni Industriali/Artigianali):</strong><br>` +
+      `  🗺️ <a href="https://www.google.com/maps/search/?api=1&query=Piazza+Vittorio+Veneto+21+50054+Fucecchio+FI" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Piazza Vittorio Veneto, 21 — 50054 Fucecchio (FI)</a>`
   },
   {
     id: "recupero-ore-permessi-brevi",
