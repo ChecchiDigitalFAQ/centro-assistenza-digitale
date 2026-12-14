@@ -8962,13 +8962,14 @@ processUserQuery = async function(query) {
   }
 };
 // ============================================================================
-// [SEZ-37-MODULI-E-FAQ-PRIORITARIE] MODULI FORMS STUDENTI/FAMIGLIE & FAQ RAPIDE
-// ⚠️ POSIZIONARE IN FONDO A script.js (DOPO [SEZ-16-ROUTING-E-DISAMBIGUAZIONE])
-// Binari separati:
-// 1. Nulla osta (procedura uscita/entrata)
-// 2. Richiesta disponibilità per trasferimento da altro Istituto (Form + D.L. 127/2025, sempre valida)
-// 3. Richiesta cambio sezione / indirizzo scolastico (Form)
-// 4. Mancata ricezione comunicazioni / e-mail
+// [SEZ-37-MODULI-E-FAQ-PRIORITARIE] MODULI FORMS, FAQ RAPIDE & FIX PRIORITARI
+// ⚠️ INCOLLARE IN FONDO A script.js (COME ULTIMO BLOCCO DEL FILE)
+// Contiene già tutto:
+// 1. Recupero ore / permessi brevi (risolve il conflitto con recupero password)
+// 2. Nulla osta (procedura uscita/entrata)
+// 3. Richiesta disponibilità per trasferimento da altro Istituto (Form + D.L. 127/2025)
+// 4. Richiesta cambio sezione / indirizzo scolastico (Form)
+// 5. Mancata ricezione comunicazioni / e-mail
 // ============================================================================
 function arturoNormFAQ37(raw) {
   return String(raw || "")
@@ -8981,21 +8982,28 @@ function arturoNormFAQ37(raw) {
     .trim();
 }
 
-// Controllo intelligente per separare senza conflitti i 3 intenti studenti/famiglie
+// Controllo intelligente per separare senza conflitti gli intenti prioritari
 function arturoMatchIntentModuliStudenti37(q) {
-  // Esclude richieste tecniche o del personale (cambio password, mobilità docenti/ATA, prenotazione aula)
+  // 0. Recupero ore / permessi brevi (evita falso positivo con recupero password)
+  if (
+    !/\b(?:password|credenzial\w*|account|argo|office|teams)\b/.test(q) &&
+    /\b(?:recuper\w*\s+(?:or[ae]|permess\w*)|permess\w*\s+brev\w*\s+recuper\w*)\b/.test(q)
+  ) {
+    return "recupero-ore-permessi-brevi";
+  }
+
+  // Esclude richieste tecniche o di mobilità personale (cambio password, mobilità docenti/ATA, prenotazione aula)
   const isTechOrStaff = /\b(?:password|credenziali|account|office|teams|docent\w*|ata\b|personale|mobilita|ruolo|laboratori\w*|b03)\b/.test(
     q
   );
   if (isTechOrStaff) return null;
 
-  // BINARIO 1: Nulla Osta (priorità dedicata se menzionato esplicitamente "nulla osta")
+  // 1. Nulla Osta (se menzionato esplicitamente "nulla osta")
   if (/\bnulla\s+osta\b/.test(q)) {
     return "procedura-nulla-osta";
   }
 
-  // BINARIO 2: Trasferimento da altro Istituto / disponibilità posti in entrata
-  // Include anche varianti con refusi frequenti su "trasferimento" (es. "trasferiemtno")
+  // 2. Trasferimento da altro Istituto / disponibilità posti in entrata
   const hasExternalOrigin = /\b(?:altr\w*\s+(?:scuol\w*|istitut\w*|liceo|tecnico|professionale)|da\s+fuori|provenienza)\b/.test(
     q
   );
@@ -9011,7 +9019,7 @@ function arturoMatchIntentModuliStudenti37(q) {
     return "modulo-trasferimento-altro-istituto";
   }
 
-  // BINARIO 3: Cambio sezione / classe / indirizzo interno all'Istituto
+  // 3. Cambio sezione / classe / indirizzo interno all'Istituto
   const hasChangeAction = /\b(?:cambi\w*|spost\w*|passar\w*|passaggio|riorient\w*|modific\w*)\b/.test(q);
   const hasSchoolTarget = /\b(?:sezion\w*|indirizz\w*|class[ei]\b|cors\w*|percors\w*|liceo|tecnico|professionale|moda|calzaturiero|scientifico|linguistico|sportivo|afm|manutenzione)\b/.test(
     q
@@ -9028,6 +9036,35 @@ function arturoMatchIntentModuliStudenti37(q) {
 // ARCHIVIO MODULI & FAQ RAPIDE — Per aggiungere nuove voci, copia un { ... }
 // ============================================================================
 const ARTURO_FAQ_RAPIDE_37 = [
+  {
+    id: "recupero-ore-permessi-brevi",
+    titolo: "Recupero ore e permessi brevi (Personale Docente e ATA)",
+    frasiChiave: [
+      "recupero ore",
+      "recuperare ore",
+      "recupero permessi",
+      "recupero permesso breve",
+      "entro quando recuperare le ore",
+      "come si recuperano le ore"
+    ],
+    paroleChiave: [
+      "recupero",
+      "recuperare",
+      "ore",
+      "permessi",
+      "permesso",
+      "breve",
+      "brevi"
+    ],
+    risposta:
+      `⏱️ <strong>Recupero Ore e Permessi Brevi (Personale Docente e ATA)</strong><br><br>` +
+      `Ai sensi del CCNL Comparto Istruzione e Ricerca (art. 16), le ore non lavorate a seguito di <strong>permessi brevi</strong> (concessi per esigenze personali, fino alla metà dell'orario giornaliero e nel limite annuo previsto per il profilo) devono essere recuperate secondo queste regole:<br><br>` +
+      `• <strong>Termine di recupero:</strong> entro i <strong>due mesi lavorativi successivi</strong> a quello della fruizione del permesso, secondo le modalità e le esigenze organizzative individuate dal Dirigente Scolastico.<br>` +
+      `• <strong>Personale Docente:</strong> il recupero avviene prioritariamente con riferimento alle <strong>supplenze</strong> o allo svolgimento di <strong>interventi didattici integrativi</strong>, con precedenza nella classe dove avrebbe dovuto prestare servizio il docente.<br>` +
+      `• <strong>Personale ATA:</strong> il recupero avviene con prestazioni lavorative rientranti nelle ordinarie attività del profilo, concordate con il DSGA / Ufficio Personale.<br>` +
+      `• <strong>Mancato recupero:</strong> qualora il recupero non sia possibile per fatto imputabile al dipendente, l'Amministrazione provvede a trattenere una somma pari alla retribuzione spettante per le ore non recuperate.<br><br>` +
+      `<em>(Nota: se invece cercavi il <strong>recupero credenziali/password</strong> di Argo o Office 365, scrivi "recupero password".)</em>`
+  },
   {
     id: "procedura-nulla-osta",
     titolo: "Richiesta Nulla Osta per trasferimento (Procedura in uscita e in entrata)",
@@ -9167,26 +9204,6 @@ const ARTURO_FAQ_RAPIDE_37 = [
       `• <strong>3. Verifica eventuali refusi o casella piena:</strong> assicurati che la casella non abbia esaurito lo spazio di archiviazione e che non ci siano spazi o errori di digitazione.<br>` +
       `• <strong>4. Contatta l'Ufficio Didattica (Alunni/Famiglie):</strong> per verifiche sull'anagrafica genitori/alunni puoi rivolgerti all'<strong>Uff. DIDATTICA</strong>.`
   }
-
-  // 👇 PER AGGIUNGERE UNA NUOVA DOMANDA O UN NUOVO MODULO IN FUTURO, COPIA QUI SOTTO 👇
-  /*
-  ,{
-    id: "nome-univoco-faq",
-    titolo: "Titolo breve della domanda o del modulo",
-    frasiChiave: [
-      "frase tipica senza accenti"
-    ],
-    paroleChiave: [
-      "parola1",
-      "parola2",
-      "parola3",
-      "parola4"
-    ],
-    risposta:
-      `📌 <strong>Titolo della Risposta</strong><br><br>` +
-      `Testo chiaro della risposta o link qui...`
-  }
-  */
 ];
 
 function resolveFAQRapide37(rawQuery) {
@@ -9194,7 +9211,7 @@ function resolveFAQRapide37(rawQuery) {
     const q = arturoNormFAQ37(rawQuery);
     if (!q || q.length < 4) return null;
 
-    // 1. Controllo prioritario su intenti naturali separati (Nulla Osta vs Trasferimento vs Cambio Sezione)
+    // 1. Controllo prioritario su intenti naturali separati
     const intentId = arturoMatchIntentModuliStudenti37(q);
     if (intentId) {
       const intentItem = ARTURO_FAQ_RAPIDE_37.find(x => x.id === intentId);
