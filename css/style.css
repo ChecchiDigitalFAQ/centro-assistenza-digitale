@@ -356,38 +356,50 @@ body {
    OTTIMIZZAZIONE MOBILE DEFINITIVA PER SMARTPHONE (CORRETTA)
    ========================================================== */
 @media (max-width: 768px) {
-    /* Rende la pagina fluida senza blocchi rigidi */
     html, body {
-        height: 100%;
-        overflow: auto;
+        width: 100%;
+        max-width: 100%;
+        height: 100dvh;
+        min-height: -webkit-fill-available;
+        overflow: hidden;
         background-color: #f3f4f6;
+        display: block;
     }
 
     .app-container {
+        display: flex;
         flex-direction: column;
-        height: 100vh;
+        width: 100%;
+        max-width: 100%;
+        height: 100dvh;
+        min-height: -webkit-fill-available;
         max-height: none;
         border-radius: 0;
         box-shadow: none;
-        width: 100%;
+        overflow: hidden;
     }
 
-    /* Compatta al massimo la testata superiore su mobile */
+    /* Barra rapida compatta in alto */
     .sidebar {
         width: 100%;
         height: auto;
         max-height: none;
-        padding: 8px 10px;
+        flex-shrink: 0;
+        padding: 6px 10px;
         background: #ffffff;
+        border-right: none;
         border-bottom: 1px solid #e2e8f0;
     }
 
-    .sidebar-header {
-        display: none; /* Nasconde logo e titolo grandi per recuperare spazio verticale */
+    .sidebar-header,
+    .contact-card,
+    .sidebar-footer {
+        display: none;
     }
 
-    .contact-card, .sidebar-footer {
-        display: none; /* Nasconde i contatti e il pulsante per lasciare spazio alla chat */
+    .sidebar-content {
+        padding: 0;
+        overflow: visible;
     }
 
     .sidebar-section {
@@ -395,31 +407,39 @@ body {
     }
 
     .sidebar-section h3 {
-        font-size: 0.75rem;
+        font-size: 0.72rem;
         margin-bottom: 4px;
         color: #1e3a8a;
     }
 
-    /* Pulsanti rapidi orizzontali perfettamente scorrevoli */
     .quick-buttons {
         display: flex;
         flex-direction: row;
+        flex-wrap: nowrap;
         overflow-x: auto;
+        overflow-y: hidden;
         gap: 6px;
-        padding-bottom: 4px;
+        padding-bottom: 2px;
         -webkit-overflow-scrolling: touch;
-        white-space: nowrap;
+        scrollbar-width: none;
+    }
+
+    .quick-buttons::-webkit-scrollbar {
+        display: none;
     }
 
     .quick-btn {
         flex: 0 0 auto;
-        padding: 6px 12px;
-        font-size: 0.8rem;
+        white-space: nowrap;
+        padding: 6px 11px;
+        font-size: 0.78rem;
     }
 
-    /* Area principale della chat */
+    /* Area chat centrale: unico elemento che scorre in verticale */
     .chat-main {
-        flex: 1;
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
         display: flex;
         flex-direction: column;
         background-color: #ffffff;
@@ -427,9 +447,9 @@ body {
     }
 
     .chat-header {
+        flex-shrink: 0;
         padding: 8px 12px;
-        flex-wrap: wrap;
-        gap: 5px;
+        gap: 6px;
         background: #f8fafc;
         border-bottom: 1px solid #e2e8f0;
     }
@@ -438,34 +458,72 @@ body {
         font-size: 0.95rem;
     }
 
-    /* Rende data e ora più compatte per farle entrare comodamente in alto a destra */
     .chat-tools-info {
-        font-size: 0.75rem;
+        font-size: 0.72rem;
         color: #475569;
+        white-space: nowrap;
     }
 
     .chat-messages {
-        flex: 1;
-        padding: 12px;
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: 12px 10px;
+        gap: 12px;
         overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
     }
 
     .message {
-        max-width: 90%;
+        max-width: 92%;
+        gap: 8px;
     }
 
-    /* Fissa la barra di digitazione in basso in modo che non si sovrapponga */
-    .chat-input-container {
+    .message-avatar {
+        width: 30px;
+        height: 30px;
+        font-size: 0.8rem;
+    }
+
+    .message-content {
         padding: 10px 12px;
+        font-size: 0.9rem;
+        line-height: 1.45;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    .message-content a {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    /* Barra di input sempre visibile in basso */
+    .chat-input-container {
+        flex-shrink: 0;
+        width: 100%;
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom)) 10px;
         background: #ffffff;
         border-top: 1px solid #e2e8f0;
-        position: sticky;
-        bottom: 0;
-        z-index: 1000;
+    }
+
+    #chat-form {
+        gap: 8px;
+        align-items: center;
     }
 
     #user-input {
-        font-size: 16px !important; /* Evita lo zoom automatico su iOS/Android */
+        min-width: 0;
+        flex: 1 1 auto;
+        font-size: 16px !important;
         padding: 10px 12px;
+    }
+
+    #send-btn {
+        flex: 0 0 auto;
+        padding: 10px 14px;
+        font-size: 0.9rem;
+        white-space: nowrap;
     }
 }
