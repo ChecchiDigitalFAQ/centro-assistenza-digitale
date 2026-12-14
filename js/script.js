@@ -9320,3 +9320,277 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryFAQ37(query);
   }
 };
+// ============================================================================
+// [SEZ-38-SCUOLA-FUTURA] ASSISTENZA PIATTAFORMA MIM "SCUOLA FUTURA" (PNRR)
+// ⚠️ INCOLLARE IN FONDO A script.js (SOSTITUENDO IL PRECEDENTE [SEZ-38])
+// Architettura blindata:
+// - Riconosce 10 casistiche reali con linguaggio naturale e refusi comuni
+// - Interviene SOLO se c'è ancoraggio certo a Scuola Futura/PNRR
+// - Se ha dubbi o la domanda è fuori contesto, restituisce null (silenzio totale)
+// ============================================================================
+function arturoNormSF38(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’\/\-]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// Motore semantico dedicato per capire le domande reali su Scuola Futura
+function arturoMatchIntentSF38(q) {
+  // 1. Disiscrizione / rinuncia / annullare iscrizione a un corso
+  if (
+    /\b(?:disiscriv\w*|annull\w*|cancell\w*|rinunci\w*|ritir\w*|togli\w*|elimin\w*|sbagli\w*)\b/.test(q) &&
+    /\b(?:cors\w*|percors\w*|iscrizion\w*|candidatur\w*)\b/.test(q)
+  ) {
+    return "sf-disiscrizione-rinuncia";
+  }
+
+  // 2. Scaricare attestato / certificato (caso positivo: dove trovarlo)
+  if (
+    /\b(?:attestat\w*|certificat\w*|diplom\w*)\b/.test(q) &&
+    !/\b(?:non\s+(?:lo\s+)?(?:trovo|vedo|riesco|compare|esce|arriva|c\s+e)|manca|problema|problemi|blocc\w*|non\s+completat\w*)\b/.test(q)
+  ) {
+    return "sf-scaricare-attestato";
+  }
+
+  // 3. Problemi attestato mancante / percorso non completato / frequenze / email @scuola.istruzione.it
+  if (
+    /\b(?:non\s+(?:lo\s+)?(?:trovo|vedo|riesco|compare|esce|arriva|funziona|fa)|manca|problema|problemi|blocc\w*|non\s+completat\w*|frequenza|percentuale|assenz\w*|notific\w*|mail|email)\b/.test(q) &&
+    /\b(?:attestat\w*|certificat\w*|percors\w*|cors\w*|complet\w*|frequenza|mail|email|notific\w*|profil\w*)\b/.test(q)
+  ) {
+    return "sf-problemi-attestato-completamento";
+  }
+
+  // 4. Iscrizione e ricerca tramite ID percorso / codice corso
+  if (
+    /\b(?:id\s+(?:percorso|corso)|codice\s+(?:percorso|corso)|iscriv\w*|iscrizion\w*|candid\w*|cercar\w*|trovar\w*|inserir\w*|metter\w*|posti\s+esaurit\w*|tutti\s+i\s+percorsi)\b/.test(q)
+  ) {
+    return "sf-iscrizione-id-percorso";
+  }
+
+  // 5. Accesso / SPID / CIE / scelta profilo Utente Corsista
+  if (
+    /\b(?:acced\w*|accesso|login|entrar\w*|spid|cie\b|eidas|credenzial\w*|profil\w*|corsista)\b/.test(q)
+  ) {
+    return "sf-accesso-login-profilo";
+  }
+
+  // 6. Calendario lezioni, link videoconferenza (Meet/Zoom/Teams) e materiali del corso
+  if (
+    /\b(?:calendari\w*|lezione|lezioni|incontr\w*|date|quando\s+(?:inizia|sono|si\s+svolge)|link\s+(?:lezione|corso|meet|zoom|videoconferenza)|material\w*|slide|dispens\w*|registr\w*)\b/.test(q)
+  ) {
+    return "sf-calendario-link-materiali";
+  }
+
+  // 7. Valore legale, punteggio graduatorie e consegna attestato in segreteria
+  if (
+    /\b(?:punteggi\w*|graduatori\w*|valido|validita|vale|riconosciut\w*|fascicol\w*|segreteri\w*|consegnar\w*|inviar\w*|aggiornamento)\b/.test(q)
+  ) {
+    return "sf-validita-punteggio-segreteria";
+  }
+
+  // 8. Destinatari: docenti, neoassunti anno di prova, ATA, supplenti
+  if (
+    /\b(?:chi\s+puo|destinatar\w*|docent\w*|ata\b|amministrativ\w*|tecnic\w*|collaborator\w*|neoassunt\w*|anno\s+di\s+prova|ruolo|supplent\w*|tempo\s+determinato)\b/.test(q)
+  ) {
+    return "sf-destinatari-docenti-ata-neoassunti";
+  }
+
+  // 9. Costi, gratuità, MOOC, online vs presenza, livelli DigCompEdu
+  if (
+    /\b(?:cost\w*|gratuit\w*|gratis|pagament\w*|pagare|online|presenza|sincron\w*|asincron\w*|mooc|digcompedu|livell\w*)\b/.test(q)
+  ) {
+    return "sf-costi-modalita-svolgimento";
+  }
+
+  return null;
+}
+
+const ARTURO_FAQ_SCUOLA_FUTURA_38 = [
+  {
+    id: "sf-accesso-login-profilo",
+    frasiChiave: [
+      "come si accede a scuola futura",
+      "come entrare su scuola futura",
+      "non riesco ad entrare su scuola futura",
+      "serve spid per scuola futura",
+      "scelta profilo scuola futura",
+      "utente corsista scuola futura"
+    ],
+    risposta:
+      `🔐 <strong>Come accedere a Scuola Futura (Area Riservata)</strong><br><br>` +
+      `1. Apri il portale ufficiale: 🔗 <a href="https://scuolafutura.pubblica.istruzione.it/" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">scuolafutura.pubblica.istruzione.it</a><br>` +
+      `2. Clicca su <strong>Accedi</strong> (in alto a destra) ed entra con identità digitale: <strong>SPID</strong>, <strong>CIE</strong> (Carta d'Identità Elettronica) o <strong>eIDAS</strong> (non esiste una password separata del sito).<br>` +
+      `3. <strong>Scelta del profilo:</strong> se ti vengono proposti più profili (es. Docente, Tutor, Esperto), seleziona <strong>Utente Corsista</strong> per cercare i corsi, iscriverti e scaricare gli attestati.`
+  },
+  {
+    id: "sf-iscrizione-id-percorso",
+    frasiChiave: [
+      "come mi iscrivo a un corso su scuola futura",
+      "dove metto il codice del corso scuola futura",
+      "dove inserisco id percorso",
+      "cercare corso con id percorso",
+      "come trovare un corso su scuola futura",
+      "candidati al percorso scuola futura"
+    ],
+    risposta:
+      `🔎 <strong>Come cercare un corso e iscriversi su Scuola Futura (ID Percorso)</strong><br><br>` +
+      `1. Entra nell'Area Riservata di <a href="https://scuolafutura.pubblica.istruzione.it/" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Scuola Futura</a> con <strong>SPID</strong> o <strong>CIE</strong> (profilo <em>Utente Corsista</em>).<br>` +
+      `2. Clicca su <strong>"Tutti i percorsi"</strong> nel menu in alto.<br>` +
+      `3. Nel campo di ricerca inserisci l'<strong>ID percorso</strong> (il codice numerico indicato nella circolare o locandina) oppure cerca per parola chiave o livello DigCompEdu.<br>` +
+      `4. Apri la scheda del corso, verifica che sia in stato <strong>"Percorso aperto"</strong> e clicca su <strong>"Candidati"</strong>.<br><br>` +
+      `<em>Nota:</em> una volta completata la candidatura, il corso compare nella tua area <strong>"I miei percorsi"</strong>.`
+  },
+  {
+    id: "sf-disiscrizione-rinuncia",
+    frasiChiave: [
+      "mi sono iscritto per sbaglio su scuola futura",
+      "come cancellare iscrizione scuola futura",
+      "come annullare candidatura scuola futura",
+      "disiscriversi da un corso scuola futura",
+      "rinuncia corso scuola futura"
+    ],
+    risposta:
+      `↩️ <strong>Annullare l'iscrizione / Rinuncia a un corso su Scuola Futura</strong><br><br>` +
+      `• <strong>Se le iscrizioni sono ancora aperte (prima dell'avvio):</strong> entra in <strong>"I miei percorsi"</strong>, apri la scheda del corso e verifica se è attivo il pulsante per <strong>annullare la candidatura / rinunciare</strong>.<br>` +
+      `• <strong>Se le iscrizioni sono già chiuse o il corso è avviato:</strong> il pulsante di rinuncia autonoma potrebbe non essere più visibile; in tal caso contatta la <strong>Scuola Polo / Ente organizzatore</strong> (i riferimenti sono indicati nella scheda del percorso) oppure chiedi supporto tramite l'area <strong>Assistenza</strong> di Scuola Futura.`
+  },
+  {
+    id: "sf-scaricare-attestato",
+    frasiChiave: [
+      "dove trovo attestato scuola futura",
+      "come scarico attestato scuola futura",
+      "ho finito il corso su scuola futura dove prendo attestato",
+      "scaricare certificato scuola futura",
+      "attestato corso pnrr"
+    ],
+    risposta:
+      `🎓 <strong>Come scaricare l'attestato su Scuola Futura</strong><br><br>` +
+      `1. Accedi a <a href="https://scuolafutura.pubblica.istruzione.it/" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Scuola Futura</a> con <strong>SPID</strong> o <strong>CIE</strong>.<br>` +
+      `2. Apri la sezione <strong>"I miei percorsi"</strong>.<br>` +
+      `3. Controlla che accanto al corso compaia lo stato <strong>"Percorso completato"</strong>.<br>` +
+      `4. Clicca su <strong>"Scarica l'attestato"</strong> (a destra nella riga del percorso o dentro la scheda del corso) per salvare il file <strong>PDF</strong>.`
+  },
+  {
+    id: "sf-problemi-attestato-completamento",
+    frasiChiave: [
+      "ho fatto il corso ma non trovo attestato scuola futura",
+      "non mi fa scaricare attestato scuola futura",
+      "percorso non completato scuola futura",
+      "non arrivano mail da scuola futura",
+      "non vedo attestato scuola futura"
+    ],
+    risposta:
+      `🛠️ <strong>Attestato non ancora disponibile o percorso non completato</strong><br><br>` +
+      `Se hai seguito il corso ma non vedi ancora l'attestato in <strong>"I miei percorsi"</strong>, controlla questi 4 aspetti:<br>` +
+      `1. <strong>Frequenza e test finali:</strong> verifica di aver raggiunto la <strong>percentuale minima di ore</strong> richiesta e di aver compilato eventuali <strong>questionari di gradimento</strong> o test finali dentro la piattaforma.<br>` +
+      `2. <strong>Chiusura registro da parte dell'ente:</strong> l'attestato viene generato solo dopo che la scuola polo o l'ente formatore ha chiuso formalmente il corso e validato le presenze.<br>` +
+      `3. <strong>E-mail delle notifiche:</strong> gli avvisi automatici arrivano sulla casella ministeriale <strong>@scuola.istruzione.it</strong> (o sull'indirizzo registrato nel profilo).<br>` +
+      `4. <strong>Ticket di supporto:</strong> se il corso risulta concluso da tempo ma bloccato, usa la funzione <strong>Assistenza</strong> dentro Scuola Futura indicando l'<strong>ID percorso</strong>.`
+  },
+  {
+    id: "sf-calendario-link-materiali",
+    frasiChiave: [
+      "dove trovo il link della lezione su scuola futura",
+      "calendario incontri scuola futura",
+      "quando iniziano le lezioni del corso scuola futura",
+      "dove sono le slide su scuola futura"
+    ],
+    risposta:
+      `📅 <strong>Calendario lezioni, Link Videoconferenza e Materiali su Scuola Futura</strong><br><br>` +
+      `• Accedi a <a href="https://scuolafutura.pubblica.istruzione.it/" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Scuola Futura</a> ed entra in <strong>"I miei percorsi"</strong>.<br>` +
+      `• Clicca sul titolo del corso a cui sei iscritto per aprire l'<strong>ambiente del percorso</strong>: all'interno trovi il <strong>calendario degli incontri</strong>, l'eventuale link per il collegamento online (Meet/Zoom/Teams) e la sezione <strong>Materiali / Risorse</strong> caricata dai formatori.`
+  },
+  {
+    id: "sf-validita-punteggio-segreteria",
+    frasiChiave: [
+      "i corsi scuola futura danno punteggio",
+      "attestato scuola futura vale per graduatorie",
+      "devo consegnare attestato scuola futura in segreteria",
+      "validita attestati scuola futura"
+    ],
+    risposta:
+      `📋 <strong>Validità degli attestati Scuola Futura e consegna in Segreteria</strong><br><br>` +
+      `• <strong>Riconoscimento ufficiale:</strong> gli attestati rilasciati da <strong>Scuola Futura</strong> sono certificati direttamente dal <strong>Ministero dell'Istruzione e del Merito</strong> nell'ambito della formazione PNRR.<br>` +
+      `• <strong>Fascicolo personale:</strong> una volta scaricato il PDF, conservalo e trasmettilo all'<strong>Ufficio Personale</strong> secondo le modalità indicate nelle circolari interne dell'Istituto per l'inserimento nel fascicolo.<br>` +
+      `• <strong>Valutazione ai fini delle graduatorie:</strong> l'eventuale valutazione nelle procedure di mobilità o aggiornamento graduatorie dipende sempre dalle tabelle titoli previste dallo specifico bando o ordinanza ministeriale vigente.`
+  },
+  {
+    id: "sf-destinatari-docenti-ata-neoassunti",
+    frasiChiave: [
+      "scuola futura vale anche per ata",
+      "laboratori neoassunti scuola futura",
+      "anno di prova scuola futura",
+      "supplenti possono usare scuola futura"
+    ],
+    risposta:
+      `👥 <strong>Chi può iscriversi ai corsi su Scuola Futura</strong><br><br>` +
+      `Possono accedere e iscriversi tutti i lavoratori della scuola in servizio (sia di <strong>ruolo</strong> sia con <strong>contratto a tempo determinato / supplenti</strong>):<br>` +
+      `• <strong>Docenti</strong> di ogni ordine e grado, inclusi i docenti in <strong>anno di formazione e prova</strong> (per i laboratori formativi dedicati alla transizione digitale).<br>` +
+      `• <strong>Personale ATA</strong> (DSGA, Assistenti Amministrativi, Assistenti Tecnici, Collaboratori Scolastici) nei corsi dedicati alla digitalizzazione amministrativa e tecnica.<br>` +
+      `• <strong>Dirigenti Scolastici</strong> e figure di sistema.<br><br>` +
+      `<em>Consiglio:</em> prima di candidarti, controlla sempre la voce <strong>"Destinatari"</strong> nella scheda del singolo corso.`
+  },
+  {
+    id: "sf-costi-modalita-svolgimento",
+    frasiChiave: [
+      "i corsi su scuola futura sono gratis",
+      "quanto costano i corsi scuola futura",
+      "corsi mooc scuola futura",
+      "livelli digcompedu scuola futura"
+    ],
+    risposta:
+      `💡 <strong>Costi, Modalità e Livelli dei corsi su Scuola Futura</strong><br><br>` +
+      `• <strong>100% Gratuiti:</strong> tutti i corsi su Scuola Futura sono finanziati dal <strong>PNRR</strong> e non prevedono alcun costo per docenti e personale ATA.<br>` +
+      `• <strong>Modalità:</strong> puoi scegliere tra corsi <strong>in presenza</strong>, <strong>online in diretta (sincroni)</strong> oppure <strong>MOOC / asincroni</strong> da seguire nei tuoi orari.<br>` +
+      `• <strong>Livelli DigCompEdu:</strong> i percorsi sono organizzati per livello di competenza digitale (da base <em>A1/A2</em> ad avanzato <em>C1/C2</em>) e per area tematica (AI a scuola, STEM, didattica digitale, amministrazione digitale).`
+  },
+  {
+    id: "sf-panoramica-generale",
+    frasiChiave: [
+      "cos e scuola futura",
+      "che cos e scuola futura",
+      "cosa e scuola futura",
+      "come funziona scuola futura",
+      "a cosa serve scuola futura",
+      "piattaforma scuola futura",
+      "link scuola futura",
+      "sito scuola futura",
+      "scuola futura"
+    ],
+    risposta:
+      `🚀 <strong>Piattaforma MIM "Scuola Futura" (Formazione PNRR)</strong><br><br>` +
+      `<strong>Scuola Futura</strong> è il portale ufficiale del Ministero dell'Istruzione e del Merito dedicato alla formazione gratuita di <strong>Docenti, Personale ATA e Dirigenti Scolastici</strong>.<br><br>` +
+      `🔗 <strong>Portale ufficiale:</strong> <a href="https://scuolafutura.pubblica.istruzione.it/" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">https://scuolafutura.pubblica.istruzione.it/</a><br><br>` +
+      `<strong>Operazioni principali:</strong><br>` +
+      `• <strong>Accesso:</strong> con <strong>SPID</strong> o <strong>CIE</strong> (profilo <em>Utente Corsista</em>).<br>` +
+      `• <strong>Iscrizione:</strong> sezione <em>"Tutti i percorsi"</em> (ricerca per <strong>ID percorso</strong> o parola chiave).<br>` +
+      `• <strong>Attestati PDF:</strong> sezione <em>"I miei percorsi"</em> al termine del corso.`
+  }
+];
+
+function resolveScuolaFutura38(rawQuery) {
+  try {
+    const q = arturoNormSF38(rawQuery);
+    if (!q || q.length < 4) return null;
+
+    // 1. ANCORAGGIO OBBLIGATORIO A SCUOLA FUTURA / PNRR:
+    // Se l'utente non parla esplicitamente di Scuola Futura, ID percorso, DigCompEdu o formazione PNRR,
+    // Arturo tace (restituisce null) evitando qualsiasi risposta fuori luogo.
+    const hasExplicitSFName = /\bscuola\s*futura\b|\bscuolafutura\b/.test(q);
+    const hasSpecificSFTerm =
+      /\bid\s+(?:percorso|corso)\b/.test(q) ||
+      /\bdigcompedu\b/.test(q) ||
+      /\bdm\s*6[56]\b/.test(q) ||
+      (/\bpnrr\b/.test(q) && /\b(?:cors\w*|percors\w*|attestat\w*|formazion\w*)\b/.test(q));
+
+    if (!hasExplicitSFName && !hasSpecificSFTerm) {
+      return null;
+    }
+
+    // 2. GUARDIA ANTI-CONFLITTO CON ALTRE SEZIONI DELL'ISTITUTO:
+    // Se la query parla di altri sistemi
