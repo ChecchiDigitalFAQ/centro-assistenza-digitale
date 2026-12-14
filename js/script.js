@@ -9066,7 +9066,7 @@ const ARTURO_FAQ_RAPIDE_37 = [{
       `• <strong>Uff. AMMINISTRATIVO:</strong> Lunedì <strong>14.00 – 16.00</strong> | Mercoledì e Giovedì <strong>10.30 – 13.00</strong><br><br>` +
       `📍 <strong>SEDI E PLESSI DELL'ISTITUTO (Fucecchio - FI):</strong><br>` +
       `• <strong>Sede Centrale (Uffici di Segreteria, Presidenza, Tecnico AFM e Professionale Manutenzione):</strong> Viale Antonio Gramsci, 7 — 50054 Fucecchio (FI)<br>` +
-      `• <strong>Plesso Liceo (Scientifico, Scienze Applicate, Linguistico, Sportivo):</strong> Viale Antonio Gramsci / Via Padre Checchi — 50054 Fucecchio (FI)<br>` +
+      `• <strong>Plesso Liceo (Scientifico, Scienze Applicate, Linguistico, Sportivo):</strong> Via Padre V. Checchi — 50054 Fucecchio (FI)<br>` +
       `• <strong>Plesso Moda e Calzaturiero (Sistema Moda e Produzioni Industriali/Artigianali):</strong> Piazza Vittorio Veneto,21 — 50054 Fucecchio (FI)`
   },
   {
