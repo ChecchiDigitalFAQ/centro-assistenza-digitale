@@ -11512,11 +11512,9 @@ processUserQuery = async function(query) {
 };
 // ============================================================================
 // [SEZ-48-M365-EDU] GUIDA MICROSOFT 365 EDUCATION (LICENZA A1) PER NEOFITI
-// ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-47-PRIVACY])
-// - Panoramica generale (con Teams al centro) + 9 schede specifiche a 360°
-// - Include MFA (Authenticator / SMS / metodi), creazione form/quiz docenti,
-//   custodia credenziali su PC di laboratorio e notebook d'aula
-// - Blindata con barriere anti-conflitto verso le sezioni già esistenti
+// ⚠️ SOSTITUIRE IL BLOCCO [SEZ-48-M365-EDU] IN FONDO A script.js
+// - Rispetta i flussi conversazionali multi-turno (es. "ho perso la password" -> "office 365")
+// - Attiva la Panoramica Generale solo in presenza di un reale intento informativo
 // ============================================================================
 function arturoNormM365_48(raw) {
   return String(raw || "")
@@ -11533,10 +11531,30 @@ function arturoLinkM365_48(url, label) {
   return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">${label}</a>`;
 }
 
+function isAwaitingCredentialChoice48() {
+  try {
+    if (typeof document === "undefined") return false;
+    const msgs = document.querySelectorAll(".bot-message, .message.bot, [class*='bot']");
+    if (!msgs || !msgs.length) return false;
+    const lastText = arturoNormM365_48(msgs[msgs.length - 1].textContent || "");
+    return (
+      lastText.includes("per quale servizio devi recuperare credenziali o password") ||
+      lastText.includes("scrivimi una delle due opzioni")
+    );
+  } catch (e) {
+    return false;
+  }
+}
+
 function resolveMicrosoft365Edu48(rawQuery) {
   try {
     const q = arturoNormM365_48(rawQuery);
     if (!q || q.length < 4) return null;
+
+    // 0. BARRIERA 0: Rispetto dei flussi multi-turno attivi (es. scelta servizio dopo "ho perso la password")
+    if (isAwaitingCredentialChoice48()) {
+      return null;
+    }
 
     // 1. BARRIERA 1: Attivazione account o reset/recupero password (lasciare ai flussi credenziali)
     const isCredentialResetOrActivation =
@@ -11554,11 +11572,11 @@ function resolveMicrosoft365Edu48(rawQuery) {
       return null;
     }
 
-    // 3. BARRIERA 3: Comando secco di apertura link ("apri teams", "apri office") senza domanda/guida
-    const isPureOpenCommand =
-      /^(?:apri|apr\w*|vai\s+(?:su|a|alla)?|lancia)\s+(?:teams|microsoft\s+teams|office|microsoft\s+365|m365|outlook|onedrive|sharepoint|forms?)\s*$/.test(q);
+    // 3. BARRIERA 3: Risposta secca/monoparola senza domanda (es. "office 365", "microsoft 365", "teams")
+    const isBareProductName =
+      /^(?:apri|apr\w*|vai\s+(?:su|a|alla)?|lancia)?\s*(?:teams|microsoft\s+teams|office|office\s*365|microsoft\s*365|m365|outlook|onedrive|sharepoint|forms?)\s*$/.test(q);
 
-    if (isPureOpenCommand) {
+    if (isBareProductName) {
       return null;
     }
 
@@ -11588,7 +11606,11 @@ function resolveMicrosoft365Edu48(rawQuery) {
     const mentionsOfficeApps =
       /\b(?:word|excel|powerpoint|power\s*point|onenote|one\s*note|app\s+(?:office|web|online)|pacchetto\s+office|licenza\s+a1|versione\s+(?:web|online|gratuita))\b/.test(q);
 
+    const hasExplanatoryIntent =
+      /\b(?:cos\s*e|cosa\s+e|che\s+cos\s*e|come\s+funzion\w*|a\s+cosa\s+serv\w*|cosa\s+comprend\w*|cosa\s+include|spiega\w*|guid\w*|info\b|informazion\w*|aiut\w*|neofit\w*|pacchetto|piattaforma|suite|educational)\b/.test(q);
+
     const mentionsM365General =
+      hasExplanatoryIntent &&
       /\b(?:microsoft\s*365|m365|office\s*365|pacchetto\s+microsoft|piattaforma\s+microsoft|suite\s+(?:microsoft|office)|educational|istitutochecchi\s+edu\s+it)\b/.test(q);
 
     const anySignal =
@@ -11707,20 +11729,24 @@ function resolveMicrosoft365Edu48(rawQuery) {
       );
     }
 
-    // SCHEDA 1 (PANORAMICA GENERALE): Che cos'è e come funziona Microsoft 365 Education
-    return (
-      `🏫 <strong>Microsoft 365 Education (Licenza A1) — Panoramica per Neofiti</strong><br><br>` +
-      `All'<strong>I.I.S. “Arturo Checchi”</strong> la piattaforma <strong>Microsoft 365 Education</strong> riunisce in un unico ambiente — accessibile con l'account istituzionale <strong>@istitutochecchi.edu.it</strong> — gli strumenti per la didattica, le riunioni e il lavoro quotidiano:<br><br>` +
-      `• <strong>Microsoft Teams (cuore dell'attività scolastica):</strong> riunioni, collegi, consigli, team di classe, compiti, chat e condivisione materiali.<br>` +
-      `• <strong>Altri strumenti della suite (versione web / A1):</strong> <strong>Outlook</strong> per la posta istituzionale, <strong>OneDrive</strong> per il cloud personale, <strong>SharePoint</strong> per spazi condivisi, <strong>Word, Excel, PowerPoint e OneNote</strong> online, e <strong>Microsoft Forms</strong> per verifiche/quiz e sondaggi.<br>` +
-      `• <strong>Custodia e sicurezza:</strong> custodisci sempre con cura le credenziali (servono anche sui PC dei laboratori e sui notebook d'aula) e tieni pronto il metodo di <strong>autenticazione a due fattori (MFA)</strong>.<br><br>` +
-      `💡 <strong>Vuoi approfondire un aspetto specifico? Puoi chiedermi ad esempio:</strong><br>` +
-      `• <em>“Come funziona Teams per riunioni o team di classe?”</em><br>` +
-      `• <em>“Come si crea un form/quiz per compiti?”</em><br>` +
-      `• <em>“Come funziona l'autenticazione a due fattori / Authenticator?”</em><br>` +
-      `• <em>“Come usare OneDrive o l'account sui notebook d'aula e laboratori?”</em><br><br>` +
-      `🔗 <strong>Accesso web ufficiale:</strong> ${arturoLinkM365_48("https://www.office.com/", "Portale Microsoft 365 (office.com)")}`
-    );
+    // SCHEDA 1 (PANORAMICA GENERALE): Solo se c'è un chiaro intento esplicativo ("cos'è / come funziona...")
+    if (mentionsM365General) {
+      return (
+        `🏫 <strong>Microsoft 365 Education (Licenza A1) — Panoramica per Neofiti</strong><br><br>` +
+        `All'<strong>I.I.S. “Arturo Checchi”</strong> la piattaforma <strong>Microsoft 365 Education</strong> riunisce in un unico ambiente — accessibile con l'account istituzionale <strong>@istitutochecchi.edu.it</strong> — gli strumenti per la didattica, le riunioni e il lavoro quotidiano:<br><br>` +
+        `• <strong>Microsoft Teams (cuore dell'attività scolastica):</strong> riunioni, collegi, consigli, team di classe, compiti, chat e condivisione materiali.<br>` +
+        `• <strong>Altri strumenti della suite (versione web / A1):</strong> <strong>Outlook</strong> per la posta istituzionale, <strong>OneDrive</strong> per il cloud personale, <strong>SharePoint</strong> per spazi condivisi, <strong>Word, Excel, PowerPoint e OneNote</strong> online, e <strong>Microsoft Forms</strong> per verifiche/quiz e sondaggi.<br>` +
+        `• <strong>Custodia e sicurezza:</strong> custodisci sempre con cura le credenziali (servono anche sui PC dei laboratori e sui notebook d'aula) e tieni pronto il metodo di <strong>autenticazione a due fattori (MFA)</strong>.<br><br>` +
+        `💡 <strong>Vuoi approfondire un aspetto specifico? Puoi chiedermi ad esempio:</strong><br>` +
+        `• <em>“Come funziona Teams per riunioni o team di classe?”</em><br>` +
+        `• <em>“Come si crea un form/quiz per compiti?”</em><br>` +
+        `• <em>“Come funziona l'autenticazione a due fattori / Authenticator?”</em><br>` +
+        `• <em>“Come usare OneDrive o l'account sui notebook d'aula e laboratori?”</em><br><br>` +
+        `🔗 <strong>Accesso web ufficiale:</strong> ${arturoLinkM365_48("https://www.office.com/", "Portale Microsoft 365 (office.com)")}`
+      );
+    }
+
+    return null;
   } catch (err) {
     console.warn("Arturo SEZ-48 M365 Edu error:", err);
     return null;
