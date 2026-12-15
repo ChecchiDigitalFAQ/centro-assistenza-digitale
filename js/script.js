@@ -928,10 +928,13 @@ async function processUserQuery(query) {
     return;
   }
 
-  // 7. Risposta onesta quando un form/modulo non è ancora censito
+  // 7. Risposta istituzionale quando un argomento/modulo non è ancora censito
   rispondiBot(
-    `🤔 Al momento non ho ancora un modulo o una scheda specifica per <strong>"${rawQuery}"</strong>.<br><br>` +
-    `Puoi verificare nella <a href='https://www.istitutochecchi.edu.it' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>homepage del sito</a>, aprire l'elenco dei <strong>Moduli Digitali (Form)</strong> dal pulsante in alto, oppure scrivere <strong>Argo</strong> per il registro elettronico.`
+    `ℹ️ <strong>Informazione non ancora disponibile</strong><br><br>` +
+    `Al momento non dispongo di una scheda specifica per <strong>"${rawQuery}"</strong>.<br><br>` +
+    `Ti ricordo che <strong>Arturo non è un'intelligenza artificiale</strong>, ma un <strong>assistente informativo basato su contenuti e procedure ufficiali dell'I.I.S. “Arturo Checchi”</strong>, costantemente aggiornato dal personale tecnico.<br><br>` +
+    `• <strong>Suggerimento:</strong> prova a riformulare la richiesta utilizzando <strong>parole chiave più semplici e dirette</strong> (ad esempio il nome del servizio, del modulo o dell'ufficio).<br>` +
+    `• <strong>Canali ufficiali:</strong> per informazioni non ancora presenti o richieste particolari puoi consultare il <a href='https://www.istitutochecchi.edu.it/' target='_blank' rel='noopener noreferrer' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>sito istituzionale</a> oppure contattare gli uffici di Segreteria.`
   );
 }
 // ============================================================================
