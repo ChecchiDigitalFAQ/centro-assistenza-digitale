@@ -11438,3 +11438,75 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryCD46(query);
   }
 };
+// ============================================================================
+// [SEZ-47-PRIVACY] SCUDO TUTELA PRIVACY & DATI PERSONALI (GDPR)
+// ⚠️ INCOLLARE IN FONDO A script.js (DOPO L'ULTIMA SEZIONE)
+// ============================================================================
+function arturoNormPR47(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’\/\-]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function resolvePrivacyDatiPersonali47(rawQuery) {
+  try {
+    const q = arturoNormPR47(rawQuery);
+    if (!q || q.length < 5) return null;
+
+    // 1. Esclude i recapiti ufficiali / istituzionali / plessi / uffici
+    const isOfficialSchoolContact =
+      /\b(?:segreteri\w*|protocollo|centralin\w*|uffici\w*|dsga|dirigenz\w*|presidenz\w*|vice\s*presid\w*|collaborator\w*\s+del\s+dirigent\w*|sede\s+centrale|liceo|moda|calzaturiero|plesso|plessi|pec\b|peo\b|codice\s+(?:fiscale|meccanografico)|iban|fatturazion\w*|istituto|scuola|checchi|urp\b)\b/.test(q);
+
+    if (isOfficialSchoolContact) {
+      return null;
+    }
+
+    // 2. Intercetta richieste di recapiti, telefoni, mail private o indirizzi di singoli
+    const asksPersonalContactData =
+      /\b(?:recapit\w*|numer\w*\s+(?:di\s+)?(?:telefon\w*|cell\w*|whatsapp)|cellulare|cell\b|telefon\w*|whatsapp|mail\s+privat\w*|email\s+privat\w*|indirizzo\s+(?:di\s+casa|privat\w*|residenz\w*)|dove\s+abita|abita\s+a|residen\w*|data\s+di\s+nascita|codice\s+fiscale\s+di)\b/.test(q);
+
+    const asksNamedPersonContact =
+      /\b(?:recapit\w*|contatt\w*|numer\w*|telefon\w*|cellulare|email|e\s*mail|mail|indirizzo)\s+(?:di|del|della|dell|dei|degli|delle)\s+[a-z]{2,}(?:\s+[a-z]{2,})?\b/.test(q);
+
+    if (!asksPersonalContactData && !asksNamedPersonContact) {
+      return null;
+    }
+
+    // 3. Esclude nomi di portali o servizi noti
+    if (/\b(?:argo|office|microsoft|teams|futura|mlol|noipa|inps|spid|cie|registro|portale|sito|assistenza|supporto)\b/.test(q)) {
+      return null;
+    }
+
+    return (
+      `🔒 <strong>Tutela della Privacy e Protezione dei Dati Personali</strong><br><br>` +
+      `Per motivi di <strong>riservatezza e tutela della privacy (Regolamento UE 2016/679 — GDPR)</strong>, non è possibile fornire recapiti telefonici, indirizzi privati o dati personali di singoli docenti, personale ATA, studenti o privati cittadini.<br><br>` +
+      `• <strong>Comunicazioni istituzionali:</strong> per esigenze legate all'attività scolastica è possibile contattare l'<strong>Ufficio di Segreteria / Protocollo</strong> tramite i canali ufficiali pubblicati sul <a href="https://www.istitutochecchi.edu.it/" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">sito dell'I.I.S. “Arturo Checchi”</a>.`
+    );
+  } catch (err) {
+    console.warn("Arturo SEZ-47 Privacy error:", err);
+    return null;
+  }
+}
+
+const _prevProcessQueryPR47 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply47 = resolvePrivacyDatiPersonali47(rawQuery);
+    if (reply47) {
+      rispondiBot(reply47);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryPR47) {
+    return await _prevProcessQueryPR47(query);
+  }
+};
