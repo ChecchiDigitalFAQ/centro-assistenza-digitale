@@ -878,6 +878,75 @@ function matchDigitalFormsCatalog(qNorm) {
   }
   return null;
 }
+function arturoSomiglianzaMinima(a, b) {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1) return false;
+
+  let i = 0;
+  let j = 0;
+  let errori = 0;
+
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) {
+      i++;
+      j++;
+    } else {
+      errori++;
+      if (errori > 1) return false;
+      if (a.length > b.length) i++;
+      else if (b.length > a.length) j++;
+      else {
+        i++;
+        j++;
+      }
+    }
+  }
+
+  if (i < a.length || j < b.length) errori++;
+  return errori <= 1;
+}
+
+const ARTURO_PAROLE_SICURE = [
+  "microsoft", "password", "credenziali", "account", "ripristino", "attivazione",
+  "authenticator", "outlook", "onedrive", "sharepoint", "powerpoint",
+  "appuntamento", "collaboratori", "dirigente", "vicepreside", "segreteria",
+  "calzaturiero", "certificato", "iscrizione", "giustificazione",
+  "laboratorio", "stampante", "proiettore"
+];
+
+function recuperaDomandaPrudente(testo) {
+  if (!testo || typeof testo !== "string") return testo;
+
+  return testo.replace(/[A-Za-zÀ-ÿ0-9@._:/-]+/g, (parola) => {
+    // Non tocca mai email, link, sigle o parole con numeri/trattini
+    if (
+      parola.includes("@") ||
+      parola.includes("://") ||
+      parola.startsWith("www.") ||
+      /[0-9_-]/.test(parola)
+    ) {
+      return parola;
+    }
+
+    const min = parola.toLowerCase();
+    // Solo parole di almeno 6 lettere
+    if (min.length < 6) return parola;
+    // Se è già una parola sicura nota, lasciala stare
+    if (ARTURO_PAROLE_SICURE.includes(min)) return parola;
+
+    for (const bersaglio of ARTURO_PAROLE_SICURE) {
+      if (
+        bersaglio.length >= 6 &&
+        bersaglio[0] === min[0] &&
+        arturoSomiglianzaMinima(min, bersaglio)
+      ) {
+        return bersaglio;
+      }
+    }
+
+    return parola;
+  });
+}
 const ARTURO_COMMON_TYPOS = {
   "mocrosoft": "microsoft",
   "mcrosoft": "microsoft",
@@ -908,8 +977,8 @@ function fixCommonTypos(text) {
     return ARTURO_COMMON_TYPOS[lower] || word;
   });
 }
-async function processUserQuery(query) {
-  const rawQuery = fixCommonTypos((query || "").trim());
+async function processUserQuery(query, secondoTentativo = false) {
+  const rawQuery = (query || "").trim();
   const cleanQuery = normalizeBasic(rawQuery);
   const qNorm = normalizeFormText(cleanQuery);
 
@@ -957,7 +1026,13 @@ async function processUserQuery(query) {
     return;
   }
 
-  // 7. Risposta istituzionale quando un argomento/modulo non è ancora censito
+   // 7. Risposta istituzionale quando un argomento/modulo non è ancora censito
+  if (!secondoTentativo) {
+    const domandaRecuperata = recuperaDomandaPrudente(rawQuery);
+    if (domandaRecuperata && domandaRecuperata.toLowerCase() !== rawQuery.toLowerCase()) {
+      return await processUserQuery(domandaRecuperata, true);
+    }
+  }
   rispondiBot(
     `ℹ️ <strong>Informazione non ancora disponibile</strong><br><br>` +
     `Al momento non dispongo di una scheda specifica per <strong>"${rawQuery}"</strong>.<br><br>` +
