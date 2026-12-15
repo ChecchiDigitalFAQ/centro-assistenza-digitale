@@ -977,6 +977,36 @@ function fixCommonTypos(text) {
     return ARTURO_COMMON_TYPOS[lower] || word;
   });
 }
+const MODULI_STRAORDINARIO_ATA = {
+  keywords: [
+    "prospetto per orario straordinario",
+    "prospetto orario straordinario",
+    "orario straordinario",
+    "richiesta ore straordinario",
+    "richieste ore straordinario",
+    "ore straordinario ata",
+    "straordinario ata",
+    "richieste ore di recupero",
+    "richiesta ore di recupero",
+    "ore di recupero",
+    "modulo recuperi ata",
+    "recupero ore ata"
+  ],
+  html: `
+    📄 <strong>Prospetto per orario straordinario — Personale ATA</strong><br><br>
+    È disponibile il modulo <strong>“Prospetto per orario straordinario”</strong> (con campi per Dipendente, A.S., Mese, Data, Dalle/Alle ore, Motivazione, Autorizzazione DS/DSGA e Firma del dipendente).<br><br>
+    👉 <a href="Prospetto_per_orario_straordinario.pdf" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Scarica il Prospetto per orario straordinario (PDF)</a><br><br>
+    ⚠️ <strong>Nota:</strong> le ore di straordinario possono essere effettuate solo se <strong>preventivamente comunicate</strong> (anche verbalmente o telefonicamente) e <strong>concesse dal DSGA o dal Dirigente Scolastico</strong>.<br><br>
+    🔍 <em>Nel dubbio: stavi cercando anche altri moduli simili (ad esempio una specifica richiesta di recupero ore o un'altra modulistica ATA)?</em> Se ti serve un modulo diverso, indicami pure quale pratica ti interessa.
+  `
+};
+
+function matchModuloStraordinarioAta(testoNormalizzato) {
+  if (!testoNormalizzato) return null;
+  return MODULI_STRAORDINARIO_ATA.keywords.some((kw) => testoNormalizzato.includes(kw))
+    ? MODULI_STRAORDINARIO_ATA.html
+    : null;
+}
 async function processUserQuery(query, secondoTentativo = false) {
   const rawQuery = (query || "").trim();
   const cleanQuery = normalizeBasic(rawQuery);
@@ -1011,7 +1041,11 @@ async function processUserQuery(query, secondoTentativo = false) {
     rispondiBot(formOut);
     return;
   }
-
+const ataStraordinarioOut = matchModuloStraordinarioAta(qNorm);
+  if (ataStraordinarioOut) {
+    rispondiBot(ataStraordinarioOut);
+    return;
+  }
   // 5. Ruoli, laboratori, organigramma e cariche
   const roleOut = matchSchoolRolesAndLabs(qNorm);
   if (roleOut) {
