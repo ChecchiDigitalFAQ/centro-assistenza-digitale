@@ -10751,4 +10751,389 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryAU43(query);
   }
 };
+// ============================================================================
+// [SEZ-44-PORTALI-HOMEPAGE] HUB INTELLIGENTE DI PORTALI E HOMEPAGE
+// ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-43])
+// - Riconosce decine di portali scolastici, PA, previdenziali e di uso comune
+// - Gestisce richieste generiche ("apri home page") con indice per categorie
+// - Gestisce siti non in rubrica con dominio diretto o ricerca sicura
+// - Rispetta le guide specifiche (es. "come funziona argo unica", "attestato...")
+// ============================================================================
+function arturoNormHP44(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’\/\-]/g, " ")
+    .replace(/[^a-z0-9.\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 
+function arturoEscapeHtml44(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+const ARTURO_PORTALI_CATALOGO_44 = [
+  // --- 1. SCUOLA & ISTITUTO "ARTURO CHECCHI" ---
+  {
+    categoria: "Scuola e I.I.S. Arturo Checchi",
+    nome: "Homepage I.I.S. \"Arturo Checchi\"",
+    descrizione: "Sito web ufficiale dell'Istituto (circolari, albo pretorio, modulistica)",
+    url: "https://www.istitutochecchi.edu.it/",
+    alias: ["checchi", "istituto checchi", "istitutochecchi", "scuola", "istituto", "home", "homepage del checchi", "sito del checchi", "sito della scuola"]
+  },
+  {
+    categoria: "Scuola e I.I.S. Arturo Checchi",
+    nome: "Portale Argo (didUP / Personale / Scuolanext)",
+    descrizione: "Accesso ai servizi web Argo per docenti, personale ATA e famiglie",
+    url: "https://www.portaleargo.it/",
+    alias: ["argo", "portale argo", "didup", "argo personale", "registro argo", "registro elettronico"]
+  },
+  {
+    categoria: "Scuola e I.I.S. Arturo Checchi",
+    nome: "Scuola Futura (MIM - PNRR)",
+    descrizione: "Piattaforma ministeriale per la formazione PNRR del personale scolastico",
+    url: "https://scuolafutura.pubblica.istruzione.it/",
+    alias: ["scuola futura", "piattaforma futura", "portale futura", "futura", "pnrr"]
+  },
+  {
+    categoria: "Scuola e I.I.S. Arturo Checchi",
+    nome: "MLOL Scuola (Biblioteca Digitale)",
+    descrizione: "Prestito digitale di e-book, quotidiani e risorse multimediali",
+    url: "https://istitutochecchi.medialibrary.it/",
+    alias: ["mlol", "mlol scuola", "medialibrary", "biblioteca digitale"]
+  },
+  {
+    categoria: "Scuola e I.I.S. Arturo Checchi",
+    nome: "Microsoft 365 (Outlook / Office Web)",
+    descrizione: "Accesso alla posta istituzionale @istitutochecchi.edu.it e app Office",
+    url: "https://www.office.com/",
+    alias: ["office", "office 365", "microsoft 365", "outlook", "posta istituzionale", "webmail"]
+  },
+  {
+    categoria: "Scuola e I.I.S. Arturo Checchi",
+    nome: "Microsoft Teams Web",
+    descrizione: "Piattaforma per riunioni, collegi docenti e classi virtuali",
+    url: "https://teams.microsoft.com/",
+    alias: ["teams", "microsoft teams"]
+  },
+
+  // --- 2. AMMINISTRAZIONE SCOLASTICA, LAVORO & PREVIDENZA ---
+  {
+    categoria: "Amministrazione Scolastica, Lavoro e Previdenza",
+    nome: "NoiPA — Portale Stipendi PA",
+    descrizione: "Consultazione cedolini, Certificazione Unica (CU) e servizi stipendiali",
+    url: "https://noipa.mef.gov.it/",
+    alias: ["noipa", "noi pa", "cedolino", "cedolini", "stipendio", "portale stipendi"]
+  },
+  {
+    categoria: "Amministrazione Scolastica, Lavoro e Previdenza",
+    nome: "Istanze OnLine (POLIS - MIM)",
+    descrizione: "Domande di mobilità, graduatorie, concorsi e procedure ministeriali",
+    url: "https://www.istruzione.it/polis/Istanzeonline.htm",
+    alias: ["istanze online", "istanze on line", "polis", "istanze"]
+  },
+  {
+    categoria: "Amministrazione Scolastica, Lavoro e Previdenza",
+    nome: "Ministero dell'Istruzione e del Merito (MIM)",
+    descrizione: "Portale istituzionale del Ministero dell'Istruzione e del Merito",
+    url: "https://www.mim.gov.it/",
+    alias: ["mim", "miur", "ministero istruzione", "ministero dell istruzione"]
+  },
+  {
+    categoria: "Amministrazione Scolastica, Lavoro e Previdenza",
+    nome: "USR Toscana (Ufficio Scolastico Regionale)",
+    descrizione: "Comunicazioni, bandi e atti dell'Ufficio Scolastico Regionale per la Toscana",
+    url: "https://www.miur.gov.it/web/miur-usr-toscana",
+    alias: ["usr toscana", "ufficio scolastico regionale", "ufficio scolastico toscana"]
+  },
+  {
+    categoria: "Amministrazione Scolastica, Lavoro e Previdenza",
+    nome: "INPS — Istituto Nazionale Previdenza Sociale",
+    descrizione: "Fascicolo previdenziale, pensioni, TFR/TFS, prestiti e servizi al cittadino",
+    url: "https://www.inps.it/",
+    alias: ["inps", "inpdap", "previdenza", "pensione", "pensioni"]
+  },
+  {
+    categoria: "Amministrazione Scolastica, Lavoro e Previdenza",
+    nome: "inPA — Portale del Reclutamento",
+    descrizione: "Bandi di concorso e avvisi pubblici nella Pubblica Amministrazione",
+    url: "https://www.inpa.gov.it/",
+    alias: ["inpa", "portale reclutamento", "concorsi pa"]
+  },
+  {
+    categoria: "Amministrazione Scolastica, Lavoro e Previdenza",
+    nome: "Fondo Scuola Espero",
+    descrizione: "Fondo pensione complementare per i lavoratori della scuola",
+    url: "https://www.fondoespero.it/",
+    alias: ["fondo espero", "espero", "fondo scuola espero"]
+  },
+
+  // --- 3. SERVIZI PUBBLICI, FISCO & TERRITORIO ---
+  {
+    categoria: "Servizi Pubblici, Fisco e Territorio",
+    nome: "Agenzia delle Entrate",
+    descrizione: "Cassetto fiscale, dichiarazione precompilata 730 e servizi telematici",
+    url: "https://www.agenziaentrate.gov.it/",
+    alias: ["agenzia delle entrate", "agenzia entrate", "cassetto fiscale", "730"]
+  },
+  {
+    categoria: "Servizi Pubblici, Fisco e Territorio",
+    nome: "Fascicolo Sanitario Elettronico — Regione Toscana",
+    descrizione: "Referti, ricette elettroniche, vaccinazioni e servizi sanitari online",
+    url: "https://fascicolosanitario.regione.toscana.it/",
+    alias: ["fascicolo sanitario", "fse", "fascicolo sanitario toscana", "referti"]
+  },
+  {
+    categoria: "Servizi Pubblici, Fisco e Territorio",
+    nome: "Regione Toscana",
+    descrizione: "Portale istituzionale, bandi, diritto allo studio e servizi regionali",
+    url: "https://www.regione.toscana.it/",
+    alias: ["regione toscana", "toscana"]
+  },
+  {
+    categoria: "Servizi Pubblici, Fisco e Territorio",
+    nome: "Comune di Fucecchio",
+    descrizione: "Servizi comunali, albo pretorio, anagrafe e avvisi del Comune di Fucecchio",
+    url: "https://www.comune.fucecchio.fi.it/",
+    alias: ["comune di fucecchio", "comune fucecchio", "fucecchio"]
+  },
+  {
+    categoria: "Servizi Pubblici, Fisco e Territorio",
+    nome: "ANPR — Anagrafe Nazionale",
+    descrizione: "Scarico gratuito di certificati anagrafici e cambio residenza online",
+    url: "https://www.anagrafenazionale.interno.it/",
+    alias: ["anpr", "anagrafe nazionale", "certificati anagrafici"]
+  },
+  {
+    categoria: "Servizi Pubblici, Fisco e Territorio",
+    nome: "Poste Italiane",
+    descrizione: "Servizi postali, PosteID SPID, BancoPosta e spedizioni",
+    url: "https://www.poste.it/",
+    alias: ["poste", "poste italiane", "posteid"]
+  },
+
+  // --- 4. STRUMENTI, TRASPORTI & CONSULTAZIONE ---
+  {
+    categoria: "Strumenti, Trasporti e Consultazione",
+    nome: "Google",
+    descrizione: "Motore di ricerca web",
+    url: "https://www.google.it/",
+    alias: ["google"]
+  },
+  {
+    categoria: "Strumenti, Trasporti e Consultazione",
+    nome: "Google Maps",
+    descrizione: "Mappe, percorsi stradali e navigazione",
+    url: "https://maps.google.it/",
+    alias: ["maps", "google maps", "mappe"]
+  },
+  {
+    categoria: "Strumenti, Trasporti e Consultazione",
+    nome: "YouTube",
+    descrizione: "Piattaforma video e contenuti didattici",
+    url: "https://www.youtube.com/",
+    alias: ["youtube", "you tube"]
+  },
+  {
+    categoria: "Strumenti, Trasporti e Consultazione",
+    nome: "Wikipedia (Italiano)",
+    descrizione: "Enciclopedia libera online",
+    url: "https://it.wikipedia.org/",
+    alias: ["wikipedia", "wiki"]
+  },
+  {
+    categoria: "Strumenti, Trasporti e Consultazione",
+    nome: "Vocabolario Treccani",
+    descrizione: "Enciclopedia e dizionario della lingua italiana",
+    url: "https://www.treccani.it/",
+    alias: ["treccani", "enciclopedia treccani"]
+  },
+  {
+    categoria: "Strumenti, Trasporti e Consultazione",
+    nome: "Consorzio LaMMA — Meteo Toscana",
+    descrizione: "Previsioni meteorologiche ufficiali per la Toscana",
+    url: "https://www.lamma.toscana.it/",
+    alias: ["lamma", "meteo lamma", "meteo toscana"]
+  },
+  {
+    categoria: "Strumenti, Trasporti e Consultazione",
+    nome: "Autolinee Toscane",
+    descrizione: "Orari autobus urbani ed extraurbani in Toscana",
+    url: "https://www.at-bus.it/",
+    alias: ["autolinee toscane", "at bus", "autobus", "pullman"]
+  },
+  {
+    categoria: "Strumenti, Trasporti e Consultazione",
+    nome: "Trenitalia",
+    descrizione: "Orari treni regionali, biglietti e stato circolazione ferroviaria",
+    url: "https://www.trenitalia.com/",
+    alias: ["trenitalia", "treni", "orari treni"]
+  }
+];
+
+function arturoRenderCatalogoPortali44() {
+  const gruppi = {};
+  for (const item of ARTURO_PORTALI_CATALOGO_44) {
+    if (!gruppi[item.categoria]) gruppi[item.categoria] = [];
+    gruppi[item.categoria].push(item);
+  }
+
+  let html =
+    `🌐 <strong>Elenco Portali e Homepage Disponibili</strong><br>` +
+    `Puoi chiedermi ad esempio <em>"apri homepage di NoiPA"</em>, <em>"vai sul sito dell'INPS"</em> o cliccare direttamente qui sotto:<br><br>`;
+
+  for (const [cat, items] of Object.entries(gruppi)) {
+    html += `<strong>📂 ${arturoEscapeHtml44(cat)}</strong><br>`;
+    for (const p of items) {
+      html += `• <a href="${p.url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">${arturoEscapeHtml44(p.nome)}</a><br>`;
+    }
+    html += `<br>`;
+  }
+
+  html += `<em>Suggerimento:</em> se cerchi un altro sito non in elenco, scrivi ad esempio <code>apri sito di nomeportale</code>.`;
+  return html;
+}
+
+function arturoFindPortalMatch44(q) {
+  let bestPortal = null;
+  let bestScore = 0;
+
+  for (const portal of ARTURO_PORTALI_CATALOGO_44) {
+    let score = 0;
+
+    for (const rawAlias of portal.alias) {
+      const alias = arturoNormHP44(rawAlias);
+      if (!alias) continue;
+
+      if (q === alias) {
+        score = Math.max(score, 100 + alias.length);
+      } else {
+        const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const regex = new RegExp(`(?:^|\\s)${escaped}(?:$|\\s)`);
+        if (regex.test(q)) {
+          score = Math.max(score, 50 + alias.length);
+        }
+      }
+    }
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestPortal = portal;
+    }
+  }
+
+  return bestScore > 0 ? bestPortal : null;
+}
+
+function resolvePortaliHomepage44(rawQuery) {
+  try {
+    const q = arturoNormHP44(rawQuery);
+    if (!q || q.length < 4) return null;
+
+    // 1. GUARDIA ANTI-CONFLITTO CON GUIDE SPECIFICHE:
+    // Se l'utente sta chiedendo spiegazioni/procedure/problemi (es. "come funziona argo unica",
+    // "attestato scuola futura", "ferie argo unica", "libri di testo", "pfi"), NON intercetta.
+    const isInformationalOrProcedure =
+      /\b(?:come\s+funzion\w*|che\s+roba|cos\s+e|cosa\s+e|spieg\w*|attestat\w*|id\s+percorso|feri\w*|permess\w*|cartellin\w*|mof\b|pfi\b|libr\w*\s+di\s+test\w*|verbal\w*|argo\s+unica)\b/.test(q);
+    if (isInformationalOrProcedure) {
+      return null;
+    }
+
+    // 2. VERIFICA INTENTO NAVIGAZIONALE ("apri", "vai", "homepage", "sito", "pagina", "portale", "link")
+    const hasNavVerb = /\b(?:apri|apr\w*|vai|portami|mostra|colleg\w*|accedi\s+a)\b/.test(q);
+    const hasWebTarget = /\b(?:homepage|home\s*page|pagina\s+principale|sito|portale|link|indirizzo|url)\b/.test(q);
+
+    if (!hasNavVerb && !hasWebTarget) {
+      return null;
+    }
+
+    // 3. Caso richiesta generica ("apri home page", "apri sito", "quali siti puoi aprire", "elenco portali")
+    const isGenericListRequest =
+      /^(?:apri\s+)?(?:la\s+|una\s+|un\s+)?(?:homepage|home\s*page|pagina\s+principale|sito|portale|portali|siti)(?:\s+(?:web|principale|disponibili|utili))?$/.test(q) ||
+      /\b(?:quali\s+(?:siti|portali|homepage)|elenco\s+(?:siti|portali|homepage)|lista\s+(?:siti|portali))\b/.test(q);
+
+    if (isGenericListRequest) {
+      return arturoRenderCatalogoPortali44();
+    }
+
+    // 4. Ricerca nel catalogo dei portali conosciuti
+    const matchedPortal = arturoFindPortalMatch44(q);
+    if (matchedPortal) {
+      if (hasNavVerb && typeof window !== "undefined" && typeof window.open === "function") {
+        try {
+          window.open(matchedPortal.url, "_blank", "noopener,noreferrer");
+        } catch (e) {
+          // Se il browser blocca i popup, l'utente ha comunque il link cliccabile in chat
+        }
+      }
+
+      return (
+        `🌐 <strong>${arturoEscapeHtml44(matchedPortal.nome)}</strong><br>` +
+        `<span style="color:#475569;font-size:0.9em;">${arturoEscapeHtml44(matchedPortal.descrizione)}</span><br><br>` +
+        `🔗 <a href="${matchedPortal.url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri ${arturoEscapeHtml44(matchedPortal.nome)}</a><br><br>` +
+        `<em>Nota:</em> se il browser blocca l'apertura automatica della nuova scheda, clicca sul link qui sopra. Puoi anche scrivere <code>apri home page</code> per vedere tutti i portali disponibili.`
+      );
+    }
+
+    // 5. Fallback intelligente per siti non presenti in catalogo
+    // Estrae l'oggetto richiesto dopo "apri / vai / homepage / sito / pagina / portale (di/del/dell'/della)"
+    const cleanedTarget = q
+      .replace(/^(?:apri|apr\w*|vai\s+(?:su|sul|sulla|a|al|alla)?|portami\s+(?:su|a|al|alla)?|mostra(?:\s+mi)?|link|indirizzo)\s+/, "")
+      .replace(/^(?:la\s+|il\s+|lo\s+|l\s+|un\s+|una\s+)?(?:homepage|home\s*page|pagina\s+principale|pagina|sito\s+web|sito|portale)\s+(?:di\s+|del\s+|dello\s+|della\s+|dell\s+|dei\s+|degli\s+|delle\s+)?/, "")
+      .trim();
+
+    if (cleanedTarget && cleanedTarget.length >= 2) {
+      // Se l'utente ha scritto esplicitamente un dominio web (es. "esempio.it" o "www.esempio.org")
+      const domainMatch = cleanedTarget.match(/\b((?:[a-z0-9-]+\.)+(?:it|gov\.it|edu\.it|org|com|net|eu|edu))\b/);
+      if (domainMatch) {
+        const directUrl = `https://${domainMatch[1].replace(/^https?:\/\//, "")}`;
+        if (hasNavVerb && typeof window !== "undefined" && typeof window.open === "function") {
+          try {
+            window.open(directUrl, "_blank", "noopener,noreferrer");
+          } catch (e) {}
+        }
+        return (
+          `🌐 <strong>Collegamento diretto: ${arturoEscapeHtml44(domainMatch[1])}</strong><br><br>` +
+          `🔗 <a href="${directUrl}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri ${arturoEscapeHtml44(directUrl)}</a>`
+        );
+      }
+
+      // Altrimenti propone una ricerca mirata su Google per il sito richiesto
+      const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(cleanedTarget + " sito ufficiale")}`;
+      return (
+        `🔎 Non ho ancora l'indirizzo diretto salvato per <strong>"${arturoEscapeHtml44(cleanedTarget)}"</strong>.<br><br>` +
+        `🔗 <a href="${searchUrl}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Cerca "${arturoEscapeHtml44(cleanedTarget)}" su Google</a><br><br>` +
+        `<em>Oppure scrivi <code>apri home page</code> per consultare l'elenco dei portali già configurati.</em>`
+      );
+    }
+
+    return null;
+  } catch (err) {
+    console.warn("Arturo SEZ-44 Portali/Homepage error:", err);
+    return null;
+  }
+}
+
+const _prevProcessQueryHP44 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply44 = resolvePortaliHomepage44(rawQuery);
+    if (reply44) {
+      rispondiBot(reply44);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryHP44) {
+    return await _prevProcessQueryHP44(query);
+  }
+};
