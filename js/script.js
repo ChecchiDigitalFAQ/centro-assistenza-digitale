@@ -11514,7 +11514,8 @@ processUserQuery = async function(query) {
 // [SEZ-48-M365-EDU] GUIDA MICROSOFT 365 EDUCATION (LICENZA A1) PER NEOFITI
 // ⚠️ SOSTITUIRE IL BLOCCO [SEZ-48-M365-EDU] IN FONDO A script.js
 // - Rispetta i flussi conversazionali multi-turno (es. "ho perso la password" -> "office 365")
-// - Attiva la Panoramica Generale solo in presenza di un reale intento informativo
+// - Alla parola chiave "microsoft 365" / "microsoft365" / "office 365" mostra la Panoramica
+//   evitando che finisca per errore nell'elenco generale dei 27 Moduli Digitali
 // ============================================================================
 function arturoNormM365_48(raw) {
   return String(raw || "")
@@ -11572,11 +11573,11 @@ function resolveMicrosoft365Edu48(rawQuery) {
       return null;
     }
 
-    // 3. BARRIERA 3: Risposta secca/monoparola senza domanda (es. "office 365", "microsoft 365", "teams")
-    const isBareProductName =
-      /^(?:apri|apr\w*|vai\s+(?:su|a|alla)?|lancia)?\s*(?:teams|microsoft\s+teams|office|office\s*365|microsoft\s*365|m365|outlook|onedrive|sharepoint|forms?)\s*$/.test(q);
+    // 3. BARRIERA 3: Comando esplicito di apertura link ("apri teams", "apri office 365")
+    const isPureOpenCommand =
+      /^(?:apri|apr\w*|vai\s+(?:su|a|alla)?|lancia)\s+(?:teams|microsoft\s+teams|office|office\s*365|microsoft\s*365|m365|outlook|onedrive|sharepoint|forms?)\s*$/.test(q);
 
-    if (isBareProductName) {
+    if (isPureOpenCommand) {
       return null;
     }
 
@@ -11606,12 +11607,18 @@ function resolveMicrosoft365Edu48(rawQuery) {
     const mentionsOfficeApps =
       /\b(?:word|excel|powerpoint|power\s*point|onenote|one\s*note|app\s+(?:office|web|online)|pacchetto\s+office|licenza\s+a1|versione\s+(?:web|online|gratuita))\b/.test(q);
 
+    // Parola chiave secca ("microsoft 365", "microsoft365", "office 365", "office365", "m365")
+    // oppure domanda esplicativa sulla suite
+    const isDirectM365Keyword =
+      /^(?:microsoft\s*365|m365|office\s*365|microsoft\s*365\s+edu\w*|microsoft\s*365\s+educational|office\s*365\s+edu\w*)$/.test(q);
+
     const hasExplanatoryIntent =
       /\b(?:cos\s*e|cosa\s+e|che\s+cos\s*e|come\s+funzion\w*|a\s+cosa\s+serv\w*|cosa\s+comprend\w*|cosa\s+include|spiega\w*|guid\w*|info\b|informazion\w*|aiut\w*|neofit\w*|pacchetto|piattaforma|suite|educational)\b/.test(q);
 
     const mentionsM365General =
-      hasExplanatoryIntent &&
-      /\b(?:microsoft\s*365|m365|office\s*365|pacchetto\s+microsoft|piattaforma\s+microsoft|suite\s+(?:microsoft|office)|educational|istitutochecchi\s+edu\s+it)\b/.test(q);
+      isDirectM365Keyword ||
+      (hasExplanatoryIntent &&
+        /\b(?:microsoft\s*365|m365|office\s*365|pacchetto\s+microsoft|piattaforma\s+microsoft|suite\s+(?:microsoft|office)|educational|istitutochecchi\s+edu\s+it)\b/.test(q));
 
     const anySignal =
       mentionsFormsDidattici ||
@@ -11729,7 +11736,7 @@ function resolveMicrosoft365Edu48(rawQuery) {
       );
     }
 
-    // SCHEDA 1 (PANORAMICA GENERALE): Solo se c'è un chiaro intento esplicativo ("cos'è / come funziona...")
+    // SCHEDA 1 (PANORAMICA GENERALE)
     if (mentionsM365General) {
       return (
         `🏫 <strong>Microsoft 365 Education (Licenza A1) — Panoramica per Neofiti</strong><br><br>` +
