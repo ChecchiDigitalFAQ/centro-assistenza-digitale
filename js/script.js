@@ -11969,3 +11969,209 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryTypo49(correctedQuery);
   }
 };
+/* ==========================================================================
+   [SEZ-49] CORREZIONE GENERALE ERRORI DI BATTITURA (SICURA E NON INVASIVA)
+   ========================================================================== */
+
+const ARTURO_TYPO_MAP_49 = {
+  // Suite / Account / Credenziali
+  "mocrosoft": "microsoft",
+  "mcrosoft": "microsoft",
+  "micorsoft": "microsoft",
+  "microsft": "microsoft",
+  "microsof": "microsoft",
+  "pasword": "password",
+  "passwrod": "password",
+  "passord": "password",
+  "pasw": "password",
+  "psw": "password",
+  "pwd": "password",
+  "credenzali": "credenziali",
+  "credenzilai": "credenziali",
+  "credensiali": "credenziali",
+  "credenzial": "credenziali",
+  "acount": "account",
+  "accout": "account",
+  "accont": "account",
+  "ripristno": "ripristino",
+  "ripistino": "ripristino",
+  "attivazone": "attivazione",
+  "autenticatore": "authenticator",
+  "autenticator": "authenticator",
+
+  // Microsoft 365 / Software
+  "teems": "teams",
+  "tems": "teams",
+  "temas": "teams",
+  "outlok": "outlook",
+  "outllok": "outlook",
+  "outloook": "outlook",
+  "ofice": "office",
+  "offcie": "office",
+  "offce": "office",
+  "onedirve": "onedrive",
+  "ondrive": "onedrive",
+  "sharepont": "sharepoint",
+  "shrepoint": "sharepoint",
+  "exel": "excel",
+  "excell": "excel",
+  "powerpiont": "powerpoint",
+  "powepoint": "powerpoint",
+
+  // Scuola / Plessi / Segreteria / Servizi
+  "orari": "orario",
+  "oraro": "orario",
+  "orairo": "orario",
+  "segrteria": "segreteria",
+  "segretria": "segreteria",
+  "segretera": "segreteria",
+  "appuntamneto": "appuntamento",
+  "apuntamento": "appuntamento",
+  "appuntameto": "appuntamento",
+  "colaboratori": "collaboratori",
+  "collaboratri": "collaboratori",
+  "dirigete": "dirigente",
+  "dirignete": "dirigente",
+  "presde": "preside",
+  "calzatureiro": "calzaturiero",
+  "calzaturero": "calzaturiero",
+  "lice": "liceo",
+  "licoe": "liceo",
+  "certifcato": "certificato",
+  "certifiacto": "certificato",
+  "iscrizone": "iscrizione",
+  "iscrizioni": "iscrizione",
+  "diplma": "diploma",
+  "pagela": "pagella",
+  "assnza": "assenza",
+  "assenze": "assenza",
+  "giustificazone": "giustificazione",
+  "circolre": "circolare",
+  "circolari": "circolare",
+  "laboratroio": "laboratorio",
+  "stampnte": "stampante",
+  "proietore": "proiettore",
+  "wfi": "wifi",
+  "wifii": "wifi",
+
+  // Extra
+  "aforisama": "aforisma",
+  "aforima": "aforisma",
+  "aforsima": "aforisma",
+  "citazone": "citazione",
+  "barzeletta": "barzelletta",
+  "indovinelo": "indovinello",
+  "meto": "meteo",
+  "mteo": "meteo",
+  "dizionaroi": "dizionario",
+  "sinonmi": "sinonimi"
+};
+
+const ARTURO_DICTIONARY_49 = [
+  "microsoft", "password", "credenziali", "account", "ripristino", "attivazione", "authenticator",
+  "teams", "outlook", "office", "onedrive", "sharepoint", "word", "excel", "powerpoint", "forms",
+  "orario", "lezioni", "segreteria", "appuntamento", "collaboratori", "dirigente", "preside",
+  "liceo", "moda", "calzaturiero", "sede", "centrale", "plesso", "succursale",
+  "certificato", "iscrizione", "diploma", "pagella", "assenza", "giustificazione",
+  "circolare", "comunicazione", "riunione", "collegio", "consiglio", "classe",
+  "laboratorio", "stampante", "proiettore", "computer", "notebook", "rete", "wifi",
+  "aforisma", "citazione", "barzelletta", "indovinello", "meteo", "dizionario", "sinonimi",
+  "biblioteca", "palestra", "mensa", "trasporti", "autobus", "sciopero", "vacanze", "calendario"
+];
+
+function arturoLevenshtein49(a, b) {
+  if (a === b) return 0;
+  const alen = a.length;
+  const blen = b.length;
+  if (alen === 0) return blen;
+  if (blen === 0) return alen;
+
+  const dp = Array.from({ length: alen + 1 }, (_, i) => i);
+  for (let j = 1; j <= blen; j++) {
+    let prev = dp[0];
+    dp[0] = j;
+    for (let i = 1; i <= alen; i++) {
+      const temp = dp[i];
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i] = Math.min(
+        dp[i] + 1,
+        dp[i - 1] + 1,
+        prev + cost
+      );
+      prev = temp;
+    }
+  }
+  return dp[alen];
+}
+
+function arturoFixTypos49(rawQuery) {
+  if (!rawQuery || typeof rawQuery !== "string") return rawQuery;
+
+  return rawQuery.replace(/[A-Za-zÀ-ÿ0-9@._:/-]+/g, (token) => {
+    // Non toccare email, URL, codici o parole con numeri/trattini
+    if (
+      token.includes("@") ||
+      token.includes("://") ||
+      token.startsWith("www.") ||
+      /[0-9_-]/.test(token)
+    ) {
+      return token;
+    }
+
+    const lower = token.toLowerCase();
+    // Parole troppo corte: troppo rischio di falsi positivi
+    if (lower.length < 4) {
+      return token;
+    }
+
+    // 1. Mappa esatta degli errori più comuni
+    if (ARTURO_TYPO_MAP_49[lower]) {
+      return ARTURO_TYPO_MAP_49[lower];
+    }
+
+    // 2. Se la parola è già nel dizionario, non toccarla
+    if (ARTURO_DICTIONARY_49.includes(lower)) {
+      return token;
+    }
+
+    // 3. Controllo prudente su distanza di Levenshtein
+    const maxDist = lower.length >= 7 ? 2 : 1;
+    let bestWord = null;
+    let bestDist = maxDist + 1;
+
+    for (const candidate of ARTURO_DICTIONARY_49) {
+      if (Math.abs(candidate.length - lower.length) > maxDist) continue;
+      // Richiede stessa iniziale per evitare cambi su parole diverse
+      if (candidate[0] !== lower[0]) continue;
+
+      const dist = arturoLevenshtein49(lower, candidate);
+      if (dist > 0 && dist < bestDist) {
+        bestDist = dist;
+        bestWord = candidate;
+      }
+    }
+
+    return bestWord || token;
+  });
+}
+
+const _prevProcessQueryTypo49 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+  const correctedQuery = arturoFixTypos49(rawQuery);
+
+  window.arturoLastTypoInfo49 = {
+    original: rawQuery,
+    corrected: correctedQuery,
+    changed: correctedQuery !== rawQuery
+  };
+
+  if (correctedQuery !== rawQuery) {
+    console.info(`[Arturo SEZ-49] "${rawQuery}" -> "${correctedQuery}"`);
+  }
+
+  if (_prevProcessQueryTypo49) {
+    return await _prevProcessQueryTypo49(correctedQuery);
+  }
+};
