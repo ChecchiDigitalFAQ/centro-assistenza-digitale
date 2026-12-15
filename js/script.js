@@ -1353,21 +1353,63 @@ function matchCalcoloGiorniDate(testoNormalizzato) {
   }
 
   return null;
-  // =========================================================
-// UTILITY 6: RADIO IN CHAT (RADIO BROWSER API GRATUITA)
+  async function fetchConTimeout(url, options = {}, timeoutMs = 4500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+ // =========================================================
+// UTILITY 6: RADIO IN CHAT (TUTTE LE RADIO VIA RADIO BROWSER)
 // =========================================================
+const RADIO_ITALIA_SUGGERITE = [
+  "Radio Kiss Kiss",
+  "RTL 102.5",
+  "RDS",
+  "Radio Deejay",
+  "Radio 105",
+  "Virgin Radio Italia",
+  "Radio Italia",
+  "Radio Capital",
+  "Radio 24",
+  "Rai Radio 1"
+];
+
 async function matchRadioInChat(rawTesto, testoNormalizzato) {
   if (!testoNormalizzato) return null;
 
+  const chiedeElencoRadio =
+    /^(radio|le radio|lista radio|che radio ci sono|quali radio hai|radio disponibili)$/.test(testoNormalizzato.trim()) ||
+    testoNormalizzato.includes("lista radio") ||
+    testoNormalizzato.includes("che radio");
+
   const haComandoRadio =
+    chiedeElencoRadio ||
     /\b(metti|ascolta|apri|avvia|fai partire|sintonizza)\s+(la\s+)?radio\b/.test(testoNormalizzato) ||
-    /\bradio\s+[a-z0-9àèéìòù]+\b/.test(testoNormalizzato) ||
-    testoNormalizzato.includes("stazione radio");
+    /\bradio\b/.test(testoNormalizzato) ||
+    testoNormalizzato.includes("stazione radio") ||
+    RADIO_ITALIA_SUGGERITE.some((r) => testoNormalizzato.includes(r.toLowerCase()));
 
   if (!haComandoRadio) return null;
 
+  if (chiedeElencoRadio) {
+    const elencoHtml = RADIO_ITALIA_SUGGERITE
+      .map((nome) => `• Scrivi <code>metti ${nome}</code>`)
+      .join("<br>");
+
+    return `
+      📻 <strong>Radio disponibili in chat</strong><br><br>
+      Puoi chiedere <strong>qualsiasi emittente</strong> presente su Radio Browser, ad esempio:<br><br>
+      ${elencoHtml}<br><br>
+      ℹ️ <em>Basta scrivere il nome della radio che desideri (es. <code>radio deejay</code> o <code>ascolta rds</code>).</em>
+    `;
+  }
+
   let nomeStazione = (rawTesto || "")
-    .replace(/\b(metti|ascolta|apri|avvia|fai partire|sintonizza|la|una|stazione|di)\b/gi, " ")
+    .replace(/\b(metti|ascolta|apri|avvia|fai partire|sintonizza|la|una|stazione|di|su|in|chat)\b/gi, " ")
     .replace(/\bradio\b/gi, " ")
     .replace(/[?!.,;]+/g, " ")
     .replace(/\s+/g, " ")
@@ -1377,20 +1419,22 @@ async function matchRadioInChat(rawTesto, testoNormalizzato) {
     nomeStazione = "Kiss Kiss";
   }
 
-  const endpoint = `https://de1.api.radio-browser.info/json/stations/search?name=${encodeURIComponent(nomeStazione)}&limit=5&hidebroken=true`;
+  const endpoint = `https://de1.api.radio-browser.info/json/stations/search?name=${encodeURIComponent(nomeStazione)}&limit=10&hidebroken=true`;
 
   try {
-    const res = await fetch(endpoint, { headers: { "Accept": "application/json" } });
+    const res = await fetchConTimeout(endpoint, { headers: { "Accept": "application/json" } }, 4500);
     if (res.ok) {
       const stazioni = await res.json();
       if (Array.isArray(stazioni) && stazioni.length > 0) {
-        // Preferiamo emittenti italiane o con stream HTTPS funzionante
+        const queryLower = nomeStazione.toLowerCase();
         const scelta =
-          stazioni.find((s) => (s.countrycode === "IT" || /kiss kiss/i.test(s.name || "")) && s.url_resolved) ||
+          stazioni.find((s) => s.countrycode === "IT" && (s.name || "").toLowerCase().includes(queryLower) && s.url_resolved) ||
+          stazioni.find((s) => s.countrycode === "IT" && s.url_resolved) ||
           stazioni.find((s) => s.url_resolved) ||
           stazioni[0];
 
         const nomePulito = (scelta.name || nomeStazione).trim();
+        const paese = scelta.countrycode ? ` (${scelta.countrycode})` : "";
         const streamUrl = scelta.url_resolved || scelta.url || "";
         const homepage = scelta.homepage || "";
 
@@ -1407,22 +1451,22 @@ async function matchRadioInChat(rawTesto, testoNormalizzato) {
           : "";
 
         return `
-          📻 <strong>${nomePulito}</strong><br><br>
+          📻 <strong>${nomePulito}${paese}</strong><br><br>
           ${playerHtml}
           ${linkStreamHtml}
           ${linkSitoHtml}
-          <br>ℹ️ <em>Nota: per limiti del browser l'autoplay potrebbe richiedere di premere ▶ sul player o aprire il link diretto (alcune emittenti bloccano lo streaming esterno o usano solo il proprio sito).</em>
+          <br>ℹ️ <em>Se l'audio non parte subito nel player integrato, usa il link diretto o il sito ufficiale dell'emittente.</em>
         `;
       }
     }
   } catch (err) {
-    // Fallback silenzioso in caso di errore di rete
+    // Fallback gestito sotto
   }
 
   return `
-    📻 <strong>Ricerca Radio: ${nomeStazione}</strong><br><br>
-    Non sono riuscito a recuperare uno stream diretto per <strong>${nomeStazione}</strong> al momento.<br>
-    Puoi cercare l'emittente su <a href="https://www.radio-browser.info/" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Radio Browser</a> oppure riprovare indicando un altro nome (es. <em>"metti radio kiss kiss"</em>).
+    📻 <strong>Radio: ${nomeStazione}</strong><br><br>
+    Non sono riuscito a trovare o caricare lo stream per <strong>${nomeStazione}</strong> al momento.<br>
+    Puoi cercare l'emittente su <a href="https://www.radio-browser.info/" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Radio Browser</a> oppure riprovare con un altro nome.
   `;
 }
 
