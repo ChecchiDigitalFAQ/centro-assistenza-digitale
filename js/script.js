@@ -9322,9 +9322,9 @@ processUserQuery = async function(query) {
 };
 // ============================================================================
 // [SEZ-38-SCUOLA-FUTURA] ASSISTENZA PIATTAFORMA MIM "SCUOLA FUTURA" (PNRR)
-// ⚠️ INCOLLARE IN FONDO A script.js (SOSTITUENDO IL PRECEDENTE [SEZ-38])
+// ⚠️ SOSTITUIRE INTERAMENTE IL VECCHIO BLOCCO [SEZ-38] IN script.js
 // Architettura blindata:
-// - Riconosce 10 casistiche reali con linguaggio naturale e refusi comuni
+// - Riconosce "scuola futura", "piattaforma futura", "portale futura" e 10 casistiche reali
 // - Interviene SOLO se c'è ancoraggio certo a Scuola Futura/PNRR
 // - Se ha dubbi o la domanda è fuori contesto, restituisce null (silenzio totale)
 // ============================================================================
@@ -9419,7 +9419,8 @@ const ARTURO_FAQ_SCUOLA_FUTURA_38 = [
       "non riesco ad entrare su scuola futura",
       "serve spid per scuola futura",
       "scelta profilo scuola futura",
-      "utente corsista scuola futura"
+      "utente corsista scuola futura",
+      "accesso piattaforma futura"
     ],
     risposta:
       `🔐 <strong>Come accedere a Scuola Futura (Area Riservata)</strong><br><br>` +
@@ -9466,7 +9467,8 @@ const ARTURO_FAQ_SCUOLA_FUTURA_38 = [
       "come scarico attestato scuola futura",
       "ho finito il corso su scuola futura dove prendo attestato",
       "scaricare certificato scuola futura",
-      "attestato corso pnrr"
+      "attestato corso pnrr",
+      "attestato piattaforma futura"
     ],
     risposta:
       `🎓 <strong>Come scaricare l'attestato su Scuola Futura</strong><br><br>` +
@@ -9556,8 +9558,12 @@ const ARTURO_FAQ_SCUOLA_FUTURA_38 = [
       "che cos e scuola futura",
       "cosa e scuola futura",
       "come funziona scuola futura",
+      "come funziona piattaforma futura",
       "a cosa serve scuola futura",
+      "a cosa serve piattaforma futura",
       "piattaforma scuola futura",
+      "piattaforma futura",
+      "portale futura",
       "link scuola futura",
       "sito scuola futura",
       "scuola futura"
@@ -9578,10 +9584,12 @@ function resolveScuolaFutura38(rawQuery) {
     const q = arturoNormSF38(rawQuery);
     if (!q || q.length < 4) return null;
 
-    // 1. ANCORAGGIO OBBLIGATORIO A SCUOLA FUTURA / PNRR:
-    // Se l'utente non parla esplicitamente di Scuola Futura, ID percorso, DigCompEdu o formazione PNRR,
-    // Arturo tace (restituisce null) evitando qualsiasi risposta fuori luogo.
-    const hasExplicitSFName = /\bscuola\s*futura\b|\bscuolafutura\b/.test(q);
+    // 1. ANCORAGGIO OBBLIGATORIO A SCUOLA FUTURA / PIATTAFORMA FUTURA / PNRR
+    const hasExplicitSFName =
+      /\b(?:scuola|piattaforma|portale)\s*futura\b|\bscuolafutura\b/.test(q) ||
+      (/\bfutura\b/.test(q) &&
+        /\b(?:mim|pnrr|cors\w*|percors\w*|attestat\w*|spid|cie|acced\w*|entrar\w*|iscriv\w*|iscrizion\w*|formazion\w*|sito|link|funzion\w*)\b/.test(q));
+
     const hasSpecificSFTerm =
       /\bid\s+(?:percorso|corso)\b/.test(q) ||
       /\bdigcompedu\b/.test(q) ||
@@ -9592,9 +9600,7 @@ function resolveScuolaFutura38(rawQuery) {
       return null;
     }
 
-    // 2. GUARDIA ANTI-CONFLITTO CON ALTRE SEZIONI DELL'ISTITUTO:
-    // Se la query parla di altri sistemi (Argo, Teams, Office, Nulla Osta, Recupero ore, Terza fascia)
-    // senza nominare esplicitamente "scuola futura", lascia passare alle sezioni competenti.
+    // 2. GUARDIA ANTI-CONFLITTO CON ALTRE SEZIONI DELL'ISTITUTO
     const isOtherDomain = /\b(?:argo|teams|office|nulla\s+osta|recuper\w*\s+or[ae]|terza\s+fascia|codice\s+fiscale)\b/.test(q);
     if (isOtherDomain && !hasExplicitSFName) {
       return null;
@@ -9607,7 +9613,7 @@ function resolveScuolaFutura38(rawQuery) {
       if (found) return found.risposta;
     }
 
-    // 4. Ricerca per frase esatta (utile per domande generali come "cos'è scuola futura", "link scuola futura")
+    // 4. Ricerca per frase esatta
     for (const item of ARTURO_FAQ_SCUOLA_FUTURA_38) {
       if (Array.isArray(item.frasiChiave)) {
         for (const phrase of item.frasiChiave) {
@@ -9619,10 +9625,9 @@ function resolveScuolaFutura38(rawQuery) {
       }
     }
 
-    // 5. Fallback prudente: se l'utente ha scritto SOLO "scuola futura" (es. 2 parole), mostra la panoramica;
-    // se invece ha scritto una frase lunga e ambigua che non corrisponde a nessuna FAQ certa, NON inventa nulla (null).
+    // 5. Fallback prudente per richieste brevi esplicite
     const words = q.split(" ").filter(Boolean);
-    if (hasExplicitSFName && words.length <= 3) {
+    if (hasExplicitSFName && words.length <= 4) {
       const overview = ARTURO_FAQ_SCUOLA_FUTURA_38.find(item => item.id === "sf-panoramica-generale");
       if (overview) return overview.risposta;
     }
