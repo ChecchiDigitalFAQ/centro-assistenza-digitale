@@ -602,13 +602,13 @@ function quickAction(actionId) {
   if (actionId === "MODULISTICA") {
     appendMessage("Modulistica Sito", "user");
     setTimeout(() => {
-      rispondiBot(
+         rispondiBot(
         "📄 <strong>Modulistica Ufficiale I.I.S. Arturo Checchi:</strong><br><br>" +
         "Scrivimi pure il nome del modulo che cerchi (es. <em>\"mancata timbratura\"</em>, <em>\"nulla osta\"</em>, <em>\"delega ritiro\"</em>, <em>\"ferie\"</em>, <em>\"verbale scrutinio\"</em>) oppure consulta le sezioni sul sito:<br><br>" +
-        "• <a href='https://www.istitutochecchi.edu.it/modulistica-docenti/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Modulistica Docenti</a><br>" +
-        "• <a href='https://www.istitutochecchi.edu.it/modulistica-personale-ata/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Modulistica Personale ATA</a><br>" +
-        "• <a href='https://www.istitutochecchi.edu.it/modulistica-famiglie/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Modulistica Famiglie</a><br>" +
-        "• <a href='https://www.istitutochecchi.edu.it/modulistica-studenti/' target='_blank' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Modulistica Studenti</a>"
+        "• <a href='https://www.istitutochecchi.edu.it/documento/modulistica-per-il-personale-scolastico/' target='_blank' rel='noopener noreferrer' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Modulistica Docenti</a><br>" +
+        "• <a href='https://www.istitutochecchi.edu.it/documento/modulistica-personale-ata/' target='_blank' rel='noopener noreferrer' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Modulistica Personale ATA</a><br>" +
+        "• <a href='https://www.istitutochecchi.edu.it/documento/modulistica-per-le-famiglie/' target='_blank' rel='noopener noreferrer' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Modulistica Famiglie</a><br>" +
+        "• <a href='https://www.istitutochecchi.edu.it/documento/modulistica-studenti/' target='_blank' rel='noopener noreferrer' style='color:#1e3a8a;font-weight:bold;text-decoration:underline;'>Modulistica Studenti</a>"
       );
     }, 150);
     return;
