@@ -11510,3 +11510,237 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryPR47(query);
   }
 };
+// ============================================================================
+// [SEZ-48-M365-EDU] GUIDA MICROSOFT 365 EDUCATION (LICENZA A1) PER NEOFITI
+// ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-47-PRIVACY])
+// - Panoramica generale (con Teams al centro) + 9 schede specifiche a 360°
+// - Include MFA (Authenticator / SMS / metodi), creazione form/quiz docenti,
+//   custodia credenziali su PC di laboratorio e notebook d'aula
+// - Blindata con barriere anti-conflitto verso le sezioni già esistenti
+// ============================================================================
+function arturoNormM365_48(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’\/\-]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function arturoLinkM365_48(url, label) {
+  return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">${label}</a>`;
+}
+
+function resolveMicrosoft365Edu48(rawQuery) {
+  try {
+    const q = arturoNormM365_48(rawQuery);
+    if (!q || q.length < 4) return null;
+
+    // 1. BARRIERA 1: Attivazione account o reset/recupero password (lasciare ai flussi credenziali)
+    const isCredentialResetOrActivation =
+      /\b(?:attiva\w*\s+(?:account|credenzial\w*|utenz\w*)|nuov\w*\s+assunt\w*|neo\s*assunt\w*|password\s+(?:dimenticat\w*|pers\w*|scadut\w*|blocc\w*|reset\w*|ripristin\w*)|ripristin\w*\s+password|reset\w*\s+password|recuper\w*\s+password)\b/.test(q);
+
+    if (isCredentialResetOrActivation) {
+      return null;
+    }
+
+    // 2. BARRIERA 2: Altri sistemi, moduli istituzionali, plessi, intranet o privacy
+    const hasOtherSystemOrModule =
+      /\b(?:argo|didup|pfi|futura|mlol|medialibrary|noipa|inps|spid|cie|intranet|front\s*office|sede\s+centrale|liceo|moda|calzaturiero|vice\s*presid\w*|collaborator\w*\s+del\s+dirigent\w*|recapit\w*|cellulare|numero\s+di\s+telefon\w*|modulistic\w*|form\s+(?:assenze|ferie|permessi|riceviment\w*|appuntament\w*|collaborator\w*))\b/.test(q);
+
+    if (hasOtherSystemOrModule) {
+      return null;
+    }
+
+    // 3. BARRIERA 3: Comando secco di apertura link ("apri teams", "apri office") senza domanda/guida
+    const isPureOpenCommand =
+      /^(?:apri|apr\w*|vai\s+(?:su|a|alla)?|lancia)\s+(?:teams|microsoft\s+teams|office|microsoft\s+365|m365|outlook|onedrive|sharepoint|forms?)\s*$/.test(q);
+
+    if (isPureOpenCommand) {
+      return null;
+    }
+
+    // 4. RICONOSCIMENTO DEL DOMINIO M365 / TEAMS / STRUMENTI SUITE EDUCATIONAL
+    const mentionsFormsDidattici =
+      /\b(?:forms?|quiz|verific\w*|compit\w*|test\w*|sondaggi\w*|questionari\w*)\b/.test(q) &&
+      /\b(?:form|quiz|verifica|compiti|compito|test|sondaggio|questionario|domand\w*|rispost\w*|puntegg\w*|crea\w*|fare|costruir\w*|prepar\w*|didattic\w*|docent\w*|class\w*|alunn\w*|student\w*|teams)\b/.test(q);
+
+    const mentionsMfaOrAuth =
+      /\b(?:mfa|autenticazion\w*\s+(?:a\s+due\s+fattori|due\s+fattori|2\s*fattori|multipla|microsoft)|authenticator|codice\s+(?:sms|temporaneo|otp|a\s+6\s+cifre)|verifica\s+(?:in\s+due\s+passaggi|identita|sicurezza)|ulteriori\s+informazion\w*|number\s+matching)\b/.test(q);
+
+    const mentionsLabOrNotebookCustody =
+      /\b(?:custod\w*\s+credenzial\w*|credenzial\w*\s+(?:sempre|scuola|laborator\w*|notebook|pc)|notebook\s+(?:d\s+aula|aula|scuola)|pc\s+(?:del\s+laborator\w*|dei\s+laborator\w*|di\s+laborator\w*|condivis\w*|scuola)|laboratori\w*\s+(?:informatic\w*|pc|computer|credenzial\w*|accesso)|salva\w*\s+password|disconness\w*|esci\s+dall\s+account)\b/.test(q);
+
+    const mentionsAccountConflict =
+      /\b(?:account\s+(?:personal\w*|privat\w*|scolastic\w*|istituzional\w*|aziendal\w*)|gmail|hotmail|outlook\s+com|indirizzo\s+sbagliat\w*|altro\s+account|entra\w*\s+con\s+(?:il\s+mio|quello)\s+personal\w*)\b/.test(q);
+
+    const mentionsTeams =
+      /\b(?:teams|microsoft\s+teams|riunion\w*|videolezion\w*|lezione\s+online|team\s+di\s+classe|canali?\s+(?:teams|classe)|condivid\w*\s+(?:lo\s+)?schermo|compit\w*\s+su\s+teams|attivita\s+su\s+teams)\b/.test(q);
+
+    const mentionsOneDriveSharePoint =
+      /\b(?:onedrive|one\s*drive|sharepoint|share\s*point|cloud\s+(?:scolastic\w*|microsoft|office)|cartell\w*\s+(?:condivis\w*|personale)|dove\s+salv\w*\s+(?:i\s+)?file)\b/.test(q);
+
+    const mentionsOutlook =
+      /\b(?:outlook|posta\s+(?:elettronica\s+)?(?:istituzional\w*|scolastic\w*|microsoft|office)|casella\s+(?:di\s+posta|mail|istituzional\w*))\b/.test(q);
+
+    const mentionsOfficeApps =
+      /\b(?:word|excel|powerpoint|power\s*point|onenote|one\s*note|app\s+(?:office|web|online)|pacchetto\s+office|licenza\s+a1|versione\s+(?:web|online|gratuita))\b/.test(q);
+
+    const mentionsM365General =
+      /\b(?:microsoft\s*365|m365|office\s*365|pacchetto\s+microsoft|piattaforma\s+microsoft|suite\s+(?:microsoft|office)|educational|istitutochecchi\s+edu\s+it)\b/.test(q);
+
+    const anySignal =
+      mentionsFormsDidattici ||
+      mentionsMfaOrAuth ||
+      mentionsLabOrNotebookCustody ||
+      mentionsAccountConflict ||
+      mentionsTeams ||
+      mentionsOneDriveSharePoint ||
+      mentionsOutlook ||
+      mentionsOfficeApps ||
+      mentionsM365General;
+
+    if (!anySignal) {
+      return null;
+    }
+
+    // SCHEDA A: Custodia credenziali e uso su PC di laboratorio / notebook d'aula
+    if (mentionsLabOrNotebookCustody) {
+      return (
+        `🔐 <strong>Custodia Credenziali &amp; Uso su PC di Laboratorio / Notebook d'Aula</strong><br><br>` +
+        `Le credenziali istituzionali (<strong>@istitutochecchi.edu.it</strong>) sono <strong>strettamente personali e riservate</strong>: custodiscile con cura perché possono servirti in qualsiasi momento anche a scuola, quando utilizzi i <strong>PC dei laboratori</strong> o i <strong>notebook messi a disposizione per le aule</strong>.<br><br>` +
+        `• <strong>Portali sempre con te:</strong> username, password e il metodo di verifica in due passaggi (es. smartphone con <em>Authenticator</em> o codice SMS), poiché sui computer condivisi o dei laboratori non trovi il tuo accesso già pronto.<br>` +
+        `• <strong>Non salvare la password sui PC condivisi:</strong> quando il browser di un laboratorio o di un notebook d'aula chiede se salvare la password, scegli sempre di <strong>non salvarla</strong> e non spuntare <em>“Mantieni l'accesso”</em>.<br>` +
+        `• <strong>Esci sempre a fine utilizzo:</strong> prima di lasciare il laboratorio o chiudere il notebook d'aula, effettua la <strong>disconnessione (Esci)</strong> da Teams, Outlook e dal browser per tutelare i tuoi dati e i file scolastici.`
+      );
+    }
+
+    // SCHEDA B: Autenticazione a due fattori (MFA / Authenticator / SMS / metodi)
+    if (mentionsMfaOrAuth) {
+      return (
+        `🛡️ <strong>Autenticazione a Due Fattori (MFA) — Microsoft 365 Education</strong><br><br>` +
+        `Per proteggere l'account istituzionale (<strong>@istitutochecchi.edu.it</strong>) e i dati della scuola, Microsoft richiede spesso una <strong>verifica di sicurezza aggiuntiva</strong> oltre alla password (al primo accesso, da un nuovo dispositivo/rete o periodicamente).<br><br>` +
+        `• <strong>Metodi più comuni richiesti da Microsoft:</strong><br>` +
+        `  – <strong>App Microsoft Authenticator</strong> sullo smartphone: approvazione tramite notifica/<em>number matching</em> (inserendo sullo schermo del telefono il numero visualizzato sul PC) oppure codice temporaneo a 6 cifre (<em>OTP</em>) generato dall'app.<br>` +
+        `  – <strong>SMS o chiamata vocale</strong> sul numero di cellulare associato al profilo.<br>` +
+        `  – <strong>Metodo alternativo / chiave di sicurezza</strong> (ove configurati, come email secondaria o verifica del dispositivo).<br>` +
+        `• <strong>Consigli utili per i neofiti:</strong> tieni sempre aggiornato il metodo di verifica (soprattutto se cambi smartphone) e porta con te il telefono quando lavori in laboratorio o con i notebook d'aula.<br>` +
+        `• <em>Se non riesci più a superare la verifica (es. telefono cambiato o perso) o hai problemi con le credenziali, rivolgiti ai canali/moduli ufficiali di supporto dell'Istituto.</em>`
+      );
+    }
+
+    // SCHEDA C: Creazione Form / Quiz didattici per docenti
+    if (mentionsFormsDidattici) {
+      return (
+        `📝 <strong>Creare un Form / Quiz Didattico con Microsoft Forms (Guida Docente)</strong><br><br>` +
+        `Per preparare verifiche, esercitazioni o compiti per la classe con <strong>Microsoft 365 Education</strong> è consigliato usare <strong>Microsoft Forms</strong>:<br><br>` +
+        `• <strong>1. Scegli “Nuovo quiz” (non “Nuovo modulo”):</strong> la modalità <em>Quiz</em> consente di indicare le risposte corrette, assegnare punteggi alle domande e impostare feedback o correzione automatica.<br>` +
+        `• <strong>2. Imposta domande e opzioni:</strong> puoi creare domande a scelta multipla, risposta aperta, valutazione o inserimento di immagini/contenuti didattici, definendo chiaramente il punteggio.<br>` +
+        `• <strong>3. Limita l'accesso agli utenti della scuola:</strong> imposta <em>“Solo le persone della mia organizzazione possono rispondere”</em> così il sistema registra automaticamente <strong>Nome, Cognome e indirizzo @istitutochecchi.edu.it</strong> degli studenti.<br>` +
+        `• <strong>4. Assegnalo direttamente in Teams:</strong> all'interno del <strong>Team di classe</strong> puoi collegare il quiz nella scheda <em>Attività</em> per distribuirlo e monitorare le consegne in modo ordinato.`
+      );
+    }
+
+    // SCHEDA D: Conflitto tra account personale e account scolastico
+    if (mentionsAccountConflict) {
+      return (
+        `👤 <strong>Account Microsoft Scolastico vs Account Personale</strong><br><br>` +
+        `Un errore molto frequente tra i neofiti è provare ad accedere a Teams, Outlook o OneDrive usando un <strong>account Microsoft personale</strong> (es. <em>@outlook.it</em>, <em>@hotmail.com</em> o un indirizzo esterno) anziché quello dell'Istituto.<br><br>` +
+        `• Usa sempre l'indirizzo istituzionale <strong>@istitutochecchi.edu.it</strong>.<br>` +
+        `• Se sul browser o sullo smartphone è già aperto un altro account, esci da quell'account oppure usa una <strong>finestra in incognito / profilo browser dedicato</strong> per accedere con le credenziali della scuola.`
+      );
+    }
+
+    // SCHEDA E: Teams — Team di classe, compiti e materiali didattici
+    if (mentionsTeams && /\b(?:class\w*|compit\w*|attivit\w*|material\w*|alunn\w*|student\w*|canali?)\b/.test(q)) {
+      return (
+        `🎓 <strong>Microsoft Teams: Team di Classe, Compiti e Materiali</strong><br><br>` +
+        `Nei <strong>Team di classe</strong> docenti e studenti collaborano quotidianamente in uno spazio dedicato:<br><br>` +
+        `• <strong>Post e Canali:</strong> per comunicazioni generali della classe, avvisi e argomenti/canali organizzati.<br>` +
+        `• <strong>Scheda File / Materiale del corso:</strong> per condividere dispense, documenti e risorse (i file inseriti in <em>Materiale del corso</em> sono in sola lettura per gli studenti, mentre quelli fuori possono essere modificati se consentito).<br>` +
+        `• <strong>Scheda Attività (Compiti):</strong> per assegnare compiti o quiz (anche collegati a <em>Microsoft Forms</em>), fissare scadenze, raccogliere le consegne e restituire riscontri o valutazioni.`
+      );
+    }
+
+    // SCHEDA F: Teams — Uso generale, riunioni e videolezioni
+    if (mentionsTeams) {
+      return (
+        `💻 <strong>Microsoft Teams: Riunioni, Videolezioni e Uso Quotidiano</strong><br><br>` +
+        `A scuola <strong>Microsoft Teams</strong> è lo strumento principale per riunioni, collegi, consigli di classe, attività didattiche e chat di lavoro:<br><br>` +
+        `• <strong>Partecipare o avviare una riunione:</strong> puoi entrare dal <em>Calendario</em> di Teams, da un evento in programma o dal link della riunione, verificando microfono e videocamera prima di entrare.<br>` +
+        `• <strong>Durante la riunione:</strong> puoi usare la <em>Chat</em> per messaggi o link, alzare la mano per prenotare l'intervento e usare <em>Condividi</em> per mostrare schermo, presentazioni o documenti.<br>` +
+        `• <strong>Accesso:</strong> puoi usarlo sia tramite <strong>app desktop/mobile</strong> sia direttamente <strong>via browser</strong> con il tuo account <em>@istitutochecchi.edu.it</em>.`
+      );
+    }
+
+    // SCHEDA G: OneDrive vs SharePoint vs Teams (file e condivisione)
+    if (mentionsOneDriveSharePoint) {
+      return (
+        `☁️ <strong>OneDrive, SharePoint e Teams: Dove Salvare e Condividere i File</strong><br><br>` +
+        `Per non perdere documenti o creare confusione tra copie diverse, è utile distinguere questi spazi:<br><br>` +
+        `• <strong>OneDrive:</strong> è il tuo <strong>spazio cloud personale</strong> (come una chiavetta/cartella personale sempre disponibile online), utile per bozze e documenti di lavoro propri.<br>` +
+        `• <strong>Teams e SharePoint:</strong> ospitano gli <strong>spazi condivisi</strong> di gruppi di lavoro, consigli, dipartimenti o aree istituzionali, dove più persone accedono agli stessi file aggiornati.<br>` +
+        `• <strong>Condivisione tramite link:</strong> invece di inviare allegati pesanti via mail, puoi condividere il link del file impostando i permessi adeguati (solo visualizzazione o modifica).`
+      );
+    }
+
+    // SCHEDA H: Outlook Web (posta elettronica istituzionale)
+    if (mentionsOutlook) {
+      return (
+        `📧 <strong>Outlook — Posta Elettronica Istituzionale (@istitutochecchi.edu.it)</strong><br><br>` +
+        `<strong>Outlook</strong> è il client di posta elettronica collegato al tuo account Microsoft 365 della scuola:<br><br>` +
+        `• Serve per ricevere e inviare <strong>comunicazioni ufficiali e di servizio</strong> legate all'attività scolastica (evitando di usare indirizzi personali).<br>` +
+        `• È accessibile comodamente <strong>via browser</strong> dal portale Microsoft 365 oppure tramite l'app <strong>Outlook</strong> su smartphone/tablet, sempre autenticandosi con le credenziali istituzionali.`
+      );
+    }
+
+    // SCHEDA I: App Office sul Web (Word, Excel, PowerPoint, OneNote — Licenza A1)
+    if (mentionsOfficeApps) {
+      return (
+        `📄 <strong>App Office sul Web (Licenza Microsoft 365 Education A1)</strong><br><br>` +
+        `Con la licenza <strong>Microsoft 365 Education A1</strong> dell'Istituto puoi utilizzare le principali app Office direttamente <strong>tramite browser web</strong> (senza necessità di acquistare licenze Desktop a pagamento):<br><br>` +
+        `• <strong>Word, Excel e PowerPoint (Web):</strong> per creare, leggere e modificare documenti, fogli di calcolo e presentazioni anche lavorando in collaborazione sullo stesso file.<br>` +
+        `• <strong>OneNote:</strong> blocco appunti digitale utile per organizzare appunti, schede o materiali strutturati.<br>` +
+        `• Se ti serve un file in locale su PC o in formato <strong>PDF</strong>, puoi sempre scaricarlo dal menu <em>File → Salva con nome / Scarica copia</em>.`
+      );
+    }
+
+    // SCHEDA 1 (PANORAMICA GENERALE): Che cos'è e come funziona Microsoft 365 Education
+    return (
+      `🏫 <strong>Microsoft 365 Education (Licenza A1) — Panoramica per Neofiti</strong><br><br>` +
+      `All'<strong>I.I.S. “Arturo Checchi”</strong> la piattaforma <strong>Microsoft 365 Education</strong> riunisce in un unico ambiente — accessibile con l'account istituzionale <strong>@istitutochecchi.edu.it</strong> — gli strumenti per la didattica, le riunioni e il lavoro quotidiano:<br><br>` +
+      `• <strong>Microsoft Teams (cuore dell'attività scolastica):</strong> riunioni, collegi, consigli, team di classe, compiti, chat e condivisione materiali.<br>` +
+      `• <strong>Altri strumenti della suite (versione web / A1):</strong> <strong>Outlook</strong> per la posta istituzionale, <strong>OneDrive</strong> per il cloud personale, <strong>SharePoint</strong> per spazi condivisi, <strong>Word, Excel, PowerPoint e OneNote</strong> online, e <strong>Microsoft Forms</strong> per verifiche/quiz e sondaggi.<br>` +
+      `• <strong>Custodia e sicurezza:</strong> custodisci sempre con cura le credenziali (servono anche sui PC dei laboratori e sui notebook d'aula) e tieni pronto il metodo di <strong>autenticazione a due fattori (MFA)</strong>.<br><br>` +
+      `💡 <strong>Vuoi approfondire un aspetto specifico? Puoi chiedermi ad esempio:</strong><br>` +
+      `• <em>“Come funziona Teams per riunioni o team di classe?”</em><br>` +
+      `• <em>“Come si crea un form/quiz per compiti?”</em><br>` +
+      `• <em>“Come funziona l'autenticazione a due fattori / Authenticator?”</em><br>` +
+      `• <em>“Come usare OneDrive o l'account sui notebook d'aula e laboratori?”</em><br><br>` +
+      `🔗 <strong>Accesso web ufficiale:</strong> ${arturoLinkM365_48("https://www.office.com/", "Portale Microsoft 365 (office.com)")}`
+    );
+  } catch (err) {
+    console.warn("Arturo SEZ-48 M365 Edu error:", err);
+    return null;
+  }
+}
+
+const _prevProcessQueryM365_48 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply48 = resolveMicrosoft365Edu48(rawQuery);
+    if (reply48) {
+      rispondiBot(reply48);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryM365_48) {
+    return await _prevProcessQueryM365_48(query);
+  }
+};
