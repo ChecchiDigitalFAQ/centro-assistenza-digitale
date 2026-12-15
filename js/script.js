@@ -11267,3 +11267,171 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryIN45(query);
   }
 };
+// ============================================================================
+// [SEZ-46-COLLABORATORI-DS] COLLABORATORI DEL DIRIGENTE / VICEPRESIDI & FORM
+// ⚠️ SOSTITUIRE INTERAMENTE IL VECCHIO BLOCCO [SEZ-46] IN FONDO A script.js
+// Architettura anti-collisione a doppia chiave:
+// - Integra le schede ufficiali sul sito istituzionale + il form prenotazione
+// - Nessuna parola generica ("prenota", "form", "link") attiva il modulo da sola
+// - Protegge da falsi positivi di Wikipedia su ruoli scolastici interni
+// ============================================================================
+function arturoNormCD46(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’\/\-]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const CHECCHI_COLLABORATORI_46 = {
+  donato: {
+    nome: "Prof. Francesco Donato",
+    ruolo: "Collaboratore del Dirigente Scolastico",
+    url: "https://www.istitutochecchi.edu.it/persona/vice-preside/"
+  },
+  frediani: {
+    nome: "Prof.ssa Nella Frediani",
+    ruolo: "Collaboratrice del Dirigente Scolastico",
+    url: "https://www.istitutochecchi.edu.it/persona/vice-preside-2/"
+  },
+  formUrl:
+    "https://www.istitutochecchi.edu.it/richiedi-un-appuntamento-con-i-collaboratori-del-dirigente-scolastico/"
+};
+
+function arturoLinkCD46(url, label) {
+  return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">${label}</a>`;
+}
+
+function resolveCollaboratoriDirigente46(rawQuery) {
+  try {
+    const q = arturoNormCD46(rawQuery);
+    if (!q || q.length < 4) return null;
+
+    // 1. BARRIERA ANTI-COLLISIONE CON ALTRI AMBITI DI ARTURO
+    const hasOtherDomainSignal =
+      /\b(?:aul\w*|laborator\w*|pc\b|computer|carrell\w*|lim\b|argo|didup|pfi|teams|office|microsoft|password|credenzial\w*|futura|mlol|medialibrary|libr\w*\s+di\s+test\w*|intranet|front\s*office|noipa|inps|alunn\w*|genitor\w*|class\w*)\b/.test(q);
+
+    if (hasOtherDomainSignal) {
+      return null;
+    }
+
+    // 2. RICONOSCIMENTO NOMI SPECIFICI E RUOLI
+    const mentionsDonato = /\b(?:francesco\s+donato|donato)\b/.test(q);
+    const mentionsFrediani = /\b(?:nella\s+frediani|frediani)\b/.test(q);
+
+    const hasExactCollaboratoriSubject =
+      mentionsDonato ||
+      mentionsFrediani ||
+      /\b(?:vice\s*presid\w*|vicari\w*|collaborator\w*|collaborato\w*|staff\s+(?:di\s+)?presidenz\w*)\b/.test(q);
+
+    const hasOnlyDirigenteOrPreside =
+      !hasExactCollaboratoriSubject &&
+      /\b(?:ds\b|dirigent\w*\s+scolastic\w*|dirigent\w*|presid\w*)\b/.test(q);
+
+    if (!hasExactCollaboratoriSubject && !hasOnlyDirigenteOrPreside) {
+      return null;
+    }
+
+    // 3. CLASSIFICAZIONE DELL'INTENTO (Prenotazione/Form vs Scheda/Identità)
+    const hasBookingOrFormIntent =
+      /\b(?:prenot\w*|appuntament\w*|riceviment\w*|colloqui\w*|incontrar\w*|parlar\w*|form\b|modul\w*|richied\w*|richiest\w*)\b/.test(q);
+
+    const hasPageOrIdentityIntent =
+      /\b(?:chi\s+e|chi\s+sono|chi\s+fa|nome|nomi|quali\s+sono|pagin\w*|sched\w*|profil\w*|contatt\w*|sito|link|indirizzo|url|apri|apr\w*|vice\s*presid\w*|vicari\w*|collaborator\w*|collaborato\w*|staff\s+(?:di\s+)?presidenz\w*)\b/.test(q) ||
+      mentionsDonato ||
+      mentionsFrediani;
+
+    // CASO 1: Richiesta esplicita di prenotazione / appuntamento / form ricevimento
+    if (hasExactCollaboratoriSubject && hasBookingOrFormIntent) {
+      if (/\b(?:apri|apr\w*|vai)\b/.test(q) && typeof window !== "undefined" && typeof window.open === "function") {
+        try {
+          window.open(CHECCHI_COLLABORATORI_46.formUrl, "_blank", "noopener,noreferrer");
+        } catch (e) {}
+      }
+
+      return (
+        `📅 <strong>Richiesta di Prenotazione Ricevimento — Collaboratori del Dirigente Scolastico</strong><br><br>` +
+        `Attraverso il servizio online dell'<strong>IIS “A. Checchi”</strong> puoi richiedere un appuntamento con uno dei <strong>Collaboratori del Dirigente Scolastico</strong>:<br>` +
+        `• ${arturoLinkCD46(CHECCHI_COLLABORATORI_46.donato.url, CHECCHI_COLLABORATORI_46.donato.nome)}<br>` +
+        `• ${arturoLinkCD46(CHECCHI_COLLABORATORI_46.frediani.url, CHECCHI_COLLABORATORI_46.frediani.nome)}<br><br>` +
+        `• <strong>Dati richiesti nel modulo:</strong> <strong>Nome e Cognome</strong> richiedente (obbligatori), <strong>Recapito telefonico</strong> e <strong>Indirizzo e-mail</strong> attivo e corretto (obbligatori).<br>` +
+        `• <strong>Avvertenze prima dell'invio:</strong> verifica con attenzione tutti i dati inseriti. Le informazioni fornite vengono utilizzate esclusivamente per la gestione della richiesta di appuntamento.<br>` +
+        `• <strong>Esito e tempi di risposta:</strong> l'esito viene comunicato <strong>esclusivamente tramite posta elettronica</strong> all'indirizzo indicato nel modulo. Se entro <strong>48 ore</strong> dall'invio non ricevi alcuna comunicazione, controlla anche la cartella <em>Posta indesiderata (Spam)</em>.<br><br>` +
+        `🔗 <strong>Compila la richiesta online:</strong> ${arturoLinkCD46(CHECCHI_COLLABORATORI_46.formUrl, "Richiedi un appuntamento con i collaboratori del Dirigente Scolastico")}`
+      );
+    }
+
+    // CASO 2: Richiesta di prenotazione / form riferita genericamente a "Dirigente" o "Preside"
+    if (hasOnlyDirigenteOrPreside && hasBookingOrFormIntent) {
+      return (
+        `📅 <strong>Prenotazione Ricevimento — Presidenza e Collaboratori del DS</strong><br><br>` +
+        `Per fissare un appuntamento con i <strong>Collaboratori del Dirigente Scolastico (Vicepresidi)</strong> — ${arturoLinkCD46(CHECCHI_COLLABORATORI_46.donato.url, CHECCHI_COLLABORATORI_46.donato.nome)} e ${arturoLinkCD46(CHECCHI_COLLABORATORI_46.frediani.url, CHECCHI_COLLABORATORI_46.frediani.nome)} — è attivo il modulo online dedicato:<br>` +
+        `🔗 ${arturoLinkCD46(CHECCHI_COLLABORATORI_46.formUrl, "Richiedi un appuntamento con i collaboratori del Dirigente Scolastico")}<br><br>` +
+        `<em>Nota:</em> se invece necessiti di un colloquio diretto con il <strong>Dirigente Scolastico</strong>, rivolgiti all'Ufficio di Segreteria / Protocollo dell'Istituto.`
+      );
+    }
+
+    // CASO 3A: Richiesta specifica su uno dei due Collaboratori (es. "pagina prof donato" o "scheda prof.ssa frediani")
+    if ((mentionsDonato && !mentionsFrediani) || (mentionsFrediani && !mentionsDonato)) {
+      const person = mentionsDonato ? CHECCHI_COLLABORATORI_46.donato : CHECCHI_COLLABORATORI_46.frediani;
+      if (/\b(?:apri|apr\w*|vai)\b/.test(q) && typeof window !== "undefined" && typeof window.open === "function") {
+        try {
+          window.open(person.url, "_blank", "noopener,noreferrer");
+        } catch (e) {}
+      }
+
+      return (
+        `👤 <strong>${person.nome}</strong> — <em>${person.ruolo} (IIS “A. Checchi”)</em><br><br>` +
+        `🔗 <strong>Scheda personale sul sito istituzionale:</strong> ${arturoLinkCD46(person.url, `Apri la pagina di ${person.nome}`)}<br>` +
+        `📅 <strong>Prenotazione ricevimento:</strong> ${arturoLinkCD46(CHECCHI_COLLABORATORI_46.formUrl, "Richiedi un appuntamento online")}`
+      );
+    }
+
+    // CASO 3B: Domanda generale e concisa su chi sono / pagine dei Vicepresidi / Collaboratori del Dirigente
+    if (hasExactCollaboratoriSubject && hasPageOrIdentityIntent) {
+      return (
+        `👥 <strong>Collaboratori del Dirigente Scolastico (Vicepresidi) — IIS “A. Checchi”</strong><br><br>` +
+        `I due Collaboratori del Dirigente Scolastico sono (clicca sul nome per aprire la rispettiva scheda sul sito dell'Istituto):<br>` +
+        `• ${arturoLinkCD46(CHECCHI_COLLABORATORI_46.donato.url, CHECCHI_COLLABORATORI_46.donato.nome)}<br>` +
+        `• ${arturoLinkCD46(CHECCHI_COLLABORATORI_46.frediani.url, CHECCHI_COLLABORATORI_46.frediani.nome)}<br><br>` +
+        `📅 <strong>Devi fissare un appuntamento?</strong> ${arturoLinkCD46(CHECCHI_COLLABORATORI_46.formUrl, "Apri il form di prenotazione ricevimento")}`
+      );
+    }
+
+    // CASO 4: Scudo Anti-Wikipedia per "chi è il preside / dirigente scolastico"
+    if (hasOnlyDirigenteOrPreside && /\b(?:chi\s+e|chi\s+sono|nome)\b/.test(q)) {
+      return (
+        `🏫 <strong>Ufficio di Dirigenza — IIS “A. Checchi”</strong><br><br>` +
+        `• <strong>Collaboratori del Dirigente Scolastico (Vicepresidi):</strong> ${arturoLinkCD46(CHECCHI_COLLABORATORI_46.donato.url, CHECCHI_COLLABORATORI_46.donato.nome)} e ${arturoLinkCD46(CHECCHI_COLLABORATORI_46.frediani.url, CHECCHI_COLLABORATORI_46.frediani.nome)}.<br>` +
+        `• Per i riferimenti aggiornati del <strong>Dirigente Scolastico</strong> e dell'organigramma d'Istituto consulta la pagina ufficiale:<br>` +
+        `🔗 ${arturoLinkCD46("https://www.istitutochecchi.edu.it/", "Sito ufficiale IIS “A. Checchi” (istitutochecchi.edu.it)")}`
+      );
+    }
+
+    return null;
+  } catch (err) {
+    console.warn("Arturo SEZ-46 Collaboratori DS error:", err);
+    return null;
+  }
+}
+
+const _prevProcessQueryCD46 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply46 = resolveCollaboratoriDirigente46(rawQuery);
+    if (reply46) {
+      rispondiBot(reply46);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryCD46) {
+    return await _prevProcessQueryCD46(query);
+  }
+};
