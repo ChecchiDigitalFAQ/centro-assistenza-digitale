@@ -1353,6 +1353,154 @@ function matchCalcoloGiorniDate(testoNormalizzato) {
   }
 
   return null;
+  // =========================================================
+// UTILITY 6: RADIO IN CHAT (RADIO BROWSER API GRATUITA)
+// =========================================================
+async function matchRadioInChat(rawTesto, testoNormalizzato) {
+  if (!testoNormalizzato) return null;
+
+  const haComandoRadio =
+    /\b(metti|ascolta|apri|avvia|fai partire|sintonizza)\s+(la\s+)?radio\b/.test(testoNormalizzato) ||
+    /\bradio\s+[a-z0-9àèéìòù]+\b/.test(testoNormalizzato) ||
+    testoNormalizzato.includes("stazione radio");
+
+  if (!haComandoRadio) return null;
+
+  let nomeStazione = (rawTesto || "")
+    .replace(/\b(metti|ascolta|apri|avvia|fai partire|sintonizza|la|una|stazione|di)\b/gi, " ")
+    .replace(/\bradio\b/gi, " ")
+    .replace(/[?!.,;]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!nomeStazione || nomeStazione.length < 2) {
+    nomeStazione = "Kiss Kiss";
+  }
+
+  const endpoint = `https://de1.api.radio-browser.info/json/stations/search?name=${encodeURIComponent(nomeStazione)}&limit=5&hidebroken=true`;
+
+  try {
+    const res = await fetch(endpoint, { headers: { "Accept": "application/json" } });
+    if (res.ok) {
+      const stazioni = await res.json();
+      if (Array.isArray(stazioni) && stazioni.length > 0) {
+        // Preferiamo emittenti italiane o con stream HTTPS funzionante
+        const scelta =
+          stazioni.find((s) => (s.countrycode === "IT" || /kiss kiss/i.test(s.name || "")) && s.url_resolved) ||
+          stazioni.find((s) => s.url_resolved) ||
+          stazioni[0];
+
+        const nomePulito = (scelta.name || nomeStazione).trim();
+        const streamUrl = scelta.url_resolved || scelta.url || "";
+        const homepage = scelta.homepage || "";
+
+        const playerHtml = streamUrl
+          ? `<div style="margin:10px 0;"><audio controls preload="none" src="${streamUrl}" style="width:100%;max-width:360px;">Il tuo browser non supporta l'audio HTML5.</audio></div>`
+          : "";
+
+        const linkStreamHtml = streamUrl
+          ? `• <a href="${streamUrl}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri flusso audio diretto</a><br>`
+          : "";
+
+        const linkSitoHtml = homepage
+          ? `• <a href="${homepage}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Visita il sito della radio</a><br>`
+          : "";
+
+        return `
+          📻 <strong>${nomePulito}</strong><br><br>
+          ${playerHtml}
+          ${linkStreamHtml}
+          ${linkSitoHtml}
+          <br>ℹ️ <em>Nota: per limiti del browser l'autoplay potrebbe richiedere di premere ▶ sul player o aprire il link diretto (alcune emittenti bloccano lo streaming esterno o usano solo il proprio sito).</em>
+        `;
+      }
+    }
+  } catch (err) {
+    // Fallback silenzioso in caso di errore di rete
+  }
+
+  return `
+    📻 <strong>Ricerca Radio: ${nomeStazione}</strong><br><br>
+    Non sono riuscito a recuperare uno stream diretto per <strong>${nomeStazione}</strong> al momento.<br>
+    Puoi cercare l'emittente su <a href="https://www.radio-browser.info/" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Radio Browser</a> oppure riprovare indicando un altro nome (es. <em>"metti radio kiss kiss"</em>).
+  `;
+}
+
+// =========================================================
+// UTILITY 7: PALINSESTI TV E PROGRAMMI (TVMAZE API GRATUITA)
+// =========================================================
+async function matchPalinsestoTv(rawTesto, testoNormalizzato) {
+  if (!testoNormalizzato) return null;
+
+  const haTriggerTv =
+    testoNormalizzato.includes("palinsesto") ||
+    testoNormalizzato.includes("programma tv") ||
+    testoNormalizzato.includes("cosa fanno in tv") ||
+    testoNormalizzato.includes("stasera in tv") ||
+    /\btv\b/.test(testoNormalizzato);
+
+  if (!haTriggerTv) return null;
+
+  const termineRicerca = (rawTesto || "")
+    .replace(/\b(palinsesto|tv|programma|programmi|cosa|fanno|stasera|oggi|in|sul|canale|cerca)\b/gi, " ")
+    .replace(/[?!.,;]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  try {
+    if (termineRicerca.length >= 2) {
+      const resSearch = await fetch(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(termineRicerca)}`);
+      if (resSearch.ok) {
+        const risultati = await resSearch.json();
+        if (Array.isArray(risultati) && risultati.length > 0) {
+          const top = risultati.slice(0, 4).map((item) => {
+            const show = item.show || {};
+            const titolo = show.name || "Programma";
+            const rete = show.network?.name || show.webChannel?.name || "Canale non indicato";
+            const orario = show.schedule?.time ? `ore ${show.schedule.time}` : "orario non indicato";
+            const giorni = Array.isArray(show.schedule?.days) && show.schedule.days.length > 0
+              ? show.schedule.days.join(", ")
+              : "";
+            const infoExtra = [rete, giorni, orario].filter(Boolean).join(" · ");
+            return `• <strong>${titolo}</strong> (${infoExtra})`;
+          }).join("<br>");
+
+          return `
+            📺 <strong>Palinsesto e Programmi TV — "${termineRicerca}"</strong><br><br>
+            ${top}<br><br>
+            ℹ️ <em>Dati tramite TVmaze: la copertura sui canali generalisti italiani in tempo reale può essere parziale.</em>
+          `;
+        }
+      }
+    }
+
+    const resSchedule = await fetch("https://api.tvmaze.com/schedule");
+    if (resSchedule.ok) {
+      const episodi = await resSchedule.json();
+      if (Array.isArray(episodi) && episodi.length > 0) {
+        const elenco = episodi.slice(0, 6).map((ep) => {
+          const show = ep.show || {};
+          const ora = ep.airtime || "--:--";
+          const canale = show.network?.name || show.webChannel?.name || "TV";
+          return `• <strong>${ora}</strong> — ${show.name || "Programma"} (${canale})`;
+        }).join("<br>");
+
+        return `
+          📺 <strong>Palinsesto TV (Schedule TVmaze)</strong><br><br>
+          ${elenco}<br><br>
+          ℹ️ <em>Puoi anche cercare un titolo specifico scrivendo ad esempio: <code>palinsesto tv superquark</code> o <code>programma tv tg1</code>.</em>
+        `;
+      }
+    }
+  } catch (err) {
+    // Fallback silenzioso
+  }
+
+  return `
+    📺 <strong>Palinsesti TV</strong><br><br>
+    Servizio palinsesti non raggiungibile al momento. Puoi riprovare tra qualche secondo indicando un programma o una parola chiave (es. <em>"palinsesto tv ..."</em>).
+  `;
+}
 }
 async function processUserQuery(query, secondoTentativo = false) {
   const rawQuery = (query || "").trim();
@@ -1420,6 +1568,17 @@ const ataStraordinarioOut = matchModuloStraordinarioAta(qNorm);
   const giorniDateOut = matchCalcoloGiorniDate(qNorm);
   if (giorniDateOut) {
     rispondiBot(giorniDateOut);
+    return;
+  }
+  const radioOut = await matchRadioInChat(rawQuery, qNorm);
+  if (radioOut) {
+    rispondiBot(radioOut);
+    return;
+  }
+
+  const tvOut = await matchPalinsestoTv(rawQuery, qNorm);
+  if (tvOut) {
+    rispondiBot(tvOut);
     return;
   }
   const roleOut = matchSchoolRolesAndLabs(qNorm);
