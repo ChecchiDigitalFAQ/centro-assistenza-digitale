@@ -11137,3 +11137,133 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryHP44(query);
   }
 };
+// ============================================================================
+// [SEZ-45-INTRANET-PLESSI] INTRANET ISTITUTO & FRONT OFFICE DEI 3 PLESSI
+// ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-44])
+// - Gestisce i 3 portali SharePoint: Sede Centrale, Liceo, Moda e Calzaturiero
+// - Riconosce sia richieste generiche ("intranet", "front office") sia per singolo plesso
+// - Specifica accesso riservato al personale con credenziali @istitutochecchi.edu.it
+// ============================================================================
+function arturoNormIN45(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’\/\-]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const ARTURO_INTRANET_PLESSI_45 = {
+  centrale: {
+    nome: "Front Office — Sede Centrale",
+    descrizione: "Viale Gramsci (Amministrazione, Finanza e Marketing / Manutenzione e Assistenza Tecnica)",
+    url: "https://fiis00300c.sharepoint.com/sites/SEDECENTRALEA.CHECCHI11/SitePages/Home.aspx"
+  },
+  liceo: {
+    nome: "Front Office — Plesso Liceo",
+    descrizione: "Liceo Scientifico, Scienze Applicate, Linguistico e Sportivo",
+    url: "https://fiis00300c.sharepoint.com/sites/LiceoChecchiFucecchio"
+  },
+  moda: {
+    nome: "Front Office — Plesso Moda e Calzaturiero",
+    descrizione: "Indirizzi Moda e Calzaturiero",
+    url: "https://fiis00300c.sharepoint.com/sites/FRONT_OFFICEMODA"
+  }
+};
+
+function arturoLinkIN45(url, label) {
+  return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">${label}</a>`;
+}
+
+function arturoNoteCredenzialiIN45() {
+  return (
+    `<div style="margin-top:10px;padding:8px 10px;background:#f8fafc;border-left:3px solid #1e3a8a;border-radius:4px;font-size:0.9em;">` +
+    `🔐 <strong>Accesso riservato al personale scolastico (Docenti e ATA):</strong> autenticati con le credenziali istituzionali Microsoft 365 (<code>nome.cognome@istitutochecchi.edu.it</code>).` +
+    `</div>`
+  );
+}
+
+function resolveIntranetIstituti45(rawQuery) {
+  try {
+    const q = arturoNormIN45(rawQuery);
+    if (!q || q.length < 4) return null;
+
+    // 1. Guardia anti-conflitto con richieste di reset/attivazione password Office o altri portali
+    const isPasswordResetOnly =
+      /\b(?:ripristin\w*|reset\w*|dimenticat\w*|attiva\w*)\s+(?:la\s+)?(?:password|credenzial\w*)\b/.test(q) &&
+      !/\b(?:intranet|front\s*office|sharepoint)\b/.test(q);
+    if (isPasswordResetOnly) {
+      return null;
+    }
+
+    if (/\b(?:argo|teams|scuola\s+futura|piattaforma\s+futura|mlol|noipa|inps|libr\w*\s+di\s+test\w*|pfi)\b/.test(q)) {
+      return null;
+    }
+
+    // 2. Verifica ancoraggio a Intranet / Front Office / SharePoint d'Istituto
+    const hasIntranetAnchor =
+      /\b(?:intranet|front\s*office|frontoffice|sharepoint)\b/.test(q);
+
+    if (!hasIntranetAnchor) {
+      return null;
+    }
+
+    // 3. Controllo se l'utente ha indicato un plesso specifico
+    const isCentrale = /\b(?:sede\s+centrale|centrale|gramsci)\b/.test(q);
+    const isLiceo = /\b(?:liceo|scientifico|linguistico|sportivo)\b/.test(q);
+    const isModa = /\b(?:moda|calzaturiero)\b/.test(q);
+
+    const countPlessi = (isCentrale ? 1 : 0) + (isLiceo ? 1 : 0) + (isModa ? 1 : 0);
+
+    // Se è stato richiesto un solo plesso specifico, restituisce direttamente quel Front Office
+    if (countPlessi === 1) {
+      const target = isCentrale
+        ? ARTURO_INTRANET_PLESSI_45.centrale
+        : isLiceo
+          ? ARTURO_INTRANET_PLESSI_45.liceo
+          : ARTURO_INTRANET_PLESSI_45.moda;
+
+      return (
+        `🏢 <strong>Intranet d'Istituto — ${target.nome}</strong><br>` +
+        `<span style="color:#475569;font-size:0.9em;">${target.descrizione}</span><br><br>` +
+        `🔗 ${arturoLinkIN45(target.url, `Accedi a ${target.nome}`)}<br>` +
+        arturoNoteCredenzialiIN45() +
+        `<br><em>Puoi scrivere anche <code>intranet istituto</code> per visualizzare i collegamenti di tutti e 3 i plessi.</em>`
+      );
+    }
+
+    // 4. Scheda completa con i 3 plessi (richiesta generale: "intranet", "pagine intranet", "front office", ecc.)
+    return (
+      `🏢 <strong>Pagine Intranet d'Istituto (Front Office Plessi)</strong><br><br>` +
+      `L'<strong>Intranet scolastica</strong> è lo spazio digitale riservato al <strong>personale scolastico</strong> dell'I.I.S. "Arturo Checchi" per consultare informazioni aggiornate e inoltrare richieste operative al proprio plesso.<br><br>` +
+      `<strong>Seleziona il Front Office del tuo plesso:</strong><br>` +
+      `• 🏛️ ${arturoLinkIN45(ARTURO_INTRANET_PLESSI_45.centrale.url, ARTURO_INTRANET_PLESSI_45.centrale.nome)}<br>` +
+      `• 🎓 ${arturoLinkIN45(ARTURO_INTRANET_PLESSI_45.liceo.url, ARTURO_INTRANET_PLESSI_45.liceo.nome)}<br>` +
+      `• ✂️ ${arturoLinkIN45(ARTURO_INTRANET_PLESSI_45.moda.url, ARTURO_INTRANET_PLESSI_45.moda.nome)}<br>` +
+      arturoNoteCredenzialiIN45()
+    );
+  } catch (err) {
+    console.warn("Arturo SEZ-45 Intranet Plessi error:", err);
+    return null;
+  }
+}
+
+const _prevProcessQueryIN45 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply45 = resolveIntranetIstituti45(rawQuery);
+    if (reply45) {
+      rispondiBot(reply45);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryIN45) {
+    return await _prevProcessQueryIN45(query);
+  }
+};
