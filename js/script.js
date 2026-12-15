@@ -878,9 +878,38 @@ function matchDigitalFormsCatalog(qNorm) {
   }
   return null;
 }
+const ARTURO_COMMON_TYPOS = {
+  "mocrosoft": "microsoft",
+  "mcrosoft": "microsoft",
+  "micorsoft": "microsoft",
+  "microsft": "microsoft",
+  "pasword": "password",
+  "passwrod": "password",
+  "credenzali": "credenziali",
+  "credensiali": "credenziali",
+  "teems": "teams",
+  "tems": "teams",
+  "outlok": "outlook",
+  "ofice": "office",
+  "offcie": "office",
+  "segrteria": "segreteria",
+  "segretria": "segreteria",
+  "appuntamneto": "appuntamento",
+  "apuntamento": "appuntamento",
+  "calzatureiro": "calzaturiero",
+  "orari": "orario",
+  "oraro": "orario"
+};
 
+function fixCommonTypos(text) {
+  if (!text || typeof text !== "string") return text;
+  return text.replace(/[A-Za-zÀ-ÿ]+/g, (word) => {
+    const lower = word.toLowerCase();
+    return ARTURO_COMMON_TYPOS[lower] || word;
+  });
+}
 async function processUserQuery(query) {
-  const rawQuery = (query || "").trim();
+  const rawQuery = fixCommonTypos((query || "").trim());
   const cleanQuery = normalizeBasic(rawQuery);
   const qNorm = normalizeFormText(cleanQuery);
 
