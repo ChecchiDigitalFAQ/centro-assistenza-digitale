@@ -10566,10 +10566,6 @@ function arturoNormAU43(raw) {
     .trim();
 }
 
-function arturoHasSignalAU43(q, pattern) {
-  return pattern.test(q);
-}
-
 function arturoScoreIntentAU43(q) {
   const scores = {
     "au-panoramica": 0,
@@ -10584,38 +10580,50 @@ function arturoScoreIntentAU43(q) {
   const hasAppOrPhone = /\b(?:app|applicazion\w*|telefon\w*|cell\w*|smartphone|mobile|android|ios|iphone)\b/.test(q);
   const hasStaffContext = /\b(?:personale|docent\w*|insegnant\w*|prof\w*|ata|segreter\w*|dsga|dirigent\w*|servizi\w*)\b/.test(q);
 
-  // Segnali di panoramica / funzionamento / utilità ("a cosa serve", "che roba è", ecc.)
-  if (hasArgoUnica) scores["au-panoramica"] += 6;
-  if (hasUnica && hasArgo) scores["au-panoramica"] += 5;
-  if (/\b(?:come\s+funzion\w*|che\s+roba\s+e|cos\s+e|cosa\s+e|a\s+cosa\s+serv\w*|che\s+cos\s+e|spieg\w*|info\w*|dettagl\w*)\b/.test(q) && (hasArgoUnica || hasUnica)) {
-    scores["au-panoramica"] += 4;
+  // 1. Intento specifico: Accesso, entrata, installazione, credenziali, codice scuola, multi-scuola
+  const hasAccessSignal =
+    /\b(?:acced\w*|accesso|login|entr\w*|scaric\w*|install\w*|store|credenzial\w*|password|codice\s+scuol\w*|multi\s*scuol\w*|piu\s+scuol\w*|due\s+scuol\w*|account)\b/.test(q);
+
+  if (hasAccessSignal) {
+    scores["au-accesso-installazione"] += 7;
+    if (hasArgoUnica || hasUnica || (hasArgo && hasAppOrPhone)) {
+      scores["au-accesso-installazione"] += 5;
+    }
   }
-  if (hasUnica && (hasAppOrPhone || hasStaffContext)) {
+
+  // 2. Intento specifico: Assenze, ferie, permessi, stati richiesta (giallo/blu/verde), Gecodoc
+  const hasLeaveSignal =
+    /\b(?:assenz\w*|feri\w*|permess\w*|malatti\w*|festivit\w*|istanza\w*|richiest\w*|inoltr\w*|mandar\w*|inviar\w*|approva\w*|autorizz\w*|stato\w*|giall\w*|blu|verd\w*|gecodoc)\b/.test(q);
+
+  if (hasLeaveSignal) {
+    scores["au-assenze-richieste"] += 7;
+    if (hasArgoUnica || hasUnica || (hasArgo && hasAppOrPhone)) {
+      scores["au-assenze-richieste"] += 5;
+    }
+  }
+
+  // 3. Intento specifico: Incarichi MOF, cartellino, presenze, cedolini, PagoOnline, bacheca/notifiche
+  const hasServiceSignal =
+    /\b(?:mof|incarich\w*|rendicont\w*|cartellin\w*|presenz\w*|cedolin\w*|noipa|emolument\w*|pagoonline|pagament\w*|bachec\w*|circolar\w*|notific\w*)\b/.test(q);
+
+  if (hasServiceSignal) {
+    scores["au-funzioni-servizio"] += 7;
+    if (hasArgoUnica || hasUnica || (hasArgo && hasAppOrPhone)) {
+      scores["au-funzioni-servizio"] += 5;
+    }
+  }
+
+  // 4. Panoramica / funzionamento / utilità: solo se non c'è già un intento specifico più forte
+  if (hasArgoUnica) scores["au-panoramica"] += 5;
+  if (hasUnica && hasArgo) scores["au-panoramica"] += 4;
+  if (
+    /\b(?:come\s+funzion\w*|che\s+roba\s+e|cos\s+e|cosa\s+e|a\s+cosa\s+serv\w*|che\s+cos\s+e|spieg\w*|info\w*|dettagl\w*)\b/.test(q) &&
+    (hasArgoUnica || hasUnica)
+  ) {
     scores["au-panoramica"] += 3;
   }
-
-  // Segnali su ferie, permessi, assenze, stati di approvazione e richieste verso Gecodoc
-  if (/\b(?:assenz\w*|feri\w*|permess\w*|malatti\w*|festivit\w*|istanza\w*|richiest\w*|inoltr\w*|mandar\w*|inviar\w*|approva\w*|autorizz\w*|stato\w*|giall\w*|blu|verd\w*|gecodoc)\b/.test(q)) {
-    scores["au-assenze-richieste"] += 5;
-    if (hasArgoUnica || hasUnica || (hasArgo && hasAppOrPhone)) {
-      scores["au-assenze-richieste"] += 4;
-    }
-  }
-
-  // Segnali su incarichi MOF, cartellino, presenze, cedolini, pagamenti e bacheca/notifiche
-  if (/\b(?:mof|incarich\w*|rendicont\w*|cartellin\w*|presenz\w*|cedolin\w*|noipa|emolument\w*|pagoonline|pagament\w*|bachec\w*|circolar\w*|notific\w*)\b/.test(q)) {
-    scores["au-funzioni-servizio"] += 5;
-    if (hasArgoUnica || hasUnica || (hasArgo && hasAppOrPhone)) {
-      scores["au-funzioni-servizio"] += 4;
-    }
-  }
-
-  // Segnali su accesso, installazione, credenziali, codice scuola e multi-scuola
-  if (/\b(?:acced\w*|accesso|login|entrar\w*|scaricar\w*|install\w*|store|credenzial\w*|password|codice\s+scuol\w*|multi\s*scuol\w*|piu\s+scuol\w*|due\s+scuol\w*)\b/.test(q)) {
-    scores["au-accesso-installazione"] += 4;
-    if (hasArgoUnica || hasUnica || (hasArgo && hasAppOrPhone)) {
-      scores["au-accesso-installazione"] += 4;
-    }
+  if (hasUnica && (hasAppOrPhone || hasStaffContext)) {
+    scores["au-panoramica"] += 2;
   }
 
   let bestId = null;
@@ -10691,8 +10699,7 @@ function resolveArgoUnica43(rawQuery) {
       return null;
     }
 
-    // 3. Ancoraggio obbligatorio ad Argo Unica: deve comparire "argo unica"
-    // oppure "unica" in contesto chiaramente legato ad Argo / app / personale / funzioni dell'app.
+    // 3. Ancoraggio obbligatorio ad Argo Unica
     const hasExplicitUnicaContext =
       /\bargo\s+unica\b/.test(q) ||
       (/\bunica\b/.test(q) &&
@@ -10709,7 +10716,7 @@ function resolveArgoUnica43(rawQuery) {
       if (found) return found.risposta;
     }
 
-    // 5. Se c'è esplicitamente "argo unica" anche in una frase più lunga, ripiega sulla panoramica
+    // 5. Fallback panoramica se presente esplicitamente "argo unica"
     if (/\bargo\s+unica\b/.test(q)) {
       const overview = ARTURO_FAQ_ARGO_UNICA_43.find(item => item.id === "au-panoramica");
       if (overview) return overview.risposta;
