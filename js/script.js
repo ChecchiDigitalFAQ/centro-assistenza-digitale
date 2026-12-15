@@ -1007,6 +1007,105 @@ function matchModuloStraordinarioAta(testoNormalizzato) {
     ? MODULI_STRAORDINARIO_ATA.html
     : null;
 }
+// =========================================================
+// UTILITY 1: CALENDARI SCOLASTICI REGIONALI (A.S. 2026/2027)
+// =========================================================
+const CALENDARI_SCOLASTICI_2026_2027 = {
+  "abruzzo": { nome: "Abruzzo", inizio: "16 settembre 2026", fine: "9 giugno 2027", natale: "23 dicembre 2026 – 6 gennaio 2027", pasqua: "25 – 30 marzo 2027", note: "Sospensione il 7 dicembre 2026; infanzia fino al 30 giugno 2027." },
+  "basilicata": { nome: "Basilicata", inizio: "16 settembre 2026", fine: "8 giugno 2027", natale: "23 dicembre 2026 – 6 gennaio 2027", pasqua: "25 – 30 marzo 2027", note: "Sospensioni 2 novembre, 7 dicembre, 8-9 febbraio 2027; infanzia fino al 30 giugno 2027." },
+  "calabria": { nome: "Calabria", inizio: "15 settembre 2026", fine: "8 giugno 2027", natale: "23 dicembre 2026 – 6 gennaio 2027", pasqua: "25 – 30 marzo 2027", note: "Sospensioni 2 novembre e 7 dicembre 2026; infanzia fino al 30 giugno 2027." },
+  "campania": { nome: "Campania", inizio: "15 settembre 2026", fine: "8 giugno 2027", natale: "23 dicembre 2026 – 6 gennaio 2027", pasqua: "25 – 30 marzo 2027", note: "Sospensioni 2 novembre, 7 dicembre e 8-9 febbraio 2027; infanzia fino al 30 giugno 2027." },
+  "emilia romagna": { nome: "Emilia-Romagna", inizio: "15 settembre 2026", fine: "5 giugno 2027", natale: "24 dicembre 2026 – 6 gennaio 2027", pasqua: "25 – 30 marzo 2027", note: "Sospensione il 2 novembre 2026; infanzia fino al 30 giugno 2027." },
+  "friuli venezia giulia": { nome: "Friuli Venezia Giulia", inizio: "14 settembre 2026", fine: "9 giugno 2027", natale: "23 dicembre 2026 – 6 gennaio 2027", pasqua: "25 – 30 marzo 2027", note: "Sospensioni 7 dicembre e 8-10 febbraio 2027; infanzia fino al 26 giugno 2027." },
+  "lazio": { nome: "Lazio", inizio: "15 settembre 2026", fine: "8 giugno 2027", natale: "23 dicembre 2026 – 6 gennaio 2027", pasqua: "25 – 30 marzo 2027", note: "Infanzia fino al 30 giugno 2027." },
+  "liguria": { nome: "Liguria", inizio: "14 settembre 2026", fine: "8 giugno 2027", natale: "23 dicembre 2026 – 6 gennaio 2027", pasqua: "25 – 30 marzo 2027", note: "Sospensioni 7 dicembre e 8-9 febbraio 2027; infanzia fino al 30 giugno 2027." },
+  "lombardia": { nome: "Lombardia", inizio: "14 settembre 2026", fine: "8 giugno 2027", natale: "23 dicembre 2026 – 6 gennaio 2027", pasqua: "25 – 30 marzo 2027", note: "Infanzia dal 7 settembre 2026 al 30 giugno 2027." },
+  "marche": { nome: "Marche", inizio: "14 settembre 2026", fine: "5 giugno 2027", natale: "23 dicembre 2026 – 6 gennaio 2027", pasqua: "25 – 30 marzo 2027", note: "Infanzia fino al 30 giugno 2027." },
+  "molise": { nome: "Molise", inizio: "14 settembre 2026", fine: "9 giugno 2027", natale: "23 dicembre 2026 – 6 gennaio 2027", pasqua: "25 – 30 marzo 2027", note: "Sospensioni 2 novembre, 7 dicembre, 8-10 febbraio e 31 maggio – 1 giugno 2027; infanzia fino al 30 giugno 2027." },
+  "piemonte": { nome: "Piemonte", inizio: "14 settembre 2026", fine: "10 giugno 2027", natale: "23 dicembre 2026 – 6 gennaio 2027", pasqua: "25 – 30 marzo 2027", note: "Sospensioni 7 dicembre e 6-10 febbraio 2027; infanzia fino al 30 giugno 2027." },
+  "puglia": { nome: "Puglia", inizio: "17 settembre 2026", fine: "8 giugno 2027", natale: "23 dicembre 2026 – 6 gennaio 2027", pasqua: "25 – 30 marzo 2027", note: "Sospensione il 7 dicembre 2026; infanzia fino al 30 giugno 2027." },
+  "sardegna": { nome: "Sardegna", inizio: "16 settembre 2026", fine: "8 giugno 2027", natale: "23 dicembre 2026 – 6 gennaio 2027", pasqua: "25 – 30 marzo 2027", note: "Sospensioni 9 febbraio e 28 aprile 2027 (Sa Die de sa Sardigna); infanzia fino al 30 giugno 2027." },
+  "sicilia": { nome: "Sicilia", inizio: "15 settembre 2026", fine: "9 giugno 2027", natale: "23 dicembre 2026 – 7 gennaio 2027", pasqua: "25 – 30 marzo 2027", note: "Sospensioni 2 novembre e 7 dicembre 2026; rientro natalizio venerdì 8 gennaio 2027." },
+  "toscana": { nome: "Toscana", inizio: "15 settembre 2026", fine: "10 giugno 2027", natale: "24 dicembre 2026 – 6 gennaio 2027", pasqua: "25 – 30 marzo 2027", note: "Infanzia fino al 30 giugno 2027. Verificare sempre eventuali adattamenti deliberati dal Consiglio di Istituto." },
+  "trento": { nome: "Provincia Autonoma di Trento", inizio: "10 settembre 2026", fine: "8 giugno 2027", natale: "23 dicembre 2026 – 6 gennaio 2027", pasqua: "25 – 31 marzo 2027", note: "Sospensioni 2 novembre, 7 dicembre, 8-9 febbraio e 29-30 aprile 2027." },
+  "bolzano": { nome: "Provincia Autonoma di Bolzano", inizio: "7 settembre 2026", fine: "16 giugno 2027", natale: "24 dicembre 2026 – 6 gennaio 2027", pasqua: "25 – 30 marzo 2027", note: "Sospensioni 31 ott – 8 nov, 5-8 dic, 6-14 feb e 15-17 mag 2027." },
+  "umbria": { nome: "Umbria", inizio: "14 settembre 2026", fine: "8 giugno 2027", natale: "23 dicembre 2026 – 6 gennaio 2027", pasqua: "25 – 30 marzo 2027", note: "Sospensioni 2 novembre e 7 dicembre 2026; infanzia fino al 30 giugno 2027." },
+  "valle d aosta": { nome: "Valle d'Aosta", inizio: "10 settembre 2026", fine: "9 giugno 2027", natale: "24 dicembre 2026 – 6 gennaio 2027", pasqua: "25 – 30 marzo 2027", note: "Sospensioni 2 novembre, 7 dicembre, 30 gennaio (Fiera di Sant'Orso) e 8-10 febbraio 2027." },
+  "veneto": { nome: "Veneto", inizio: "10 settembre 2026", fine: "8 giugno 2027", natale: "24 dicembre 2026 – 6 gennaio 2027", pasqua: "25 – 30 marzo 2027", note: "Sospensioni 7 dicembre, 8-10 febbraio e 29-30 aprile 2027." }
+};
+
+function matchCalendarioScolastico(testoNormalizzato) {
+  if (!testoNormalizzato) return null;
+  const trigger = ["calendario scolastico", "inizio scuola", "fine scuola", "vacanze natale", "vacanze pasqua", "quando inizia la scuola", "quando finisce la scuola"];
+  if (!trigger.some((t) => testoNormalizzato.includes(t))) return null;
+
+  const pulito = testoNormalizzato.replace(/['-]/g, " ");
+  for (const [chiave, dati] of Object.entries(CALENDARI_SCOLASTICI_2026_2027)) {
+    if (pulito.includes(chiave)) {
+      return `
+        📅 <strong>Calendario Scolastico 2026/2027 — ${dati.nome}</strong><br><br>
+        • <strong>Inizio lezioni:</strong> ${dati.inizio}<br>
+        • <strong>Fine lezioni (primaria e secondaria):</strong> ${dati.fine}<br>
+        • <strong>Vacanze di Natale:</strong> ${dati.natale}<br>
+        • <strong>Vacanze di Pasqua:</strong> ${dati.pasqua}<br>
+        • <strong>Altre sospensioni / note:</strong> ${dati.note}<br><br>
+        ℹ️ <em>Nota: i singoli istituti possono disporre adattamenti del calendario nell'ambito della propria autonomia.</em>
+      `;
+    }
+  }
+
+  return `
+    📅 <strong>Calendari Scolastici Regionali (A.S. 2026/2027)</strong><br><br>
+    Specifica la regione che ti interessa scrivendo ad esempio:<br>
+    • <em>"calendario scolastico Toscana"</em><br>
+    • <em>"calendario scolastico Lombardia"</em><br>
+    • <em>"calendario scolastico Lazio"</em><br><br>
+    (Sono disponibili tutte le Regioni e le Province autonome di Trento e Bolzano).
+  `;
+}
+
+// =========================================================
+// UTILITY 2: SANTO DEL GIORNO (API GRATUITA + FALLBACK)
+// =========================================================
+async function matchSantoDelGiorno(testoNormalizzato) {
+  if (!testoNormalizzato) return null;
+  const trigger = ["che santo e oggi", "che santo è oggi", "santo del giorno", "santo di oggi", "chi si festeggia oggi", "santi di oggi"];
+  if (!trigger.some((t) => testoNormalizzato.includes(t))) return null;
+
+  const oggi = new Date();
+  const dataFormattata = oggi.toLocaleDateString("it-IT", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
+
+  try {
+    const res = await fetch("https://www.santodelgiorno.it/santi.json", { cache: "no-store" });
+    if (res.ok) {
+      const data = await res.json();
+      const lista = Array.isArray(data) ? data : (data.santi || [data]);
+      const nomi = lista
+        .map((item) => item.nome || item.name || item.title)
+        .filter(Boolean);
+
+      if (nomi.length > 0) {
+        return `
+          🕊️ <strong>Santo del giorno (${dataFormattata})</strong><br><br>
+          Oggi si celebra: <strong>${nomi.join(", ")}</strong>.
+        `;
+      }
+    }
+  } catch (err) {
+    // Fallback silenzioso se l'endpoint esterno non risponde o blocca CORS
+  }
+
+  return `
+    🕊️ <strong>Santo del giorno (${dataFormattata})</strong><br><br>
+    Al momento il servizio esterno del santo del giorno non è raggiungibile dal browser.<br>
+    👉 Puoi consultarlo subito su <a href="https://www.santodelgiorno.it/" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">santodelgiorno.it</a>.
+  `;
+}
 async function processUserQuery(query, secondoTentativo = false) {
   const rawQuery = (query || "").trim();
   const cleanQuery = normalizeBasic(rawQuery);
@@ -1047,6 +1146,17 @@ const ataStraordinarioOut = matchModuloStraordinarioAta(qNorm);
     return;
   }
   // 5. Ruoli, laboratori, organigramma e cariche
+  const calendarioOut = matchCalendarioScolastico(qNorm);
+  if (calendarioOut) {
+    rispondiBot(calendarioOut);
+    return;
+  }
+
+  const santoOut = await matchSantoDelGiorno(qNorm);
+  if (santoOut) {
+    rispondiBot(santoOut);
+    return;
+  }
   const roleOut = matchSchoolRolesAndLabs(qNorm);
   if (roleOut) {
     rispondiBot(roleOut);
