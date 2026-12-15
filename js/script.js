@@ -10549,3 +10549,193 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryLibri42(query);
   }
 };
+// ============================================================================
+// [SEZ-43-ARGO-UNICA] APPLICAZIONE MOBILE "ARGO UNICA" PER IL PERSONALE
+// ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-42])
+// Riconoscimento per intento con punteggio, formulazioni variegate e
+// disambiguazione prudente tra i diversi contesti Argo / Unica.
+// ============================================================================
+function arturoNormAU43(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’\/\-]/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function arturoHasSignalAU43(q, pattern) {
+  return pattern.test(q);
+}
+
+function arturoScoreIntentAU43(q) {
+  const scores = {
+    "au-panoramica": 0,
+    "au-assenze-richieste": 0,
+    "au-funzioni-servizio": 0,
+    "au-accesso-installazione": 0
+  };
+
+  const hasArgoUnica = /\bargo\s+unica\b/.test(q);
+  const hasUnica = /\bunica\b/.test(q);
+  const hasArgo = /\bargo\b/.test(q);
+  const hasAppOrPhone = /\b(?:app|applicazion\w*|telefon\w*|cell\w*|smartphone|mobile|android|ios|iphone)\b/.test(q);
+  const hasStaffContext = /\b(?:personale|docent\w*|insegnant\w*|prof\w*|ata|segreter\w*|dsga|dirigent\w*|servizi\w*)\b/.test(q);
+
+  // Segnali di panoramica / funzionamento / utilità ("a cosa serve", "che roba è", ecc.)
+  if (hasArgoUnica) scores["au-panoramica"] += 6;
+  if (hasUnica && hasArgo) scores["au-panoramica"] += 5;
+  if (/\b(?:come\s+funzion\w*|che\s+roba\s+e|cos\s+e|cosa\s+e|a\s+cosa\s+serv\w*|che\s+cos\s+e|spieg\w*|info\w*|dettagl\w*)\b/.test(q) && (hasArgoUnica || hasUnica)) {
+    scores["au-panoramica"] += 4;
+  }
+  if (hasUnica && (hasAppOrPhone || hasStaffContext)) {
+    scores["au-panoramica"] += 3;
+  }
+
+  // Segnali su ferie, permessi, assenze, stati di approvazione e richieste verso Gecodoc
+  if (/\b(?:assenz\w*|feri\w*|permess\w*|malatti\w*|festivit\w*|istanza\w*|richiest\w*|inoltr\w*|mandar\w*|inviar\w*|approva\w*|autorizz\w*|stato\w*|giall\w*|blu|verd\w*|gecodoc)\b/.test(q)) {
+    scores["au-assenze-richieste"] += 5;
+    if (hasArgoUnica || hasUnica || (hasArgo && hasAppOrPhone)) {
+      scores["au-assenze-richieste"] += 4;
+    }
+  }
+
+  // Segnali su incarichi MOF, cartellino, presenze, cedolini, pagamenti e bacheca/notifiche
+  if (/\b(?:mof|incarich\w*|rendicont\w*|cartellin\w*|presenz\w*|cedolin\w*|noipa|emolument\w*|pagoonline|pagament\w*|bachec\w*|circolar\w*|notific\w*)\b/.test(q)) {
+    scores["au-funzioni-servizio"] += 5;
+    if (hasArgoUnica || hasUnica || (hasArgo && hasAppOrPhone)) {
+      scores["au-funzioni-servizio"] += 4;
+    }
+  }
+
+  // Segnali su accesso, installazione, credenziali, codice scuola e multi-scuola
+  if (/\b(?:acced\w*|accesso|login|entrar\w*|scaricar\w*|install\w*|store|credenzial\w*|password|codice\s+scuol\w*|multi\s*scuol\w*|piu\s+scuol\w*|due\s+scuol\w*)\b/.test(q)) {
+    scores["au-accesso-installazione"] += 4;
+    if (hasArgoUnica || hasUnica || (hasArgo && hasAppOrPhone)) {
+      scores["au-accesso-installazione"] += 4;
+    }
+  }
+
+  let bestId = null;
+  let bestScore = 0;
+
+  for (const [id, score] of Object.entries(scores)) {
+    if (score > bestScore) {
+      bestScore = score;
+      bestId = id;
+    }
+  }
+
+  return bestScore >= 5 ? bestId : null;
+}
+
+const ARTURO_FAQ_ARGO_UNICA_43 = [
+  {
+    id: "au-accesso-installazione",
+    risposta:
+      `🔐 <strong>Accesso e configurazione di Argo Unica</strong><br><br>` +
+      `• <strong>App ufficiale:</strong> disponibile gratuitamente su Google Play Store (Android) e Apple App Store (iOS) come <em>Argo Unica</em>.<br>` +
+      `• <strong>Credenziali:</strong> si accede con le stesse credenziali già in uso per <strong>Argo Personale</strong> (nome utente, password e codice scuola).<br>` +
+      `• <strong>Più scuole:</strong> se presti servizio su più istituti, puoi salvare e alternare più account nella stessa app.<br><br>` +
+      `<em>Potrebbe interessarti anche:</em> "come funziona argo unica", "ferie e permessi su argo unica" o "cartellino e cedolini su argo unica".`
+  },
+  {
+    id: "au-assenze-richieste",
+    risposta:
+      `📋 <strong>Assenze, Permessi e Richieste su Argo Unica</strong><br><br>` +
+      `• <strong>Ferie e permessi:</strong> puoi controllare i giorni residui (ferie e festività soppresse) e inviare richieste giornaliere o orarie allegando eventuali documenti.<br>` +
+      `• <strong>Stato delle pratiche (colori):</strong> <strong>Giallo</strong> = <em>Inoltrata</em>; <strong>Blu</strong> = <em>In lavorazione</em> (in carico alla segreteria); <strong>Verde</strong> = <em>Autorizzata</em> (confermata da DSGA/Dirigente).<br>` +
+      `• <strong>Richieste generiche:</strong> con il comando <em>"+ Richiesta"</em> puoi inoltrare istanze direttamente verso <strong>Argo Gecodoc</strong>.<br><br>` +
+      `<em>Potrebbe interessarti anche:</em> "come funziona argo unica", "accesso argo unica" o "incarichi mof su argo unica".`
+  },
+  {
+    id: "au-funzioni-servizio",
+    risposta:
+      `📱 <strong>Incarichi MOF, Cartellino, Cedolini e Notifiche su Argo Unica</strong><br><br>` +
+      `• <strong>Incarichi MOF:</strong> visualizzazione, accettazione/rifiuto e rendicontazione degli incarichi assegnati.<br>` +
+      `• <strong>Cartellino e presenze:</strong> consultazione del riepilogo servizi/presenze e storico assenze.<br>` +
+      `• <strong>Cedolini e pagamenti:</strong> accesso ai dati contabili (<em>Cedolino Scuola</em> / <em>NoiPA</em>) e controllo avvisi su <em>PagoOnline</em>.<br>` +
+      `• <strong>Bacheca e notifiche:</strong> lettura avvisi/circolari e ricezione di notifiche push sull'esito delle richieste.<br><br>` +
+      `<em>Potrebbe interessarti anche:</em> "come funziona argo unica" o "ferie e permessi su argo unica".`
+  },
+  {
+    id: "au-panoramica",
+    risposta:
+      `📱 <strong>Come funziona Argo Unica</strong><br><br>` +
+      `<strong>Argo Unica</strong> è l'applicazione mobile ufficiale di Argo Software pensata per il <strong>personale scolastico</strong> (Docenti e ATA), collegata all'ecosistema amministrativo e documentale (<em>Argo Personale</em>, <em>Gecodoc</em>, <em>MOF</em>, <em>Emolumenti</em>).<br><br>` +
+      `<strong>A cosa serve e cosa puoi fare da smartphone:</strong><br>` +
+      `• <strong>Gestire assenze e permessi:</strong> verificare i giorni residui, inoltrare richieste (anche orarie) e seguire l'avanzamento tramite colori (<em>Giallo</em> inoltrata, <em>Blu</em> in lavorazione, <em>Verde</em> autorizzata).<br>` +
+      `• <strong>Inviare richieste generiche:</strong> inviare istanze tramite <em>"+ Richiesta"</em> verso <em>Gecodoc</em>.<br>` +
+      `• <strong>Consultare incarichi, cartellino e cedolini:</strong> gestire <em>Incarichi MOF</em>, <em>Cartellino</em>, <em>Cedolini</em>, <em>PagoOnline</em>, bacheca e notifiche push.<br><br>` +
+      `<em>Puoi chiedermi anche:</em> "come entro su argo unica", "ferie e permessi su argo unica" o "cedolino e cartellino su argo unica".`
+  }
+];
+
+function resolveArgoUnica43(rawQuery) {
+  try {
+    const q = arturoNormAU43(rawQuery);
+    if (!q || q.length < 4) return null;
+
+    // 1. Disambiguazione da Argo PFI e verbali di recupero/revisione
+    if (/\bpfi\b|\bprogett\w*\s+formativ\w*|\bpian\w*\s+formativ\w*|\bverbal\w*|\bprov\w*\s+(?:scritt\w*|oral\w*)/.test(q)) {
+      return null;
+    }
+
+    // 2. Disambiguazione da registro didattico / studenti / famiglie / didUP alunni
+    const isStudentDidUp =
+      /\b(?:alunn\w*|student\w*|genitor\w*|famigl\w*|pagell\w*|vot\w*|compit\w*|registro\s+elettronic\w*|didup\s+famigl\w*)\b/.test(q) &&
+      !/\bargo\s+unica\b/.test(q);
+    if (isStudentDidUp) {
+      return null;
+    }
+
+    // 3. Ancoraggio obbligatorio ad Argo Unica: deve comparire "argo unica"
+    // oppure "unica" in contesto chiaramente legato ad Argo / app / personale / funzioni dell'app.
+    const hasExplicitUnicaContext =
+      /\bargo\s+unica\b/.test(q) ||
+      (/\bunica\b/.test(q) &&
+        /\b(?:argo|app|applicazion\w*|telefon\w*|cell\w*|assenz\w*|feri\w*|permess\w*|mof|cartellin\w*|cedolin\w*|gecodoc|personale|docent\w*|ata\b)\b/.test(q));
+
+    if (!hasExplicitUnicaContext) {
+      return null;
+    }
+
+    // 4. Calcolo intento migliore
+    const bestId = arturoScoreIntentAU43(q);
+    if (bestId) {
+      const found = ARTURO_FAQ_ARGO_UNICA_43.find(item => item.id === bestId);
+      if (found) return found.risposta;
+    }
+
+    // 5. Se c'è esplicitamente "argo unica" anche in una frase più lunga, ripiega sulla panoramica
+    if (/\bargo\s+unica\b/.test(q)) {
+      const overview = ARTURO_FAQ_ARGO_UNICA_43.find(item => item.id === "au-panoramica");
+      if (overview) return overview.risposta;
+    }
+
+    return null;
+  } catch (err) {
+    console.warn("Arturo SEZ-43 Argo Unica error:", err);
+    return null;
+  }
+}
+
+const _prevProcessQueryAU43 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply43 = resolveArgoUnica43(rawQuery);
+    if (reply43) {
+      rispondiBot(reply43);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryAU43) {
+    return await _prevProcessQueryAU43(query);
+  }
+};
