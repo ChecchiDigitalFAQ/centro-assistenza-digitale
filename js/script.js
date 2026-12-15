@@ -1365,19 +1365,6 @@ function matchCalcoloGiorniDate(testoNormalizzato) {
  // =========================================================
 // UTILITY 6: RADIO IN CHAT (TUTTE LE RADIO VIA RADIO BROWSER)
 // =========================================================
-const RADIO_ITALIA_SUGGERITE = [
-  "Radio Kiss Kiss",
-  "RTL 102.5",
-  "RDS",
-  "Radio Deejay",
-  "Radio 105",
-  "Virgin Radio Italia",
-  "Radio Italia",
-  "Radio Capital",
-  "Radio 24",
-  "Rai Radio 1"
-];
-
 async function matchRadioInChat(rawTesto, testoNormalizzato) {
   if (!testoNormalizzato) return null;
 
@@ -1386,17 +1373,23 @@ async function matchRadioInChat(rawTesto, testoNormalizzato) {
     testoNormalizzato.includes("lista radio") ||
     testoNormalizzato.includes("che radio");
 
+  const radioSuggerite = [
+    "Radio Kiss Kiss", "RTL 102.5", "RDS", "Radio Deejay",
+    "Radio 105", "Virgin Radio Italia", "Radio Italia",
+    "Radio Capital", "Radio 24", "Rai Radio 1"
+  ];
+
   const haComandoRadio =
     chiedeElencoRadio ||
     /\b(metti|ascolta|apri|avvia|fai partire|sintonizza)\s+(la\s+)?radio\b/.test(testoNormalizzato) ||
     /\bradio\b/.test(testoNormalizzato) ||
     testoNormalizzato.includes("stazione radio") ||
-    RADIO_ITALIA_SUGGERITE.some((r) => testoNormalizzato.includes(r.toLowerCase()));
+    radioSuggerite.some((r) => testoNormalizzato.includes(r.toLowerCase()));
 
   if (!haComandoRadio) return null;
 
   if (chiedeElencoRadio) {
-    const elencoHtml = RADIO_ITALIA_SUGGERITE
+    const elencoHtml = radioSuggerite
       .map((nome) => `• Scrivi <code>metti ${nome}</code>`)
       .join("<br>");
 
@@ -1422,7 +1415,14 @@ async function matchRadioInChat(rawTesto, testoNormalizzato) {
   const endpoint = `https://de1.api.radio-browser.info/json/stations/search?name=${encodeURIComponent(nomeStazione)}&limit=10&hidebroken=true`;
 
   try {
-    const res = await fetchConTimeout(endpoint, { headers: { "Accept": "application/json" } }, 4500);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+    const res = await fetch(endpoint, {
+      headers: { "Accept": "application/json" },
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+
     if (res.ok) {
       const stazioni = await res.json();
       if (Array.isArray(stazioni) && stazioni.length > 0) {
@@ -1493,7 +1493,13 @@ async function matchPalinsestoTv(rawTesto, testoNormalizzato) {
 
   try {
     if (termineRicerca.length >= 2) {
-      const resSearch = await fetch(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(termineRicerca)}`);
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4500);
+      const resSearch = await fetch(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(termineRicerca)}`, {
+        signal: controller.signal
+      });
+      clearTimeout(timer);
+
       if (resSearch.ok) {
         const risultati = await resSearch.json();
         if (Array.isArray(risultati) && risultati.length > 0) {
@@ -1512,13 +1518,19 @@ async function matchPalinsestoTv(rawTesto, testoNormalizzato) {
           return `
             📺 <strong>Palinsesto e Programmi TV — "${termineRicerca}"</strong><br><br>
             ${top}<br><br>
-            ℹ️ <em>Dati tramite TVmaze: la copertura sui canali generalisti italiani in tempo reale può essere parziale.</em>
+            ℹ️ <em>Dati tramite TVmaze (copertura prevalentemente internazionale/serie; sui canali italiani in tempo reale può essere parziale).</em>
           `;
         }
       }
     }
 
-    const resSchedule = await fetch("https://api.tvmaze.com/schedule");
+    const controller2 = new AbortController();
+    const timer2 = setTimeout(() => controller2.abort(), 4500);
+    const resSchedule = await fetch("https://api.tvmaze.com/schedule", {
+      signal: controller2.signal
+    });
+    clearTimeout(timer2);
+
     if (resSchedule.ok) {
       const episodi = await resSchedule.json();
       if (Array.isArray(episodi) && episodi.length > 0) {
@@ -1532,17 +1544,17 @@ async function matchPalinsestoTv(rawTesto, testoNormalizzato) {
         return `
           📺 <strong>Palinsesto TV (Schedule TVmaze)</strong><br><br>
           ${elenco}<br><br>
-          ℹ️ <em>Puoi anche cercare un titolo specifico scrivendo ad esempio: <code>palinsesto tv superquark</code> o <code>programma tv tg1</code>.</em>
+          ℹ️ <em>Puoi anche cercare un titolo specifico scrivendo ad esempio: <code>palinsesto tv superquark</code> o <code>programma tv news</code>.</em>
         `;
       }
     }
   } catch (err) {
-    // Fallback silenzioso
+    // Fallback gestito sotto
   }
 
   return `
     📺 <strong>Palinsesti TV</strong><br><br>
-    Servizio palinsesti non raggiungibile al momento. Puoi riprovare tra qualche secondo indicando un programma o una parola chiave (es. <em>"palinsesto tv ..."</em>).
+    Servizio palinsesti non raggiungibile o lento al momento. Riprova tra qualche secondo o cerca un titolo specifico (es. <em>"palinsesto tv ..."</em>).
   `;
 }
 }
