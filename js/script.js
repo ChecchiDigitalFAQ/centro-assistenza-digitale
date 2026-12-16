@@ -12217,3 +12217,258 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryTypo49(correctedQuery);
   }
 };
+/* ==========================================================================
+   [SEZ-50] RADIO IN CHAT VIA RADIO BROWSER (SCHEMA MODULARE IN FONDO)
+   ========================================================================== */
+async function arturoResolveRadio50(rawQuery) {
+  try {
+    const q = String(rawQuery || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (!q) return null;
+
+    const chiedeElencoRadio =
+      /^(radio|le radio|lista radio|che radio ci sono|quali radio hai|radio disponibili)$/.test(q) ||
+      q.includes("lista radio") ||
+      q.includes("che radio");
+
+    const radioSuggerite = [
+      "Radio Kiss Kiss", "RTL 102.5", "RDS", "Radio Deejay",
+      "Radio 105", "Virgin Radio Italia", "Radio Italia",
+      "Radio Capital", "Radio 24", "Rai Radio 1"
+    ];
+
+    const haComandoRadio =
+      chiedeElencoRadio ||
+      /\b(metti|ascolta|apri|avvia|fai partire|sintonizza)\s+(la\s+)?radio\b/.test(q) ||
+      /\bradio\b/.test(q) ||
+      q.includes("stazione radio") ||
+      radioSuggerite.some((r) => q.includes(r.toLowerCase()));
+
+    if (!haComandoRadio) return null;
+
+    if (chiedeElencoRadio) {
+      const elencoHtml = radioSuggerite
+        .map((nome) => `• Scrivi <code>metti ${nome}</code>`)
+        .join("<br>");
+
+      return `
+        📻 <strong>Radio disponibili in chat</strong><br><br>
+        Puoi chiedere <strong>qualsiasi emittente</strong> presente su Radio Browser, ad esempio:<br><br>
+        ${elencoHtml}<br><br>
+        ℹ️ <em>Basta scrivere il nome della radio che desideri (es. <code>radio deejay</code> o <code>ascolta rds</code>).</em>
+      `;
+    }
+
+    let nomeStazione = String(rawQuery || "")
+      .replace(/\b(metti|ascolta|apri|avvia|fai partire|sintonizza|la|una|stazione|di|su|in|chat)\b/gi, " ")
+      .replace(/\bradio\b/gi, " ")
+      .replace(/[?!.,;]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (!nomeStazione || nomeStazione.length < 2) {
+      nomeStazione = "Kiss Kiss";
+    }
+
+    const endpoint = `https://de1.api.radio-browser.info/json/stations/search?name=${encodeURIComponent(nomeStazione)}&limit=10&hidebroken=true`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+
+    try {
+      const res = await fetch(endpoint, {
+        headers: { "Accept": "application/json" },
+        signal: controller.signal
+      });
+      clearTimeout(timer);
+
+      if (res.ok) {
+        const stazioni = await res.json();
+        if (Array.isArray(stazioni) && stazioni.length > 0) {
+          const queryLower = nomeStazione.toLowerCase();
+          const scelta =
+            stazioni.find((s) => s.countrycode === "IT" && (s.name || "").toLowerCase().includes(queryLower) && s.url_resolved) ||
+            stazioni.find((s) => s.countrycode === "IT" && s.url_resolved) ||
+            stazioni.find((s) => s.url_resolved) ||
+            stazioni[0];
+
+          const nomePulito = (scelta.name || nomeStazione).trim();
+          const paese = scelta.countrycode ? ` (${scelta.countrycode})` : "";
+          const streamUrl = scelta.url_resolved || scelta.url || "";
+          const homepage = scelta.homepage || "";
+
+          const playerHtml = streamUrl
+            ? `<div style="margin:10px 0;"><audio controls preload="none" src="${streamUrl}" style="width:100%;max-width:360px;">Il tuo browser non supporta l'audio HTML5.</audio></div>`
+            : "";
+
+          const linkStreamHtml = streamUrl
+            ? `• <a href="${streamUrl}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri flusso audio diretto</a><br>`
+            : "";
+
+          const linkSitoHtml = homepage
+            ? `• <a href="${homepage}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Visita il sito della radio</a><br>`
+            : "";
+
+          return `
+            📻 <strong>${nomePulito}${paese}</strong><br><br>
+            ${playerHtml}
+            ${linkStreamHtml}
+            ${linkSitoHtml}
+            <br>ℹ️ <em>Se l'audio non parte subito nel player integrato, usa il link diretto o il sito ufficiale dell'emittente.</em>
+          `;
+        }
+      }
+    } finally {
+      clearTimeout(timer);
+    }
+
+    return `
+      📻 <strong>Radio: ${nomeStazione}</strong><br><br>
+      Non sono riuscito a trovare o caricare lo stream per <strong>${nomeStazione}</strong> al momento.<br>
+      Puoi cercare l'emittente su <a href="https://www.radio-browser.info/" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Radio Browser</a> oppure riprovare con un altro nome.
+    `;
+  } catch (err) {
+    console.warn("Arturo SEZ-50 Radio error:", err);
+    return null;
+  }
+}
+
+const _prevProcessQueryRadio50 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply50 = await arturoResolveRadio50(rawQuery);
+    if (reply50) {
+      rispondiBot(reply50);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryRadio50) {
+    return await _prevProcessQueryRadio50(query);
+  }
+};
+
+/* ==========================================================================
+   [SEZ-51] PALINSESTI TV VIA TVMAZE (SCHEMA MODULARE IN FONDO)
+   ========================================================================== */
+async function arturoResolveTv51(rawQuery) {
+  try {
+    const q = String(rawQuery || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (!q) return null;
+
+    const haTriggerTv =
+      q.includes("palinsesto") ||
+      q.includes("programma tv") ||
+      q.includes("cosa fanno in tv") ||
+      q.includes("stasera in tv") ||
+      /\btv\b/.test(q);
+
+    if (!haTriggerTv) return null;
+
+    const termineRicerca = String(rawQuery || "")
+      .replace(/\b(palinsesto|tv|programma|programmi|cosa|fanno|stasera|oggi|in|sul|canale|cerca)\b/gi, " ")
+      .replace(/[?!.,;]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (termineRicerca.length >= 2) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4500);
+      try {
+        const resSearch = await fetch(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(termineRicerca)}`, {
+          signal: controller.signal
+        });
+        if (resSearch.ok) {
+          const risultati = await resSearch.json();
+          if (Array.isArray(risultati) && risultati.length > 0) {
+            const top = risultati.slice(0, 4).map((item) => {
+              const show = item.show || {};
+              const titolo = show.name || "Programma";
+              const rete = show.network?.name || show.webChannel?.name || "Canale non indicato";
+              const orario = show.schedule?.time ? `ore ${show.schedule.time}` : "orario non indicato";
+              const giorni = Array.isArray(show.schedule?.days) && show.schedule.days.length > 0
+                ? show.schedule.days.join(", ")
+                : "";
+              const infoExtra = [rete, giorni, orario].filter(Boolean).join(" · ");
+              return `• <strong>${titolo}</strong> (${infoExtra})`;
+            }).join("<br>");
+
+            return `
+              📺 <strong>Palinsesto e Programmi TV — "${termineRicerca}"</strong><br><br>
+              ${top}<br><br>
+              ℹ️ <em>Dati tramite TVmaze (copertura prevalentemente internazionale/serie; sui canali italiani in tempo reale può essere parziale).</em>
+            `;
+          }
+        }
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    const controller2 = new AbortController();
+    const timer2 = setTimeout(() => controller2.abort(), 4500);
+    try {
+      const resSchedule = await fetch("https://api.tvmaze.com/schedule", {
+        signal: controller2.signal
+      });
+      if (resSchedule.ok) {
+        const episodi = await resSchedule.json();
+        if (Array.isArray(episodi) && episodi.length > 0) {
+          const elenco = episodi.slice(0, 6).map((ep) => {
+            const show = ep.show || {};
+            const ora = ep.airtime || "--:--";
+            const canale = show.network?.name || show.webChannel?.name || "TV";
+            return `• <strong>${ora}</strong> — ${show.name || "Programma"} (${canale})`;
+          }).join("<br>");
+
+          return `
+            📺 <strong>Palinsesto TV (Schedule TVmaze)</strong><br><br>
+            ${elenco}<br><br>
+            ℹ️ <em>Puoi anche cercare un titolo specifico scrivendo ad esempio: <code>palinsesto tv superquark</code> o <code>programma tv news</code>.</em>
+          `;
+        }
+      }
+    } finally {
+      clearTimeout(timer2);
+    }
+
+    return `
+      📺 <strong>Palinsesti TV</strong><br><br>
+      Servizio palinsesti non raggiungibile o lento al momento. Riprova tra qualche secondo o cerca un titolo specifico (es. <em>"palinsesto tv ..."</em>).
+    `;
+  } catch (err) {
+    console.warn("Arturo SEZ-51 TV error:", err);
+    return null;
+  }
+}
+
+const _prevProcessQueryTv51 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply51 = await arturoResolveTv51(rawQuery);
+    if (reply51) {
+      rispondiBot(reply51);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryTv51) {
+    return await _prevProcessQueryTv51(query);
+  }
+};
