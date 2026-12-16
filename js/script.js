@@ -12218,7 +12218,7 @@ processUserQuery = async function(query) {
   }
 };
 /* ==========================================================================
-   [SEZ-50] RADIO IN CHAT VIA RADIO BROWSER (SCHEMA MODULARE IN FONDO)
+   [SEZ-50] RADIO IN CHAT (EMITTENTI ITALIANE VERIFICATE + RADIO BROWSER)
    ========================================================================== */
 async function arturoResolveRadio50(rawQuery) {
   try {
@@ -12236,10 +12236,85 @@ async function arturoResolveRadio50(rawQuery) {
       q.includes("lista radio") ||
       q.includes("che radio");
 
-    const radioSuggerite = [
-      "Radio Kiss Kiss", "RTL 102.5", "RDS", "Radio Deejay",
-      "Radio 105", "Virgin Radio Italia", "Radio Italia",
-      "Radio Capital", "Radio 24", "Rai Radio 1"
+    const catalogVerificato = [
+      {
+        nome: "Radio Deejay",
+        alias: ["radio deejay", "deejay", "radio dj", "dj"],
+        stream: "https://4c4b867c89244861ac216426883d1ad0.msvdn.net/radiodeejay/radiodeejay/master_ma.m3u8",
+        web: "https://www.deejay.it/on-air/"
+      },
+      {
+        nome: "Radio Italia Solo Musica Italiana",
+        alias: ["radio italia", "italia solo musica italiana"],
+        stream: "https://stream4.xdevel.com/audio0s976608-1379/stream/icecast.audio",
+        web: "https://www.radioitalia.it/radio"
+      },
+      {
+        nome: "Radio Ibiza",
+        alias: ["radio ibiza", "ibiza"],
+        stream: "https://stream9.xdevel.com/audio0s975889-504/stream/icecast.audio",
+        web: "https://www.radioibiza.it/"
+      },
+      {
+        nome: "Radio Kiss Kiss",
+        alias: ["radio kiss kiss", "kiss kiss", "kisskiss"],
+        stream: "https://kisskiss.fluidstream.eu/KissKiss.mp3",
+        web: "https://kisskiss.it/radio/"
+      },
+      {
+        nome: "RTL 102.5",
+        alias: ["rtl 102 5", "rtl 102.5", "rtl"],
+        stream: "https://streamingv2.shoutcast.com/rtl-1025",
+        web: "https://play.rtl.it/live/1/radiovisione/"
+      },
+      {
+        nome: "RDS 100% Grandi Successi",
+        alias: ["rds", "radio rds", "radio dimensione suono"],
+        stream: "https://icstream.rds.radio/rds",
+        web: "https://www.rds.it/diretta"
+      },
+      {
+        nome: "Radio 105",
+        alias: ["radio 105", "105"],
+        stream: "https://icecast.unitedradio.it/Radio105.mp3",
+        web: "https://www.105.net/sezioni/733/diretta"
+      },
+      {
+        nome: "Virgin Radio Italia",
+        alias: ["virgin radio", "virgin"],
+        stream: "https://icecast.unitedradio.it/Virgin.mp3",
+        web: "https://www.virginradio.it/sezioni/1184/diretta"
+      },
+      {
+        nome: "Radio Capital",
+        alias: ["radio capital", "capital"],
+        stream: "https://4c4b867c89244861ac216426883d1ad0.msvdn.net/radiocapital/radiocapital/master_ma.m3u8",
+        web: "https://www.capital.it/on-air/"
+      },
+      {
+        nome: "Radio 24",
+        alias: ["radio 24", "radio24"],
+        stream: "https://ilsole24ore-radio.akamaized.net/hls/live/2035301/radio24/playlist.m3u8",
+        web: "https://www.radio24.ilsole24ore.com/diretta"
+      },
+      {
+        nome: "Rai Radio 1",
+        alias: ["rai radio 1", "radio 1", "radio uno", "rairadio1"],
+        stream: "https://icestreaming.rai.it/1.mp3",
+        web: "https://www.raiplaysound.it/radio1"
+      },
+      {
+        nome: "Rai Radio 2",
+        alias: ["rai radio 2", "radio 2", "radio due", "rairadio2"],
+        stream: "https://icestreaming.rai.it/2.mp3",
+        web: "https://www.raiplaysound.it/radio2"
+      },
+      {
+        nome: "Rai Radio 3",
+        alias: ["rai radio 3", "radio 3", "radio tre", "rairadio3"],
+        stream: "https://icestreaming.rai.it/3.mp3",
+        web: "https://www.raiplaysound.it/radio3"
+      }
     ];
 
     const haComandoRadio =
@@ -12247,23 +12322,47 @@ async function arturoResolveRadio50(rawQuery) {
       /\b(metti|ascolta|apri|avvia|fai partire|sintonizza)\s+(la\s+)?radio\b/.test(q) ||
       /\bradio\b/.test(q) ||
       q.includes("stazione radio") ||
-      radioSuggerite.some((r) => q.includes(r.toLowerCase()));
+      catalogVerificato.some((r) => r.alias.some((a) => q === a || q.includes(a)));
 
     if (!haComandoRadio) return null;
 
     if (chiedeElencoRadio) {
-      const elencoHtml = radioSuggerite
-        .map((nome) => `• Scrivi <code>metti ${nome}</code>`)
+      const elencoHtml = catalogVerificato
+        .map((r) => `• Scrivi <code>metti ${r.nome}</code>`)
         .join("<br>");
 
       return `
-        📻 <strong>Radio disponibili in chat</strong><br><br>
-        Puoi chiedere <strong>qualsiasi emittente</strong> presente su Radio Browser, ad esempio:<br><br>
+        📻 <strong>Radio principali disponibili in chat</strong><br><br>
         ${elencoHtml}<br><br>
-        ℹ️ <em>Basta scrivere il nome della radio che desideri (es. <code>radio deejay</code> o <code>ascolta rds</code>).</em>
+        ℹ️ <em>Puoi anche cercare qualsiasi altra emittente scrivendo <code>metti radio [nome]</code>.</em>
       `;
     }
 
+    // 1. Ricerca prioritaria nel catalogo verificato (gestisce anche "radio dj", "radio italia", "radio ibiza")
+    const qPulita = q
+      .replace(/\b(metti|ascolta|apri|avvia|fai partire|sintonizza|la|una|stazione|di|su|in|chat)\b/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    const matchCatalogo = catalogVerificato.find((r) =>
+      r.alias.some((a) => qPulita === a || qPulita.includes(a))
+    );
+
+    if (matchCatalogo) {
+      const isHls = matchCatalogo.stream.endsWith(".m3u8");
+      const playerHtml = !isHls
+        ? `<div style="margin:10px 0;"><audio controls preload="none" src="${matchCatalogo.stream}" style="width:100%;max-width:360px;">Il tuo browser non supporta l'audio HTML5.</audio></div>`
+        : "";
+
+      return `
+        📻 <strong>${matchCatalogo.nome} (IT)</strong><br><br>${playerHtml}
+        • <a href="${matchCatalogo.web}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Ascolta dal Player Ufficiale (Consigliato)</a><br>
+        • <a href="${matchCatalogo.stream}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri flusso stream diretto</a><br><br>
+        ℹ️ <em>Alcuni browser bloccano lo streaming continuo dentro i widget chat: in quel caso usa il Player Ufficiale qui sopra.</em>
+      `;
+    }
+
+    // 2. Ricerca ordinata per popolarità e solo stream funzionanti (lastcheckok=1) su Radio Browser
     let nomeStazione = String(rawQuery || "")
       .replace(/\b(metti|ascolta|apri|avvia|fai partire|sintonizza|la|una|stazione|di|su|in|chat)\b/gi, " ")
       .replace(/\bradio\b/gi, " ")
@@ -12275,50 +12374,26 @@ async function arturoResolveRadio50(rawQuery) {
       nomeStazione = "Kiss Kiss";
     }
 
-    const endpoint = `https://de1.api.radio-browser.info/json/stations/search?name=${encodeURIComponent(nomeStazione)}&limit=10&hidebroken=true`;
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 4500);
-
-    try {
-      const res = await fetch(endpoint, {
-        headers: { "Accept": "application/json" },
-        signal: controller.signal
-      });
-      clearTimeout(timer);
-
-      if (res.ok) {
-        const stazioni = await res.json();
-        if (Array.isArray(stazioni) && stazioni.length > 0) {
-          const queryLower = nomeStazione.toLowerCase();
-          const scelta =
-            stazioni.find((s) => s.countrycode === "IT" && (s.name || "").toLowerCase().includes(queryLower) && s.url_resolved) ||
-            stazioni.find((s) => s.countrycode === "IT" && s.url_resolved) ||
-            stazioni.find((s) => s.url_resolved) ||
-            stazioni[0];
-
-          const nomePulito = (scelta.name || nomeStazione).trim();
-          const paese = scelta.countrycode ? ` (${scelta.countrycode})` : "";
+    const endpoint = `https://de1.api.radio-browser.info/json/stations/search?name=${encodeURIComponent(nomeStazione)}&order=clickcount&reverse=true&hidebroken=true&lastcheckok=1&limit=15`; const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), 4500);  try { const res = await fetch(endpoint, { headers: { "Accept": "application/json" }, signal: controller.signal });  if (res.ok) { const stazioni = await res.json(); if (Array.isArray(stazioni) && stazioni.length > 0) { const queryLower = nomeStazione.toLowerCase(); const valideHttps = stazioni.filter((s) => (s.url_resolved \vert{}\vert{} "").startsWith("https://")); const pool = valideHttps.length > 0 ? valideHttps : stazioni;  const scelta = pool.find((s) => s.countrycode === "IT" && (s.name \vert{}\vert{} "").toLowerCase().includes(queryLower)) \vert{}\vert{} pool.find((s) => (s.name \vert{}\vert{} "").toLowerCase().startsWith(queryLower)) \vert{}\vert{} pool[0];  const nomePulito = (scelta.name \vert{}\vert{} nomeStazione).trim(); const paese = scelta.countrycode ? ` (${scelta.countrycode})` : "";
           const streamUrl = scelta.url_resolved || scelta.url || "";
           const homepage = scelta.homepage || "";
 
-          const playerHtml = streamUrl
+          const playerHtml = streamUrl.startsWith("https://") && !streamUrl.includes(".m3u8")
             ? `<div style="margin:10px 0;"><audio controls preload="none" src="${streamUrl}" style="width:100%;max-width:360px;">Il tuo browser non supporta l'audio HTML5.</audio></div>`
+            : "";
+
+          const linkSitoHtml = homepage
+            ? `• <a href="${homepage}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri sito / player ufficiale</a><br>`
             : "";
 
           const linkStreamHtml = streamUrl
             ? `• <a href="${streamUrl}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri flusso audio diretto</a><br>`
             : "";
 
-          const linkSitoHtml = homepage
-            ? `• <a href="${homepage}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Visita il sito della radio</a><br>`
-            : "";
-
           return `
-            📻 <strong>${nomePulito}${paese}</strong><br><br>
-            ${playerHtml}
-            ${linkStreamHtml}
-            ${linkSitoHtml}
-            <br>ℹ️ <em>Se l'audio non parte subito nel player integrato, usa il link diretto o il sito ufficiale dell'emittente.</em>
+            📻 <strong>${nomePulito}${paese}</strong><br><br>${playerHtml}
+            ${linkSitoHtml}${linkStreamHtml}
+            <br>ℹ️ <em>Se il player integrato non parte per restrizioni del browser, clicca sul sito o sul flusso diretto.</em>
           `;
         }
       }
@@ -12328,8 +12403,8 @@ async function arturoResolveRadio50(rawQuery) {
 
     return `
       📻 <strong>Radio: ${nomeStazione}</strong><br><br>
-      Non sono riuscito a trovare o caricare lo stream per <strong>${nomeStazione}</strong> al momento.<br>
-      Puoi cercare l'emittente su <a href="https://www.radio-browser.info/" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Radio Browser</a> oppure riprovare con un altro nome.
+      Non ho trovato uno stream attivo per <strong>${nomeStazione}</strong>.<br>
+      Scrivi <code>lista radio</code> per vedere le emittenti principali già pronte oppure cerca su <a href="https://www.radio-browser.info/" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Radio Browser</a>.
     `;
   } catch (err) {
     console.warn("Arturo SEZ-50 Radio error:", err);
@@ -12354,7 +12429,6 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryRadio50(query);
   }
 };
-
 /* ==========================================================================
    [SEZ-51] PALINSESTI TV VIA TVMAZE (SCHEMA MODULARE IN FONDO)
    ========================================================================== */
