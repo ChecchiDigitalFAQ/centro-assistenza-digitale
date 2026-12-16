@@ -64,9 +64,9 @@ const appConfig = {
     {
       id: "ORIENTAMENTO_OPENDAY",
       label: "Orientamento e Open Day 2026-2027",
-      keywords: [
-      "orientamento in ingresso", "orientamento 2026", "open day", "openday",
-      "iscrizioni", "indirizzi di studio", "scuola aperta", "visitare la scuola"
+     keywords: [
+      "orientamento", "open day", "openday", "iscrizioni", "indirizzi di studio",
+      "scuola aperta", "visitare la scuola"
     ],
       responses: [
         "🎓 <strong>Orientamento e Open Day a.s. 2026–2027:</strong><br><br>" +
