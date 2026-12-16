@@ -12472,3 +12472,120 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryTv51(query);
   }
 };
+/* ==========================================================================
+   [SEZ-51] PALINSESTI TV VIA TVMAZE (SCHEMA MODULARE IN FONDO)
+   ========================================================================== */
+async function arturoResolveTv51(rawQuery) {
+  try {
+    const q = String(rawQuery || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (!q) return null;
+
+    const haTriggerTv =
+      q.includes("palinsesto") ||
+      q.includes("programma tv") ||
+      q.includes("cosa fanno in tv") ||
+      q.includes("stasera in tv") ||
+      /\btv\b/.test(q);
+
+    if (!haTriggerTv) return null;
+
+    const termineRicerca = String(rawQuery || "")
+      .replace(/\b(palinsesto|tv|programma|programmi|cosa|fanno|stasera|oggi|in|sul|canale|cerca)\b/gi, " ")
+      .replace(/[?!.,;]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (termineRicerca.length >= 2) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4500);
+      try {
+        const resSearch = await fetch(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(termineRicerca)}`, {
+          signal: controller.signal
+        });
+        if (resSearch.ok) {
+          const risultati = await resSearch.json();
+          if (Array.isArray(risultati) && risultati.length > 0) {
+            const top = risultati.slice(0, 4).map((item) => {
+              const show = item.show || {};
+              const titolo = show.name || "Programma";
+              const rete = show.network?.name || show.webChannel?.name || "Canale non indicato";
+              const orario = show.schedule?.time ? `ore ${show.schedule.time}` : "orario non indicato";
+              const giorni = Array.isArray(show.schedule?.days) && show.schedule.days.length > 0
+                ? show.schedule.days.join(", ")
+                : "";
+              const infoExtra = [rete, giorni, orario].filter(Boolean).join(" · ");
+              return `• <strong>${titolo}</strong> (${infoExtra})`;
+            }).join("<br>");
+
+            return `
+              📺 <strong>Palinsesto e Programmi TV — "${termineRicerca}"</strong><br><br>
+              ${top}<br><br>
+              ℹ️ <em>Dati tramite TVmaze (copertura prevalentemente internazionale/serie; sui canali italiani in tempo reale può essere parziale).</em>
+            `;
+          }
+        }
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    const controller2 = new AbortController();
+    const timer2 = setTimeout(() => controller2.abort(), 4500);
+    try {
+      const resSchedule = await fetch("https://api.tvmaze.com/schedule", {
+        signal: controller2.signal
+      });
+      if (resSchedule.ok) {
+        const episodi = await resSchedule.json();
+        if (Array.isArray(episodi) && episodi.length > 0) {
+          const elenco = episodi.slice(0, 6).map((ep) => {
+            const show = ep.show || {};
+            const ora = ep.airtime || "--:--";
+            const canale = show.network?.name || show.webChannel?.name || "TV";
+            return `• <strong>${ora}</strong> — ${show.name || "Programma"} (${canale})`;
+          }).join("<br>");
+
+          return `
+            📺 <strong>Palinsesto TV (Schedule TVmaze)</strong><br><br>
+            ${elenco}<br><br>
+            ℹ️ <em>Puoi anche cercare un titolo specifico scrivendo ad esempio: <code>palinsesto tv superquark</code> o <code>programma tv news</code>.</em>
+          `;
+        }
+      }
+    } finally {
+      clearTimeout(timer2);
+    }
+
+    return `
+      📺 <strong>Palinsesti TV</strong><br><br>
+      Servizio palinsesti non raggiungibile o lento al momento. Riprova tra qualche secondo o cerca un titolo specifico (es. <em>"palinsesto tv ..."</em>).
+    `;
+  } catch (err) {
+    console.warn("Arturo SEZ-51 TV error:", err);
+    return null;
+  }
+}
+
+const _prevProcessQueryTv51 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+
+  if (rawQuery && typeof rispondiBot === "function") {
+    const reply51 = await arturoResolveTv51(rawQuery);
+    if (reply51) {
+      rispondiBot(reply51);
+      return;
+    }
+  }
+
+  if (_prevProcessQueryTv51) {
+    return await _prevProcessQueryTv51(query);
+  }
+};
