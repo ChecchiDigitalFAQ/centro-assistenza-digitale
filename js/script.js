@@ -64,10 +64,10 @@ const appConfig = {
     {
       id: "ORIENTAMENTO_OPENDAY",
       label: "Orientamento e Open Day 2026-2027",
-     keywords: [
-      "orientamento", "open day", "openday", "iscrizioni", "indirizzi di studio",
-      "scuola aperta", "visitare la scuola"
-    ],
+      keywords: [
+        "orientamento", "open day", "openday", "iscrizioni", "indirizzi di studio",
+        "scuola aperta", "visitare la scuola"
+      ],
       responses: [
         "🎓 <strong>Orientamento e Open Day a.s. 2026–2027:</strong><br><br>" +
         "Puoi consultare le date degli Open Day, i laboratori aperti e le informazioni su tutti gli indirizzi di studio (Licei, Tecnici, Professionali) nella pagina dedicata:<br><br>" +
@@ -849,78 +849,17 @@ function matchAppConfigFaq(qNorm) {
 }
 
 function matchDigitalFormsCatalog(qNorm) {
-  if (!qNorm) return null;
-
   const extraForms = (typeof sez10DigitalForms !== "undefined" && Array.isArray(sez10DigitalForms))
     ? sez10DigitalForms
     : [];
   const fullCatalog = [...digitalFormsCatalog, ...extraForms];
 
-  const stopWords = new Set([
-    "il", "lo", "la", "i", "gli", "le", "un", "uno", "una",
-    "di", "a", "da", "in", "con", "su", "per", "tra", "fra",
-    "del", "dello", "della", "dei", "degli", "delle",
-    "al", "allo", "alla", "ai", "agli", "alle",
-    "dal", "dallo", "dalla", "dai", "dagli", "dalle",
-    "nel", "nello", "nella", "nei", "negli", "nelle",
-    "sul", "sullo", "sulla", "sui", "sugli", "sulle",
-    "e", "ed", "o", "oppure", "che", "come", "dove", "quale", "quali"
-  ]);
-
-  const queryTokens = qNorm
-    .split(" ")
-    .map(t => (t === "forms" ? "form" : t))
-    .filter(t => t && t.length >= 2 && !stopWords.has(t));
-
-  const scored = fullCatalog.map(f => {
-    const titleNorm = normalizeFormText(f.title || "");
-    const descNorm = normalizeFormText(f.description || "");
-    const catNorm = normalizeFormText(f.category || "");
-    const kwNorms = (f.keywords || []).map(kw => normalizeFormText(kw)).filter(Boolean);
-
-    let score = 0;
-
-    // 1. Match diretto o parola intera sulle keywords
-    for (const kNorm of kwNorms) {
-      const escaped = kNorm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      if (qNorm === kNorm) score += 100;
-      else if (new RegExp(`(^|\\b)${escaped}(\\b|$)`).test(qNorm)) score += 70;
-      else if (qNorm.length >= 5 && kNorm.includes(qNorm)) score += 45;
-    }
-
-    // 2. Match sul titolo del modulo
-    if (titleNorm && (qNorm.includes(titleNorm) || titleNorm.includes(qNorm))) {
-      score += 80;
-    }
-
-    // 3. Copertura dei token significativi su titolo + keywords + descrizione
-    if (queryTokens.length > 0) {
-      const hay = `${titleNorm} ${kwNorms.join(" ")} ${descNorm} ${catNorm}`;
-      let matchedTokens = 0;
-      for (const tok of queryTokens) {
-        const tokEsc = tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        const variants = tok === "form" ? ["form", "forms", "modulo", "moduli"] : [tok];
-        const found = variants.some(v => new RegExp(`(^|\\b)${v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(hay));
-        if (found) matchedTokens++;
-      }
-
-      if (matchedTokens === queryTokens.length) {
-        score += 50 + matchedTokens * 10;
-      } else if (matchedTokens >= 2) {
-        score += matchedTokens * 12;
-      }
-    }
-
-    return { form: f, score };
-  });
-
-  const maxScore = scored.reduce((m, item) => Math.max(m, item.score), 0);
-  if (maxScore < 35) return null;
-
-  // Tiene i moduli con punteggio alto e vicini al massimo
-  const hits = scored
-    .filter(item => item.score >= Math.max(35, maxScore - 15))
-    .map(item => item.form);
+  const hits = fullCatalog.filter(f =>
+    (f.keywords || []).some(kw => {
+      const kNorm = normalizeFormText(kw);
+      return kNorm && (qNorm === kNorm || new RegExp(`(^|\\b)${kNorm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(qNorm));
+    })
+  );
 
   if (hits.length === 1) {
     const f = hits[0];
@@ -930,7 +869,6 @@ function matchDigitalFormsCatalog(qNorm) {
       `👉 <a href='${f.url}' target='_blank' style='background:#1e3a8a;color:#ffffff;padding:7px 14px;border-radius:6px;display:inline-block;text-decoration:none;font-weight:bold;'>🔗 Compila il Modulo Digitale</a>`
     );
   }
-
   if (hits.length > 1) {
     let html = `📋 Ho trovato <strong>${hits.length} moduli digitali</strong> pertinenti:<br><br>`;
     hits.forEach((f, idx) => {
@@ -938,10 +876,9 @@ function matchDigitalFormsCatalog(qNorm) {
     });
     return html;
   }
-
   return null;
 }
- function arturoSomiglianzaMinima(a, b) {
+function arturoSomiglianzaMinima(a, b) {
   if (a === b) return true;
   if (Math.abs(a.length - b.length) > 1) return false;
 
@@ -1190,19 +1127,17 @@ async function processUserQuery(query, secondoTentativo = false) {
     return;
   }
 
-  // 3. Moduli digitali Microsoft Forms (priorità sui moduli specifici)
-  const isAllFormsRequest = /\b(moduli\s+digitali|microsoft\s+forms|elenco\s+moduli|tutti\s+i\s+moduli|moduli\s+online|microsoft\s+365)\b/.test(qNorm);
-  if (!isAllFormsRequest) {
-  const formOut = matchDigitalFormsCatalog(qNorm);
-  if (formOut) {
-    rispondiBot(formOut);
+  // 3. FAQ principali dell'istituto
+  const faqOut = matchAppConfigFaq(qNorm);
+  if (faqOut) {
+    rispondiBot(faqOut);
     return;
   }
 
-  // 4. FAQ principali dell'istituto
-  const faqOut = matchAppConfigFaq(qNorm);
-  if (faqOut) {
-    respondiBot(faqOut);
+  // 4. Moduli digitali Microsoft Forms
+  const formOut = matchDigitalFormsCatalog(qNorm);
+  if (formOut) {
+    rispondiBot(formOut);
     return;
   }
 const ataStraordinarioOut = matchModuloStraordinarioAta(qNorm);
@@ -3484,7 +3419,7 @@ function resolveArturoPersona(rawQuery, qNorm) {
   }
 
   // 4. Chi sei / Cosa fai / Perché ti chiami Arturo
-if (/\b(chi\s+sei(?:\s+tu)?|cosa\s+sei|come\s+ti\s+chiami|perche\s+ti\s+chiami\s+arturo|(?:che|cosa)\s+(?:fai|sai\s+fare|puoi\s+fare)|in\s+cosa\s+(?:puoi\s+aiutarmi|mi\s+puoi\s+aiutare)|presentati)\b/.test(qNorm)) {
+if (/\b(chi\s+sei|cosa\s+sei|come\s+ti\s+chiami|perche\s+ti\s+chiami\s+arturo|cosa\s+puoi\s+fare|cosa\s+sai\s+fare|in\s+cosa\s+puoi\s+aiutarmi|presentati)\b/.test(qNorm)) {
   lastPersonalTopic = null;
   return (
     "👋 Ciao! Sono <strong>Arturo</strong>, l'assistente virtuale dell'<strong>I.I.S. \"Arturo Checchi\" di Fucecchio</strong> (e porto con orgoglio il nome del nostro Istituto! Non sono un'intelligenza artificiale).<br><br>Posso aiutarti sia con la vita scolastica (<strong>moduli digitali, Argo, credenziali, segreteria, sedi, organigramma</strong>) sia con utility pratiche e approfondimenti (<strong>meteo, fusi orari, conversioni valute e misure, vocabolario, cultura, scienza e curiosità</strong>)."
@@ -11972,8 +11907,8 @@ function resolveMicrosoft365Edu48(rawQuery) {
       );
     }
 
-   // SCHEDA C: Creazione Form / Quiz didattici per docenti
-    if (mentionsFormsDidattici && /\b(creare|nuovo\s+quiz|fare\s+(?:un\s+)?quiz|quiz\s+didattic|microsoft\s+forms|verifica|compito)\b/.test(q)) {
+    // SCHEDA C: Creazione Form / Quiz didattici per docenti
+    if (mentionsFormsDidattici) {
       return (
         `📝 <strong>Creare un Form / Quiz Didattico con Microsoft Forms (Guida Docente)</strong><br><br>` +
         `Per preparare verifiche, esercitazioni o compiti per la classe con <strong>Microsoft 365 Education</strong> è consigliato usare <strong>Microsoft Forms</strong>:<br><br>` +
@@ -11983,6 +11918,7 @@ function resolveMicrosoft365Edu48(rawQuery) {
         `• <strong>4. Assegnalo direttamente in Teams:</strong> all'interno del <strong>Team di classe</strong> puoi collegare il quiz nella scheda <em>Attività</em> per distribuirlo e monitorare le consegne in modo ordinato.`
       );
     }
+
     // SCHEDA D: Conflitto tra account personale e account scolastico
     if (mentionsAccountConflict) {
       return (
@@ -13430,147 +13366,3 @@ processUserQuery = async function(query) {
     }
   };
 })();
-/* ==========================================================================
-   [SEZ-56] VOCABOLARIO & ENCICLOPEDIA (WIKIZIONARIO + WIKIPEDIA IT) + AIUTO
-   ========================================================================== */
-(function initArturoWikiVocabolario56() {
-  if (typeof window === "undefined" || typeof document === "undefined") return;
-
-  function normalizza56(str) {
-    return (str || "")
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[?!.,;:()[\]"']/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-  }
-
-  function estraiRichiestaWiki(rawQuery) {
-    const pulita = (rawQuery || "").trim().replace(/[?!.]+$/g, "").trim();
-    if (!pulita || pulita.length < 3) return null;
-
-    const patterns = [
-      /^(?:significato|definizione)\s+(?:di|del|dello|della|dei|degli|delle|dell['’])\s*(.+)$/i,
-      /^(?:che\s+significa|cosa\s+significa|che\s+vuol\s+dire|cosa\s+vuol\s+dire)\s+(.+)$/i,
-      /^(?:cos['’]\s*e|cosa\s+e|che\s+cos['’]\s*e|che\s+cosa\s+e|chi\s+e|chi\s+era|chi\s+sono|chi\s+erano)\s+(.+)$/i,
-      /^(?:cerca\s+su\s+wikipedia|wikipedia|dizionario|vocabolario)\s*[:\-]?\s*(.+)$/i
-    ];
-
-    for (const rx of patterns) {
-      const m = pulita.match(rx);
-      if (m && m[1]) {
-        const termine = m[1]
-          .replace(/^(?:il|lo|la|i|gli|le|un|uno|una|un['’]|l['’])\s+/i, "")
-          .trim();
-        if (termine.length >= 2) return termine;
-      }
-    }
-
-    return null;
-  }
-
-  async function cercaWikizionario(termine) {
-    try {
-      const t = termine.toLowerCase();
-      const url =
-        `https://it.wiktionary.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1` +
-        `&redirects=1&format=json&origin=*&titles=${encodeURIComponent(t)}`;
-      const res = await fetch(url);
-      if (!res.ok) return null;
-      const data = await res.json();
-      const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
-      const page = pages[0];
-      if (!page || page.missing !== undefined || !page.extract) return null;
-
-      const righe = page.extract
-        .split("\n")
-        .map((r) => r.trim())
-        .filter((r) => r && !/^italiano$/i.test(r) && !/^sillabazione/i.test(r) && !/^pronuncia/i.test(r));
-
-      const testo = righe.slice(0, 3).join(" ").trim();
-      if (!testo || testo.length < 15) return null;
-
-      return {
-        titolo: page.title || termine,
-        estratto: testo.length > 420 ? testo.slice(0, 417) + "..." : testo,
-        url: `https://it.wiktionary.org/wiki/${encodeURIComponent(page.title || t)}`
-      };
-    } catch (e) {
-      return null;
-    }
-  }
-
-  async function cercaWikipedia(termine) {
-    try {
-      const searchUrl =
-        `https://it.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(termine)}` +
-        `&limit=1&namespace=0&format=json&origin=*`;
-      const sRes = await fetch(searchUrl);
-      if (!sRes.ok) return null;
-      const sData = await sRes.json();
-      const titolo = sData && Array.isArray(sData[1]) && sData[1][0] ? sData[1][0] : termine;
-
-      const summaryUrl = `https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(titolo)}`;
-      const res = await fetch(summaryUrl);
-      if (!res.ok) return null;
-      const data = await res.json();
-      if (!data || !data.extract || data.type === "https://mediawiki.org/wiki/HyperSwitch/errors/not_found") {
-        return null;
-      }
-
-      return {
-        titolo: data.title || titolo,
-        descrizione: data.description || "",
-        estratto: data.extract.length > 460 ? data.extract.slice(0, 457) + "..." : data.extract,
-        url:
-          (data.content_urls && data.content_urls.desktop && data.content_urls.desktop.page) ||
-          `https://it.wikipedia.org/wiki/${encodeURIComponent(titolo)}`
-      };
-    } catch (e) {
-      return null;
-    }
-  }
-
-  const _prevProcessQuery56 = typeof processUserQuery === "function" ? processUserQuery : null;
-
-  processUserQuery = async function (query) {
-    const rawQuery = (query || "").trim();
-    const norm = normalizza56(rawQuery);
-
-    if (/^(aiuto|help|guida|comandi|cosa devo scrivere|come funziona)$/i.test(norm) && typeof rispondiBot === "function") {
-      rispondiBot(
-        `🧭 <strong>Come posso aiutarti</strong><br><br>` +
-        `Puoi scrivermi direttamente ciò che cerchi, ad esempio:<br>` +
-        `• <strong>Scuola e Segreteria:</strong> <em>orari segreteria</em>, <em>ripristino credenziali argo</em>, <em>congedo parentale</em>, <em>sedi</em>, <em>organigramma</em>.<br>` +
-        `• <strong>Vocabolario ed Enciclopedia:</strong> scrivi <em>significato di ...</em>, <em>definizione di ...</em>, <em>cos'è ...</em> o <em>chi è ...</em>.<br>` +
-        `• <strong>Utility:</strong> calcoli matematici (es. <em>15 * 4</em>), meteo, fusi orari, conversioni.`
-      );
-      return;
-    }
-
-    const termine = estraiRichiestaWiki(rawQuery);
-    if (termine && typeof rispondiBot === "function") {
-      const [diz, wiki] = await Promise.all([cercaWikizionario(termine), cercaWikipedia(termine)]);
-      if (diz || wiki) {
-        let html = `📖 <strong>Vocabolario ed Enciclopedia: "${termine}"</strong><br><br>`;
-        if (diz) {
-          html +=
-            `📘 <strong>Definizione (Wikizionario):</strong><br>${diz.estratto}<br>` +
-            `<a href="${diz.url}" target="_blank" rel="noopener noreferrer">Apri su Wikizionario ↗</a><br><br>`;
-        }
-        if (wiki) {
-          html +=
-            `🌐 <strong>Approfondimento (Wikipedia — ${wiki.titolo}):</strong>` +
-            (wiki.descrizione ? ` <em>(${wiki.descrizione})</em>` : "") +
-            `<br>${wiki.estratto}<br>` +
-            `<a href="${wiki.url}" target="_blank" rel="noopener noreferrer">Leggi la voce su Wikipedia ↗</a>`;
-        }
-        rispondiBot(html);
-        return;
-      }
-    }
-if (_prevProcessQuery56) {
-    return await _prevProcessQuery56(query);
-  }
-};
