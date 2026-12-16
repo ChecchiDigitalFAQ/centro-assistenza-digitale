@@ -12579,3 +12579,168 @@ processUserQuery = async function(query) {
     return await _prevProcessQueryTv51(query);
   }
 };
+/* ==========================================================================
+   [SEZ-52] PULSANTI RAPIDI FEEDBACK (👍 / 👎) + COLLEGAMENTO MICROSOFT FORMS
+   ========================================================================== */
+(function initArturoFeedback52() {
+  const FEEDBACK_FORM_URL = "https://forms.cloud.microsoft/e/bacQu5e29G";
+  const FALLBACK_EMAIL = "FIIS00300C@istruzione.it";
+
+  function trovaUltimaDomandaUtente(botMsgEl) {
+    try {
+      let prev = botMsgEl.previousElementSibling;
+      while (prev) {
+        const cls = (prev.className || "").toLowerCase();
+        if (cls.includes("user") || cls.includes("utente")) {
+          const txt = (prev.textContent || "").trim();
+          if (txt) return txt.slice(0, 300);
+        }
+        prev = prev.previousElementSibling;
+      }
+    } catch (e) {
+      // Ignora
+    }
+    return "Domanda non rilevata";
+  }
+
+  function creaUrlSegnalazione(domandaUtente, anteprimaRisposta) {
+    if (FEEDBACK_FORM_URL && FEEDBACK_FORM_URL.startsWith("http")) {
+      return FEEDBACK_FORM_URL;
+    }
+    const oggetto = encodeURIComponent("Feedback Assistente Virtuale Arturo - Segnalazione risposta");
+    const corpo = encodeURIComponent(
+      `Buongiorno,\n\nvorrei segnalare una risposta dell'assistente virtuale Arturo:\n\n` +
+      `• Domanda inserita: "${domandaUtente}"\n` +
+      `• Risposta ricevuta (estratto): "${anteprimaRisposta}"\n\n` +
+      `• Note / Suggerimento:\n`
+    );
+    return `mailto:${FALLBACK_EMAIL}?subject=${oggetto}&body=${corpo}`;
+  }
+
+  function aggiungiBarraFeedback(botMsgEl) {
+    if (!botMsgEl || botMsgEl.dataset.arturoFbAttached === "1") return;
+    const testoBot = (botMsgEl.textContent || "").trim();
+    // Salta il saluto iniziale
+    if (!testoBot || testoBot.includes("Sono Arturo, il tuo assistente virtuale ufficiale")) {
+      botMsgEl.dataset.arturoFbAttached = "1";
+      return;
+    }
+
+    botMsgEl.dataset.arturoFbAttached = "1";
+
+    const bar = document.createElement("div");
+    bar.style.cssText =
+      "margin-top:10px;padding-top:8px;border-top:1px solid rgba(30,58,138,0.12);" +
+      "display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;color:#475569;";
+
+    const label = document.createElement("span");
+    label.textContent = "Questa risposta è stata utile?";
+
+    const btnUp = document.createElement("button");
+    btnUp.type = "button";
+    btnUp.innerHTML = "👍 Utile";
+    btnUp.style.cssText =
+      "cursor:pointer;border:1px solid #cbd5e1;background:#ffffff;color:#1e293b;" +
+      "border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;transition:all .15s;";
+
+    const btnDown = document.createElement("button");
+    btnDown.type = "button";
+    btnDown.innerHTML = "👎 Da migliorare";
+    btnDown.style.cssText =
+      "cursor:pointer;border:1px solid #cbd5e1;background:#ffffff;color:#1e293b;" +
+      "border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;transition:all .15s;";
+
+    const esitoBox = document.createElement("div");
+    esitoBox.style.cssText = "width:100%;display:none;margin-top:4px;font-size:12px;line-height:1.45;";
+
+    btnUp.addEventListener("click", () => {
+      btnUp.style.background = "#dcfce7";
+      btnUp.style.borderColor = "#16a34a";
+      btnUp.style.color = "#166534";
+      btnUp.disabled = true;
+      btnDown.disabled = true;
+      btnDown.style.opacity = "0.5";
+      esitoBox.style.display = "block";
+      esitoBox.innerHTML =
+        `<span style="color:#166534;font-weight:600;">✅ Grazie per il tuo feedback!</span> ` +
+        `(<a href="${FEEDBACK_FORM_URL}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;text-decoration:underline;">Lascia un suggerimento rapido</a>)`;
+    });
+
+    btnDown.addEventListener("click", () => {
+      btnDown.style.background = "#fee2e2";
+      btnDown.style.borderColor = "#dc2626";
+      btnDown.style.color = "#991b1b";
+      btnUp.disabled = true;
+      btnDown.disabled = true;
+      btnUp.style.opacity = "0.5";
+
+      const domanda = trovaUltimaDomandaUtente(botMsgEl);
+      const estratto = testoBot.replace(/\s+/g, " ").slice(0, 140);
+      const linkSegnala = creaUrlSegnalazione(domanda, estratto);
+
+      esitoBox.style.display = "block";
+      esitoBox.innerHTML =
+        `<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:8px 10px;color:#7c2d12;">` +
+        `Ci dispiace che la risposta non sia stata completa. Bastano 20 secondi per aiutarci a migliorare Arturo:<br>` +
+        `👉 <a href="${linkSegnala}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Compila il modulo rapido di feedback</a>` +
+        `</div>`;
+    });
+
+    bar.appendChild(label);
+    bar.appendChild(btnUp);
+    bar.appendChild(btnDown);
+    bar.appendChild(esitoBox);
+    botMsgEl.appendChild(bar);
+  }
+
+  function scansionaMessaggi() {
+    if (typeof document === "undefined") return;
+    const candidati = document.querySelectorAll(".bot-message, .message.bot, [class*='bot-message']");
+    candidati.forEach((el) => aggiungiBarraFeedback(el));
+  }
+
+  if (typeof window !== "undefined" && typeof document !== "undefined") {
+    const startObserver = () => {
+      scansionaMessaggi();
+      const observer = new MutationObserver(() => {
+        scansionaMessaggi();
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    };
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", startObserver);
+    } else {
+      startObserver();
+    }
+  }
+})();
+
+// Comando testuale diretto in chat ("feedback", "lascia un feedback", "suggerimento")
+const _prevProcessQueryFeedback52 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+processUserQuery = async function(query) {
+  const rawQuery = (query || "").trim();
+  const q = rawQuery
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+
+  if (
+    q &&
+    /^(feedback|lascia un feedback|invia feedback|suggerimento|segnala un problema|valuta arturo)$/.test(q) &&
+    typeof rispondiBot === "function"
+  ) {
+    rispondiBot(
+      `💬 <strong>Aiutaci a migliorare Arturo 💡</strong><br><br>` +
+      `Puoi valutare ogni singola risposta cliccando su <strong>👍 Utile</strong> o <strong>👎 Da migliorare</strong> sotto i messaggi, oppure compilare subito il questionario rapido (20 secondi):<br><br>` +
+      `👉 <a href="https://forms.cloud.microsoft/e/bacQu5e29G" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri il Modulo Feedback Arturo</a>`
+    );
+    return;
+  }
+
+  if (_prevProcessQueryFeedback52) {
+    return await _prevProcessQueryFeedback52(query);
+  }
+};
