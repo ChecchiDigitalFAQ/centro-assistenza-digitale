@@ -3419,12 +3419,12 @@ function resolveArturoPersona(rawQuery, qNorm) {
   }
 
   // 4. Chi sei / Cosa fai / Perché ti chiami Arturo
-  if (/\b(chi\s+sei|cosa\s+sei|come\s+ti\s+chiami|perche\s+ti\s+chiami\s+arturo|cosa\s+puoi\s+fare|cosa\s+sai\s+fare|in\s+cosa\s+puoi\s+aiutarmi|presentati)\b/.test(qNorm)) {
-    lastPersonalTopic = null;
-    return (
-      "👋 Ciao! Sono <strong>Arturo</strong>, l'assistente virtuale dell'<strong>I.I.S. "Arturo Checchi" di Fucecchio</strong> (e porto con orgoglio il nome del nostro Istituto! Non sono un'intelligenza artificiale).<br><br>Posso aiutarti sia con la vita scolastica (<strong>moduli digitali, Argo, credenziali, segreteria, sedi, organigramma</strong>) sia con utility pratiche e approfondimenti (<strong>meteo, fusi orari, conversioni valute e misure, vocabolario, cultura, scienza e curiosità</strong>)."
-    );
-  }
+if (/\b(chi\s+sei|cosa\s+sei|come\s+ti\s+chiami|perche\s+ti\s+chiami\s+arturo|cosa\s+puoi\s+fare|cosa\s+sai\s+fare|in\s+cosa\s+puoi\s+aiutarmi|presentati)\b/.test(qNorm)) {
+  lastPersonalTopic = null;
+  return (
+    "👋 Ciao! Sono <strong>Arturo</strong>, l'assistente virtuale dell'<strong>I.I.S. \"Arturo Checchi\" di Fucecchio</strong> (e porto con orgoglio il nome del nostro Istituto! Non sono un'intelligenza artificiale).<br><br>Posso aiutarti sia con la vita scolastica (<strong>moduli digitali, Argo, credenziali, segreteria, sedi, organigramma</strong>) sia con utility pratiche e approfondimenti (<strong>meteo, fusi orari, conversioni valute e misure, vocabolario, cultura, scienza e curiosità</strong>)."
+  );
+}
 
   // 5. Come stai / Saluti conversazionali amichevoli
   if (/^(come\s+stai|come\s+va|tutto\s+bene|come\s+te\s+la\s+passi|ciao\s+arturo\s+come\s+stai)$/.test(qNorm)) {
