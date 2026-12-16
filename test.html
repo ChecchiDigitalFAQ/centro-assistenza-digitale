@@ -2,17 +2,81 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-  <meta name="robots" content="noindex, nofollow">
+    <meta name="robots" content="noindex, nofollow">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Assistente Virtuale - Arturo | IIS "Arturo Checchi"</title>
     <link rel="stylesheet" href="css/style.css">
     <!-- FontAwesome per le icone visive -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        #arturo-test-banner {
+            background: #fef3c7;
+            color: #92400e;
+            border-bottom: 1px solid #f59e0b;
+            padding: 6px 12px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.25;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 9999;
+        }
+
+        body.arturo-test-page {
+            padding-top: 28px !important;
+            box-sizing: border-box;
+        }
+
+        body.arturo-test-page .app-container {
+            min-height: calc(100dvh - 28px);
+        }
+
+        @media (max-width: 768px) {
+            #arturo-test-banner {
+                padding: 4px 8px;
+                font-size: 11px;
+            }
+
+            html.arturo-test-html,
+            body.arturo-test-page {
+                padding-top: 24px !important;
+                padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+                height: auto !important;
+                min-height: 100dvh !important;
+                overflow-x: hidden !important;
+                overflow-y: auto !important;
+            }
+
+            body.arturo-test-page .app-container,
+            body.arturo-test-page .chat-main {
+                height: auto !important;
+                min-height: calc(100dvh - 24px) !important;
+                max-height: none !important;
+                overflow: visible !important;
+            }
+
+            body.arturo-test-page .chat-messages {
+                max-height: none !important;
+                overflow-y: visible !important;
+            }
+
+            body.arturo-test-page .chat-input-container {
+                position: sticky !important;
+                bottom: 0 !important;
+                z-index: 50 !important;
+                background: #ffffff;
+            }
+        }
+    </style>
 </head>
 <body>
-<div id="arturo-test-banner" style="background:#fef3c7;color:#92400e;border-bottom:1px solid #f59e0b;padding:8px 14px;text-align:center;font-size:13px;font-weight:600;position:sticky;top:0;z-index:9999;">
-  🧪 AMBIENTE DI TEST PROVVISORIO — Versione riservata alla verifica interna (non definitiva)
-</div>
+    <div id="arturo-test-banner">
+        🧪 AMBIENTE DI TEST PROVVISORIO — Versione riservata alla verifica interna (non definitiva)
+    </div>
+
     <div class="app-container">
         <!-- BARRA LATERALE: Logo, Contatti Istituzionali e Pulsanti Rapidi -->
         <aside class="sidebar">
@@ -91,6 +155,10 @@
         </main>
     </div>
 
+    <script>
+        document.documentElement.classList.add("arturo-test-html");
+        document.body.classList.add("arturo-test-page");
+    </script>
     <!-- Script principale -->
     <script src="js/script.js"></script>
 </body>
