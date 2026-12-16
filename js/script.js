@@ -3422,8 +3422,7 @@ function resolveArturoPersona(rawQuery, qNorm) {
   if (/\b(chi\s+sei|cosa\s+sei|come\s+ti\s+chiami|perche\s+ti\s+chiami\s+arturo|cosa\s+puoi\s+fare|cosa\s+sai\s+fare|in\s+cosa\s+puoi\s+aiutarmi|presentati)\b/.test(qNorm)) {
     lastPersonalTopic = null;
     return (
-      "👋 Ciao! Sono <strong>Arturo</strong>, l'assistente virtuale dell'<strong>I.I.S. \"Arturo Checchi\" di Fucecchio</strong> (e porto con orgoglio il nome del nostro Istituto!).<br><br>" +
-      "Posso aiutarti sia con la vita scolastica (<strong>moduli digitali, Argo, credenziali, segreteria, sedi, organigramma</strong>) sia con utility pratiche e un po' di svago (<strong>meteo, fusi orari, conversioni valute e misure, ricette, barzellette, indovinelli e curiosità</strong>)."
+      "👋 Ciao! Sono <strong>Arturo</strong>, l'assistente virtuale dell'<strong>I.I.S. "Arturo Checchi" di Fucecchio</strong> (e porto con orgoglio il nome del nostro Istituto! Non sono un'intelligenza artificiale).<br><br>Posso aiutarti sia con la vita scolastica (<strong>moduli digitali, Argo, credenziali, segreteria, sedi, organigramma</strong>) sia con utility pratiche e approfondimenti (<strong>meteo, fusi orari, conversioni valute e misure, vocabolario, cultura, scienza e curiosità</strong>)."
     );
   }
 
