@@ -941,9 +941,7 @@ function matchDigitalFormsCatalog(qNorm) {
 
   return null;
 }
-  return null;
-}
-function arturoSomiglianzaMinima(a, b) {
+ function arturoSomiglianzaMinima(a, b) {
   if (a === b) return true;
   if (Math.abs(a.length - b.length) > 1) return false;
 
