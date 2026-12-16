@@ -1192,17 +1192,20 @@ async function processUserQuery(query, secondoTentativo = false) {
     return;
   }
 
-  // 3. FAQ principali dell'istituto
-  const faqOut = matchAppConfigFaq(qNorm);
-  if (faqOut) {
-    rispondiBot(faqOut);
-    return;
+  // 3. Moduli digitali Microsoft Forms (priorità sui moduli specifici)
+  const isAllFormsRequest = /\b(moduli\s+digitali|microsoft\s+forms|elenco\s+moduli|tutti\s+i\s+moduli|moduli\s+online|microsoft\s+365)\b/.test(qNorm);
+  if (!isAllFormsRequest) {
+    const formOut = matchDigitalFormsCatalog(qNorm);
+    if (formOut) {
+      respondiBot(formOut);
+      return;
+    }
   }
 
-  // 4. Moduli digitali Microsoft Forms
-  const formOut = matchDigitalFormsCatalog(qNorm);
-  if (formOut) {
-    rispondiBot(formOut);
+  // 4. FAQ principali dell'istituto
+  const faqOut = matchAppConfigFaq(qNorm);
+  if (faqOut) {
+    respondiBot(faqOut);
     return;
   }
 const ataStraordinarioOut = matchModuloStraordinarioAta(qNorm);
