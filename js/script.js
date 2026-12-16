@@ -12580,11 +12580,14 @@ processUserQuery = async function(query) {
   }
 };
 /* ==========================================================================
-   [SEZ-52] PULSANTI RAPIDI FEEDBACK (👍 / 👎) + COLLEGAMENTO MICROSOFT FORMS
+   [SEZ-52] PULSANTI RAPIDI FEEDBACK (👍 / 👎) DOPO LA PRIMA DOMANDA IN CHAT
    ========================================================================== */
 (function initArturoFeedback52() {
   const FEEDBACK_FORM_URL = "https://forms.cloud.microsoft/e/bacQu5e29G";
   const FALLBACK_EMAIL = "FIIS00300C@istruzione.it";
+
+  let sbloccatoDopoDomanda = false;
+  let conteggioInizialeMessaggi = null;
 
   function trovaUltimaDomandaUtente(botMsgEl) {
     try {
@@ -12618,7 +12621,8 @@ processUserQuery = async function(query) {
   }
 
   function aggiungiBarraFeedback(msgEl) {
-    if (!msgEl || msgEl.dataset.arturoFbAttached === "1") return;
+    if (!msgEl || !sbloccatoDopoDomanda) return;
+    if (msgEl.dataset.arturoFbAttached === "1") return;
     if (msgEl.querySelector("[data-arturo-fb-bar='1']")) {
       msgEl.dataset.arturoFbAttached = "1";
       return;
@@ -12627,7 +12631,6 @@ processUserQuery = async function(query) {
     const testo = (msgEl.textContent || "").trim();
     if (!testo || testo.length < 15) return;
 
-    // Evita di attaccare la barra ai messaggi dell'utente se hanno classe user/utente
     const cls = (msgEl.className || "").toLowerCase();
     if (cls.includes("user") || cls.includes("utente")) return;
 
@@ -12699,18 +12702,13 @@ processUserQuery = async function(query) {
     msgEl.appendChild(bar);
   }
 
-  function scansionaMessaggi() {
-    if (typeof document === "undefined") return;
-
-    // 1. Prova selettori classici
+  function getCandidatiMessaggi() {
+    if (typeof document === "undefined") return [];
     let candidati = Array.from(
       document.querySelectorAll(".bot-message, .message.bot, [class*='bot-message'], [class*='bot'], .message")
     );
-
-    // 2. Fallback: cerca qualsiasi box figlio diretto di un contenitore chat che non sia un messaggio utente
     if (candidati.length === 0) {
-      const tuttiDiv = Array.from(document.querySelectorAll("div"));
-      candidati = tuttiDiv.filter((el) => {
+      candidati = Array.from(document.querySelectorAll("div")).filter((el) => {
         const cls = (el.className || "").toLowerCase();
         const txt = (el.textContent || "").trim();
         return (
@@ -12722,23 +12720,43 @@ processUserQuery = async function(query) {
         );
       });
     }
-
-    candidati.forEach((el) => {
+    return candidati.filter((el) => {
       const cls = (el.className || "").toLowerCase();
-      // Evita contenitori esterni grandi o messaggi utente
-      if (cls.includes("user") || cls.includes("utente")) return;
-      if (el.querySelectorAll(".message, .bot-message").length > 1) return;
-      aggiungiBarraFeedback(el);
+      if (cls.includes("user") || cls.includes("utente")) return false;
+      if (el.querySelectorAll(".message, .bot-message").length > 1) return false;
+      return true;
     });
   }
+
+  function scansionaMessaggi() {
+    if (typeof document === "undefined") return;
+    const candidati = getCandidatiMessaggi();
+
+    if (conteggioInizialeMessaggi === null) {
+      conteggioInizialeMessaggi = candidati.length;
+    }
+
+    // Se compaiono nuovi messaggi dopo l'apertura/benvenuto iniziale, abilita il feedback
+    if (candidati.length > conteggioInizialeMessaggi) {
+      sbloccatoDopoDomanda = true;
+    }
+
+    if (!sbloccatoDopoDomanda) return;
+
+    candidati.forEach((el) => aggiungiBarraFeedback(el));
+  }
+
+  window.__arturoSbloccaFeedback52 = function() {
+    sbloccatoDopoDomanda = true;
+    setTimeout(scansionaMessaggi, 120);
+    setTimeout(scansionaMessaggi, 500);
+  };
 
   if (typeof window !== "undefined" && typeof document !== "undefined") {
     const startObserver = () => {
       scansionaMessaggi();
-      setTimeout(scansionaMessaggi, 300);
-      setTimeout(scansionaMessaggi, 1000);
       const observer = new MutationObserver(() => {
-        setTimeout(scansionaMessaggi, 50);
+        setTimeout(scansionaMessaggi, 60);
       });
       observer.observe(document.body, { childList: true, subtree: true });
     };
@@ -12751,7 +12769,7 @@ processUserQuery = async function(query) {
   }
 })();
 
-// Comando testuale diretto in chat ("feedback", "lascia un feedback", "suggerimento")
+// Intercetta le domande inviate per abilitare il feedback dalla prima risposta reale + comando "feedback"
 const _prevProcessQueryFeedback52 = typeof processUserQuery === "function" ? processUserQuery : null;
 
 processUserQuery = async function(query) {
@@ -12762,6 +12780,10 @@ processUserQuery = async function(query) {
     .replace(/[\u0300-\u036f]/g, "")
     .trim();
 
+  if (rawQuery && typeof window.__arturoSbloccaFeedback52 === "function") {
+    window.__arturoSbloccaFeedback52();
+  }
+
   if (
     q &&
     /^(feedback|lascia un feedback|invia feedback|suggerimento|segnala un problema|valuta arturo)$/.test(q) &&
@@ -12769,13 +12791,17 @@ processUserQuery = async function(query) {
   ) {
     rispondiBot(
       `💬 <strong>Aiutaci a migliorare Arturo 💡</strong><br><br>` +
-      `Puoi valutare ogni singola risposta cliccando su <strong>👍 Utile</strong> o <strong>👎 Da migliorare</strong> sotto i messaggi, oppure compilare subito il questionario rapido (20 secondi):<br><br>` +
+      `Puoi valutare ogni risposta cliccando su <strong>👍 Utile</strong> o <strong>👎 Da migliorare</strong> sotto i messaggi, oppure compilare subito il questionario rapido (20 secondi):<br><br>` +
       `👉 <a href="https://forms.cloud.microsoft/e/bacQu5e29G" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Apri il Modulo Feedback Arturo</a>`
     );
     return;
   }
 
   if (_prevProcessQueryFeedback52) {
-    return await _prevProcessQueryFeedback52(query);
+    const res = await _prevProcessQueryFeedback52(query);
+    if (rawQuery && typeof window.__arturoSbloccaFeedback52 === "function") {
+      window.__arturoSbloccaFeedback52();
+    }
+    return res;
   }
 };
