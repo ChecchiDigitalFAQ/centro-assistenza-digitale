@@ -11907,8 +11907,8 @@ function resolveMicrosoft365Edu48(rawQuery) {
       );
     }
 
-    // SCHEDA C: Creazione Form / Quiz didattici per docenti
-    if (mentionsFormsDidattici) {
+   // SCHEDA C: Creazione Form / Quiz didattici per docenti
+    if (mentionsFormsDidattici && /\b(creare|nuovo\s+quiz|fare\s+(?:un\s+)?quiz|quiz\s+didattic|microsoft\s+forms|verifica|compito)\b/.test(q)) {
       return (
         `📝 <strong>Creare un Form / Quiz Didattico con Microsoft Forms (Guida Docente)</strong><br><br>` +
         `Per preparare verifiche, esercitazioni o compiti per la classe con <strong>Microsoft 365 Education</strong> è consigliato usare <strong>Microsoft Forms</strong>:<br><br>` +
@@ -11918,7 +11918,6 @@ function resolveMicrosoft365Edu48(rawQuery) {
         `• <strong>4. Assegnalo direttamente in Teams:</strong> all'interno del <strong>Team di classe</strong> puoi collegare il quiz nella scheda <em>Attività</em> per distribuirlo e monitorare le consegne in modo ordinato.`
       );
     }
-
     // SCHEDA D: Conflitto tra account personale e account scolastico
     if (mentionsAccountConflict) {
       return (
