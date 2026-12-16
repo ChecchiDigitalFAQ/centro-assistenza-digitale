@@ -12459,7 +12459,7 @@ processUserQuery = async function(query) {
   }
 };
 /* ==========================================================================
-   [SEZ-51] PALINSESTI TV VIA TVMAZE (SCHEMA MODULARE IN FONDO)
+   [SEZ-51] PALINSESTI TV ITALIANE (TVMAZE IT + GUIDE UFFICIALI ITALIANE)
    ========================================================================== */
 async function arturoResolveTv51(rawQuery) {
   try {
@@ -12472,91 +12472,89 @@ async function arturoResolveTv51(rawQuery) {
 
     if (!q) return null;
 
-    // Barriera anti-conflitto: evita interferenze con richieste scolastiche
+    // Barriera anti-conflitto: evita interferenze con richieste scolastiche o di sistema
     if (/\b(?:circolar\w*|modul\w*|segreteri\w*|password|credenzial\w*|argo|didup|teams|office|m365|microsoft\s*365)\b/.test(q)) {
       return null;
     }
 
+    const canaliItaliani = [
+      { nome: "Rai 1", alias: ["rai 1", "rai1", "rai uno", "uno"], link: "https://www.raiplay.it/dirette/rai1" },
+      { nome: "Rai 2", alias: ["rai 2", "rai2", "rai due", "due"], link: "https://www.raiplay.it/dirette/rai2" },
+      { nome: "Rai 3", alias: ["rai 3", "rai3", "rai tre", "tre"], link: "https://www.raiplay.it/dirette/rai3" },
+      { nome: "Canale 5", alias: ["canale 5", "canale5", "cinque"], link: "https://mediasetinfinity.mediaset.it/diretta/canale5_c5" },
+      { nome: "Italia 1", alias: ["italia 1", "italia1"], link: "https://mediasetinfinity.mediaset.it/diretta/italia1_i1" },
+      { nome: "Rete 4", alias: ["rete 4", "rete4", "quattro"], link: "https://mediasetinfinity.mediaset.it/diretta/rete4_r4" },
+      { nome: "La7", alias: ["la7", "la 7"], link: "https://www.la7.it/dirette-tv" },
+      { nome: "TV8", alias: ["tv8", "tv 8"], link: "https://tv8.it/streaming" },
+      { nome: "Nove", alias: ["nove", "canale nove"], link: "https://nove.tv/diretta" }
+    ];
+
+    const canaleMatch = canaliItaliani.find((c) =>
+      c.alias.some((a) => new RegExp(`\\b${a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(q))
+    );
+
     const haTriggerTv =
+      Boolean(canaleMatch) ||
       q.includes("palinsesto") ||
       q.includes("programma tv") ||
       q.includes("programmi tv") ||
       q.includes("cosa fanno in tv") ||
       q.includes("stasera in tv") ||
+      q.includes("oggi in tv") ||
       /\btv\b/.test(q);
 
     if (!haTriggerTv) return null;
 
-    const termineRicerca = String(rawQuery || "")
-      .replace(/\b(palinsesto|tv|programma|programmi|cosa|fanno|stasera|oggi|in|sul|canale|cerca)\b/gi, " ")
-      .replace(/[?!.,;]+/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
+    const oggiIso = new Date().toISOString().slice(0, 10);
+    const endpointIt = `https://api.tvmaze.com/schedule?country=IT&date=${encodeURIComponent(oggiIso)}`;
 
-    if (termineRicerca.length >= 2) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 4500);
-      try {
-        const resSearch = await fetch(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(termineRicerca)}`, {
-          signal: controller.signal
-        });
-        if (resSearch.ok) {
-          const risultati = await resSearch.json();
-          if (Array.isArray(risultati) && risultati.length > 0) {
-            const top = risultati.slice(0, 4).map((item) => {
-              const show = item.show || {};
-              const titolo = show.name || "Programma";
-              const rete = show.network?.name || show.webChannel?.name || "Canale non indicato";
-              const orario = show.schedule?.time ? `ore ${show.schedule.time}` : "orario non indicato";
-              const giorni = Array.isArray(show.schedule?.days) && show.schedule.days.length > 0
-                ? show.schedule.days.join(", ")
-                : "";
-              const infoExtra = [rete, giorni, orario].filter(Boolean).join(" · ");
-              return `• <strong>${titolo}</strong> (${infoExtra})`;
-            }).join("<br>");
+    let righeTvMazeIt = [];
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
 
-            return `
-              📺 <strong>Palinsesto e Programmi TV — "${termineRicerca}"</strong><br><br>
-              ${top}<br><br>
-              ℹ️ <em>Dati tramite TVmaze (copertura prevalentemente internazionale/serie; sui canali italiani in tempo reale può essere parziale).</em>
-            `;
-          }
-        }
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    const controller2 = new AbortController();
-    const timer2 = setTimeout(() => controller2.abort(), 4500);
     try {
-      const resSchedule = await fetch("https://api.tvmaze.com/schedule", {
-        signal: controller2.signal
-      });
-      if (resSchedule.ok) {
-        const episodi = await resSchedule.json();
+      const res = await fetch(endpointIt, { signal: controller.signal });
+      if (res.ok) {
+        const episodi = await res.json();
         if (Array.isArray(episodi) && episodi.length > 0) {
-          const elenco = episodi.slice(0, 6).map((ep) => {
-            const show = ep.show || {};
-            const ora = ep.airtime || "--:--";
-            const canale = show.network?.name || show.webChannel?.name || "TV";
-            return `• <strong>${ora}</strong> — ${show.name || "Programma"} (${canale})`;
-          }).join("<br>");
+          const filtrati = canaleMatch
+            ? episodi.filter((ep) => {
+                const rete = String(ep.show?.network?.name || ep.show?.webChannel?.name || "").toLowerCase();
+                return rete.includes(canaleMatch.nome.toLowerCase());
+              })
+            : episodi;
 
-          return `
-            📺 <strong>Palinsesto TV (Schedule TVmaze)</strong><br><br>
-            ${elenco}<br><br>
-            ℹ️ <em>Puoi anche cercare un titolo specifico scrivendo ad esempio: <code>palinsesto tv superquark</code> o <code>programma tv news</code>.</em>
-          `;
+          const listaDaUsare = filtrati.length > 0 ? filtrati : episodi;
+          righeTvMazeIt = listaDaUsare.slice(0, 5).map((ep) => {
+            const ora = ep.airtime || "--:--";
+            const titolo = ep.show?.name || "Programma";
+            const rete = ep.show?.network?.name || ep.show?.webChannel?.name || "IT";
+            return `• <strong>${ora}</strong> — ${titolo} (${rete})`;
+          });
         }
       }
     } finally {
-      clearTimeout(timer2);
+      clearTimeout(timer);
     }
 
+    const intestazione = canaleMatch
+      ? `📺 <strong>Palinsesto TV Italia — ${canaleMatch.nome}</strong>`
+      : `📺 <strong>Palinsesto TV Italia (${oggiIso})</strong>`;
+
+    const bloccoTvMaze = righeTvMazeIt.length > 0
+      ? `<br><strong>Segnalazioni TVmaze (IT):</strong><br>${righeTvMazeIt.join("<br>")}<br>`
+      : `<br>ℹ️ <em>Per i canali del digitale terrestre italiano (Rai, Mediaset, La7, TV8, Nove) consulta direttamente le guide TV italiane qui sotto:</em><br>`;
+
+    const linkCanale = canaleMatch
+      ? `• <a href="${canaleMatch.link}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Diretta / Streaming ufficiale ${canaleMatch.nome}</a><br>`
+      : "";
+
     return `
-      📺 <strong>Palinsesti TV</strong><br><br>
-      Servizio palinsesti non raggiungibile o lento al momento. Riprova tra qualche secondo o cerca un titolo specifico (es. <em>"palinsesto tv ..."</em>).
+      ${intestazione}<br>
+      ${bloccoTvMaze}<br>
+      ${linkCanale}
+      • <a href="https://www.sorrisi.com/guidatv/canali-tv/" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Guida TV Completa — TV Sorrisi e Canzoni</a><br>
+      • <a href="https://www.superguidatv.it/oggi-in-tv/" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Oggi in TV — Super Guida TV</a>
     `;
   } catch (err) {
     console.warn("Arturo SEZ-51 TV error:", err);
