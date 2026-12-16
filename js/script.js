@@ -13200,3 +13200,50 @@ processUserQuery = async function(query) {
     }
   };
 })();
+/* ==========================================================================
+   [SEZ-54] MODULO PDF RICHIESTA CONGEDO PARENTALE (UFFICIO PERSONALE)
+   ========================================================================== */
+(function initArturoCongedoParentale54() {
+  if (typeof window === "undefined") return;
+
+  const URL_PDF_CONGEDO_PARENTALE =
+    "https://www.istitutochecchi.edu.it/download/770/moduli-per-assenze/3740/richiesta-congedo-parentale.pdf";
+
+  function normalizzaTesto(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  const _prevProcessQueryCongedo54 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+  processUserQuery = async function (query) {
+    const rawQuery = (query || "").trim();
+    const q = normalizzaTesto(rawQuery);
+
+    const matchCongedoParentale =
+      q.indexOf("congedo parentale") !== -1 ||
+      q.indexOf("congedo maternita") !== -1 ||
+      q.indexOf("congedo paternita") !== -1;
+
+    if (matchCongedoParentale && typeof rispondiBot === "function") {
+      const html =
+        `📄 <strong>Richiesta Congedo Parentale (Ufficio Personale)</strong><br><br>` +
+        `• <strong>Congedo parentale:</strong> fruibile a mesi, giorni o ore nei limiti di età e durata complessiva previsti dalla normativa vigente e dal CCNL.<br><br>` +
+        `👉 <a href="${URL_PDF_CONGEDO_PARENTALE}" target="_blank" rel="noopener noreferrer" ` +
+        `style="display:inline-block;background:#1e3a8a;color:#ffffff;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:600;">` +
+        `📥 Scarica / Apri Modulo Congedo Parentale (PDF)</a>`;
+
+      rispondiBot(html);
+      return;
+    }
+
+    if (_prevProcessQueryCongedo54) {
+      return await _prevProcessQueryCongedo54(query);
+    }
+  };
+})();
