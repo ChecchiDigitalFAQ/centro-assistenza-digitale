@@ -13071,3 +13071,109 @@ processUserQuery = async function(query) {
     console.warn("Arturo SEZ-52 non bloccante:", err);
   }
 })();
+/* ==========================================================================
+   [SEZ-53] PRIORITÀ FORM UFFICIALE USCITA ANTICIPATA + PRECISAZIONE MOTIVI SPORTIVI
+   ========================================================================== */
+(function initArturoUscitaAnticipata53() {
+  if (typeof window === "undefined") return;
+
+  function trovaItemArchivio(paroleChiave) {
+    try {
+      // Cerca negli array globali usati da Arturo (faqData, modulistica, knowledgeBase, ecc.)
+      const candidatiArray = [
+        typeof modulisticaData !== "undefined" ? modulisticaData : null,
+        typeof faqData !== "undefined" ? faqData : null,
+        typeof knowledgeBase !== "undefined" ? knowledgeBase : null,
+        typeof archivioModuli !== "undefined" ? archivioModuli : null,
+        window.modulisticaData,
+        window.faqData,
+        window.knowledgeBase
+      ].filter(Array.isArray);
+
+      for (let i = 0; i < candidatiArray.length; i++) {
+        const arr = candidatiArray[i];
+        const match = arr.find(function (item) {
+          const testo = JSON.stringify(item || {}).toLowerCase();
+          return paroleChiave.every(function (kw) {
+            return testo.includes(kw.toLowerCase());
+          });
+        });
+        if (match) return match;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function estraiUrl(item) {
+    if (!item || typeof item !== "object") return "";
+    return item.url || item.link || item.href || item.moduloUrl || "";
+  }
+
+  const _prevProcessQueryUscita53 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+  processUserQuery = async function (query) {
+    const rawQuery = (query || "").trim();
+    const q = rawQuery
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[?!.,;:]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    // Se l'utente chiede specificamente solo motivi sportivi, lascia la risposta diretta esistente
+    const soloSportivi = q.includes("sportiv");
+
+    // Intercetta richieste su "uscita anticipata" / "form uscita anticipata" / "modulo uscita anticipata"
+    const matchUscita =
+      !soloSportivi &&
+      (
+        /^(form |modulo |richiesta |domanda )?uscita anticipata( saltuaria)?$/.test(q) ||
+        q === "come fare uscita anticipata" ||
+        q === "permesso uscita anticipata"
+      );
+
+    if (matchUscita && typeof rispondiBot === "function") {
+      const itemForm = trovaItemArchivio(["uscita anticipata", "saltuaria"]);
+      const itemSport = trovaItemArchivio(["uscita anticipata", "sportiv"]);
+
+      const urlForm = estraiUrl(itemForm);
+      const urlSport = estraiUrl(itemSport);
+
+      let html =
+        `📋 <strong>Richiesta Uscita Anticipata — Procedura Ufficiale</strong><br><br>` +
+        `1️⃣ <strong>Modulo Digitale Ufficiale (Uscita Anticipata Saltuaria):</strong><br>` +
+        `⚠️ <em>Attenzione:</em> per le uscite anticipate ordinarie/saltuarie il vecchio modulo cartaceo/PDF <strong>non è più utilizzato</strong>; va compilato esclusivamente il <strong>Form digitale ufficiale</strong>.<br>`;
+
+      if (urlForm) {
+        html +=
+          `<div style="margin:8px 0 14px 0;">👉 <a href="${urlForm}" target="_blank" rel="noopener noreferrer" ` +
+          `style="display:inline-block;background:#1e3a8a;color:#ffffff;padding:7px 14px;border-radius:8px;text-decoration:none;font-weight:600;">` +
+          `🔗 Compila il Modulo Digitale Ufficiale</a></div>`;
+      } else {
+        html += `<div style="margin:6px 0 12px 0;">👉 Cerca o seleziona <strong>"Richiesta Uscita Anticipata Saltuaria"</strong> nella sezione <em>Famiglie e Studenti · Orario</em>.</div>`;
+      }
+
+      html +=
+        `<hr style="border:none;border-top:1px solid rgba(30,58,138,0.15);margin:10px 0;">` +
+        `2️⃣ <strong>Caso specifico — Motivi Sportivi:</strong><br>` +
+        `Se invece l'uscita anticipata è legata ad attività agonistica/sportiva certificata, resta attivo l'apposito modulo PDF dedicato:<br>`;
+
+      if (urlSport) {
+        html +=
+          `<div style="margin-top:8px;">📄 <a href="${urlSport}" target="_blank" rel="noopener noreferrer" ` +
+          `style="display:inline-block;background:#334155;color:#ffffff;padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;">` +
+          `📥 Scarica / Apri Modulo Motivi Sportivi (PDF)</a></div>`;
+      } else {
+        html += `<div style="margin-top:6px;">📄 <strong>Modulo richiesta di uscita anticipata per motivi sportivi</strong> (<em>Modulistica Famiglie · Generale · PDF</em>).</div>`;
+      }
+
+      rispondiBot(html);
+      return;
+    }
+
+    if (_prevProcessQueryUscita53) {
+      return await _prevProcessQueryUscita53(query);
+    }
+  };
+})();
