@@ -13077,8 +13077,9 @@ processUserQuery = async function(query) {
 (function initArturoUscitaAnticipata53() {
   if (typeof window === "undefined" || typeof document === "undefined") return;
 
-  // Incolla qui l'URL diretto del Form Uscita Anticipata Saltuaria quando lo hai sottomano
-  const URL_FORM_UFFICIALE = "";
+  // Link diretto al Microsoft Form ufficiale per Uscita Anticipata Saltuaria
+  const URL_FORM_UFFICIALE = "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUQ1M4WU8wRVdSRlJLOURTRUxLQTRYQ1c5Ni4u";
+  // Opzionale: se hai anche l'URL diretto del PDF motivi sportivi, incollalo qui
   const URL_PDF_SPORTIVI = "";
 
   function normalizzaTesto(str) {
@@ -13095,7 +13096,7 @@ processUserQuery = async function(query) {
     if (!q) return false;
     const parole = q.split(" ");
     const haUscita = parole.some(function (p) {
-      return p.indexOf("uscit") === 0 || p.indexOf("uscit") !== -1;
+      return p.indexOf("uscit") !== -1;
     });
     const haAnticipata = parole.some(function (p) {
       return p.indexOf("anticip") === 0 || p.indexOf("antic") === 0;
@@ -13169,13 +13170,8 @@ processUserQuery = async function(query) {
       if (urlForm) {
         html +=
           `<div style="margin:8px 0 14px 0;"><a href="${urlForm}" target="_blank" rel="noopener noreferrer" ` +
-          `style="display:inline-block;background:#1e3a8a;color:#ffffff;padding:7px 14px;border-radius:8px;text-decoration:none;font-weight:600;">` +
+          `style="display:inline-block;background:#1e3a8a;color:#ffffff;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:600;">` +
           `🔗 Compila il Modulo Digitale</a></div>`;
-      } else {
-        html +=
-          `<div style="margin:8px 0 14px 0;"><button type="button" data-arturo-cmd="Richiesta Uscita Anticipata Saltuaria" ` +
-          `style="cursor:pointer;background:#1e3a8a;color:#ffffff;border:none;padding:7px 14px;border-radius:8px;font-weight:600;">` +
-          `🔗 Apri Modulo Digitale Uscita Anticipata Saltuaria</button></div>`;
       }
 
       html +=
@@ -13186,7 +13182,7 @@ processUserQuery = async function(query) {
       if (urlSport) {
         html +=
           `<div style="margin-top:8px;"><a href="${urlSport}" target="_blank" rel="noopener noreferrer" ` +
-          `style="display:inline-block;background:#1e3a8a;color:#ffffff;padding:7px 14px;border-radius:8px;text-decoration:none;font-weight:600;">` +
+          `style="display:inline-block;background:#1e3a8a;color:#ffffff;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:600;">` +
           `📄 Scarica / Apri (PDF) — Motivi Sportivi</a></div>`;
       } else {
         html +=
