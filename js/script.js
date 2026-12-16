@@ -13072,36 +13072,35 @@ processUserQuery = async function(query) {
   }
 })();
 /* ==========================================================================
-   [SEZ-53] PRIORITÀ FORM UFFICIALE USCITA ANTICIPATA + LINK PDF MOTIVI SPORTIVI
+   [SEZ-53] PRIORITÀ FORM UFFICIALE USCITA ANTICIPATA + PRECISAZIONE SPORTIVI
    ========================================================================== */
 (function initArturoUscitaAnticipata53() {
   if (typeof window === "undefined" || typeof document === "undefined") return;
 
-  function trovaUrlDaArchivio(paroleChiave) {
-    try {
-      const candidati = Object.values(window).filter(function (val) {
-        return Array.isArray(val) && val.length > 0 && typeof val[0] === "object";
-      });
+  // Opzionale: se hai i link diretti del Form e del PDF, incollali qui tra virgolette
+  const URL_FORM_UFFICIALE = "";
+  const URL_PDF_SPORTIVI = "";
 
-      for (let i = 0; i < candidati.length; i++) {
-        const arr = candidati[i];
-        const match = arr.find(function (item) {
-          const txt = JSON.stringify(item || {}).toLowerCase();
-          return paroleChiave.every(function (kw) {
-            return txt.includes(kw.toLowerCase());
-          });
-        });
+  function normalizzaTesto(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
 
-        if (match) {
-          const valori = Object.values(match);
-          const urlTrovato = valori.find(function (v) {
-            return typeof v === "string" && /^https?:\/\//i.test(v.trim());
-          });
-          if (urlTrovato) return urlTrovato.trim();
-        }
-      }
-    } catch (e) {}
-    return "";
+  function sembraUscitaAnticipata(q) {
+    if (!q) return false;
+    const parole = q.split(" ");
+    const haUscita = parole.some(function (p) {
+      return p.startsWith("uscit") || p.includes("uscit");
+    });
+    const haAnticipata = parole.some(function (p) {
+      return p.indexOf("anticip") === 0 || p.indexOf("antic") === 0;
+    });
+    return haUscita && haAnticipata;
   }
 
   function trovaUrlNelDomEsistente(paroleChiave) {
@@ -13110,12 +13109,12 @@ processUserQuery = async function(query) {
       for (let i = 0; i < links.length; i++) {
         const a = links[i];
         const href = (a.getAttribute("href") || "").trim();
-        if (!/^https?:\/\//i.test(href)) continue;
+        if (!href || href === "#") continue;
 
         const box = a.closest(".bot-message, .message.bot, .message, div") || a.parentElement;
-        const contesto = ((box ? box.textContent : "") + " " + (a.textContent || "")).toLowerCase();
+        const contesto = normalizzaTesto((box ? box.textContent : "") + " " + (a.textContent || ""));
 
-        if (paroleChiave.every(function (kw) { return contesto.includes(kw.toLowerCase()); })) {
+        if (paroleChiave.every(function (kw) { return contesto.indexOf(normalizzaTesto(kw)) !== -1; })) {
           return href;
         }
       }
@@ -13123,37 +13122,41 @@ processUserQuery = async function(query) {
     return "";
   }
 
+  // Permette di cliccare un comando rapido in chat direttamente dalla risposta di Arturo
+  document.addEventListener("click", function (ev) {
+    const btn = ev.target && ev.target.closest ? ev.target.closest("[data-arturo-cmd]") : null;
+    if (!btn) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+
+    const cmd = btn.getAttribute("data-arturo-cmd") || "";
+    if (!cmd) return;
+
+    const input = document.querySelector("input[type='text'], textarea, #userInput, .chat-input input, .chat-input textarea");
+    const sendBtn = document.querySelector("button[type='submit'], #sendBtn, .send-btn, [class*='send'] button");
+
+    if (input) {
+      input.value = cmd;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    if (sendBtn) {
+      sendBtn.click();
+    } else if (typeof processUserQuery === "function") {
+      processUserQuery(cmd);
+    }
+  }, true);
+
   const _prevProcessQueryUscita53 = typeof processUserQuery === "function" ? processUserQuery : null;
 
   processUserQuery = async function (query) {
     const rawQuery = (query || "").trim();
-    const q = rawQuery
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[?!.,;:]/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
+    const q = normalizzaTesto(rawQuery);
+    const soloSportivi = q.indexOf("sportiv") !== -1;
 
-    const soloSportivi = q.includes("sportiv");
-
-    const matchUscita =
-      !soloSportivi &&
-      (
-        /^(form |modulo |richiesta |domanda )?uscita anticipata( saltuaria)?$/.test(q) ||
-        q === "come fare uscita anticipata" ||
-        q === "permesso uscita anticipata"
-      );
-
-    if (matchUscita && typeof rispondiBot === "function") {
-      // Se in una precedente ricerca in chat è già uscito il link, lo riutilizza subito
-      const urlForm =
-        trovaUrlNelDomEsistente(["uscita anticipata", "saltuaria"]) ||
-        trovaUrlDaArchivio(["uscita anticipata", "saltuaria"]);
-
-      const urlSport =
-        trovaUrlNelDomEsistente(["uscita anticipata", "sportiv"]) ||
-        trovaUrlDaArchivio(["uscita anticipata", "sportiv"]);
+    if (!soloSportivi && sembraUscitaAnticipata(q) && typeof rispondiBot === "function") {
+      const urlForm = URL_FORM_UFFICIALE || trovaUrlNelDomEsistente(["uscita anticipata", "saltuaria"]);
+      const urlSport = URL_PDF_SPORTIVI || trovaUrlNelDomEsistente(["uscita anticipata", "sportiv"]);
 
       let html =
         `📋 <strong>Richiesta Uscita Anticipata — Procedura Ufficiale</strong><br><br>` +
@@ -13167,13 +13170,15 @@ processUserQuery = async function(query) {
           `🔗 Compila il Modulo Digitale</a></div>`;
       } else {
         html +=
-          `<div style="margin:8px 0 14px 0;">👉 Scrivi <strong>"Richiesta Uscita Anticipata Saltuaria"</strong> per aprire subito il pulsante del <strong>Modulo Digitale</strong>.</div>`;
+          `<div style="margin:8px 0 14px 0;"><button type="button" data-arturo-cmd="Richiesta Uscita Anticipata Saltuaria" ` +
+          `style="cursor:pointer;background:#1e3a8a;color:#ffffff;border:none;padding:7px 14px;border-radius:8px;font-weight:600;">` +
+          `🔗 Apri Modulo Digitale Uscita Anticipata Saltuaria</button></div>`;
       }
 
       html +=
         `<hr style="border:none;border-top:1px solid rgba(30,58,138,0.15);margin:10px 0;">` +
         `2️⃣ <strong>Caso specifico — Motivi Sportivi:</strong><br>` +
-        `Se invece l'uscita anticipata è dovuta a motivi sportivi, è disponibile l'apposito modulo PDF:<br>`;
+        `Se invece l'uscita anticipata è legata a motivi sportivi, è disponibile l'apposito modulo PDF:<br>`;
 
       if (urlSport) {
         html +=
@@ -13182,7 +13187,9 @@ processUserQuery = async function(query) {
           `📄 Scarica / Apri (PDF) — Motivi Sportivi</a></div>`;
       } else {
         html +=
-          `<div style="margin-top:8px;">👉 Scrivi <strong>"uscita anticipata motivi sportivi"</strong> per visualizzare e scaricare subito il relativo <strong>PDF</strong>.</div>`;
+          `<div style="margin-top:8px;"><button type="button" data-arturo-cmd="uscita anticipata motivi sportivi" ` +
+          `style="cursor:pointer;background:#334155;color:#ffffff;border:none;padding:7px 14px;border-radius:8px;font-weight:600;">` +
+          `📄 Apri PDF Uscita Anticipata Motivi Sportivi</button></div>`;
       }
 
       rispondiBot(html);
