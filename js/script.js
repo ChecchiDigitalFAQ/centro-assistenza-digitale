@@ -12806,7 +12806,7 @@ processUserQuery = async function(query) {
   }
 };
 /* ==========================================================================
-   [SEZ-52] PULSANTI RAPIDI FEEDBACK (👍 / 👎) LEGGERO E NON BLOCCANTE
+   [SEZ-52] PULSANTI RAPIDI FEEDBACK (👍 / 👎) CLICCABILI E SOTTO IL MESSAGGIO
    ========================================================================== */
 (function initArturoFeedback52() {
   try {
@@ -12835,9 +12835,10 @@ processUserQuery = async function(query) {
       } catch (e) {}
     }
 
-    function trovaUltimaDomandaUtente(botMsgEl) {
+    function trovaUltimaDomandaDaBarra(barEl) {
       try {
-        let prev = botMsgEl.previousElementSibling;
+        const msgBox = barEl.closest(".bot-message, .message.bot, [class*='bot-message'], [class*='bot'], .message") || barEl.parentElement;
+        let prev = msgBox ? msgBox.previousElementSibling : null;
         while (prev) {
           const cls = (prev.className || "").toLowerCase();
           const txt = (prev.textContent || "").trim();
@@ -12849,6 +12850,88 @@ processUserQuery = async function(query) {
       } catch (e) {}
       return "Domanda non rilevata";
     }
+
+    function estraiEstrattoRispostaDaBarra(barEl) {
+      try {
+        const msgBox = barEl.closest(".bot-message, .message.bot, [class*='bot-message'], [class*='bot'], .message") || barEl.parentElement;
+        if (!msgBox) return "";
+        const clone = msgBox.cloneNode(true);
+        const bars = clone.querySelectorAll("[data-arturo-fb-bar='1']");
+        bars.forEach(function (b) { b.remove(); });
+        return (clone.textContent || "").replace(/\s+/g, " ").trim().slice(0, 220);
+      } catch (e) {
+        return "";
+      }
+    }
+
+    // Delegazione globale in fase di cattura: garantisce il clic anche con overlay o stopPropagation
+    document.addEventListener("click", function (ev) {
+      const target = ev.target;
+      if (!target || typeof target.closest !== "function") return;
+
+      const btnUp = target.closest("[data-arturo-fb-up='1']");
+      const btnDown = target.closest("[data-arturo-fb-down='1']");
+      if (!btnUp && !btnDown) return;
+
+      ev.preventDefault();
+      ev.stopPropagation();
+
+      const barEl = (btnUp || btnDown).closest("[data-arturo-fb-bar='1']");
+      if (!barEl || barEl.dataset.arturoFbVoted === "1") return;
+      barEl.dataset.arturoFbVoted = "1";
+
+      const upEl = barEl.querySelector("[data-arturo-fb-up='1']");
+      const downEl = barEl.querySelector("[data-arturo-fb-down='1']");
+      const esitoBox = barEl.querySelector("[data-arturo-fb-esito='1']");
+
+      if (upEl) {
+        upEl.disabled = true;
+        upEl.style.pointerEvents = "none";
+      }
+      if (downEl) {
+        downEl.disabled = true;
+        downEl.style.pointerEvents = "none";
+      }
+
+      const domanda = trovaUltimaDomandaDaBarra(barEl);
+      const estratto = estraiEstrattoRispostaDaBarra(barEl);
+
+      if (btnUp) {
+        if (upEl) {
+          upEl.style.background = "#dcfce7";
+          upEl.style.borderColor = "#16a34a";
+          upEl.style.color = "#166534";
+        }
+        if (downEl) {
+          downEl.style.opacity = "0.45";
+        }
+        inviaVotoSilenzioso("👍 Utile", domanda, estratto);
+        if (esitoBox) {
+          esitoBox.style.display = "block";
+          esitoBox.innerHTML =
+            '<span style="color:#166534;font-weight:600;">✅ Grazie, valutazione registrata!</span> ' +
+            '(<a href="' + FEEDBACK_FORM_URL + '" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;text-decoration:underline;">Vuoi aggiungere un suggerimento?</a>)';
+        }
+      } else if (btnDown) {
+        if (downEl) {
+          downEl.style.background = "#fee2e2";
+          downEl.style.borderColor = "#dc2626";
+          downEl.style.color = "#991b1b";
+        }
+        if (upEl) {
+          upEl.style.opacity = "0.45";
+        }
+        inviaVotoSilenzioso("👎 Da migliorare", domanda, estratto);
+        if (esitoBox) {
+          esitoBox.style.display = "block";
+          esitoBox.innerHTML =
+            '<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:8px 10px;color:#7c2d12;">' +
+            '✅ Segnalazione registrata! Se vuoi spiegarci cosa mancava (20 secondi):<br>' +
+            '👉 <a href="' + FEEDBACK_FORM_URL + '" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Compila il modulo rapido di feedback</a>' +
+            '</div>';
+        }
+      }
+    }, true);
 
     function aggiungiBarraFeedback(msgEl) {
       if (!msgEl || !sbloccato) return;
@@ -12869,66 +12952,35 @@ processUserQuery = async function(query) {
       const bar = document.createElement("div");
       bar.setAttribute("data-arturo-fb-bar", "1");
       bar.style.cssText =
+        "flex-basis:100%;width:100%;box-sizing:border-box;position:relative;z-index:5;pointer-events:auto;" +
         "margin-top:10px;padding-top:8px;border-top:1px solid rgba(30,58,138,0.14);" +
         "display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;color:#475569;";
 
       const label = document.createElement("span");
       label.textContent = "Questa risposta è stata utile?";
+      label.style.cssText = "flex-basis:100%;font-size:12px;color:#475569;";
 
       const btnUp = document.createElement("button");
       btnUp.type = "button";
+      btnUp.setAttribute("data-arturo-fb-up", "1");
       btnUp.innerHTML = "👍 Utile";
       btnUp.style.cssText =
-        "cursor:pointer;border:1px solid #cbd5e1;background:#ffffff;color:#1e293b;" +
-        "border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;";
+        "cursor:pointer;pointer-events:auto;position:relative;z-index:6;" +
+        "border:1px solid #cbd5e1;background:#ffffff;color:#1e293b;" +
+        "border-radius:999px;padding:4px 12px;font-size:12px;font-weight:600;";
 
       const btnDown = document.createElement("button");
       btnDown.type = "button";
+      btnDown.setAttribute("data-arturo-fb-down", "1");
       btnDown.innerHTML = "👎 Da migliorare";
       btnDown.style.cssText =
-        "cursor:pointer;border:1px solid #cbd5e1;background:#ffffff;color:#1e293b;" +
-        "border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;";
+        "cursor:pointer;pointer-events:auto;position:relative;z-index:6;" +
+        "border:1px solid #cbd5e1;background:#ffffff;color:#1e293b;" +
+        "border-radius:999px;padding:4px 12px;font-size:12px;font-weight:600;";
 
       const esitoBox = document.createElement("div");
-      esitoBox.style.cssText = "width:100%;display:none;margin-top:4px;font-size:12px;line-height:1.45;";
-
-      btnUp.addEventListener("click", function () {
-        btnUp.style.background = "#dcfce7";
-        btnUp.style.borderColor = "#16a34a";
-        btnUp.style.color = "#166534";
-        btnUp.disabled = true;
-        btnDown.disabled = true;
-        btnDown.style.opacity = "0.5";
-
-        const domanda = trovaUltimaDomandaUtente(msgEl);
-        const estratto = testo.replace(/\s+/g, " ").slice(0, 220);
-        inviaVotoSilenzioso("👍 Utile", domanda, estratto);
-
-        esitoBox.style.display = "block";
-        esitoBox.innerHTML =
-          '<span style="color:#166534;font-weight:600;">✅ Grazie, valutazione registrata!</span> ' +
-          '(<a href="' + FEEDBACK_FORM_URL + '" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;text-decoration:underline;">Vuoi aggiungere un suggerimento?</a>)';
-      });
-
-      btnDown.addEventListener("click", function () {
-        btnDown.style.background = "#fee2e2";
-        btnDown.style.borderColor = "#dc2626";
-        btnDown.style.color = "#991b1b";
-        btnUp.disabled = true;
-        btnDown.disabled = true;
-        btnUp.style.opacity = "0.5";
-
-        const domanda = trovaUltimaDomandaUtente(msgEl);
-        const estratto = testo.replace(/\s+/g, " ").slice(0, 220);
-        inviaVotoSilenzioso("👎 Da migliorare", domanda, estratto);
-
-        esitoBox.style.display = "block";
-        esitoBox.innerHTML =
-          '<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:8px 10px;color:#7c2d12;">' +
-          '✅ Segnalazione registrata! Se vuoi spiegarci cosa mancava (20 secondi):<br>' +
-          '👉 <a href="' + FEEDBACK_FORM_URL + '" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Compila il modulo rapido di feedback</a>' +
-          '</div>';
-      });
+      esitoBox.setAttribute("data-arturo-fb-esito", "1");
+      esitoBox.style.cssText = "flex-basis:100%;width:100%;display:none;margin-top:4px;font-size:12px;line-height:1.45;";
 
       bar.appendChild(label);
       bar.appendChild(btnUp);
@@ -12999,7 +13051,7 @@ processUserQuery = async function(query) {
         const obs = new MutationObserver(function (mutations) {
           const soloNostro = mutations.every(function (m) {
             return Array.from(m.addedNodes || []).every(function (n) {
-              return n && n.nodeType === 1 && (n.hasAttribute && n.hasAttribute("data-arturo-fb-bar") || (n.querySelector && n.querySelector("[data-arturo-fb-bar='1']")));
+              return n && n.nodeType === 1 && ((n.hasAttribute && n.hasAttribute("data-arturo-fb-bar")) || (n.querySelector && n.querySelector("[data-arturo-fb-bar='1']")));
             });
           });
           if (!soloNostro) {
