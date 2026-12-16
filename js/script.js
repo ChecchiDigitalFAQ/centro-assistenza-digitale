@@ -13247,3 +13247,90 @@ processUserQuery = async function(query) {
     }
   };
 })();
+/* ==========================================================================
+   [SEZ-55] ASSISTENZA CREDENZIALI ARGO ALUNNI (SOLO SE NON RIESCE IN AUTONOMIA)
+   ========================================================================== */
+(function initArturoCredenzialiArgo55() {
+  if (typeof window === "undefined") return;
+
+  const URL_FORM_ARGO_ALUNNI =
+    "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLp7rTwZSfwpHiX-_ph9lLhZURU4yN0hLWlRMMkk3OElHRVVLUktFNDk1Ni4u";
+  // Appena disponibile, incolla qui l'URL del Form per i Genitori
+  const URL_FORM_ARGO_GENITORI = "";
+
+  function normalizzaTesto(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function isRichiestaAssistenzaNonAutonomaArgo(q) {
+    if (!q) return false;
+    const haArgo =
+      q.indexOf("argo") !== -1 ||
+      q.indexOf("didup") !== -1 ||
+      q.indexOf("registro elettronico") !== -1;
+
+    if (!haArgo) return false;
+
+    // Interviene solo quando l'utente segnala difficoltà / impossibilità a risolvere in autonomia
+    // o chiede esplicitamente assistenza/modulo per il ripristino
+    const segnalaMancataAutonomia =
+      q.indexOf("non riesc") !== -1 ||
+      q.indexOf("non funzion") !== -1 ||
+      q.indexOf("non va") !== -1 ||
+      q.indexOf("non arriv") !== -1 ||
+      q.indexOf("non ho") !== -1 ||
+      q.indexOf("non ricordo") !== -1 ||
+      q.indexOf("email non aggiornata") !== -1 ||
+      q.indexOf("mail non aggiornata") !== -1 ||
+      q.indexOf("blocc") !== -1 ||
+      q.indexOf("problema") !== -1 ||
+      q.indexOf("aiuto") !== -1 ||
+      q.indexOf("assistenza") !== -1 ||
+      q.indexOf("modulo") !== -1 ||
+      q.indexOf("form") !== -1 ||
+      q.indexOf("alunn") !== -1 ||
+      q.indexOf("studente") !== -1;
+
+    return segnalaMancataAutonomia;
+  }
+
+  const _prevProcessQueryArgo55 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+  processUserQuery = async function (query) {
+    const rawQuery = (query || "").trim();
+    const q = normalizzaTesto(rawQuery);
+
+    if (isRichiestaAssistenzaNonAutonomaArgo(q) && typeof rispondiBot === "function") {
+      let html =
+        `🔐 <strong>Assistenza Credenziali Argo (didUP) — Supporto Alunni</strong><br><br>` +
+        `Se hai già provato la procedura di recupero in autonomia (<em>"Password dimenticata?"</em>) e <strong>non riesci a risolvere</strong> (ad esempio per email non aggiornata o account bloccato), puoi inviare la richiesta tramite l'apposito modulo dedicato agli alunni.<br><br>` +
+        `⚠️ <em>Premessa obbligatoria:</em> per accedere e compilare il Form è necessario <strong>autenticarsi prima con le proprie credenziali Microsoft 365</strong> (<code>@istitutochecchi.edu.it</code>).<br>` +
+        `<div style="margin:10px 0 12px 0;"><a href="${URL_FORM_ARGO_ALUNNI}" target="_blank" rel="noopener noreferrer" ` +
+        `style="display:inline-block;background:#1e3a8a;color:#ffffff;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:600;">` +
+        `🎓 Richiesta Ripristino Password Credenziali Argo Alunni</a></div>`;
+
+      if (URL_FORM_ARGO_GENITORI) {
+        html +=
+          `• <strong>Genitori / Famiglie:</strong> è disponibile anche il modulo dedicato:<br>` +
+          `<div style="margin:8px 0 8px 0;"><a href="${URL_FORM_ARGO_GENITORI}" target="_blank" rel="noopener noreferrer" ` +
+          `style="display:inline-block;background:#1e3a8a;color:#ffffff;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:600;">` +
+          `👨‍👩‍👧 Richiesta Ripristino Password Credenziali Argo Genitori</a></div>`;
+      }
+
+      html += `• <em>Nota:</em> il registro elettronico Argo usa credenziali distinte rispetto all'account Microsoft 365.`;
+
+      rispondiBot(html);
+      return;
+    }
+
+    if (_prevProcessQueryArgo55) {
+      return await _prevProcessQueryArgo55(query);
+    }
+  };
+})();
