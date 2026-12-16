@@ -12591,9 +12591,9 @@ processUserQuery = async function(query) {
       let prev = botMsgEl.previousElementSibling;
       while (prev) {
         const cls = (prev.className || "").toLowerCase();
-        if (cls.includes("user") || cls.includes("utente")) {
-          const txt = (prev.textContent || "").trim();
-          if (txt) return txt.slice(0, 300);
+        const txt = (prev.textContent || "").trim();
+        if (txt && (cls.includes("user") || cls.includes("utente") || cls.includes("right"))) {
+          return txt.slice(0, 300);
         }
         prev = prev.previousElementSibling;
       }
@@ -12617,20 +12617,26 @@ processUserQuery = async function(query) {
     return `mailto:${FALLBACK_EMAIL}?subject=${oggetto}&body=${corpo}`;
   }
 
-  function aggiungiBarraFeedback(botMsgEl) {
-    if (!botMsgEl || botMsgEl.dataset.arturoFbAttached === "1") return;
-    const testoBot = (botMsgEl.textContent || "").trim();
-    // Salta il saluto iniziale
-    if (!testoBot || testoBot.includes("Sono Arturo, il tuo assistente virtuale ufficiale")) {
-      botMsgEl.dataset.arturoFbAttached = "1";
+  function aggiungiBarraFeedback(msgEl) {
+    if (!msgEl || msgEl.dataset.arturoFbAttached === "1") return;
+    if (msgEl.querySelector("[data-arturo-fb-bar='1']")) {
+      msgEl.dataset.arturoFbAttached = "1";
       return;
     }
 
-    botMsgEl.dataset.arturoFbAttached = "1";
+    const testo = (msgEl.textContent || "").trim();
+    if (!testo || testo.length < 15) return;
+
+    // Evita di attaccare la barra ai messaggi dell'utente se hanno classe user/utente
+    const cls = (msgEl.className || "").toLowerCase();
+    if (cls.includes("user") || cls.includes("utente")) return;
+
+    msgEl.dataset.arturoFbAttached = "1";
 
     const bar = document.createElement("div");
+    bar.setAttribute("data-arturo-fb-bar", "1");
     bar.style.cssText =
-      "margin-top:10px;padding-top:8px;border-top:1px solid rgba(30,58,138,0.12);" +
+      "margin-top:10px;padding-top:8px;border-top:1px solid rgba(30,58,138,0.14);" +
       "display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;color:#475569;";
 
     const label = document.createElement("span");
@@ -12674,8 +12680,8 @@ processUserQuery = async function(query) {
       btnDown.disabled = true;
       btnUp.style.opacity = "0.5";
 
-      const domanda = trovaUltimaDomandaUtente(botMsgEl);
-      const estratto = testoBot.replace(/\s+/g, " ").slice(0, 140);
+      const domanda = trovaUltimaDomandaUtente(msgEl);
+      const estratto = testo.replace(/\s+/g, " ").slice(0, 140);
       const linkSegnala = creaUrlSegnalazione(domanda, estratto);
 
       esitoBox.style.display = "block";
@@ -12690,20 +12696,49 @@ processUserQuery = async function(query) {
     bar.appendChild(btnUp);
     bar.appendChild(btnDown);
     bar.appendChild(esitoBox);
-    botMsgEl.appendChild(bar);
+    msgEl.appendChild(bar);
   }
 
   function scansionaMessaggi() {
     if (typeof document === "undefined") return;
-    const candidati = document.querySelectorAll(".bot-message, .message.bot, [class*='bot-message']");
-    candidati.forEach((el) => aggiungiBarraFeedback(el));
+
+    // 1. Prova selettori classici
+    let candidati = Array.from(
+      document.querySelectorAll(".bot-message, .message.bot, [class*='bot-message'], [class*='bot'], .message")
+    );
+
+    // 2. Fallback: cerca qualsiasi box figlio diretto di un contenitore chat che non sia un messaggio utente
+    if (candidati.length === 0) {
+      const tuttiDiv = Array.from(document.querySelectorAll("div"));
+      candidati = tuttiDiv.filter((el) => {
+        const cls = (el.className || "").toLowerCase();
+        const txt = (el.textContent || "").trim();
+        return (
+          txt.length > 25 &&
+          !cls.includes("user") &&
+          !cls.includes("utente") &&
+          !el.querySelector("input, textarea, button[type='submit']") &&
+          el.children.length <= 8
+        );
+      });
+    }
+
+    candidati.forEach((el) => {
+      const cls = (el.className || "").toLowerCase();
+      // Evita contenitori esterni grandi o messaggi utente
+      if (cls.includes("user") || cls.includes("utente")) return;
+      if (el.querySelectorAll(".message, .bot-message").length > 1) return;
+      aggiungiBarraFeedback(el);
+    });
   }
 
   if (typeof window !== "undefined" && typeof document !== "undefined") {
     const startObserver = () => {
       scansionaMessaggi();
+      setTimeout(scansionaMessaggi, 300);
+      setTimeout(scansionaMessaggi, 1000);
       const observer = new MutationObserver(() => {
-        scansionaMessaggi();
+        setTimeout(scansionaMessaggi, 50);
       });
       observer.observe(document.body, { childList: true, subtree: true });
     };
