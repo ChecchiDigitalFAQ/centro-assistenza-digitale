@@ -12806,13 +12806,15 @@ processUserQuery = async function(query) {
   }
 };
 /* ==========================================================================
-   [SEZ-52] PULSANTI RAPIDI FEEDBACK (👍 / 👎) CLICCABILI E SOTTO IL MESSAGGIO
+   [SEZ-52] PULSANTI RAPIDI FEEDBACK (👍 / 👎) CON INVIO SILENZIOSO + FORMS
    ========================================================================== */
 (function initArturoFeedback52() {
   try {
     if (typeof window === "undefined" || typeof document === "undefined") return;
 
-    const APPS_SCRIPT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxBZ29wpKDm4HMTDDJnyJYAeT1NI1ir2vkqCdqKv1LA-cv2k_JOds611VSHuRR1DBRn/exec";
+    // 1. Nuovo endpoint Google Apps Script (Foglio Google) per salvataggio clic 👍 / 👎
+    const APPS_SCRIPT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw9JunCOTnu3OryLujrTJhqTGkGnYFsWiOT7w_6svk9FfY1XQIdz5IaSpdPMd1XFptD/exec";
+    // 2. Link al Microsoft Form per eventuali commenti testuali
     const FEEDBACK_FORM_URL = "https://forms.cloud.microsoft/e/bacQu5e29G";
 
     let sbloccato = false;
@@ -12822,16 +12824,14 @@ processUserQuery = async function(query) {
     function inviaVotoSilenzioso(voto, domanda, risposta) {
       if (!APPS_SCRIPT_WEBHOOK_URL || !APPS_SCRIPT_WEBHOOK_URL.startsWith("http")) return;
       try {
-        fetch(APPS_SCRIPT_WEBHOOK_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            voto: voto,
-            domanda: domanda || "Non rilevata",
-            risposta: risposta || ""
-          })
-        }).catch(function () {});
+        const params = new URLSearchParams({
+          voto: voto || "",
+          domanda: (domanda || "Non rilevata").slice(0, 300),
+          risposta: (risposta || "").slice(0, 220),
+          t: String(Date.now())
+        });
+        const fullUrl = APPS_SCRIPT_WEBHOOK_URL + "?" + params.toString();
+        fetch(fullUrl, { method: "GET", mode: "no-cors", cache: "no-store" }).catch(function () {});
       } catch (e) {}
     }
 
