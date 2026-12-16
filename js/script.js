@@ -13077,7 +13077,7 @@ processUserQuery = async function(query) {
 (function initArturoUscitaAnticipata53() {
   if (typeof window === "undefined" || typeof document === "undefined") return;
 
-  // Opzionale: se hai i link diretti del Form e del PDF, incollali qui tra virgolette
+  // Incolla qui l'URL diretto del Form Uscita Anticipata Saltuaria quando lo hai sottomano
   const URL_FORM_UFFICIALE = "";
   const URL_PDF_SPORTIVI = "";
 
@@ -13095,7 +13095,7 @@ processUserQuery = async function(query) {
     if (!q) return false;
     const parole = q.split(" ");
     const haUscita = parole.some(function (p) {
-      return p.startsWith("uscit") || p.includes("uscit");
+      return p.indexOf("uscit") === 0 || p.indexOf("uscit") !== -1;
     });
     const haAnticipata = parole.some(function (p) {
       return p.indexOf("anticip") === 0 || p.indexOf("antic") === 0;
@@ -13122,7 +13122,6 @@ processUserQuery = async function(query) {
     return "";
   }
 
-  // Permette di cliccare un comando rapido in chat direttamente dalla risposta di Arturo
   document.addEventListener("click", function (ev) {
     const btn = ev.target && ev.target.closest ? ev.target.closest("[data-arturo-cmd]") : null;
     if (!btn) return;
@@ -13133,6 +13132,7 @@ processUserQuery = async function(query) {
     if (!cmd) return;
 
     const input = document.querySelector("input[type='text'], textarea, #userInput, .chat-input input, .chat-input textarea");
+    const form = input ? input.closest("form") : document.querySelector("form");
     const sendBtn = document.querySelector("button[type='submit'], #sendBtn, .send-btn, [class*='send'] button");
 
     if (input) {
@@ -13140,7 +13140,10 @@ processUserQuery = async function(query) {
       input.dispatchEvent(new Event("input", { bubbles: true }));
       input.dispatchEvent(new Event("change", { bubbles: true }));
     }
-    if (sendBtn) {
+
+    if (form && typeof form.requestSubmit === "function") {
+      form.requestSubmit();
+    } else if (sendBtn) {
       sendBtn.click();
     } else if (typeof processUserQuery === "function") {
       processUserQuery(cmd);
