@@ -13573,5 +13573,4 @@ processUserQuery = async function(query) {
 if (_prevProcessQuery56) {
     return await _prevProcessQuery56(query);
   }
-}
-})();
+};
