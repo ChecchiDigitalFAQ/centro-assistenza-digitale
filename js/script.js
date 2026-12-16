@@ -13570,9 +13570,8 @@ processUserQuery = async function(query) {
         return;
       }
     }
-
-    if (_prevProcessQuery56) {
-      return await _prevProcessQuery56(query);
-    }
-  };
+if (_prevProcessQuery56) {
+    return await _prevProcessQuery56(query);
+  }
+}
 })();
