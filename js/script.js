@@ -13366,3 +13366,135 @@ processUserQuery = async function(query) {
     }
   };
 })();
+/* [SEZ-SIMILI-DISAMBIGUAZIONE] Proposta opzioni quando ci sono più match simili */
+(function () {
+  const ARGOMENTI_SIMILI = [
+    {
+      id: "forms-quiz-didattico",
+      etichetta: "📝 Guida Quiz / Form didattici (Microsoft Forms)",
+      queryConsigliata: "come creare un quiz o form didattico su microsoft forms",
+      keywords: ["form", "quiz", "didattico", "didattica", "verifica", "compito", "forms", "teams"]
+    },
+    {
+      id: "uscita-didattica",
+      etichetta: "🚌 Uscite didattiche, visite e viaggi d'istruzione",
+      queryConsigliata: "uscita didattica",
+      keywords: ["uscita", "uscite", "didattica", "didattiche", "visita", "viaggio", "gita", "istruzione"]
+    },
+    {
+      id: "modulistica-generale",
+      etichetta: "📄 Modulistica e moduli del sito / Microsoft Forms",
+      queryConsigliata: "modulistica",
+      keywords: ["modulo", "moduli", "modulistica", "domanda", "richiesta", "pdf", "form"]
+    },
+    {
+      id: "uscita-anticipata",
+      etichetta: "🚪 Uscita anticipata (motivi vari / sportivi)",
+      queryConsigliata: "uscita anticipata",
+      keywords: ["uscita", "anticipata", "anticipo", "permesso", "motivi", "sportivi"]
+    }
+  ];
+
+  const STOPWORDS = new Set([
+    "il", "lo", "la", "i", "gli", "le", "un", "uno", "una",
+    "di", "a", "da", "in", "con", "su", "per", "tra", "fra",
+    "e", "o", "ma", "che", "come", "dove", "quando", "quale", "quali",
+    "fare", "avere", "essere", "sul", "sulla", "sui", "del", "della"
+  ]);
+
+  function normalizzaTestoSimili(str) {
+    if (typeof normalizzaTesto === "function") {
+      return normalizzaTesto(String(str || ""));
+    }
+    return String(str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function tokenizzaSignificativi(testoNormalizzato) {
+    return testoNormalizzato
+      .split(" ")
+      .map((t) => t.trim())
+      .filter((t) => t.length >= 2 && !STOPWORDS.has(t));
+  }
+
+  function valutaArgomentiSimili(query) {
+    const norm = normalizzaTestoSimili(query);
+    const tokens = tokenizzaSignificativi(norm);
+    if (!tokens.length) return [];
+
+    // Se la query coincide già esattamente con una queryConsigliata, non disambiguare di nuovo
+    if (ARGOMENTI_SIMILI.some((item) => normalizzaTestoSimili(item.queryConsigliata) === norm)) {
+      return [];
+    }
+
+    return ARGOMENTI_SIMILI.map((item) => {
+      let score = 0;
+      let exactKeywordHits = 0;
+
+      for (const kw of item.keywords) {
+        const kwNorm = normalizzaTestoSimili(kw);
+        if (norm.includes(kwNorm)) {
+          score += 3;
+          exactKeywordHits += 1;
+        } else if (tokens.some((tk) => tk.startsWith(kwNorm.slice(0, 4)) && kwNorm.length >= 4)) {
+          score += 1.5;
+        }
+      }
+
+      if (exactKeywordHits >= 2) {
+        score += 2;
+      }
+
+      return { ...item, score, exactKeywordHits };
+    })
+      .filter((x) => x.score >= 2.5)
+      .sort((a, b) => b.score - a.score);
+  }
+
+  function mostraPropostaSimili(candidati) {
+    const top = candidati.slice(0, 3);
+    const bottoniHtml = top
+      .map((c) => {
+        const qSafe = c.queryConsigliata.replace(/'/g, "\\'");
+        return `<div style="margin:6px 0;">
+          <button type="button"
+            onclick="(function(){ const inp = document.querySelector('#user-input, #chat-input, input[type=text]'); if(inp){ inp.value='${qSafe}'; } if(typeof processUserQuery==='function'){ processUserQuery('${qSafe}'); } })()"
+            style="cursor:pointer;text-align:left;width:100%;background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe;padding:8px 12px;border-radius:8px;font-weight:600;">
+            ${c.etichetta}
+          </button>
+        </div>`;
+      })
+      .join("");
+
+    const html =
+      `🤔 <strong>Ho trovato più argomenti simili alla tua richiesta.</strong><br>` +
+      `Per evitare risposte imprecise, scegli quale di queste opzioni intendevi:` +
+      `<div style="margin-top:8px;">${bottoniHtml}</div>`;
+
+    if (typeof rispondiBot === "function") {
+      rispondiBot(html);
+    }
+  }
+
+  const _prevProcessQuerySimili = typeof processUserQuery === "function" ? processUserQuery : null;
+
+  if (_prevProcessQuerySimili) {
+    processUserQuery = async function (query, ...rest) {
+      const candidati = valutaArgomentiSimili(query);
+      if (candidati.length >= 2) {
+        const [primo, secondo] = candidati;
+        const ambiguo = Math.abs(primo.score - secondo.score) <= 2.5;
+        if (ambiguo) {
+          mostraPropostaSimili(candidati);
+          return;
+        }
+      }
+      return await _prevProcessQuerySimili.call(this, query, ...rest);
+    };
+  }
+})();
