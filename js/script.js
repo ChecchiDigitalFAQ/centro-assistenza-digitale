@@ -1557,6 +1557,7 @@ async function matchPalinsestoTv(rawTesto, testoNormalizzato) {
     Servizio palinsesti non raggiungibile o lento al momento. Riprova tra qualche secondo o cerca un titolo specifico (es. <em>"palinsesto tv ..."</em>).
   `;
 }
+}
 async function processUserQuery(query, secondoTentativo = false) {
   const rawQuery = (query || "").trim();
   const cleanQuery = normalizeBasic(rawQuery);
