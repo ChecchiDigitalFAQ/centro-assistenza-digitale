@@ -13248,10 +13248,10 @@ processUserQuery = async function(query) {
   };
 })();
 /* ==========================================================================
-   [SEZ-55] ASSISTENZA CREDENZIALI ARGO ALUNNI (SOLO SE NON RIESCE IN AUTONOMIA)
+   [SEZ-55] CREDENZIALI ARGO (DIDUP): PRECISAZIONE SU RIFERIMENTO BASE + FORM
    ========================================================================== */
 (function initArturoCredenzialiArgo55() {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || typeof document === "undefined") return;
 
   const URL_FORM_ARGO_ALUNNI =
     "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLp7rTwZSfwpHiX-_ph9lLhZURU4yN0hLWlRMMkk3OElHRVVLUktFNDk1Ni4u";
@@ -13268,18 +13268,18 @@ processUserQuery = async function(query) {
       .trim();
   }
 
-  function isRichiestaAssistenzaNonAutonomaArgo(q) {
-    if (!q) return false;
-    const haArgo =
+  function haRiferimentoArgo(q) {
+    return (
       q.indexOf("argo") !== -1 ||
       q.indexOf("didup") !== -1 ||
-      q.indexOf("registro elettronico") !== -1;
+      q.indexOf("registro elettronico") !== -1
+    );
+  }
 
-    if (!haArgo) return false;
+  function isRichiestaAssistenzaNonAutonomaArgo(q) {
+    if (!haRiferimentoArgo(q)) return false;
 
-    // Interviene solo quando l'utente segnala difficoltà / impossibilità a risolvere in autonomia
-    // o chiede esplicitamente assistenza/modulo per il ripristino
-    const segnalaMancataAutonomia =
+    return (
       q.indexOf("non riesc") !== -1 ||
       q.indexOf("non funzion") !== -1 ||
       q.indexOf("non va") !== -1 ||
@@ -13295,9 +13295,43 @@ processUserQuery = async function(query) {
       q.indexOf("modulo") !== -1 ||
       q.indexOf("form") !== -1 ||
       q.indexOf("alunn") !== -1 ||
-      q.indexOf("studente") !== -1;
+      q.indexOf("studente") !== -1
+    );
+  }
 
-    return segnalaMancataAutonomia;
+  function aggiungiPrecisazioneInCoda() {
+    setTimeout(function () {
+      try {
+        const bolle = Array.from(
+          document.querySelectorAll(".bot-message, .message.bot, .chat-message.bot, [class*='bot']")
+        );
+        const ultimaBolla = bolle.length ? bolle[bolle.length - 1] : null;
+        if (!ultimaBolla) return;
+        if (ultimaBolla.querySelector("[data-argo-precisazione='1']")) return;
+
+        const testoBolla = normalizzaTesto(ultimaBolla.textContent || "");
+        if (!haRiferimentoArgo(testoBolla)) return;
+
+        const nota = document.createElement("div");
+        nota.setAttribute("data-argo-precisazione", "1");
+        nota.style.cssText =
+          "margin-top:10px;padding-top:8px;border-top:1px dashed rgba(30,58,138,0.22);font-size:0.92em;";
+
+        let testoGenitori = "è previsto anche un apposito modulo dedicato ai <strong>genitori</strong>";
+        if (URL_FORM_ARGO_GENITORI) {
+          testoGenitori =
+            `è disponibile anche il <a href="${URL_FORM_ARGO_GENITORI}" target="_blank" rel="noopener noreferrer">modulo dedicato ai <strong>genitori</strong></a>`;
+        }
+
+        nota.innerHTML =
+          `💡 <em>Non riesci a recuperare le credenziali in autonomia?</em> ` +
+          `Se la procedura autonoma non va a buon fine, è disponibile il supporto tramite modulo dedicato ` +
+          `(${testoGenitori}). Per gli <strong>alunni</strong> l'accesso al Form richiede l'autenticazione con le credenziali Microsoft 365 (<code>@istitutochecchi.edu.it</code>): ` +
+          `<a href="${URL_FORM_ARGO_ALUNNI}" target="_blank" rel="noopener noreferrer" style="font-weight:600;">Apri Form Alunni</a>.`;
+
+        ultimaBolla.appendChild(nota);
+      } catch (e) {}
+    }, 80);
   }
 
   const _prevProcessQueryArgo55 = typeof processUserQuery === "function" ? processUserQuery : null;
@@ -13330,7 +13364,11 @@ processUserQuery = async function(query) {
     }
 
     if (_prevProcessQueryArgo55) {
-      return await _prevProcessQueryArgo55(query);
+      const res = await _prevProcessQueryArgo55(query);
+      if (haRiferimentoArgo(q)) {
+        aggiungiPrecisazioneInCoda();
+      }
+      return res;
     }
   };
 })();
