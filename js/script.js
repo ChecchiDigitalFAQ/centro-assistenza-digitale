@@ -13366,3 +13366,149 @@ processUserQuery = async function(query) {
     }
   };
 })();
+/* ==========================================================================
+   [SEZ-56] VOCABOLARIO & ENCICLOPEDIA (WIKIZIONARIO + WIKIPEDIA IT) + AIUTO
+   ========================================================================== */
+(function initArturoWikiVocabolario56() {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+
+  function normalizza56(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[?!.,;:()[\]"']/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function estraiRichiestaWiki(rawQuery) {
+    const pulita = (rawQuery || "").trim().replace(/[?!.]+$/g, "").trim();
+    if (!pulita || pulita.length < 3) return null;
+
+    const patterns = [
+      /^(?:significato|definizione)\s+(?:di|del|dello|della|dei|degli|delle|dell['’])\s*(.+)$/i,
+      /^(?:che\s+significa|cosa\s+significa|che\s+vuol\s+dire|cosa\s+vuol\s+dire)\s+(.+)$/i,
+      /^(?:cos['’]\s*e|cosa\s+e|che\s+cos['’]\s*e|che\s+cosa\s+e|chi\s+e|chi\s+era|chi\s+sono|chi\s+erano)\s+(.+)$/i,
+      /^(?:cerca\s+su\s+wikipedia|wikipedia|dizionario|vocabolario)\s*[:\-]?\s*(.+)$/i
+    ];
+
+    for (const rx of patterns) {
+      const m = pulita.match(rx);
+      if (m && m[1]) {
+        const termine = m[1]
+          .replace(/^(?:il|lo|la|i|gli|le|un|uno|una|un['’]|l['’])\s+/i, "")
+          .trim();
+        if (termine.length >= 2) return termine;
+      }
+    }
+
+    return null;
+  }
+
+  async function cercaWikizionario(termine) {
+    try {
+      const t = termine.toLowerCase();
+      const url =
+        `https://it.wiktionary.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1` +
+        `&redirects=1&format=json&origin=*&titles=${encodeURIComponent(t)}`;
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      const data = await res.json();
+      const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+      const page = pages[0];
+      if (!page || page.missing !== undefined || !page.extract) return null;
+
+      const righe = page.extract
+        .split("\n")
+        .map((r) => r.trim())
+        .filter((r) => r && !/^italiano$/i.test(r) && !/^sillabazione/i.test(r) && !/^pronuncia/i.test(r));
+
+      const testo = righe.slice(0, 3).join(" ").trim();
+      if (!testo || testo.length < 15) return null;
+
+      return {
+        titolo: page.title || termine,
+        estratto: testo.length > 420 ? testo.slice(0, 417) + "..." : testo,
+        url: `https://it.wiktionary.org/wiki/${encodeURIComponent(page.title || t)}`
+      };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function cercaWikipedia(termine) {
+    try {
+      const searchUrl =
+        `https://it.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(termine)}` +
+        `&limit=1&namespace=0&format=json&origin=*`;
+      const sRes = await fetch(searchUrl);
+      if (!sRes.ok) return null;
+      const sData = await sRes.json();
+      const titolo = sData && Array.isArray(sData[1]) && sData[1][0] ? sData[1][0] : termine;
+
+      const summaryUrl = `https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(titolo)}`;
+      const res = await fetch(summaryUrl);
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (!data || !data.extract || data.type === "https://mediawiki.org/wiki/HyperSwitch/errors/not_found") {
+        return null;
+      }
+
+      return {
+        titolo: data.title || titolo,
+        descrizione: data.description || "",
+        estratto: data.extract.length > 460 ? data.extract.slice(0, 457) + "..." : data.extract,
+        url:
+          (data.content_urls && data.content_urls.desktop && data.content_urls.desktop.page) ||
+          `https://it.wikipedia.org/wiki/${encodeURIComponent(titolo)}`
+      };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  const _prevProcessQuery56 = typeof processUserQuery === "function" ? processUserQuery : null;
+
+  processUserQuery = async function (query) {
+    const rawQuery = (query || "").trim();
+    const norm = normalizza56(rawQuery);
+
+    if (/^(aiuto|help|guida|comandi|cosa devo scrivere|come funziona)$/i.test(norm) && typeof rispondiBot === "function") {
+      rispondiBot(
+        `🧭 <strong>Come posso aiutarti</strong><br><br>` +
+        `Puoi scrivermi direttamente ciò che cerchi, ad esempio:<br>` +
+        `• <strong>Scuola e Segreteria:</strong> <em>orari segreteria</em>, <em>ripristino credenziali argo</em>, <em>congedo parentale</em>, <em>sedi</em>, <em>organigramma</em>.<br>` +
+        `• <strong>Vocabolario ed Enciclopedia:</strong> scrivi <em>significato di ...</em>, <em>definizione di ...</em>, <em>cos'è ...</em> o <em>chi è ...</em>.<br>` +
+        `• <strong>Utility:</strong> calcoli matematici (es. <em>15 * 4</em>), meteo, fusi orari, conversioni.`
+      );
+      return;
+    }
+
+    const termine = estraiRichiestaWiki(rawQuery);
+    if (termine && typeof rispondiBot === "function") {
+      const [diz, wiki] = await Promise.all([cercaWikizionario(termine), cercaWikipedia(termine)]);
+      if (diz || wiki) {
+        let html = `📖 <strong>Vocabolario ed Enciclopedia: "${termine}"</strong><br><br>`;
+        if (diz) {
+          html +=
+            `📘 <strong>Definizione (Wikizionario):</strong><br>${diz.estratto}<br>` +
+            `<a href="${diz.url}" target="_blank" rel="noopener noreferrer">Apri su Wikizionario ↗</a><br><br>`;
+        }
+        if (wiki) {
+          html +=
+            `🌐 <strong>Approfondimento (Wikipedia — ${wiki.titolo}):</strong>` +
+            (wiki.descrizione ? ` <em>(${wiki.descrizione})</em>` : "") +
+            `<br>${wiki.estratto}<br>` +
+            `<a href="${wiki.url}" target="_blank" rel="noopener noreferrer">Leggi la voce su Wikipedia ↗</a>`;
+        }
+        rispondiBot(html);
+        return;
+      }
+    }
+
+    if (_prevProcessQuery56) {
+      return await _prevProcessQuery56(query);
+    }
+  };
+})();
