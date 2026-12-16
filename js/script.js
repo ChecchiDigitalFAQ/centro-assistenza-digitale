@@ -849,17 +849,78 @@ function matchAppConfigFaq(qNorm) {
 }
 
 function matchDigitalFormsCatalog(qNorm) {
+  if (!qNorm) return null;
+
   const extraForms = (typeof sez10DigitalForms !== "undefined" && Array.isArray(sez10DigitalForms))
     ? sez10DigitalForms
     : [];
   const fullCatalog = [...digitalFormsCatalog, ...extraForms];
 
-  const hits = fullCatalog.filter(f =>
-    (f.keywords || []).some(kw => {
-      const kNorm = normalizeFormText(kw);
-      return kNorm && (qNorm === kNorm || new RegExp(`(^|\\b)${kNorm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(qNorm));
-    })
-  );
+  const stopWords = new Set([
+    "il", "lo", "la", "i", "gli", "le", "un", "uno", "una",
+    "di", "a", "da", "in", "con", "su", "per", "tra", "fra",
+    "del", "dello", "della", "dei", "degli", "delle",
+    "al", "allo", "alla", "ai", "agli", "alle",
+    "dal", "dallo", "dalla", "dai", "dagli", "dalle",
+    "nel", "nello", "nella", "nei", "negli", "nelle",
+    "sul", "sullo", "sulla", "sui", "sugli", "sulle",
+    "e", "ed", "o", "oppure", "che", "come", "dove", "quale", "quali"
+  ]);
+
+  const queryTokens = qNorm
+    .split(" ")
+    .map(t => (t === "forms" ? "form" : t))
+    .filter(t => t && t.length >= 2 && !stopWords.has(t));
+
+  const scored = fullCatalog.map(f => {
+    const titleNorm = normalizeFormText(f.title || "");
+    const descNorm = normalizeFormText(f.description || "");
+    const catNorm = normalizeFormText(f.category || "");
+    const kwNorms = (f.keywords || []).map(kw => normalizeFormText(kw)).filter(Boolean);
+
+    let score = 0;
+
+    // 1. Match diretto o parola intera sulle keywords
+    for (const kNorm of kwNorms) {
+      const escaped = kNorm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      if (qNorm === kNorm) score += 100;
+      else if (new RegExp(`(^|\\b)${escaped}(\\b|$)`).test(qNorm)) score += 70;
+      else if (qNorm.length >= 5 && kNorm.includes(qNorm)) score += 45;
+    }
+
+    // 2. Match sul titolo del modulo
+    if (titleNorm && (qNorm.includes(titleNorm) || titleNorm.includes(qNorm))) {
+      score += 80;
+    }
+
+    // 3. Copertura dei token significativi su titolo + keywords + descrizione
+    if (queryTokens.length > 0) {
+      const hay = `${titleNorm} ${kwNorms.join(" ")} ${descNorm} ${catNorm}`;
+      let matchedTokens = 0;
+      for (const tok of queryTokens) {
+        const tokEsc = tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const variants = tok === "form" ? ["form", "forms", "modulo", "moduli"] : [tok];
+        const found = variants.some(v => new RegExp(`(^|\\b)${v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(hay));
+        if (found) matchedTokens++;
+      }
+
+      if (matchedTokens === queryTokens.length) {
+        score += 50 + matchedTokens * 10;
+      } else if (matchedTokens >= 2) {
+        score += matchedTokens * 12;
+      }
+    }
+
+    return { form: f, score };
+  });
+
+  const maxScore = scored.reduce((m, item) => Math.max(m, item.score), 0);
+  if (maxScore < 35) return null;
+
+  // Tiene i moduli con punteggio alto e vicini al massimo
+  const hits = scored
+    .filter(item => item.score >= Math.max(35, maxScore - 15))
+    .map(item => item.form);
 
   if (hits.length === 1) {
     const f = hits[0];
@@ -869,6 +930,7 @@ function matchDigitalFormsCatalog(qNorm) {
       `👉 <a href='${f.url}' target='_blank' style='background:#1e3a8a;color:#ffffff;padding:7px 14px;border-radius:6px;display:inline-block;text-decoration:none;font-weight:bold;'>🔗 Compila il Modulo Digitale</a>`
     );
   }
+
   if (hits.length > 1) {
     let html = `📋 Ho trovato <strong>${hits.length} moduli digitali</strong> pertinenti:<br><br>`;
     hits.forEach((f, idx) => {
@@ -876,6 +938,9 @@ function matchDigitalFormsCatalog(qNorm) {
     });
     return html;
   }
+
+  return null;
+}
   return null;
 }
 function arturoSomiglianzaMinima(a, b) {
