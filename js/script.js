@@ -13072,41 +13072,55 @@ processUserQuery = async function(query) {
   }
 })();
 /* ==========================================================================
-   [SEZ-53] PRIORITÀ FORM UFFICIALE USCITA ANTICIPATA + PRECISAZIONE MOTIVI SPORTIVI
+   [SEZ-53] PRIORITÀ FORM UFFICIALE USCITA ANTICIPATA + LINK PDF MOTIVI SPORTIVI
    ========================================================================== */
 (function initArturoUscitaAnticipata53() {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || typeof document === "undefined") return;
 
-  function trovaItemArchivio(paroleChiave) {
+  function trovaUrlDaArchivio(paroleChiave) {
     try {
-      // Cerca negli array globali usati da Arturo (faqData, modulistica, knowledgeBase, ecc.)
-      const candidatiArray = [
-        typeof modulisticaData !== "undefined" ? modulisticaData : null,
-        typeof faqData !== "undefined" ? faqData : null,
-        typeof knowledgeBase !== "undefined" ? knowledgeBase : null,
-        typeof archivioModuli !== "undefined" ? archivioModuli : null,
-        window.modulisticaData,
-        window.faqData,
-        window.knowledgeBase
-      ].filter(Array.isArray);
+      const candidati = Object.values(window).filter(function (val) {
+        return Array.isArray(val) && val.length > 0 && typeof val[0] === "object";
+      });
 
-      for (let i = 0; i < candidatiArray.length; i++) {
-        const arr = candidatiArray[i];
+      for (let i = 0; i < candidati.length; i++) {
+        const arr = candidati[i];
         const match = arr.find(function (item) {
-          const testo = JSON.stringify(item || {}).toLowerCase();
+          const txt = JSON.stringify(item || {}).toLowerCase();
           return paroleChiave.every(function (kw) {
-            return testo.includes(kw.toLowerCase());
+            return txt.includes(kw.toLowerCase());
           });
         });
-        if (match) return match;
+
+        if (match) {
+          const valori = Object.values(match);
+          const urlTrovato = valori.find(function (v) {
+            return typeof v === "string" && /^https?:\/\//i.test(v.trim());
+          });
+          if (urlTrovato) return urlTrovato.trim();
+        }
       }
     } catch (e) {}
-    return null;
+    return "";
   }
 
-  function estraiUrl(item) {
-    if (!item || typeof item !== "object") return "";
-    return item.url || item.link || item.href || item.moduloUrl || "";
+  function trovaUrlNelDomEsistente(paroleChiave) {
+    try {
+      const links = Array.from(document.querySelectorAll("a[href]"));
+      for (let i = 0; i < links.length; i++) {
+        const a = links[i];
+        const href = (a.getAttribute("href") || "").trim();
+        if (!/^https?:\/\//i.test(href)) continue;
+
+        const box = a.closest(".bot-message, .message.bot, .message, div") || a.parentElement;
+        const contesto = ((box ? box.textContent : "") + " " + (a.textContent || "")).toLowerCase();
+
+        if (paroleChiave.every(function (kw) { return contesto.includes(kw.toLowerCase()); })) {
+          return href;
+        }
+      }
+    } catch (e) {}
+    return "";
   }
 
   const _prevProcessQueryUscita53 = typeof processUserQuery === "function" ? processUserQuery : null;
@@ -13121,10 +13135,8 @@ processUserQuery = async function(query) {
       .replace(/\s+/g, " ")
       .trim();
 
-    // Se l'utente chiede specificamente solo motivi sportivi, lascia la risposta diretta esistente
     const soloSportivi = q.includes("sportiv");
 
-    // Intercetta richieste su "uscita anticipata" / "form uscita anticipata" / "modulo uscita anticipata"
     const matchUscita =
       !soloSportivi &&
       (
@@ -13134,11 +13146,14 @@ processUserQuery = async function(query) {
       );
 
     if (matchUscita && typeof rispondiBot === "function") {
-      const itemForm = trovaItemArchivio(["uscita anticipata", "saltuaria"]);
-      const itemSport = trovaItemArchivio(["uscita anticipata", "sportiv"]);
+      // Se in una precedente ricerca in chat è già uscito il link, lo riutilizza subito
+      const urlForm =
+        trovaUrlNelDomEsistente(["uscita anticipata", "saltuaria"]) ||
+        trovaUrlDaArchivio(["uscita anticipata", "saltuaria"]);
 
-      const urlForm = estraiUrl(itemForm);
-      const urlSport = estraiUrl(itemSport);
+      const urlSport =
+        trovaUrlNelDomEsistente(["uscita anticipata", "sportiv"]) ||
+        trovaUrlDaArchivio(["uscita anticipata", "sportiv"]);
 
       let html =
         `📋 <strong>Richiesta Uscita Anticipata — Procedura Ufficiale</strong><br><br>` +
@@ -13147,25 +13162,27 @@ processUserQuery = async function(query) {
 
       if (urlForm) {
         html +=
-          `<div style="margin:8px 0 14px 0;">👉 <a href="${urlForm}" target="_blank" rel="noopener noreferrer" ` +
+          `<div style="margin:8px 0 14px 0;"><a href="${urlForm}" target="_blank" rel="noopener noreferrer" ` +
           `style="display:inline-block;background:#1e3a8a;color:#ffffff;padding:7px 14px;border-radius:8px;text-decoration:none;font-weight:600;">` +
-          `🔗 Compila il Modulo Digitale Ufficiale</a></div>`;
+          `🔗 Compila il Modulo Digitale</a></div>`;
       } else {
-        html += `<div style="margin:6px 0 12px 0;">👉 Cerca o seleziona <strong>"Richiesta Uscita Anticipata Saltuaria"</strong> nella sezione <em>Famiglie e Studenti · Orario</em>.</div>`;
+        html +=
+          `<div style="margin:8px 0 14px 0;">👉 Scrivi <strong>"Richiesta Uscita Anticipata Saltuaria"</strong> per aprire subito il pulsante del <strong>Modulo Digitale</strong>.</div>`;
       }
 
       html +=
         `<hr style="border:none;border-top:1px solid rgba(30,58,138,0.15);margin:10px 0;">` +
         `2️⃣ <strong>Caso specifico — Motivi Sportivi:</strong><br>` +
-        `Se invece l'uscita anticipata è legata ad attività agonistica/sportiva certificata, resta attivo l'apposito modulo PDF dedicato:<br>`;
+        `Se invece l'uscita anticipata è dovuta a motivi sportivi, è disponibile l'apposito modulo PDF:<br>`;
 
       if (urlSport) {
         html +=
-          `<div style="margin-top:8px;">📄 <a href="${urlSport}" target="_blank" rel="noopener noreferrer" ` +
-          `style="display:inline-block;background:#334155;color:#ffffff;padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;">` +
-          `📥 Scarica / Apri Modulo Motivi Sportivi (PDF)</a></div>`;
+          `<div style="margin-top:8px;"><a href="${urlSport}" target="_blank" rel="noopener noreferrer" ` +
+          `style="display:inline-block;background:#1e3a8a;color:#ffffff;padding:7px 14px;border-radius:8px;text-decoration:none;font-weight:600;">` +
+          `📄 Scarica / Apri (PDF) — Motivi Sportivi</a></div>`;
       } else {
-        html += `<div style="margin-top:6px;">📄 <strong>Modulo richiesta di uscita anticipata per motivi sportivi</strong> (<em>Modulistica Famiglie · Generale · PDF</em>).</div>`;
+        html +=
+          `<div style="margin-top:8px;">👉 Scrivi <strong>"uscita anticipata motivi sportivi"</strong> per visualizzare e scaricare subito il relativo <strong>PDF</strong>.</div>`;
       }
 
       rispondiBot(html);
