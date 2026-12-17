@@ -13366,3 +13366,74 @@ processUserQuery = async function(query) {
     }
   };
 })();
+/* ==========================================================================
+   [SEZ-56-FORM-USCITA-ORIENTAMENTO] RICHIESTA DI AUTORIZZAZIONE PER USCITA DIDATTICA ORIENTAMENTO
+   ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-55])
+   ========================================================================== */
+(function initArturoFormUscitaOrientamento56() {
+  if (typeof window === "undefined") return;
+
+  const URL_FORM_USCITA_ORIENTAMENTO =
+    "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUOEFINDRZT0gxWTZIUFJZNDFGNlQwRUFCQi4u";
+
+  function normalizzaTesto(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/['’\/\-]/g, " ")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function isFormUscitaOrientamento(q) {
+    if (!q) return false;
+
+    const haOrientamento = /\borientament\w*\b/.test(q);
+    const haUscitaDidattica =
+      /\buscit\w*\s+didattic\w*\b/.test(q) ||
+      (/\buscit\w*\b/.test(q) && /\bdidattic\w*\b/.test(q));
+    const haAutorizzazione = /\bautorizzazion\w*\b/.test(q);
+
+    // 1. Menziona esplicitamente "orientamento" insieme a uscita/didattica/form/modulo/autorizzazione/visita
+    if (
+      haOrientamento &&
+      /\b(?:uscit\w*|didattic\w*|visit\w*|form\b|modul\w*|richiest\w*|autorizzazion\w*|iscrizion\w*|prenot\w*)\b/.test(q)
+    ) {
+      return true;
+    }
+
+    // 2. "form uscita didattica", "modulo uscita didattica" o "autorizzazione uscita didattica"
+    if (haUscitaDidattica && (haAutorizzazione || /\b(?:form\b|modul\w*)\b/.test(q))) {
+      return true;
+    }
+
+    return false;
+  }
+
+  const _prevProcessQueryOrientamento56 =
+    typeof processUserQuery === "function" ? processUserQuery : null;
+
+  processUserQuery = async function (query) {
+    const rawQuery = (query || "").trim();
+    const q = normalizzaTesto(rawQuery);
+
+    if (isFormUscitaOrientamento(q) && typeof rispondiBot === "function") {
+      const html =
+        `🧭 <strong>Richiesta di autorizzazione per uscita didattica orientamento</strong><br><br>` +
+        `Per richiedere l'autorizzazione all'uscita didattica di orientamento, compila il modulo digitale ufficiale qui sotto:<br>` +
+        `<div style="margin:10px 0 12px 0;"><a href="${URL_FORM_USCITA_ORIENTAMENTO}" target="_blank" rel="noopener noreferrer" ` +
+        `style="display:inline-block;background:#1e3a8a;color:#ffffff;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:600;">` +
+        `🔗 Apri il Form — Autorizzazione Uscita Didattica Orientamento</a></div>` +
+        `• <em>Suggerimento:</em> verifica con attenzione i dati inseriti prima di inviare la richiesta.`;
+
+      rispondiBot(html);
+      return;
+    }
+
+    if (_prevProcessQueryOrientamento56) {
+      return await _prevProcessQueryOrientamento56(query);
+    }
+  };
+})();
