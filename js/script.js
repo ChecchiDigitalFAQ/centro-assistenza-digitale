@@ -15509,3 +15509,128 @@ processUserQuery = async function(query) {
     }
   };
 })();
+/* ==========================================================================
+   [SEZ-69-FAQ-RSU] SIGNIFICATO, RUOLO A SCUOLA ED ELETTI IN CARICA
+   ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-68])
+   - Parola singola "rsu": spiega l'acronimo (Rappresentanza Sindacale
+     Unitaria), il ruolo a scuola e chiede se vuole sapere chi è in carica.
+   - Domande su chi è/sono in carica o eletti (o conferma dopo "rsu"):
+     restituisce la tabella degli RSU eletti dallo screenshot.
+   ========================================================================== */
+(function initArturoFaqRsu69() {
+  if (typeof window === "undefined") return;
+
+  let inAttesaConfermaRsu69 = false;
+
+  const ELETTI_RSU_69 = [
+    {
+      cognomeNome: "SENESE AGOSTINO",
+      lista: "N. 2",
+      sindacato: "UIL-SCUOLA RUA"
+    },
+    {
+      cognomeNome: "FRIA MARIANO",
+      lista: "N. 5",
+      sindacato: "CISL"
+    },
+    {
+      cognomeNome: "DIAZZI ALESSIO",
+      lista: "N. 1",
+      sindacato: "GILDA UNAMS"
+    }
+  ];
+
+  function normalizzaTesto(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/['’_\/\-]/g, " ")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function isSoloRsu(q) {
+    return /^rsu$/.test(q);
+  }
+
+  function isDomandaInCarica(q) {
+    if (!/\brsu\b/.test(q)) return false;
+    return /\b(?:chi\s+e|chi\s+sono|in\s+carica|incaricat\w*|elett\w*|attual\w*|membri|component\w*|nom\w*)\b/.test(
+      q
+    );
+  }
+
+  function isConfermaDopoRsu(q) {
+    if (!inAttesaConfermaRsu69) return false;
+    return /^(?:si|certo|ok|va\s+bene|dimmi|chi\s+e|chi\s+sono|quali\s+sono|in\s+carica|elett\w*)$/.test(
+      q
+    );
+  }
+
+  function htmlSpiegazioneRsu() {
+    return (
+      `🏛️ <strong>RSU — Rappresentanza Sindacale Unitaria</strong><br><br>` +
+      `L'acronimo <strong>RSU</strong> significa <strong>Rappresentanza Sindacale Unitaria</strong>: è l'organismo di rappresentanza del personale all'interno della scuola, eletto tramite votazioni interne.<br><br>` +
+      `<strong>Cosa fa a scuola:</strong><br>` +
+      `• Rappresenta i lavoratori della scuola (docenti e personale ATA) nei rapporti con l'Amministrazione.<br>` +
+      `• Partecipa alla contrattazione e al confronto d'istituto su materie come l'organizzazione del lavoro, la sicurezza, i criteri di utilizzo delle risorse/fondo d'istituto e le relazioni sindacali.<br><br>` +
+      `❓ <em>Vuoi sapere attualmente chi è in carica o chi sono gli incaricati/eletti RSU?</em>`
+    );
+  }
+
+  function htmlElettiRsu() {
+    const righeHtml = ELETTI_RSU_69.map(
+      (p) =>
+        `<tr>` +
+        `<td style="padding:6px 10px;border:1px solid #cbd5e1;"><strong>${p.cognomeNome}</strong></td>` +
+        `<td style="padding:6px 10px;border:1px solid #cbd5e1;">${p.lista}</td>` +
+        `<td style="padding:6px 10px;border:1px solid #cbd5e1;">${p.sindacato}</td>` +
+        `</tr>`
+    ).join("");
+
+    return (
+      `📋 <strong>RSU in carica — Eletti</strong><br><br>` +
+      `<table style="border-collapse:collapse;width:100%;max-width:560px;font-size:0.95em;">` +
+      `<thead>` +
+      `<tr style="background:#f1f5f9;text-align:left;">` +
+      `<th style="padding:6px 10px;border:1px solid #cbd5e1;">Cognome e Nome</th>` +
+      `<th style="padding:6px 10px;border:1px solid #cbd5e1;">Lista</th>` +
+      `<th style="padding:6px 10px;border:1px solid #cbd5e1;">Sindacato</th>` +
+      `</tr>` +
+      `</thead>` +
+      `<tbody>${righeHtml}</tbody>` +
+      `</table><br>` +
+      `🔍 <em>Se avevi bisogno di altro sulla modulistica o sui servizi della scuola, dimmi pure.</em>`
+    );
+  }
+
+  const _prevProcessQueryRsu69 =
+    typeof processUserQuery === "function" ? processUserQuery : null;
+
+  processUserQuery = async function (query) {
+    const rawQuery = (query || "").trim();
+    const q = normalizzaTesto(rawQuery);
+
+    if (typeof rispondiBot === "function" && q) {
+      if (isDomandaInCarica(q) || isConfermaDopoRsu(q)) {
+        inAttesaConfermaRsu69 = false;
+        rispondiBot(htmlElettiRsu());
+        return;
+      }
+
+      if (isSoloRsu(q)) {
+        inAttesaConfermaRsu69 = true;
+        rispondiBot(htmlSpiegazioneRsu());
+        return;
+      }
+
+      inAttesaConfermaRsu69 = false;
+    }
+
+    if (_prevProcessQueryRsu69) {
+      return await _prevProcessQueryRsu69(query);
+    }
+  };
+})();
