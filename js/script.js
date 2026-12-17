@@ -15411,14 +15411,18 @@ processUserQuery = async function(query) {
   };
 })();
 /* ==========================================================================
-   [SEZ-68-MODULI-COMPILABILI-INFORTUNI-FONOGRAMMA] COLLEGAMENTI PDF COMPILABILI
+   [SEZ-68-MODULI-COMPILABILI-INFORTUNI-FONOGRAMMA] PDF COMPILABILI + INVIO
    ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-67])
    Collega i due PDF compilabili caricati nella radice del repository:
    - "Modulo_Segnalazioni_Infortuni.pdf"
    - "Fonogramma_IIS-A._Checchi-.pdf"
+   Include la procedura di invio email istituzionale a fiis00300c@istruzione.it
+   con il formato dell'oggetto richiesto per ciascun modulo.
    ========================================================================== */
 (function initArturoModuliCompilabili68() {
   if (typeof window === "undefined") return;
+
+  const EMAIL_DESTINAZIONE_68 = "fiis00300c@istruzione.it";
 
   const MODULI_COMPILABILI_68 = [
     {
@@ -15428,6 +15432,7 @@ processUserQuery = async function(query) {
         "Modulo PDF compilabile per la segnalazione di infortuni scolastici/sul lavoro.",
       fileName: "Modulo_Segnalazioni_Infortuni.pdf",
       etichettaLink: "Scarica / Apri Modulo Segnalazioni Infortuni (PDF compilabile)",
+      oggettoEsempio: 'Segnalazione infortunio alunno Nome e cognome Classe "Classe"',
       match: function (q) {
         return /\binfortun\w*\b/.test(q);
       }
@@ -15439,6 +15444,7 @@ processUserQuery = async function(query) {
         "Modulo PDF compilabile per il fonogramma dell'I.I.S. Arturo Checchi.",
       fileName: "Fonogramma_IIS-A._Checchi-.pdf",
       etichettaLink: "Scarica / Apri Fonogramma IIS -A. Checchi- (PDF compilabile)",
+      oggettoEsempio: 'Fonogramma alunno Nome e cognome Classe "Classe"',
       match: function (q) {
         return /\bfonogramm\w*\b/.test(q);
       }
@@ -15462,6 +15468,10 @@ processUserQuery = async function(query) {
       `📄 <strong>${mod.titolo}</strong><br><br>` +
       `${mod.descrizione}<br><br>` +
       `👉 <a href="${urlSicuro}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:600;text-decoration:underline;">${mod.etichettaLink}</a><br><br>` +
+      `✉️ <strong>Procedura dopo la compilazione:</strong><br>` +
+      `• Invia il PDF compilato all'indirizzo <strong>${EMAIL_DESTINAZIONE_68}</strong> utilizzando il <strong>proprio account istituzionale</strong>.<br>` +
+      `• Indica nell'<strong>oggetto</strong> il nome dell'alunno e la classe frequentante, seguendo questo formato:<br>` +
+      `<code>${mod.oggettoEsempio}</code><br><br>` +
       `🔍 <em>Se cercavi un altro modulo o documento scolastico, indicami pure il nome esatto della pratica.</em>`
     );
   }
