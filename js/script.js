@@ -13528,3 +13528,177 @@ processUserQuery = async function(query) {
     }
   };
 })();
+/* ==========================================================================
+   [SEZ-57-PAROLA-SINGOLA-WIKIPEDIA] GESTIONE SICURA PAROLE SINGOLE
+   ⚠️ SOSTITUIRE [SEZ-57] IN FONDO A script.js (DOPO [SEZ-56])
+   Regola:
+   - Se l'utente scrive 1 sola parola che NON è una parola chiave scolastica esatta
+     (es. "richiesta", "modulo", "gatto", "democrazia"), evita i falsi positivi dei
+     vecchi moduli a monte:
+     1) Interroga l'API di Wikipedia (IT) per restituire il significato.
+     2) Se Wikipedia non trova la parola, mostra la risposta predefinita di fallback.
+   ========================================================================== */
+(function initArturoParolaSingolaWikipedia57() {
+  if (typeof window === "undefined") return;
+
+  // Parole singole che hanno un significato scolastico/tecnico ESATTO e devono
+  // continuare a passare normalmente alle sezioni dedicate di Arturo
+  const PAROLE_SINGOLE_SCOLASTICHE_ESATTE = new Set([
+    "argo",
+    "didup",
+    "pfi",
+    "mlol",
+    "medialibrary",
+    "teams",
+    "office",
+    "outlook",
+    "onedrive",
+    "sharepoint",
+    "noipa",
+    "inps",
+    "spid",
+    "cie",
+    "intranet",
+    "frontoffice",
+    "feedback",
+    "radio",
+    "tv",
+    "dsga",
+    "ptof",
+    "pcto",
+    "pdp",
+    "pei",
+    "dsa",
+    "bes",
+    "cig",
+    "foia",
+    "lamma",
+    "trenitalia",
+    "wikipedia",
+    "google",
+    "youtube",
+    "treccani",
+    "fucecchio",
+    "liceo",
+    "tecnico",
+    "ipia",
+    "moda",
+    "calzaturiero",
+    "donato",
+    "frediani",
+    "checchi",
+    "ciao",
+    "salve",
+    "buongiorno",
+    "buonasera",
+    "grazie",
+    "arrivederci",
+    "aiuto",
+    "help"
+  ]);
+
+  const RISPOSTA_PREDEFINITA_FALLBACK =
+    `😔 Mi dispiace, purtroppo al momento non posso rispondere a questa richiesta.<br><br>` +
+    `Prova a riformulare la domanda aggiungendo qualche parola chiave in più (ad esempio il nome del modulo, dell'ufficio o del servizio scolastico che stai cercando).`;
+
+  function normalizzaTesto(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  async function cercaSignificatoWikipediaIT(parolaOriginale) {
+    const pulita = String(parolaOriginale || "")
+      .trim()
+      .replace(/[?!.,;:()[\]{}"'«»]/g, "");
+    if (!pulita || pulita.length < 2) return null;
+
+    const url =
+      "https://it.wikipedia.org/api/rest_v1/page/summary/" +
+      encodeURIComponent(pulita);
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+
+    try {
+      const res = await fetch(url, {
+        headers: { Accept: "application/json" },
+        signal: controller.signal
+      });
+      if (!res.ok) return null;
+
+      const data = await res.json();
+      if (!data || !data.extract || data.type === "disambiguation") {
+        // Se è una disambiguazione o manca l'estratto, consideriamo non trovato
+        return null;
+      }
+
+      const titolo = escapeHtml(data.title || pulita);
+      const estratto = escapeHtml(data.extract);
+      const pageUrl = data.content_urls?.desktop?.page || "";
+
+      const linkHtml = pageUrl
+        ? `<br><br>🔗 <a href="${pageUrl}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:bold;text-decoration:underline;">Approfondisci "${titolo}" su Wikipedia</a>`
+        : "";
+
+      return (
+        `📖 <strong>${titolo}</strong> <em>(da Wikipedia)</em><br><br>` +
+        `${estratto}` +
+        linkHtml +
+        `<br><br><em style="font-size:0.9em;color:#475569;">Nota: se invece cercavi un modulo o un servizio dell'Istituto, scrivi una frase più precisa (es. "richiesta uscita didattica").</em>`
+      );
+    } catch (err) {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  const _prevProcessQuerySingola57 =
+    typeof processUserQuery === "function" ? processUserQuery : null;
+
+  processUserQuery = async function (query) {
+    const rawQuery = (query || "").trim();
+    const q = normalizzaTesto(rawQuery);
+    const parole = q ? q.split(" ").filter(Boolean) : [];
+
+    // Interviene su QUALSIASI parola singola che non sia una parola chiave scolastica esatta
+    if (parole.length === 1 && typeof rispondiBot === "function") {
+      const singola = parole[0];
+
+      // Esclude i codici delle classi di concorso (es. A41, AB24, B17, ADSS)
+      const isCodiceCDC = /^(?:[ab]\d{2}|a[a-l](?:24|25)|b[a-d]02|adss|admm|adee|adaa)$/.test(
+        singola
+      );
+
+      if (!PAROLE_SINGOLE_SCOLASTICHE_ESATTE.has(singola) && !isCodiceCDC) {
+        const wikiReply = await cercaSignificatoWikipediaIT(rawQuery);
+        if (wikiReply) {
+          rispondiBot(wikiReply);
+          return;
+        }
+
+        // Se Wikipedia non trova la parola, restituisce la risposta predefinita
+        // invece di lasciar cadere la query sui vecchi moduli a monte
+        rispondiBot(RISPOSTA_PREDEFINITA_FALLBACK);
+        return;
+      }
+    }
+
+    if (_prevProcessQuerySingola57) {
+      return await _prevProcessQuerySingola57(query);
+    }
+  };
+})();
