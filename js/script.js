@@ -14100,14 +14100,12 @@ processUserQuery = async function(query) {
 })();
 /* ==========================================================================
    [SEZ-60-RICERCA-CAP] RICERCA INTELLIGENTE CAP (CITTÀ -> CAP E CAP -> CITTÀ)
-   ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-59])
+   ⚠️ SOSTITUIRE [SEZ-60] IN FONDO A script.js (DOPO [SEZ-59])
    Regola principale: MAI numeri inventati o risposte a casaccio.
-   1) Riconosce solo richieste esplicite di CAP / codice avviamento postale.
-   2) Interroga l'API gratuita Zippopotam.us (IT):
-      - Da CAP a 5 cifre -> restituisce comune/località/provincia.
-      - Da nome città/comune -> restituisce i CAP ufficiali trovati.
-   3) Se l'API non trova la voce o è una grande città multi-CAP, offre il link
-      diretto alla verifica ufficiale su Poste Italiane.
+   Catena reale senza chiavi API:
+   - CAP (5 cifre) -> Città: Zippopotam.us (IT)
+   - Città -> CAP: OpenStreetMap Nominatim + estrazione Wikipedia (IT)
+   - Fallback sicuro: link diretto di verifica su Poste Italiane.
    ========================================================================== */
 (function initArturoRicercaCAP60() {
   if (typeof window === "undefined") return;
@@ -14147,7 +14145,10 @@ processUserQuery = async function(query) {
 
   function estraiNomeLocalita(q) {
     let s = q
-      .replace(/\b(?:qual\s+e|quali\s+sono|quale\s+e|dimmi|trova|cerca|dammi|vorrei\s+sapere|mi\s+sai\s+dire|che|il|lo|la|i|gli|le|del|dello|della|dei|degli|delle|di|da|a|in|per|comune|citta|paese|localita|provincia|italia|codice|avviamento|postale|cap)\b/g, " ")
+      .replace(
+        /\b(?:qual\s+e|quali\s+sono|quale\s+e|dimmi|trova|cerca|dammi|vorrei\s+sapere|mi\s+sai\s+dire|che|il|lo|la|i|gli|le|del|dello|della|dei|degli|delle|di|da|a|in|per|comune|citta|paese|localita|provincia|italia|codice|avviamento|postale|cap)\b/g,
+        " "
+      )
       .replace(/\b\d{5}\b/g, " ")
       .replace(/\s+/g, " ")
       .trim();
@@ -14156,7 +14157,9 @@ processUserQuery = async function(query) {
   }
 
   function linkVerificaPoste(termine) {
-    const url = "https://www.poste.it/cerca/index.html#/risultati-cerca-cap/" + encodeURIComponent(termine || "");
+    const url =
+      "https://www.poste.it/cerca/index.html#/risultati-cerca-cap/" +
+      encodeURIComponent(termine || "");
     return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:600;text-decoration:underline;">Verifica su Poste Italiane (Cerca CAP)</a>`;
   }
 
@@ -14178,17 +14181,69 @@ processUserQuery = async function(query) {
     }
   }
 
-  async function cercaDaLocalita(localita) {
-    const url = `https://api.zippopotam.us/IT/${encodeURIComponent(localita)}`;
+  async function cercaCapViaNominatim(localita) {
+    const url =
+      `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&countrycodes=it&q=` +
+      encodeURIComponent(localita);
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 4500);
+    const timer = setTimeout(() => controller.abort(), 5000);
+
+    try {
+      const res = await fetch(url, {
+        headers: { Accept: "application/json" },
+        signal: controller.signal
+      });
+      if (!res.ok) return null;
+      const list = await res.json();
+      if (!Array.isArray(list) || list.length === 0) return null;
+
+      const caps = [];
+      list.forEach((item) => {
+        const pc = item?.address?.postcode;
+        if (pc && !caps.includes(pc)) {
+          caps.push(pc);
+        }
+      });
+
+      return caps.length > 0 ? caps : null;
+    } catch (e) {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function cercaCapViaWikipedia(localita) {
+    const url =
+      "https://it.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&format=json&origin=*&titles=" +
+      encodeURIComponent(localita);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
 
     try {
       const res = await fetch(url, { signal: controller.signal });
       if (!res.ok) return null;
       const data = await res.json();
-      if (!data || !Array.isArray(data.places) || data.places.length === 0) return null;
-      return data;
+      const pages = data?.query?.pages || {};
+      const pageId = Object.keys(pages)[0];
+      if (!pageId || pageId === "-1") return null;
+
+      const wikitext = pages[pageId]?.revisions?.[0]?.slots?.main?.["*"] || "";
+      if (!wikitext) return null;
+
+      // Cerca il parametro "|cap = ..." nel template infobox dei comuni italiani
+      const match = wikitext.match(/\|\s*cap\s*=\s*([^\n|]+)/i);
+      if (!match || !match[1]) return null;
+
+      const rawCap = match[1]
+        .replace(/<!--[\s\S]*?-->/g, "")
+        .replace(/\{\{[^}]*\}\}/g, "")
+        .replace(/\[\[|\]\]/g, "")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      return /\d{5}/.test(rawCap) ? rawCap : null;
     } catch (e) {
       return null;
     } finally {
@@ -14217,19 +14272,18 @@ processUserQuery = async function(query) {
             return `• <strong>${nome}</strong>${stato ? ` (${stato}${sigla ? ` - ${sigla}` : ""})` : ""}`;
           });
 
-          const html =
+          rispondiBot(
             `📮 <strong>Risultati per il CAP ${escapeHtml(codice)}</strong><br><br>` +
-            righe.join("<br>") +
-            `<br><br><em style="font-size:0.9em;color:#475569;">Per verifica per singolo indirizzo o via: ${linkVerificaPoste(codice)}</em>`;
-
-          rispondiBot(html);
+              righe.join("<br>") +
+              `<br><br><em style="font-size:0.9em;color:#475569;">Per verifica per singolo indirizzo o via: ${linkVerificaPoste(codice)}</em>`
+          );
           return;
         }
 
         rispondiBot(
           `📮 <strong>Ricerca CAP ${escapeHtml(codice)}</strong><br><br>` +
-          `Al momento non ho trovato dati automatici per il codice <strong>${escapeHtml(codice)}</strong>.<br>` +
-          `• Puoi verificarlo direttamente qui: ${linkVerificaPoste(codice)}`
+            `Al momento non ho trovato dati automatici per il codice <strong>${escapeHtml(codice)}</strong>.<br>` +
+            `• Puoi verificarlo direttamente qui: ${linkVerificaPoste(codice)}`
         );
         return;
       }
@@ -14238,35 +14292,41 @@ processUserQuery = async function(query) {
       const localita = estraiNomeLocalita(q);
       if (localita) {
         const locLabel = localita.replace(/\b\w/g, (c) => c.toUpperCase());
-        const data = await cercaDaLocalita(localita);
 
-        if (data && data.places && data.places.length > 0) {
-          const capsUnici = Array.from(
-            new Set(data.places.map((p) => p["post code"]).filter(Boolean))
-          );
-          const capText = capsUnici.length
-            ? capsUnici.map((c) => `<code>${escapeHtml(c)}</code>`).join(", ")
-            : "";
-
-          const notaMultiCap =
-            capsUnici.length > 1
-              ? `<br>• <em>Nota:</em> per i comuni più grandi il CAP esatto dipende dalla <strong>via o dal quartiere</strong>.`
-              : "";
-
-          const html =
+        // Prima tenta l'infobox ufficiale su Wikipedia IT (molto preciso per i comuni italiani, es. "80121-80147")
+        const capWiki = await cercaCapViaWikipedia(locLabel);
+        if (capWiki) {
+          const isRange = /[-–—,]/.test(capWiki);
+          rispondiBot(
             `📮 <strong>CAP per ${escapeHtml(locLabel)}</strong><br><br>` +
-            `• Codice/i di Avviamento Postale trovati: ${capText}` +
-            notaMultiCap +
-            `<br><br>🔗 ${linkVerificaPoste(locLabel)}`;
+              `• Codice/i di Avviamento Postale: <code>${escapeHtml(capWiki)}</code>` +
+              (isRange
+                ? `<br>• <em>Nota:</em> per i comuni con più CAP, il codice esatto dipende dalla <strong>via o dal quartiere</strong>.`
+                : ``) +
+              `<br><br>🔗 ${linkVerificaPoste(locLabel)}`
+          );
+          return;
+        }
 
-          rispondiBot(html);
+        // Secondo tentativo: OpenStreetMap Nominatim
+        const capsNom = await cercaCapViaNominatim(locLabel);
+        if (capsNom && capsNom.length > 0) {
+          const capText = capsNom.map((c) => `<code>${escapeHtml(c)}</code>`).join(", ");
+          rispondiBot(
+            `📮 <strong>CAP per ${escapeHtml(locLabel)}</strong><br><br>` +
+              `• Codice/i di Avviamento Postale trovati: ${capText}` +
+              (capsNom.length > 1
+                ? `<br>• <em>Nota:</em> per i comuni con più CAP, il codice esatto dipende dalla <strong>via o dal quartiere</strong>.`
+                : ``) +
+              `<br><br>🔗 ${linkVerificaPoste(locLabel)}`
+          );
           return;
         }
 
         rispondiBot(
           `📮 <strong>CAP per ${escapeHtml(locLabel)}</strong><br><br>` +
-          `Al momento il servizio automatico non ha restituito il CAP esatto per <strong>${escapeHtml(locLabel)}</strong> (potrebbe trattarsi di un comune con più CAP divisi per via/quartiere o di un nome scritto diversamente).<br><br>` +
-          `• Per evitare di fornirti un codice sbagliato, puoi controllarlo qui: ${linkVerificaPoste(locLabel)}`
+            `Al momento il servizio automatico non ha restituito il CAP esatto per <strong>${escapeHtml(locLabel)}</strong>.<br><br>` +
+            `• Per evitare di fornirti un codice sbagliato, puoi controllarlo qui: ${linkVerificaPoste(locLabel)}`
         );
         return;
       }
@@ -14274,10 +14334,10 @@ processUserQuery = async function(query) {
       // CASO 3: L'utente ha scritto solo "cap" senza città né codice
       rispondiBot(
         `📮 <strong>Ricerca CAP</strong><br><br>` +
-        `Indica il nome del comune oppure il codice a 5 cifre, ad esempio:<br>` +
-        `• <em>"cap fucecchio"</em><br>` +
-        `• <em>"cap napoli"</em><br>` +
-        `• <em>"cap 50054"</em>`
+          `Indica il nome del comune oppure il codice a 5 cifre, ad esempio:<br>` +
+          `• <em>"cap fucecchio"</em><br>` +
+          `• <em>"cap napoli"</em><br>` +
+          `• <em>"cap 50054"</em>`
       );
       return;
     }
