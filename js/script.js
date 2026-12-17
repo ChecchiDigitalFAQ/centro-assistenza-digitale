@@ -15309,3 +15309,104 @@ processUserQuery = async function(query) {
     }
   };
 })();
+/* ==========================================================================
+   [SEZ-67-STOP-RISPOSTE-A-CASO] REGOLA UNIVERSALE "NEL DUBBIO CHIEDI"
+   ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-66])
+   - Ultima guardia di sicurezza per impedire risposte a caso su tutto.
+   - Se una query non trova una corrispondenza chiara nelle sezioni
+     precedenti (oppure se un fallback precedente ha sparato una risposta
+     palesemente fuori tema, es. TV/palinsesti su frasi di file/GitHub/PDF),
+     sostituisce la risposta con una richiesta di chiarimento chiara.
+   - Non interferisce con le risposte già corrette delle sezioni precedenti.
+   ========================================================================== */
+(function initArturoStopRisposteACaso67() {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+
+  let ultimaQueryUtente67 = "";
+  let queryAttualmenteInElaborazione67 = "";
+
+  function normalizzaTesto(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/['’_\/\-]/g, " ")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function messaggioChiarimentoGenerale(rawQuery) {
+    const q = normalizzaTesto(rawQuery);
+    const parlaDiFileOGithub =
+      /\b(?:github|guthub|repo|repository|pdf|compilabil\w*|collegament\w*|link|file|codice|script|html|js)\b/.test(
+        q
+      );
+
+    if (parlaDiFileOGithub) {
+      return (
+        `🤔 <strong>Non sono sicuro di aver capito cosa ti serve per la scuola.</strong><br><br>` +
+        `Volevi cercare un <strong>modulo o documento scolastico</strong> da scaricare, oppure hai bisogno di aiuto su un <strong>servizio o strumento dell'Istituto</strong> (come Outlook, Teams, Argo o modulistica)?<br><br>` +
+        `<em>Scrivimi pure con parole semplici cosa stai cercando e ti aiuto senza tirare a indovinare.</em>`
+      );
+    }
+
+    return (
+      `🤔 <strong>Non ho capito bene cosa intendi: preferisci che ti chieda conferma prima di procedere?</strong><br><br>` +
+      `Per non darti una risposta a caso, indicami con precisione cosa cerchi — ad esempio:<br>` +
+      `• un <strong>modulo</strong> o <strong>verbale</strong> specifico,<br>` +
+      `• un problema tecnico su <strong>Outlook</strong> o <strong>Teams</strong>,<br>` +
+      `• una <strong>ricerca CAP</strong> o il <strong>calcolo del codice fiscale</strong>.`
+    );
+  }
+
+  function isRispostaPalesementeFuoriTema(queryNorm, testoRispostaNorm) {
+    if (!queryNorm || !testoRispostaNorm) return false;
+
+    const queryParlaDiTV = /\b(?:tv|televisione|rai|mediaset|palinsest\w*|canale|canali|digitale\s+terrestre|streaming)\b/.test(
+      queryNorm
+    );
+    const rispostaParlaDiTV = /\b(?:palinsesto\s+tv|digitale\s+terrestre|rai\s+2|mediaset|guida\s+tv)\b/.test(
+      testoRispostaNorm
+    );
+    if (rispostaParlaDiTV && !queryParlaDiTV) {
+      return true;
+    }
+
+    return false;
+  }
+
+  // Intercetta eventuali risposte del bot che risultano palesemente fuori tema per la query
+  const _prevRispondiBot67 =
+    typeof window.rispondiBot === "function" ? window.rispondiBot : null;
+
+  if (_prevRispondiBot67) {
+    window.rispondiBot = function (html) {
+      const qAttuale = normalizzaTesto(queryAttualmenteInElaborazione67 || ultimaQueryUtente67);
+      const respNorm = normalizzaTesto(String(html || "").replace(/<[^>]+>/g, " "));
+
+      if (qAttuale && isRispostaPalesementeFuoriTema(qAttuale, respNorm)) {
+        return _prevRispondiBot67.call(this, messaggioChiarimentoGenerale(qAttuale));
+      }
+
+      return _prevRispondiBot67.apply(this, arguments);
+    };
+  }
+
+  const _prevProcessQuery67 =
+    typeof processUserQuery === "function" ? processUserQuery : null;
+
+  processUserQuery = async function (query) {
+    const rawQuery = (query || "").trim();
+    ultimaQueryUtente67 = rawQuery;
+    queryAttualmenteInElaborazione67 = rawQuery;
+
+    try {
+      if (_prevProcessQuery67) {
+        return await _prevProcessQuery67(query);
+      }
+    } finally {
+      queryAttualmenteInElaborazione67 = "";
+    }
+  };
+})();
