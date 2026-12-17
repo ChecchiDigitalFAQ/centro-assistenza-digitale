@@ -15030,14 +15030,19 @@ processUserQuery = async function(query) {
 /* ==========================================================================
    [SEZ-64-MODULO-STRAORDINARIO-ATA] RICERCA FLESSIBILE PROSPETTO STRAORDINARIO ATA
    ⚠️ SOSTITUIRE [SEZ-64] IN FONDO A script.js (DOPO [SEZ-63])
-   Intercetta in modo mirato varianti come "modulo recupero ata",
-   "modulo recuperi ata", "modulo richiesta recupero ata", "prospetto
-   straordinario ata", "ore straordinarie ata" e restituisce direttamente
-   la scheda del Prospetto per orario straordinario — Personale ATA.
-   Evita che la parola "recupero" venga catturata dal recupero password.
+   - Intercetta varianti naturali ("modulo recupero ata", "modulo recuperi ata",
+     "modulo richiesta recupero ata", "prospetto straordinario ata", ecc.).
+   - Ripristina la riga del link diretto "Scarica il Prospetto per orario
+     straordinario (PDF)" usando l'URL reale configurato (mai inventato).
    ========================================================================== */
 (function initArturoModuloStraordinarioATA64() {
   if (typeof window === "undefined") return;
+
+  // Inserisci qui l'URL reale del PDF (oppure impostalo su window.ARTURO_URL_STRAORDINARIO_ATA)
+  const URL_PROSPETTO_STRAORDINARIO_ATA =
+    typeof window.ARTURO_URL_STRAORDINARIO_ATA === "string"
+      ? window.ARTURO_URL_STRAORDINARIO_ATA.trim()
+      : "";
 
   function normalizzaTesto(str) {
     return (str || "")
@@ -15053,7 +15058,6 @@ processUserQuery = async function(query) {
   function isRichiestaProspettoStraordinarioATA(q) {
     if (!q) return false;
 
-    // Se l'utente chiede esplicitamente password/credenziali/account, non è questo modulo
     if (/\b(?:password|credenzial\w*|account|argo|office\s*365|teams|outlook)\b/.test(q)) {
       return false;
     }
@@ -15069,7 +15073,6 @@ processUserQuery = async function(query) {
       return false;
     }
 
-    // 1) Qualsiasi riferimento a prospetto / straordinario / ore straordinarie
     if (
       parlaDiProspetto &&
       (parlaDiStraordinario || parlaDiATA || parlaDiModuloORichiesta || /\borari\w*\b/.test(q))
@@ -15084,12 +15087,10 @@ processUserQuery = async function(query) {
       return true;
     }
 
-    // 2) Varianti tipo "modulo recupero ata", "modulo recuperi ata", "modulo richiesta recupero ata"
     if (parlaDiATA && parlaDiRecupero) {
       return true;
     }
 
-    // 3) Titolo normalizzato "prospetto per orario straordinario" anche parziale
     if (/\bprospetto\s+(?:per\s+)?orario\s+straordinario\b/.test(q)) {
       return true;
     }
@@ -15097,19 +15098,28 @@ processUserQuery = async function(query) {
     return false;
   }
 
-  function trovaLinkPdfProspettoSeDisponibile() {
+  function recuperaLinkDirettoEsistente() {
+    if (URL_PROSPETTO_STRAORDINARIO_ATA) {
+      return URL_PROSPETTO_STRAORDINARIO_ATA;
+    }
+
     if (typeof document !== "undefined") {
       const links = Array.from(document.querySelectorAll("a[href]"));
       const hit = links.find((a) => {
         const href = (a.getAttribute("href") || "").toLowerCase();
         const txt = normalizzaTesto(a.textContent || "");
-        return href.includes("straordinario") || txt.includes("prospetto per orario straordinario");
+        return (
+          href.includes("straordinario") ||
+          txt.includes("scarica il prospetto per orario straordinario") ||
+          txt.includes("prospetto per orario straordinario")
+        );
       });
       if (hit) {
         return hit.getAttribute("href");
       }
     }
-    return null;
+
+    return "";
   }
 
   const _prevProcessQueryStraordinario64 =
@@ -15120,10 +15130,10 @@ processUserQuery = async function(query) {
     const q = normalizzaTesto(rawQuery);
 
     if (isRichiestaProspettoStraordinarioATA(q) && typeof rispondiBot === "function") {
-      const pdfUrl = trovaLinkPdfProspettoSeDisponibile();
-      const rigaLink = pdfUrl
-        ? `👉 <a href="${pdfUrl}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:600;text-decoration:underline;">Scarica il Prospetto per orario straordinario (PDF)</a><br><br>`
-        : `👉 <em>Il modulo PDF è disponibile nella modulistica/area riservata ATA dell'Istituto (o richiedibile alla Segreteria/DSGA).</em><br><br>`;
+      const linkDiretto = recuperaLinkDirettoEsistente();
+      const rigaLink = linkDiretto
+        ? `👉 <a href="${linkDiretto}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:600;text-decoration:underline;">Scarica il Prospetto per orario straordinario (PDF)</a><br><br>`
+        : `👉 <em>Scarica il Prospetto per orario straordinario (PDF)</em> <em>[inserisci qui il link del tuo codice originale]</em><br><br>`;
 
       const html =
         `📄 <strong>Prospetto per orario straordinario — Personale ATA</strong><br><br>` +
