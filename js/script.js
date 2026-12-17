@@ -16143,3 +16143,169 @@ function formattaBoxContattiCliccabili(dati) {
     `</div>`
   );
 }
+/* ==========================================================================
+   [SEZ-75-UFFICI-E-PERSONALE-ATA] UFFICI SEGRETERIA + CS + ASSISTENTI TECNICI
+   ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-74])
+   - Risponde su:
+     * Ufficio Alunni / Segreteria Didattica
+     * Ufficio Personale
+     * Ufficio Amministrativo / Contabilità
+     * Collaboratore Scolastico (CS)
+     * Assistente Tecnico (AT) — con specifica sulle aree di appartenenza
+   - Se l'utente scrive solo "uffici" o "personale ata", mostra un breve
+     menu di riepilogo e chiede quale figura/ufficio vuole approfondire.
+   - Evita conflitti escludendo moduli, verbali, infortuni, fonogramma,
+     straordinario, mediazione, RSU, Wacom, centralini, assemblee,
+     dirigenza/CV, password, CAP, codice fiscale.
+   ========================================================================== */
+(function initArturoUfficiEPersonaleAta75() {
+  if (typeof window === "undefined") return;
+
+  function normalizzaTesto(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/['’_\/\-]/g, " ")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function valutaRichiestaAta(q) {
+    if (!q) return null;
+
+    // Esclusioni per non rubare richieste ad altre sezioni specifiche
+    if (
+      /\b(?:modul\w*|verbal\w*|infortun\w*|fonogramm\w*|straordinar\w*|mediazion\w*|rsu|wacom|sign\s*pro|tavolett\w*|centralin\w*|telefon\w*|assemble\w*|dirigent\w*|presid\w*|dirigenz\w*|pellitteri|curricul\w*|cv|password|credenzial\w*|account|argo|outlook|teams|cap|codice\s+fiscale)\b/.test(
+        q
+      )
+    ) {
+      return null;
+    }
+
+    const parlaAlunni = /\b(?:ufficio\s+alunni|segreteria\s+didattica|didattica\s+alunni)\b/.test(q);
+    const parlaPersonale = /\b(?:ufficio\s+personale|segreteria\s+personale)\b/.test(q);
+    const parlaAmministrativo = /\b(?:ufficio\s+amministrativ\w*|ufficio\s+contabilit\w*|segreteria\s+amministrativ\w*|dsga)\b/.test(q);
+    const parlaCollaboratore = /\b(?:collaborator\w*\s+scolastic\w*|bidell\w*)\b/.test(q);
+    const parlaTecnico = /\b(?:assistent\w*\s+tecnic\w*)\b/.test(q);
+    const parlaGenericoAta = /^(?:personale\s+ata|ata|uffici|uffici\s+scuola|uffici\s+segreteria|cosa\s+fanno\s+gli\s+uffici)$/.test(q);
+
+    if (parlaAlunni) return "alunni";
+    if (parlaPersonale) return "personale";
+    if (parlaAmministrativo) return "amministrativo";
+    if (parlaCollaboratore) return "collaboratore";
+    if (parlaTecnico) return "tecnico";
+    if (parlaGenericoAta) return "riepilogo";
+
+    return null;
+  }
+
+  function htmlUfficioAlunni() {
+    return (
+      `🎓 <strong>Ufficio Alunni (Segreteria Didattica)</strong><br><br>` +
+      `Gestisce il percorso scolastico degli studenti dall'iscrizione al diploma:<br>` +
+      `• <strong>Iscrizioni e trasferimenti:</strong> nuove iscrizioni, nulla osta, entrate e uscite verso altre scuole.<br>` +
+      `• <strong>Certificati e carriera:</strong> fascicoli personali, certificati di iscrizione/frequenza, elenchi classi e diplomi.<br>` +
+      `• <strong>Esami e scrutini:</strong> pratiche per ammissioni, esami integrativi/idoneità ed Esami di Stato.<br>` +
+      `• <strong>Altre pratiche:</strong> supporto per registro elettronico, pratiche assicurazione/infortuni alunni, uscite didattiche e documentazione inclusione (BES/DSA/L. 104).`
+    );
+  }
+
+  function htmlUfficioPersonale() {
+    return (
+      `👥 <strong>Ufficio Personale</strong><br><br>` +
+      `Si occupa della gestione amministrativa del personale <strong>docente e ATA</strong>:<br>` +
+      `• <strong>Contratti e nomine:</strong> assunzioni, supplenze, proroghe e prese di servizio.<br>` +
+      `• <strong>Presenze e assenze:</strong> ferie, permessi, malattie, congedi e aspettative.<br>` +
+      `• <strong>Carriera e graduatorie:</strong> fascicoli personali, ricostruzioni di carriera, pensionamenti, mobilità e graduatorie d'istituto.`
+    );
+  }
+
+  function htmlUfficioAmministrativo() {
+    return (
+      `💼 <strong>Ufficio Amministrativo / Contabilità</strong><br><br>` +
+      `Cura la gestione economico-finanziaria e patrimoniale dell'Istituto:<br>` +
+      `• <strong>Bilancio e pagamenti:</strong> gestione del Programma Annuale, mandati, reversali e compensi accessori.<br>` +
+      `• <strong>Acquisti e fornitori:</strong> ordini, preventivi, gare/affidamenti e fatturazione elettronica.<br>` +
+      `• <strong>Progetti e patrimonio:</strong> gestione contabile dei fondi/progetti (es. bandi e finanziamenti) e inventario dei beni scolastici.`
+    );
+  }
+
+  function htmlCollaboratoreScolastico() {
+    return (
+      `🏫 <strong>Collaboratore Scolastico (CS)</strong><br><br>` +
+      `È la figura ATA che garantisce accoglienza, cura degli spazi e supporto quotidiano alla scuola:<br>` +
+      `• <strong>Accoglienza e sorveglianza:</strong> controllo ingressi/uscite, vigilanza nei corridoi, nelle aree comuni e sugli alunni.<br>` +
+      `• <strong>Pulizia e igiene:</strong> pulizia e sanificazione di aule, laboratori, corridoi, uffici e servizi.<br>` +
+      `• <strong>Supporto operativo:</strong> fotocopie, spostamento materiali, piccola manutenzione ordinaria e assistenza agli alunni in caso di necessità.`
+    );
+  }
+
+  function htmlAssistenteTecnico() {
+    return (
+      `🛠️ <strong>Assistente Tecnico (AT) — Operatività per area di appartenenza</strong><br><br>` +
+      `Gli Assistenti Tecnici si occupano della <strong>conduzione tecnica e della manutenzione ordinaria dei laboratori</strong>, preparando attrezzature, postazioni e materiali per le esercitazioni e collaborando con i docenti durante le lezioni pratiche.<br><br>` +
+      `⚠️ <strong>Nota importante sulle aree di competenza:</strong><br>` +
+      `Il lavoro dell'Assistente Tecnico è suddiviso per <strong>area di appartenenza (profilo specifico)</strong>. Non interviene indistintamente su tutti i laboratori, ma solo su quelli dell'area per cui è incaricato — ad esempio:<br>` +
+      `• <strong>Area Informatica:</strong> laboratori PC, reti, software didattici, LIM/postazioni informatiche.<br>` +
+      `• <strong>Area Elettronica / Elettrotecnica:</strong> strumentazione elettrica/elettronica e banchi prova.<br>` +
+      `• <strong>Area Meccanica / Manutenzione:</strong> macchine, utensili e attrezzature d'officina.<br>` +
+      `• <strong>Altre aree di indirizzo:</strong> laboratori specifici dei vari indirizzi (es. moda/calzaturiero, linguistico, scientifico, ecc.).<br><br>` +
+      `🔍 <em>Se ti serve sapere chi è il tecnico per un laboratorio specifico, specifica il plesso o l'indirizzo.</em>`
+    );
+  }
+
+  function htmlRiepilogoAta() {
+    return (
+      `🏢 <strong>Uffici e Personale ATA</strong><br><br>` +
+      `Posso spiegarti nel dettaglio di cosa si occupa:<br>` +
+      `• <strong>Ufficio Alunni</strong> (segreteria didattica)<br>` +
+      `• <strong>Ufficio Personale</strong><br>` +
+      `• <strong>Ufficio Amministrativo</strong> (contabilità)<br>` +
+      `• <strong>Collaboratore Scolastico</strong><br>` +
+      `• <strong>Assistente Tecnico</strong> (suddiviso per area di appartenenza)<br><br>` +
+      `❓ <em>Di quale ufficio o figura vuoi sapere di più?</em>`
+    );
+  }
+
+  const _prevProcessQueryAta75 =
+    typeof processUserQuery === "function" ? processUserQuery : null;
+
+  processUserQuery = async function (query) {
+    const rawQuery = (query || "").trim();
+    const q = normalizzaTesto(rawQuery);
+    const esito = valutaRichiestaAta(q);
+
+    if (esito && typeof rispondiBot === "function") {
+      if (esito === "alunni") {
+        rispondiBot(htmlUfficioAlunni());
+        return;
+      }
+      if (esito === "personale") {
+        rispondiBot(htmlUfficioPersonale());
+        return;
+      }
+      if (esito === "amministrativo") {
+        rispondiBot(htmlUfficioAmministrativo());
+        return;
+      }
+      if (esito === "collaboratore") {
+        rispondiBot(htmlCollaboratoreScolastico());
+        return;
+      }
+      if (esito === "tecnico") {
+        rispondiBot(htmlAssistenteTecnico());
+        return;
+      }
+      if (esito === "riepilogo") {
+        rispondiBot(htmlRiepilogoAta());
+        return;
+      }
+    }
+
+    if (_prevProcessQueryAta75) {
+      return await _prevProcessQueryAta75(query);
+    }
+  };
+})();
