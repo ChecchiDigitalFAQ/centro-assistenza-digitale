@@ -15410,3 +15410,92 @@ processUserQuery = async function(query) {
     }
   };
 })();
+/* ==========================================================================
+   [SEZ-68-MODULI-COMPILABILI-INFORTUNI-FONOGRAMMA] COLLEGAMENTI PDF COMPILABILI
+   ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-67])
+   Collega i due PDF compilabili caricati nella radice del repository:
+   - "Modulo_Segnalazioni_Infortuni.pdf"
+   - "Fonogramma_IIS-A._Checchi-.pdf"
+   ========================================================================== */
+(function initArturoModuliCompilabili68() {
+  if (typeof window === "undefined") return;
+
+  const MODULI_COMPILABILI_68 = [
+    {
+      id: "segnalazioni-infortuni",
+      titolo: "Modulo Segnalazioni Infortuni (PDF compilabile)",
+      descrizione:
+        "Modulo PDF compilabile per la segnalazione di infortuni scolastici/sul lavoro.",
+      fileName: "Modulo_Segnalazioni_Infortuni.pdf",
+      etichettaLink: "Scarica / Apri Modulo Segnalazioni Infortuni (PDF compilabile)",
+      match: function (q) {
+        return /\binfortun\w*\b/.test(q);
+      }
+    },
+    {
+      id: "fonogramma-checchi",
+      titolo: "Fonogramma IIS -A. Checchi- (PDF compilabile)",
+      descrizione:
+        "Modulo PDF compilabile per il fonogramma dell'I.I.S. Arturo Checchi.",
+      fileName: "Fonogramma_IIS-A._Checchi-.pdf",
+      etichettaLink: "Scarica / Apri Fonogramma IIS -A. Checchi- (PDF compilabile)",
+      match: function (q) {
+        return /\bfonogramm\w*\b/.test(q);
+      }
+    }
+  ];
+
+  function normalizzaTesto(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/['’_\/\-]/g, " ")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function formattaSchedaCompilabile(mod) {
+    const urlSicuro = encodeURI(mod.fileName);
+    return (
+      `📄 <strong>${mod.titolo}</strong><br><br>` +
+      `${mod.descrizione}<br><br>` +
+      `👉 <a href="${urlSicuro}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:600;text-decoration:underline;">${mod.etichettaLink}</a><br><br>` +
+      `🔍 <em>Se cercavi un altro modulo o documento scolastico, indicami pure il nome esatto della pratica.</em>`
+    );
+  }
+
+  const _prevProcessQueryCompilabili68 =
+    typeof processUserQuery === "function" ? processUserQuery : null;
+
+  processUserQuery = async function (query) {
+    const rawQuery = (query || "").trim();
+    const q = normalizzaTesto(rawQuery);
+
+    if (typeof rispondiBot === "function" && q) {
+      const trovati = MODULI_COMPILABILI_68.filter((m) => m.match(q));
+
+      if (trovati.length === 1) {
+        rispondiBot(formattaSchedaCompilabile(trovati[0]));
+        return;
+      }
+
+      if (trovati.length > 1) {
+        const elenco = trovati
+          .map((m) => `• <strong>${m.titolo}</strong> — scrivi <code>${m.fileName.replace(/\.pdf$/i, "")}</code>`)
+          .join("<br>");
+        rispondiBot(
+          `📂 <strong>Ho trovato più moduli compilabili compatibili:</strong><br><br>` +
+            `${elenco}<br><br>` +
+            `<em>Indica quale ti serve per aprire il collegamento diretto.</em>`
+        );
+        return;
+      }
+    }
+
+    if (_prevProcessQueryCompilabili68) {
+      return await _prevProcessQueryCompilabili68(query);
+    }
+  };
+})();
