@@ -15725,9 +15725,10 @@ processUserQuery = async function(query) {
   };
 })();
 /* ==========================================================================
-   [SEZ-71-NUMERI-CENTRALINO-PLESSI] CENTRALINO MODA E CALZATURIERO + LICEO
-   ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-70])
+   [SEZ-71-NUMERI-CENTRALINO-PLESSI] CENTRALINO SEDE CENTRALE, MODA E LICEO
+   ⚠️ SOSTITUIRE [SEZ-71] IN FONDO A script.js (DOPO [SEZ-70])
    - Fornisce i numeri di centralino:
+     * Sede Centrale: 057120889 / 057122292
      * Plesso Moda e Calzaturiero: 057120825
      * Liceo: 057120112
    - Gestisce richieste per singolo plesso o centralino generico senza
@@ -15737,13 +15738,20 @@ processUserQuery = async function(query) {
   if (typeof window === "undefined") return;
 
   const CENTRALINO_PLESSI_71 = {
+    centrale: {
+      nome: "Sede Centrale",
+      numeri: [
+        { etichetta: "057120889", tel: "057120889" },
+        { etichetta: "057122292", tel: "057122292" }
+      ]
+    },
     moda: {
       nome: "Plesso Moda e Calzaturiero",
-      numero: "057120825"
+      numeri: [{ etichetta: "057120825", tel: "057120825" }]
     },
     liceo: {
       nome: "Liceo",
-      numero: "057120112"
+      numeri: [{ etichetta: "057120112", tel: "057120112" }]
     }
   };
 
@@ -15758,19 +15766,29 @@ processUserQuery = async function(query) {
       .trim();
   }
 
+  function linkNumeri(numeri) {
+    return numeri
+      .map(
+        (n) =>
+          `<a href="tel:${n.tel}" style="color:#1e3a8a;font-weight:600;text-decoration:underline;">${n.etichetta}</a>`
+      )
+      .join(" / ");
+  }
+
   function formattaSingoloCentralino(plesso) {
     return (
       `📞 <strong>Centralino — ${plesso.nome}</strong><br><br>` +
-      `• Numero di telefono: <strong><a href="tel:${plesso.numero}" style="color:#1e3a8a;text-decoration:underline;">${plesso.numero}</a></strong><br><br>` +
-      `🔍 <em>Se ti serve anche il centralino dell'altro plesso o un'altra informazione, chiedi pure.</em>`
+      `• Numero di telefono: ${linkNumeri(plesso.numeri)}<br><br>` +
+      `🔍 <em>Se ti serve anche il centralino di un altro plesso o un'altra informazione, chiedi pure.</em>`
     );
   }
 
-  function formattaEntrambiCentralini() {
+  function formattaTuttiCentralini() {
     return (
       `📞 <strong>Numeri di centralino dei plessi</strong><br><br>` +
-      `• <strong>Plesso Moda e Calzaturiero:</strong> <a href="tel:${CENTRALINO_PLESSI_71.moda.numero}" style="color:#1e3a8a;font-weight:600;text-decoration:underline;">${CENTRALINO_PLESSI_71.moda.numero}</a><br>` +
-      `• <strong>Liceo:</strong> <a href="tel:${CENTRALINO_PLESSI_71.liceo.numero}" style="color:#1e3a8a;font-weight:600;text-decoration:underline;">${CENTRALINO_PLESSI_71.liceo.numero}</a><br><br>` +
+      `• <strong>Sede Centrale:</strong> ${linkNumeri(CENTRALINO_PLESSI_71.centrale.numeri)}<br>` +
+      `• <strong>Plesso Moda e Calzaturiero:</strong> ${linkNumeri(CENTRALINO_PLESSI_71.moda.numeri)}<br>` +
+      `• <strong>Liceo:</strong> ${linkNumeri(CENTRALINO_PLESSI_71.liceo.numeri)}<br><br>` +
       `🔍 <em>Indica pure se ti serve un contatto o un servizio specifico.</em>`
     );
   }
@@ -15790,27 +15808,23 @@ processUserQuery = async function(query) {
     const parlaDiTelefono = /\b(?:centralin\w*|telefon\w*|numer\w*|chiam\w*|contatt\w*|prefiss\w*|fisso)\b/.test(
       q
     );
+    const parlaDiCentrale = /\b(?:sede\s+centrale|centrale)\b/.test(q);
     const parlaDiModa = /\b(?:moda|calzaturier\w*)\b/.test(q);
     const parlaDiLiceo = /\blice\w*\b/.test(q);
 
-    if (parlaDiModa && !parlaDiLiceo) {
-      return "moda";
-    }
+    const contati = [parlaDiCentrale, parlaDiModa, parlaDiLiceo].filter(Boolean).length;
+    if (contati > 1) return "tutti";
 
-    if (parlaDiLiceo && !parlaDiModa) {
-      return "liceo";
-    }
-
-    if (parlaDiModa && parlaDiLiceo) {
-      return "entrambi";
-    }
+    if (parlaDiCentrale) return "centrale";
+    if (parlaDiModa) return "moda";
+    if (parlaDiLiceo) return "liceo";
 
     if (parlaDiTelefono && /\b(?:pless\w*|scuol\w*|sede|sedi|istitut\w*)\b/.test(q)) {
-      return "entrambi";
+      return "tutti";
     }
 
     if (/^(?:centralin\w*|numeri\s+centralin\w*|telefono\s+centralin\w*)$/.test(q)) {
-      return "entrambi";
+      return "tutti";
     }
 
     return null;
@@ -15825,6 +15839,10 @@ processUserQuery = async function(query) {
     const esito = valutaRichiestaCentralino(q);
 
     if (esito && typeof rispondiBot === "function") {
+      if (esito === "centrale") {
+        rispondiBot(formattaSingoloCentralino(CENTRALINO_PLESSI_71.centrale));
+        return;
+      }
       if (esito === "moda") {
         rispondiBot(formattaSingoloCentralino(CENTRALINO_PLESSI_71.moda));
         return;
@@ -15833,8 +15851,8 @@ processUserQuery = async function(query) {
         rispondiBot(formattaSingoloCentralino(CENTRALINO_PLESSI_71.liceo));
         return;
       }
-      if (esito === "entrambi") {
-        rispondiBot(formattaEntrambiCentralini());
+      if (esito === "tutti") {
+        rispondiBot(formattaTuttiCentralini());
         return;
       }
     }
