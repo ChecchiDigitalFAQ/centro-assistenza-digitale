@@ -14099,12 +14099,15 @@ processUserQuery = async function(query) {
   };
 })();
 /* ==========================================================================
-   [SEZ-60-RICERCA-CAP] RICERCA INTELLIGENTE CAP (CITTÀ -> CAP E CAP -> CITTÀ)
+   [SEZ-60-RICERCA-CAP] RICERCA INTELLIGENTE E AFFIDABILE CAP (CITTÀ ⇄ CAP)
    ⚠️ SOSTITUIRE [SEZ-60] IN FONDO A script.js (DOPO [SEZ-59])
    Regola principale: MAI numeri inventati o risposte a casaccio.
-   1) Controllo immediato su tabella locale (capoluoghi italiani + zona Fucecchio/Empoli).
-   2) Per CAP a 5 cifre -> ricerca inversa via Zippopotam.us (IT).
-   3) Per altri comuni -> fallback su Wikipedia (IT) e link ufficiale Poste Italiane.
+   Catena a 4 livelli:
+   1) Eventuale file locale data/comuni_cap.json (se presente nel repo).
+   2) Tabella locale CAP_NOTI (capoluoghi + zona Fucecchio/Empoli).
+   3) Wikipedia IT a doppio passaggio: ricerca titolo -> lettura infobox |cap=.
+      (Perfetta anche per piccoli paesi come "Nocera Superiore" -> 84015).
+   4) Fallback sicuro: link diretto di verifica su Poste Italiane.
    ========================================================================== */
 (function initArturoRicercaCAP60() {
   if (typeof window === "undefined") return;
@@ -14163,6 +14166,23 @@ processUserQuery = async function(query) {
     "como": "22100",
     "taranto": "74121–74123"
   };
+
+  let cacheJsonComuni = null;
+  let tentativoJsonFatto = false;
+
+  async function caricaJsonComuniOpzionale() {
+    if (tentativoJsonFatto) return cacheJsonComuni;
+    tentativoJsonFatto = true;
+    try {
+      const res = await fetch("data/comuni_cap.json");
+      if (res.ok) {
+        cacheJsonComuni = await res.json();
+      }
+    } catch (e) {
+      cacheJsonComuni = null;
+    }
+    return cacheJsonComuni;
+  }
 
   function normalizzaTesto(str) {
     return (str || "")
@@ -14235,12 +14255,33 @@ processUserQuery = async function(query) {
     }
   }
 
-  async function cercaCapViaWikipedia(localita) {
+  async function cercaTitoloComuneWikipedia(localita) {
     const url =
-      "https://it.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&format=json&origin=*&redirects=1&titles=" +
+      "https://it.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=3&srsearch=" +
       encodeURIComponent(localita);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5000);
+
+    try {
+      const res = await fetch(url, { signal: controller.signal });
+      if (!res.ok) return null;
+      const data = await res.json();
+      const results = data?.query?.search;
+      if (!Array.isArray(results) || results.length === 0) return null;
+      return results[0].title || null;
+    } catch (e) {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function estraiCapDaTitoloWikipedia(titolo) {
+    const url =
+      "https://it.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&format=json&origin=*&redirects=1&titles=" +
+      encodeURIComponent(titolo);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5500);
 
     try {
       const res = await fetch(url, { signal: controller.signal });
@@ -14253,18 +14294,49 @@ processUserQuery = async function(query) {
       const wikitext = pages[pageId]?.revisions?.[0]?.slots?.main?.["*"] || "";
       if (!wikitext) return null;
 
-      const match = wikitext.match(/\|\s*cap\s*=\s*([^\n\r]+)/i);
-      if (!match || !match[1]) return null;
-
-      const soloCodici = match[1].match(/\b\d{5}(?:\s*[-–—]\s*\d{5})?\b/g);
-      if (!soloCodici || soloCodici.length === 0) return null;
-
-      return Array.from(new Set(soloCodici.map((c) => c.replace(/\s+/g, "")))).join(", ");
+      // 1) Cerca "|cap = ..." su una o più righe fino al prossimo campo "|"
+      const match = wikitext.match(/\|\s*cap\s*=\s*([^\n\r|]+)/i);
+      if (match && match[1]) {
+        const codici = match[1].match(/\b\d{5}(?:\s*[-–—]\s*\d{5})?\b/g);
+        if (codici && codici.length > 0) {
+          return Array.from(new Set(codici.map((c) => c.replace(/\s+/g, "")))).join(", ");
+        }
+      }
+      return null;
     } catch (e) {
       return null;
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  async function cercaCapViaWikipedia(localita) {
+    // Primo tentativo diretto sul titolo esatto
+    let cap = await estraiCapDaTitoloWikipedia(localita);
+    if (cap) return cap;
+
+    // Secondo tentativo: cerca prima il titolo esatto del comune su Wikipedia IT
+    const titoloTrovato = await cercaTitoloComuneWikipedia(localita);
+    if (titoloTrovato) {
+      cap = await estraiCapDaTitoloWikipedia(titoloTrovato);
+      if (cap) return cap;
+    }
+
+    return null;
+  }
+
+  function formattaRispostaCap(locLabel, val, fonte) {
+    const isRange = /[-–—,]/.test(val);
+    return (
+      `📮 <strong>CAP per ${escapeHtml(locLabel)}</strong>` +
+      (fonte ? ` <em>(${escapeHtml(fonte)})</em>` : ``) +
+      `<br><br>` +
+      `• Codice/i di Avviamento Postale: <code>${escapeHtml(val)}</code>` +
+      (isRange
+        ? `<br>• <em>Nota:</em> per i comuni con più CAP, il codice esatto dipende dalla <strong>via o dal quartiere</strong>.`
+        : ``) +
+      `<br><br>🔗 ${linkVerificaPoste(locLabel)}`
+    );
   }
 
   const _prevProcessQueryCAP60 =
@@ -14277,7 +14349,7 @@ processUserQuery = async function(query) {
     if (isRichiestaCAP(q) && typeof rispondiBot === "function") {
       const codice = estraiCodiceCAP(q);
 
-      // CASO 1: Ricerca inversa CAP -> Città (es. "cap 50054")
+      // CASO 1: Ricerca inversa CAP -> Città (es. "cap 50054", "cap 84015")
       if (codice) {
         const data = await cercaDaCodiceCAP(codice);
         if (data && data.places && data.places.length > 0) {
@@ -14304,45 +14376,35 @@ processUserQuery = async function(query) {
         return;
       }
 
-      // CASO 2: Ricerca diretta Città -> CAP (es. "cap napoli", "cap fucecchio")
+      // CASO 2: Ricerca diretta Città/Paese -> CAP
       const localita = estraiNomeLocalita(q);
       if (localita) {
         const locLabel = localita.replace(/\b\w/g, (c) => c.toUpperCase());
 
-        // 2a. Risposta immediata dalla tabella locale
-        if (CAP_NOTI[localita]) {
-          const val = CAP_NOTI[localita];
-          const isRange = /[-–—,]/.test(val);
-          rispondiBot(
-            `📮 <strong>CAP per ${escapeHtml(locLabel)}</strong><br><br>` +
-              `• Codice/i di Avviamento Postale: <code>${escapeHtml(val)}</code>` +
-              (isRange
-                ? `<br>• <em>Nota:</em> per i comuni con più CAP, il codice esatto dipende dalla <strong>via o dal quartiere</strong>.`
-                : ``) +
-              `<br><br>🔗 ${linkVerificaPoste(locLabel)}`
-          );
+        // 2a. Eventuale file JSON locale data/comuni_cap.json
+        const jsonDb = await caricaJsonComuniOpzionale();
+        if (jsonDb && jsonDb[localita]) {
+          rispondiBot(formattaRispostaCap(locLabel, String(jsonDb[localita]), ""));
           return;
         }
 
-        // 2b. Fallback su Wikipedia IT per altri comuni
+        // 2b. Tabella locale immediata
+        if (CAP_NOTI[localita]) {
+          rispondiBot(formattaRispostaCap(locLabel, CAP_NOTI[localita], ""));
+          return;
+        }
+
+        // 2c. Wikipedia IT a doppio passaggio (ideale per i piccoli paesi)
         const capWiki = await cercaCapViaWikipedia(locLabel);
         if (capWiki) {
-          const isRange = /[-–—,]/.test(capWiki);
-          rispondiBot(
-            `📮 <strong>CAP per ${escapeHtml(locLabel)}</strong><br><br>` +
-              `• Codice/i di Avviamento Postale: <code>${escapeHtml(capWiki)}</code>` +
-              (isRange
-                ? `<br>• <em>Nota:</em> per i comuni con più CAP, il codice esatto dipende dalla <strong>via o dal quartiere</strong>.`
-                : ``) +
-              `<br><br>🔗 ${linkVerificaPoste(locLabel)}`
-          );
+          rispondiBot(formattaRispostaCap(locLabel, capWiki, "da Wikipedia"));
           return;
         }
 
-        // 2c. Fallback sicuro: nessuna invenzione
+        // 2d. Fallback sicuro: zero invenzioni
         rispondiBot(
           `📮 <strong>CAP per ${escapeHtml(locLabel)}</strong><br><br>` +
-            `Al momento il servizio automatico non ha restituito il CAP esatto per <strong>${escapeHtml(locLabel)}</strong>.<br><br>` +
+            `Al momento non ho trovato il CAP esatto per <strong>${escapeHtml(locLabel)}</strong>.<br><br>` +
             `• Per evitare di fornirti un codice sbagliato, puoi controllarlo qui: ${linkVerificaPoste(locLabel)}`
         );
         return;
@@ -14353,6 +14415,7 @@ processUserQuery = async function(query) {
         `📮 <strong>Ricerca CAP</strong><br><br>` +
           `Indica il nome del comune oppure il codice a 5 cifre, ad esempio:<br>` +
           `• <em>"cap fucecchio"</em><br>` +
+          `• <em>"cap nocera superiore"</em><br>` +
           `• <em>"cap napoli"</em><br>` +
           `• <em>"cap 50054"</em>`
       );
