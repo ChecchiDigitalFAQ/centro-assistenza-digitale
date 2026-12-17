@@ -15969,3 +15969,113 @@ processUserQuery = async function(query) {
     }
   };
 })();
+/* ==========================================================================
+   [SEZ-73-DIRIGENZA-E-CV] RIASSUNTO DIRIGENZA + CURRICULUM DIRIGENTE SCOLASTICO
+   ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-72])
+   - Risolve il falso positivo su domande relative al Dirigente Scolastico /
+     Preside / Dirigenza (es. "che compiti ha il dirigente scolastico").
+   - Fornisce il riassunto della pagina su Dirigenza e Genny Pellitteri, e
+     chiede se l'utente vuole il curriculum (oppure lo mostra subito se
+     richiesto direttamente o confermato).
+   - Se hai un link diretto al "CV Pellitteri Genny luglio 2025", puoi
+     inserirlo in LINK_CV_PELLITTERI_73 qui sotto.
+   ========================================================================== */
+(function initArturoDirigenza73() {
+  if (typeof window === "undefined") return;
+
+  // Inserisci qui l'URL reale del CV se vuoi mostrare un link cliccabile
+  const LINK_CV_PELLITTERI_73 = "";
+  let inAttesaConfermaCv73 = false;
+
+  function normalizzaTesto(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/['’_\/\-]/g, " ")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function isTemaDirigenza(q) {
+    if (!q) return false;
+    return /\b(?:dirigent\w*|presid\w*|dirigenz\w*|pellitteri|genny)\b/.test(q);
+  }
+
+  function isRichiestaCurriculum(q) {
+    if (!q) return false;
+    return /\b(?:curricul\w*|cv|biografi\w*)\b/.test(q);
+  }
+
+  function isConfermaCv(q) {
+    if (!inAttesaConfermaCv73) return false;
+    return /^(?:si|certo|ok|va\s+bene|dimmi|mostramelo|vediamo|curricul\w*|cv|sisi)$/.test(
+      q
+    );
+  }
+
+  function htmlCurriculumDirigente() {
+    const linkHtml = LINK_CV_PELLITTERI_73
+      ? `<br>👉 <a href="${LINK_CV_PELLITTERI_73}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:600;text-decoration:underline;">Apri / Scarica CV Pellitteri Genny luglio 2025</a><br>`
+      : `<br>📄 Documento indicato nella pagina: <strong>CV Pellitteri Genny luglio 2025</strong> (consultabile nella sezione Dirigenza / Trasparenza del sito dell'Istituto).<br>`;
+
+    return (
+      `📄 <strong>Curriculum — Dirigente Scolastico (Genny Pellitteri)</strong><br><br>` +
+      `Il Dirigente Scolastico dell'I.I.S. "Arturo Checchi" è <strong>Genny Pellitteri</strong> (Amministrazione: <em>Ministero dell'Istruzione</em>).<br>` +
+      `In ottemperanza alla <strong>Legge n. 69/2009</strong> e alla <strong>C.M. del D.F.P. n. 3/2009</strong>, il dirigente comunica il proprio curriculum vitae e le informazioni previste dalla normativa.` +
+      `${linkHtml}<br>` +
+      `🔍 <em>Se ti servono altre informazioni sulla Dirigenza o su altri servizi della scuola, chiedi pure.</em>`
+    );
+  }
+
+  function htmlRiassuntoDirigenza() {
+    return (
+      `🏫 <strong>Dirigenza — I.I.S. "Arturo Checchi"</strong><br><br>` +
+      `Il Dirigente Scolastico organizza e coordina tutta l'attività della scuola sotto il profilo <strong>didattico, amministrativo e finanziario</strong>.<br><br>` +
+      `<strong>Chi è e ricevimento:</strong><br>` +
+      `• Dirigente Scolastico: <strong>Genny Pellitteri</strong> (Amministrazione: <em>Ministero dell'Istruzione</em>).<br>` +
+      `• Riceve <strong>su appuntamento</strong> presso il proprio ufficio nella <strong>sede centrale</strong>.<br><br>` +
+      `<strong>Cosa fa (punti principali):</strong><br>` +
+      `• Presiede il <strong>Collegio Docenti</strong>, i <strong>Consigli di Classe</strong> e i percorsi di valutazione; partecipa ai <strong>Consigli di Istituto</strong>.<br>` +
+      `• Collabora con l'<strong>Ufficio scolastico territoriale</strong> (nomine docenti, ispezioni, provvedimenti disciplinari, adeguamento alle normative).<br>` +
+      `• Gestisce il <strong>bilancio</strong> della scuola (risorse statali/enti pubblici, bandi pubblici o finanziamenti privati) e garantisce la pianificazione del <strong>Piano dell'Offerta Formativa (PTOF)</strong>.<br>` +
+      `• È responsabile della <strong>sicurezza</strong> nei luoghi di lavoro, gestisce i rapporti con i <strong>sindacati</strong> del personale e rappresenta l'Istituto nei rapporti con enti locali e territorio.<br><br>` +
+      `❓ <strong>Vuoi visualizzare anche il curriculum del dirigente / della dirigente scolastica (CV Pellitteri Genny luglio 2025)?</strong> (Rispondi <strong>sì</strong>)`
+    );
+  }
+
+  const _prevProcessQueryDirigenza73 =
+    typeof processUserQuery === "function" ? processUserQuery : null;
+
+  processUserQuery = async function (query) {
+    const rawQuery = (query || "").trim();
+    const q = normalizzaTesto(rawQuery);
+
+    if (typeof rispondiBot === "function" && q) {
+      if (isConfermaCv(q)) {
+        inAttesaConfermaCv73 = false;
+        rispondiBot(htmlCurriculumDirigente());
+        return;
+      }
+
+      if (isTemaDirigenza(q)) {
+        if (isRichiestaCurriculum(q)) {
+          inAttesaConfermaCv73 = false;
+          rispondiBot(htmlCurriculumDirigente());
+          return;
+        }
+
+        inAttesaConfermaCv73 = true;
+        rispondiBot(htmlRiassuntoDirigenza());
+        return;
+      }
+
+      inAttesaConfermaCv73 = false;
+    }
+
+    if (_prevProcessQueryDirigenza73) {
+      return await _prevProcessQueryDirigenza73(query);
+    }
+  };
+})();
