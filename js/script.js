@@ -15634,3 +15634,93 @@ processUserQuery = async function(query) {
     }
   };
 })();
+/* ==========================================================================
+   [SEZ-70-GUIDA-WACOM] GUIDA FIRMA PDF CON TAVOLETTA WACOM SIGN PRO PDF
+   ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-69])
+   - Intercetta varianti naturali ("wacom", "sign pro", "tavoletta firma",
+     "come firmare un pdf con la tavoletta", "firma grafometrica", ecc.).
+   - Evita conflitti escludendo richieste su moduli specifici, password,
+     Outlook, Teams, Argo, RSU, CAP o codice fiscale.
+   - Precisa la presenza delle tavolette in tutti i plessi e il supporto
+     del tecnico del plesso in cui la si utilizza.
+   ========================================================================== */
+(function initArturoGuidaWacom70() {
+  if (typeof window === "undefined") return;
+
+  function normalizzaTesto(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/['’_\/\-]/g, " ")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function isRichiestaWacomOFirmaTavoletta(q) {
+    if (!q) return false;
+
+    // Esclusioni per non rubare richieste ad altri moduli o servizi
+    if (
+      /\b(?:password|credenzial\w*|account|argo|outlook|teams|office\s*365|rsu|codice\s+fiscale|cap|verbale|straordinar\w*|infortun\w*|fonogramm\w*|mediazion\w*|dipartiment\w*)\b/.test(
+        q
+      )
+    ) {
+      return false;
+    }
+
+    // Match diretti su Wacom / sign pro / grafometrica
+    if (/\b(?:wacom|sign\s*pro|grafometric\w*)\b/.test(q)) {
+      return true;
+    }
+
+    // Match su tavoletta (da sola o con firma/documenti/pdf/penna)
+    if (/\btavolett\w*\b/.test(q) && /\b(?:firm\w*|pdf|document\w*|penn\w*|digital\w*|elettronic\w*|come|usare|uso|funziona)\b/.test(q)) {
+      return true;
+    }
+
+    // Se scrive solo "tavoletta"
+    if (/^tavolett\w*$/.test(q)) {
+      return true;
+    }
+
+    // Match su "firmare un pdf/documento" con contesto digitale/elettronico/pad
+    if (/\bfirm\w*\b/.test(q) && /\b(?:pad|penn\w*|tavolett\w*|display|schermo|digital\w*|elettronic\w*)\b/.test(q)) {
+      return true;
+    }
+
+    return false;
+  }
+
+  function htmlGuidaWacom() {
+    return (
+      `✍️ <strong>Come firmare un documento con la tavoletta Wacom (sign pro PDF)</strong><br><br>` +
+      `<strong>1.</strong> Assicurati che la tavoletta Wacom sia collegata al computer via USB e avvia <strong>sign pro PDF</strong>.<br>` +
+      `<strong>2.</strong> Clicca su <strong>Apri</strong> (o <em>File → Apri</em>) e seleziona il PDF da firmare.<br>` +
+      `<strong>3.</strong> Seleziona lo strumento <strong>Firma</strong> (icona penna/firma) nella barra in alto e disegna il riquadro nel punto in cui vuoi inserire la firma.<br>` +
+      `<strong>4.</strong> Se richiesto, inserisci nome del firmatario e motivo, poi premi <strong>OK / Avanti</strong> per attivare la tavoletta.<br>` +
+      `<strong>5.</strong> Firma sullo schermo della tavoletta con la penna: se serve puoi premere <strong>Cancella</strong> per rifarla, poi conferma con <strong>OK</strong> (o spunta verde).<br>` +
+      `<strong>6.</strong> Vai su <strong>File → Salva con nome</strong> per salvare il PDF firmato (meglio con un nuovo nome, es. <code>Documento_Firmato.pdf</code>, per tenere l'originale pulito).<br><br>` +
+      `🏫 <strong>Dove si trovano:</strong> le tavolette per firmare i documenti sono <strong>presenti in tutti i plessi</strong> dell'Istituto.<br>` +
+      `🛠️ <strong>Assistenza:</strong> in caso di problemi o dubbi durante l'utilizzo, puoi contattare il <strong>tecnico del plesso</strong> in cui ti trovi.`
+    );
+  }
+
+  const _prevProcessQueryWacom70 =
+    typeof processUserQuery === "function" ? processUserQuery : null;
+
+  processUserQuery = async function (query) {
+    const rawQuery = (query || "").trim();
+    const q = normalizzaTesto(rawQuery);
+
+    if (isRichiestaWacomOFirmaTavoletta(q) && typeof rispondiBot === "function") {
+      rispondiBot(htmlGuidaWacom());
+      return;
+    }
+
+    if (_prevProcessQueryWacom70) {
+      return await _prevProcessQueryWacom70(query);
+    }
+  };
+})();
