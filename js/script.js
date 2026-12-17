@@ -14102,11 +14102,9 @@ processUserQuery = async function(query) {
    [SEZ-60-RICERCA-CAP] RICERCA INTELLIGENTE E AFFIDABILE CAP (CITTÀ ⇄ CAP)
    ⚠️ SOSTITUIRE [SEZ-60] IN FONDO A script.js (DOPO [SEZ-59])
    Regola principale: MAI numeri inventati o risposte a casaccio.
-   Catena a 4 livelli:
    1) Eventuale file locale data/comuni_cap.json (se presente nel repo).
-   2) Tabella locale CAP_NOTI (capoluoghi + zona Fucecchio/Empoli).
-   3) Wikipedia IT a doppio passaggio: ricerca titolo -> lettura infobox |cap=.
-      (Perfetta anche per piccoli paesi come "Nocera Superiore" -> 84015).
+   2) Tabella locale CAP_NOTI (capoluoghi + zona locale + comuni richiesti).
+   3) Wikipedia IT a doppio passaggio: ricerca titolo -> estrazione CAP infobox.
    4) Fallback sicuro: link diretto di verifica su Poste Italiane.
    ========================================================================== */
 (function initArturoRicercaCAP60() {
@@ -14134,6 +14132,9 @@ processUserQuery = async function(query) {
     "massa": "54100",
     "carrara": "54033",
     "napoli": "80121–80147",
+    "nocera superiore": "84015",
+    "poggiomarino": "80040",
+    "sarno": "84087",
     "roma": "00118–00199",
     "milano": "20121–20162",
     "torino": "10121–10156",
@@ -14278,7 +14279,7 @@ processUserQuery = async function(query) {
 
   async function estraiCapDaTitoloWikipedia(titolo) {
     const url =
-      "https://it.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&format=json&origin=*&redirects=1&titles=" +
+      "https://it.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&format=json&origin=*&redirects=1&titles=" +
       encodeURIComponent(titolo);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5500);
@@ -14291,11 +14292,11 @@ processUserQuery = async function(query) {
       const pageId = Object.keys(pages)[0];
       if (!pageId || pageId === "-1") return null;
 
-      const wikitext = pages[pageId]?.revisions?.[0]?.slots?.main?.["*"] || "";
+      const rev = pages[pageId]?.revisions?.[0];
+      const wikitext = rev?.["*"] || rev?.slots?.main?.["*"] || "";
       if (!wikitext) return null;
 
-      // 1) Cerca "|cap = ..." su una o più righe fino al prossimo campo "|"
-      const match = wikitext.match(/\|\s*cap\s*=\s*([^\n\r|]+)/i);
+      const match = wikitext.match(/\|\s*cap\s*=\s*([\s\S]{1,120}?)(?:\n\s*\||\}\})/i);
       if (match && match[1]) {
         const codici = match[1].match(/\b\d{5}(?:\s*[-–—]\s*\d{5})?\b/g);
         if (codici && codici.length > 0) {
@@ -14311,11 +14312,9 @@ processUserQuery = async function(query) {
   }
 
   async function cercaCapViaWikipedia(localita) {
-    // Primo tentativo diretto sul titolo esatto
     let cap = await estraiCapDaTitoloWikipedia(localita);
     if (cap) return cap;
 
-    // Secondo tentativo: cerca prima il titolo esatto del comune su Wikipedia IT
     const titoloTrovato = await cercaTitoloComuneWikipedia(localita);
     if (titoloTrovato) {
       cap = await estraiCapDaTitoloWikipedia(titoloTrovato);
@@ -14349,7 +14348,7 @@ processUserQuery = async function(query) {
     if (isRichiestaCAP(q) && typeof rispondiBot === "function") {
       const codice = estraiCodiceCAP(q);
 
-      // CASO 1: Ricerca inversa CAP -> Città (es. "cap 50054", "cap 84015")
+      // CASO 1: Ricerca inversa CAP -> Città (es. "cap 80040", "cap 50054")
       if (codice) {
         const data = await cercaDaCodiceCAP(codice);
         if (data && data.places && data.places.length > 0) {
@@ -14394,7 +14393,7 @@ processUserQuery = async function(query) {
           return;
         }
 
-        // 2c. Wikipedia IT a doppio passaggio (ideale per i piccoli paesi)
+        // 2c. Wikipedia IT a doppio passaggio
         const capWiki = await cercaCapViaWikipedia(locLabel);
         if (capWiki) {
           rispondiBot(formattaRispostaCap(locLabel, capWiki, "da Wikipedia"));
@@ -14414,9 +14413,9 @@ processUserQuery = async function(query) {
       rispondiBot(
         `📮 <strong>Ricerca CAP</strong><br><br>` +
           `Indica il nome del comune oppure il codice a 5 cifre, ad esempio:<br>` +
-          `• <em>"cap fucecchio"</em><br>` +
+          `• <em>"cap poggiomarino"</em><br>` +
+          `• <em>"cap sarno"</em><br>` +
           `• <em>"cap nocera superiore"</em><br>` +
-          `• <em>"cap napoli"</em><br>` +
           `• <em>"cap 50054"</em>`
       );
       return;
