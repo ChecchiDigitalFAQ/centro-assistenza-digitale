@@ -14102,13 +14102,67 @@ processUserQuery = async function(query) {
    [SEZ-60-RICERCA-CAP] RICERCA INTELLIGENTE CAP (CITTÀ -> CAP E CAP -> CITTÀ)
    ⚠️ SOSTITUIRE [SEZ-60] IN FONDO A script.js (DOPO [SEZ-59])
    Regola principale: MAI numeri inventati o risposte a casaccio.
-   Catena reale senza chiavi API:
-   - CAP (5 cifre) -> Città: Zippopotam.us (IT)
-   - Città -> CAP: OpenStreetMap Nominatim + estrazione Wikipedia (IT)
-   - Fallback sicuro: link diretto di verifica su Poste Italiane.
+   1) Controllo immediato su tabella locale (capoluoghi italiani + zona Fucecchio/Empoli).
+   2) Per CAP a 5 cifre -> ricerca inversa via Zippopotam.us (IT).
+   3) Per altri comuni -> fallback su Wikipedia (IT) e link ufficiale Poste Italiane.
    ========================================================================== */
 (function initArturoRicercaCAP60() {
   if (typeof window === "undefined") return;
+
+  const CAP_NOTI = {
+    "fucecchio": "50054",
+    "empoli": "50053",
+    "san miniato": "56028",
+    "santa croce sull arno": "56029",
+    "castelfranco di sotto": "56022",
+    "pontedera": "56025",
+    "cerreto guidi": "50050",
+    "vinci": "50059",
+    "montelupo fiorentino": "50056",
+    "firenze": "50121–50145",
+    "pisa": "56121–56128",
+    "lucca": "55100",
+    "pistoia": "51100",
+    "prato": "59100",
+    "siena": "53100",
+    "arezzo": "52100",
+    "livorno": "57121–57128",
+    "grosseto": "58100",
+    "massa": "54100",
+    "carrara": "54033",
+    "napoli": "80121–80147",
+    "roma": "00118–00199",
+    "milano": "20121–20162",
+    "torino": "10121–10156",
+    "bologna": "40121–40141",
+    "genova": "16121–16167",
+    "venezia": "30121–30176",
+    "palermo": "90121–90151",
+    "bari": "70121–70132",
+    "catania": "95121–95131",
+    "verona": "37121–37142",
+    "padova": "35121–35143",
+    "trieste": "34121–34151",
+    "brescia": "25121–25136",
+    "parma": "43121–43126",
+    "modena": "41121–41126",
+    "reggio emilia": "42121–42124",
+    "reggio calabria": "89121–89135",
+    "perugia": "06121–06135",
+    "cagliari": "09121–09134",
+    "messina": "98121–98168",
+    "foggia": "71121–71122",
+    "salerno": "84121–84135",
+    "trento": "38121–38123",
+    "bolzano": "39100",
+    "ancona": "60121–60131",
+    "pescara": "65121–65129",
+    "lecce": "73100",
+    "bergamo": "24121–24129",
+    "monza": "20900",
+    "como": "22100",
+    "taranto": "74121–74123"
+  };
 
   function normalizzaTesto(str) {
     return (str || "")
@@ -14144,7 +14198,7 @@ processUserQuery = async function(query) {
   }
 
   function estraiNomeLocalita(q) {
-    let s = q
+    const s = q
       .replace(
         /\b(?:qual\s+e|quali\s+sono|quale\s+e|dimmi|trova|cerca|dammi|vorrei\s+sapere|mi\s+sai\s+dire|che|il|lo|la|i|gli|le|del|dello|della|dei|degli|delle|di|da|a|in|per|comune|citta|paese|localita|provincia|italia|codice|avviamento|postale|cap)\b/g,
         " "
@@ -14181,41 +14235,9 @@ processUserQuery = async function(query) {
     }
   }
 
-  async function cercaCapViaNominatim(localita) {
-    const url =
-      `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&countrycodes=it&q=` +
-      encodeURIComponent(localita);
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
-
-    try {
-      const res = await fetch(url, {
-        headers: { Accept: "application/json" },
-        signal: controller.signal
-      });
-      if (!res.ok) return null;
-      const list = await res.json();
-      if (!Array.isArray(list) || list.length === 0) return null;
-
-      const caps = [];
-      list.forEach((item) => {
-        const pc = item?.address?.postcode;
-        if (pc && !caps.includes(pc)) {
-          caps.push(pc);
-        }
-      });
-
-      return caps.length > 0 ? caps : null;
-    } catch (e) {
-      return null;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
   async function cercaCapViaWikipedia(localita) {
     const url =
-      "https://it.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&format=json&origin=*&titles=" +
+      "https://it.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&format=json&origin=*&redirects=1&titles=" +
       encodeURIComponent(localita);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5000);
@@ -14231,19 +14253,13 @@ processUserQuery = async function(query) {
       const wikitext = pages[pageId]?.revisions?.[0]?.slots?.main?.["*"] || "";
       if (!wikitext) return null;
 
-      // Cerca il parametro "|cap = ..." nel template infobox dei comuni italiani
-      const match = wikitext.match(/\|\s*cap\s*=\s*([^\n|]+)/i);
+      const match = wikitext.match(/\|\s*cap\s*=\s*([^\n\r]+)/i);
       if (!match || !match[1]) return null;
 
-      const rawCap = match[1]
-        .replace(/<!--[\s\S]*?-->/g, "")
-        .replace(/\{\{[^}]*\}\}/g, "")
-        .replace(/\[\[|\]\]/g, "")
-        .replace(/<[^>]+>/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
+      const soloCodici = match[1].match(/\b\d{5}(?:\s*[-–—]\s*\d{5})?\b/g);
+      if (!soloCodici || soloCodici.length === 0) return null;
 
-      return /\d{5}/.test(rawCap) ? rawCap : null;
+      return Array.from(new Set(soloCodici.map((c) => c.replace(/\s+/g, "")))).join(", ");
     } catch (e) {
       return null;
     } finally {
@@ -14293,7 +14309,22 @@ processUserQuery = async function(query) {
       if (localita) {
         const locLabel = localita.replace(/\b\w/g, (c) => c.toUpperCase());
 
-        // Prima tenta l'infobox ufficiale su Wikipedia IT (molto preciso per i comuni italiani, es. "80121-80147")
+        // 2a. Risposta immediata dalla tabella locale
+        if (CAP_NOTI[localita]) {
+          const val = CAP_NOTI[localita];
+          const isRange = /[-–—,]/.test(val);
+          rispondiBot(
+            `📮 <strong>CAP per ${escapeHtml(locLabel)}</strong><br><br>` +
+              `• Codice/i di Avviamento Postale: <code>${escapeHtml(val)}</code>` +
+              (isRange
+                ? `<br>• <em>Nota:</em> per i comuni con più CAP, il codice esatto dipende dalla <strong>via o dal quartiere</strong>.`
+                : ``) +
+              `<br><br>🔗 ${linkVerificaPoste(locLabel)}`
+          );
+          return;
+        }
+
+        // 2b. Fallback su Wikipedia IT per altri comuni
         const capWiki = await cercaCapViaWikipedia(locLabel);
         if (capWiki) {
           const isRange = /[-–—,]/.test(capWiki);
@@ -14308,21 +14339,7 @@ processUserQuery = async function(query) {
           return;
         }
 
-        // Secondo tentativo: OpenStreetMap Nominatim
-        const capsNom = await cercaCapViaNominatim(locLabel);
-        if (capsNom && capsNom.length > 0) {
-          const capText = capsNom.map((c) => `<code>${escapeHtml(c)}</code>`).join(", ");
-          rispondiBot(
-            `📮 <strong>CAP per ${escapeHtml(locLabel)}</strong><br><br>` +
-              `• Codice/i di Avviamento Postale trovati: ${capText}` +
-              (capsNom.length > 1
-                ? `<br>• <em>Nota:</em> per i comuni con più CAP, il codice esatto dipende dalla <strong>via o dal quartiere</strong>.`
-                : ``) +
-              `<br><br>🔗 ${linkVerificaPoste(locLabel)}`
-          );
-          return;
-        }
-
+        // 2c. Fallback sicuro: nessuna invenzione
         rispondiBot(
           `📮 <strong>CAP per ${escapeHtml(locLabel)}</strong><br><br>` +
             `Al momento il servizio automatico non ha restituito il CAP esatto per <strong>${escapeHtml(locLabel)}</strong>.<br><br>` +
@@ -14331,7 +14348,7 @@ processUserQuery = async function(query) {
         return;
       }
 
-      // CASO 3: L'utente ha scritto solo "cap" senza città né codice
+      // CASO 3: Solo "cap" senza città né codice
       rispondiBot(
         `📮 <strong>Ricerca CAP</strong><br><br>` +
           `Indica il nome del comune oppure il codice a 5 cifre, ad esempio:<br>` +
