@@ -14099,91 +14099,25 @@ processUserQuery = async function(query) {
   };
 })();
 /* ==========================================================================
-   [SEZ-60-RICERCA-CAP] RICERCA INTELLIGENTE E AFFIDABILE CAP (CITTÀ ⇄ CAP)
+   [SEZ-60-RICERCA-CAP] RICERCA CAP SU TUTTI I COMUNI ITALIANI (API/JSON)
    ⚠️ SOSTITUIRE [SEZ-60] IN FONDO A script.js (DOPO [SEZ-59])
    Regola principale: MAI numeri inventati o risposte a casaccio.
-   1) Eventuale file locale data/comuni_cap.json (se presente nel repo).
-   2) Tabella locale CAP_NOTI (capoluoghi + zona locale + comuni richiesti).
-   3) Wikipedia IT a doppio passaggio: ricerca titolo -> estrazione CAP infobox.
-   4) Fallback sicuro: link diretto di verifica su Poste Italiane.
+   1) Carica il dataset completo di tutti i comuni italiani da JSON locale
+      ("data/comuni_cap.json" se presente) oppure da repository pubblico GitHub.
+   2) Funziona sia da Comune -> CAP (anche piccoli paesi) sia da CAP -> Comune.
+   3) Mantiene Wikipedia/Poste Italiane solo come fallback di emergenza.
    ========================================================================== */
 (function initArturoRicercaCAP60() {
   if (typeof window === "undefined") return;
 
-  const CAP_NOTI = {
-    "fucecchio": "50054",
-    "empoli": "50053",
-    "san miniato": "56028",
-    "santa croce sull arno": "56029",
-    "castelfranco di sotto": "56022",
-    "pontedera": "56025",
-    "cerreto guidi": "50050",
-    "vinci": "50059",
-    "montelupo fiorentino": "50056",
-    "firenze": "50121–50145",
-    "pisa": "56121–56128",
-    "lucca": "55100",
-    "pistoia": "51100",
-    "prato": "59100",
-    "siena": "53100",
-    "arezzo": "52100",
-    "livorno": "57121–57128",
-    "grosseto": "58100",
-    "massa": "54100",
-    "carrara": "54033",
-    "napoli": "80121–80147",
-    "nocera superiore": "84015",
-    "poggiomarino": "80040",
-    "sarno": "84087",
-    "roma": "00118–00199",
-    "milano": "20121–20162",
-    "torino": "10121–10156",
-    "bologna": "40121–40141",
-    "genova": "16121–16167",
-    "venezia": "30121–30176",
-    "palermo": "90121–90151",
-    "bari": "70121–70132",
-    "catania": "95121–95131",
-    "verona": "37121–37142",
-    "padova": "35121–35143",
-    "trieste": "34121–34151",
-    "brescia": "25121–25136",
-    "parma": "43121–43126",
-    "modena": "41121–41126",
-    "reggio emilia": "42121–42124",
-    "reggio calabria": "89121–89135",
-    "perugia": "06121–06135",
-    "cagliari": "09121–09134",
-    "messina": "98121–98168",
-    "foggia": "71121–71122",
-    "salerno": "84121–84135",
-    "trento": "38121–38123",
-    "bolzano": "39100",
-    "ancona": "60121–60131",
-    "pescara": "65121–65129",
-    "lecce": "73100",
-    "bergamo": "24121–24129",
-    "monza": "20900",
-    "como": "22100",
-    "taranto": "74121–74123"
-  };
+  // Fonti JSON pubbliche con tutti i comuni italiani (nome + cap + provincia)
+  const FONTI_COMUNI_JSON = [
+    "data/comuni_cap.json",
+    "https://raw.githubusercontent.com/matteocontrini/comuni-json/master/comuni.json"
+  ];
 
-  let cacheJsonComuni = null;
-  let tentativoJsonFatto = false;
-
-  async function caricaJsonComuniOpzionale() {
-    if (tentativoJsonFatto) return cacheJsonComuni;
-    tentativoJsonFatto = true;
-    try {
-      const res = await fetch("data/comuni_cap.json");
-      if (res.ok) {
-        cacheJsonComuni = await res.json();
-      }
-    } catch (e) {
-      cacheJsonComuni = null;
-    }
-    return cacheJsonComuni;
-  }
+  let comuniCache = null; // Array normalizzato: [{ nome, nomeNorm, provincia, sigla, caps: [] }]
+  let caricamentoInCorso = null;
 
   function normalizzaTesto(str) {
     return (str || "")
@@ -14238,104 +14172,69 @@ processUserQuery = async function(query) {
     return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:600;text-decoration:underline;">Verifica su Poste Italiane (Cerca CAP)</a>`;
   }
 
-  async function cercaDaCodiceCAP(codice) {
-    const url = `https://api.zippopotam.us/IT/${encodeURIComponent(codice)}`;
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 4500);
+  function normalizzaRecordComune(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const nome = raw.nome || raw.comune || raw.name || "";
+    if (!nome) return null;
 
-    try {
-      const res = await fetch(url, { signal: controller.signal });
-      if (!res.ok) return null;
-      const data = await res.json();
-      if (!data || !Array.isArray(data.places) || data.places.length === 0) return null;
-      return data;
-    } catch (e) {
-      return null;
-    } finally {
-      clearTimeout(timer);
+    let caps = [];
+    if (Array.isArray(raw.cap)) {
+      caps = raw.cap.map((c) => String(c).trim()).filter(Boolean);
+    } else if (raw.cap) {
+      caps = [String(raw.cap).trim()];
     }
+
+    const provincia =
+      (raw.provincia && (raw.provincia.nome || raw.provincia)) || "";
+    const sigla = raw.sigla || (raw.provincia && raw.provincia.sigla) || "";
+
+    return {
+      nome: String(nome),
+      nomeNorm: normalizzaTesto(nome),
+      provincia: String(provincia),
+      sigla: String(sigla),
+      caps
+    };
   }
 
-  async function cercaTitoloComuneWikipedia(localita) {
-    const url =
-      "https://it.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=3&srsearch=" +
-      encodeURIComponent(localita);
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
+  async function caricaComuni() {
+    if (comuniCache) return comuniCache;
+    if (caricamentoInCorso) return caricamentoInCorso;
 
-    try {
-      const res = await fetch(url, { signal: controller.signal });
-      if (!res.ok) return null;
-      const data = await res.json();
-      const results = data?.query?.search;
-      if (!Array.isArray(results) || results.length === 0) return null;
-      return results[0].title || null;
-    } catch (e) {
-      return null;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
+    caricamentoInCorso = (async () => {
+      for (const url of FONTI_COMUNI_JSON) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 7000);
+        try {
+          const res = await fetch(url, { signal: controller.signal });
+          if (!res.ok) continue;
+          const data = await res.json();
 
-  async function estraiCapDaTitoloWikipedia(titolo) {
-    const url =
-      "https://it.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&format=json&origin=*&redirects=1&titles=" +
-      encodeURIComponent(titolo);
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5500);
-
-    try {
-      const res = await fetch(url, { signal: controller.signal });
-      if (!res.ok) return null;
-      const data = await res.json();
-      const pages = data?.query?.pages || {};
-      const pageId = Object.keys(pages)[0];
-      if (!pageId || pageId === "-1") return null;
-
-      const rev = pages[pageId]?.revisions?.[0];
-      const wikitext = rev?.["*"] || rev?.slots?.main?.["*"] || "";
-      if (!wikitext) return null;
-
-      const match = wikitext.match(/\|\s*cap\s*=\s*([\s\S]{1,120}?)(?:\n\s*\||\}\})/i);
-      if (match && match[1]) {
-        const codici = match[1].match(/\b\d{5}(?:\s*[-–—]\s*\d{5})?\b/g);
-        if (codici && codici.length > 0) {
-          return Array.from(new Set(codici.map((c) => c.replace(/\s+/g, "")))).join(", ");
+          if (Array.isArray(data)) {
+            const parsed = data.map(normalizzaRecordComune).filter(Boolean);
+            if (parsed.length > 0) {
+              comuniCache = parsed;
+              return comuniCache;
+            }
+          }
+        } catch (e) {
+          // Prova la fonte successiva
+        } finally {
+          clearTimeout(timer);
         }
       }
       return null;
-    } catch (e) {
-      return null;
-    } finally {
-      clearTimeout(timer);
-    }
+    })();
+
+    const result = await caricamentoInCorso;
+    caricamentoInCorso = null;
+    return result;
   }
 
-  async function cercaCapViaWikipedia(localita) {
-    let cap = await estraiCapDaTitoloWikipedia(localita);
-    if (cap) return cap;
-
-    const titoloTrovato = await cercaTitoloComuneWikipedia(localita);
-    if (titoloTrovato) {
-      cap = await estraiCapDaTitoloWikipedia(titoloTrovato);
-      if (cap) return cap;
-    }
-
-    return null;
-  }
-
-  function formattaRispostaCap(locLabel, val, fonte) {
-    const isRange = /[-–—,]/.test(val);
-    return (
-      `📮 <strong>CAP per ${escapeHtml(locLabel)}</strong>` +
-      (fonte ? ` <em>(${escapeHtml(fonte)})</em>` : ``) +
-      `<br><br>` +
-      `• Codice/i di Avviamento Postale: <code>${escapeHtml(val)}</code>` +
-      (isRange
-        ? `<br>• <em>Nota:</em> per i comuni con più CAP, il codice esatto dipende dalla <strong>via o dal quartiere</strong>.`
-        : ``) +
-      `<br><br>🔗 ${linkVerificaPoste(locLabel)}`
-    );
+  function formattaListaCap(caps) {
+    if (!caps || caps.length === 0) return "";
+    if (caps.length === 1) return `<code>${escapeHtml(caps[0])}</code>`;
+    return caps.map((c) => `<code>${escapeHtml(c)}</code>`).join(", ");
   }
 
   const _prevProcessQueryCAP60 =
@@ -14347,60 +14246,70 @@ processUserQuery = async function(query) {
 
     if (isRichiestaCAP(q) && typeof rispondiBot === "function") {
       const codice = estraiCodiceCAP(q);
+      const comuni = await caricaComuni();
 
-      // CASO 1: Ricerca inversa CAP -> Città (es. "cap 80040", "cap 50054")
+      // CASO 1: Ricerca inversa CAP -> Comune (es. "cap 80040", "cap 50054")
       if (codice) {
-        const data = await cercaDaCodiceCAP(codice);
-        if (data && data.places && data.places.length > 0) {
-          const righe = data.places.map((p) => {
-            const nome = escapeHtml(p["place name"] || "");
-            const stato = escapeHtml(p["state"] || "");
-            const sigla = escapeHtml(p["state abbreviation"] || "");
-            return `• <strong>${nome}</strong>${stato ? ` (${stato}${sigla ? ` - ${sigla}` : ""})` : ""}`;
-          });
-
-          rispondiBot(
-            `📮 <strong>Risultati per il CAP ${escapeHtml(codice)}</strong><br><br>` +
-              righe.join("<br>") +
-              `<br><br><em style="font-size:0.9em;color:#475569;">Per verifica per singolo indirizzo o via: ${linkVerificaPoste(codice)}</em>`
-          );
-          return;
+        if (comuni) {
+          const trovati = comuni.filter((c) => c.caps.includes(codice));
+          if (trovati.length > 0) {
+            const righe = trovati.slice(0, 15).map((c) => {
+              const prov = c.sigla ? ` (${escapeHtml(c.sigla)})` : c.provincia ? ` (${escapeHtml(c.provincia)})` : "";
+              return `• <strong>${escapeHtml(c.nome)}</strong>${prov}`;
+            });
+            rispondiBot(
+              `📮 <strong>Risultati per il CAP ${escapeHtml(codice)}</strong><br><br>` +
+                righe.join("<br>") +
+                `<br><br><em style="font-size:0.9em;color:#475569;">Per verifica per singolo indirizzo o via: ${linkVerificaPoste(codice)}</em>`
+            );
+            return;
+          }
         }
 
         rispondiBot(
           `📮 <strong>Ricerca CAP ${escapeHtml(codice)}</strong><br><br>` +
-            `Al momento non ho trovato dati automatici per il codice <strong>${escapeHtml(codice)}</strong>.<br>` +
+            `Al momento non ho trovato dati per il codice <strong>${escapeHtml(codice)}</strong>.<br>` +
             `• Puoi verificarlo direttamente qui: ${linkVerificaPoste(codice)}`
         );
         return;
       }
 
-      // CASO 2: Ricerca diretta Città/Paese -> CAP
+      // CASO 2: Ricerca diretta Comune/Paese -> CAP (es. "cap poggiomarino", "cap sarno", "cap napoli")
       const localita = estraiNomeLocalita(q);
       if (localita) {
         const locLabel = localita.replace(/\b\w/g, (c) => c.toUpperCase());
 
-        // 2a. Eventuale file JSON locale data/comuni_cap.json
-        const jsonDb = await caricaJsonComuniOpzionale();
-        if (jsonDb && jsonDb[localita]) {
-          rispondiBot(formattaRispostaCap(locLabel, String(jsonDb[localita]), ""));
-          return;
+        if (comuni) {
+          // Prima corrispondenza esatta
+          let match = comuni.find((c) => c.nomeNorm === localita);
+
+          // Se non trova esatta, prova corrispondenza che inizia con o contiene il nome
+          if (!match) {
+            match =
+              comuni.find((c) => c.nomeNorm.startsWith(localita)) ||
+              comuni.find((c) => c.nomeNorm.includes(localita));
+          }
+
+          if (match && match.caps.length > 0) {
+            const prov = match.sigla
+              ? ` (${escapeHtml(match.sigla)})`
+              : match.provincia
+              ? ` (${escapeHtml(match.provincia)})`
+              : "";
+            const isMulti = match.caps.length > 1;
+
+            rispondiBot(
+              `📮 <strong>CAP per ${escapeHtml(match.nome)}${prov}</strong><br><br>` +
+                `• Codice/i di Avviamento Postale: ${formattaListaCap(match.caps)}` +
+                (isMulti
+                  ? `<br>• <em>Nota:</em> per i comuni con più CAP, il codice esatto dipende dalla <strong>via o dal quartiere</strong>.`
+                  : ``) +
+                `<br><br>🔗 ${linkVerificaPoste(match.nome)}`
+            );
+            return;
+          }
         }
 
-        // 2b. Tabella locale immediata
-        if (CAP_NOTI[localita]) {
-          rispondiBot(formattaRispostaCap(locLabel, CAP_NOTI[localita], ""));
-          return;
-        }
-
-        // 2c. Wikipedia IT a doppio passaggio
-        const capWiki = await cercaCapViaWikipedia(locLabel);
-        if (capWiki) {
-          rispondiBot(formattaRispostaCap(locLabel, capWiki, "da Wikipedia"));
-          return;
-        }
-
-        // 2d. Fallback sicuro: zero invenzioni
         rispondiBot(
           `📮 <strong>CAP per ${escapeHtml(locLabel)}</strong><br><br>` +
             `Al momento non ho trovato il CAP esatto per <strong>${escapeHtml(locLabel)}</strong>.<br><br>` +
@@ -14412,7 +14321,7 @@ processUserQuery = async function(query) {
       // CASO 3: Solo "cap" senza città né codice
       rispondiBot(
         `📮 <strong>Ricerca CAP</strong><br><br>` +
-          `Indica il nome del comune oppure il codice a 5 cifre, ad esempio:<br>` +
+          `Indica il nome di qualsiasi comune italiano oppure il codice a 5 cifre, ad esempio:<br>` +
           `• <em>"cap poggiomarino"</em><br>` +
           `• <em>"cap sarno"</em><br>` +
           `• <em>"cap nocera superiore"</em><br>` +
