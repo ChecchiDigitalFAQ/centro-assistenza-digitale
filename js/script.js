@@ -14392,3 +14392,188 @@ processUserQuery = async function(query) {
     }
   };
 })();
+/* ==========================================================================
+   [SEZ-62-OUTLOOK-AVVIO] RISOLUZIONE PROBLEMI / RIPRISTINO / ACCESSO OUTLOOK
+   ⚠️ SOSTITUIRE [SEZ-62] IN FONDO A script.js (DOPO [SEZ-61])
+   Strutturata come [SEZ-59-TEAMS-AVVIO]:
+   - Intercetta molte varianti (non funziona, non si apre, come ripristino,
+     reimposta, cache, blocchi, errori, login, sync/invio/ricezione).
+   - Non interferisce con "cos'è outlook" né con password/Teams/altre sezioni.
+   ========================================================================== */
+(function initArturoOutlookAvvio62() {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+
+  function normalizzaTesto(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/['’\/\-]/g, " ")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function isProblemaORipristinoOutlook(q) {
+    if (!q) return false;
+
+    // Esclude richieste puramente informative su cos'è Outlook
+    if (/\b(?:cos\s*e|cosa\s+e|a\s+cosa\s+serve|che\s+cos\s*e|spiegami)\b/.test(q) && !/\b(?:ripristin\w*|reimpost\w*|problem\w*|non\s+va|non\s+funzion\w*|bloc\w*|error\w*)\b/.test(q)) {
+      return false;
+    }
+
+    // Esclude conflitti diretti con altre app (es. "teams" o "word") se outlook non è il soggetto principale
+    const menzionaOutlook =
+      /\boutlook\b/.test(q) ||
+      /\b(?:webmail|posta\s+(?:istituzionale|scolastica|dell\s+istituto|checchi)|mail\s+(?:istituzionale|scolastica|dell\s+istituto|checchi))\b/.test(q);
+
+    if (!menzionaOutlook) return false;
+
+    // Evita di rubare richieste solo su "reset password" (che hanno la loro sezione dedicata)
+    const soloPassword =
+      /\bpassword\b/.test(q) &&
+      !/\b(?:avvi\w*|apr\w*|part\w*|caric\w*|funzion\w*|bloc\w*|crash\w*|cache|svuot\w*|reinstall\w*|disinstall\w*|ripristin\w*|reimpost\w*|aggiorn\w*|sincronizz\w*|invi\w*|ricev\w*)\b/.test(q);
+    if (soloPassword) return false;
+
+    // Trigger ampio: problemi, blocchi, avvio, accesso, ripristino, reset, cache, reinstallazione, invio/ricezione
+    return /\b(?:non\s+va|non\s+funzion\w*|non\s+si\s+apr\w*|non\s+apr\w*|non\s+part\w*|non\s+caric\w*|non\s+entra|non\s+acced\w*|non\s+riesc\w*|non\s+sincronizz\w*|non\s+invi\w*|non\s+ricev\w*|non\s+arriv\w*|avvi\w*|apr\w*|part\w*|caric\w*|funzion\w*|ripristin\w*|reimpost\w*|resett\w*|reset|sblocc\w*|sistem\w*|risolv\w*|aggiust\w*|ripar\w*|bloc\w*|piant\w*|crash\w*|congel\w*|lento|lent\w*|schermat\w*\s*bianc\w*|schermat\w*\s*ner\w*|error\w*|problem\w*|cache|svuot\w*|cancell\w*\s+dati|reinstall\w*|disinstall\w*|aggiorn\w*|login|log\s*in|accesso|acced\w*|sincronizz\w*|invi\w*|ricev\w*|spam)\b/.test(
+      q
+    );
+  }
+
+  function rilevaDispositivoOutlook(q) {
+    const isAndroid = /\bandroid\b/.test(q);
+    const isIOS = /\b(?:iphone|ipad|ios|ipados|apple)\b/.test(q);
+    const isMobileGenerico = /\b(?:smartphone|cellulare|telefono|tablet|app\s+mobile)\b/.test(q);
+    const isDesktop = /\b(?:pc|computer|windows|mac|macos|notebook|portatile|desktop|browser|chrome|edge|firefox|safari|web)\b/.test(
+      q
+    );
+
+    if (isAndroid && !isIOS && !isDesktop) return "android";
+    if (isIOS && !isAndroid && !isDesktop) return "ios";
+    if (isMobileGenerico && !isDesktop) return "mobile";
+    if (isDesktop && !isAndroid && !isIOS && !isMobileGenerico) return "desktop";
+    return "entrambi";
+  }
+
+  function bloccoSoluzioniDesktopOutlook() {
+    return (
+      `💻 <strong>PC / Computer / Browser</strong><br>` +
+      `• <strong>1. Prova subito da Browser:</strong> apri <a href="https://outlook.office.com" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:600;text-decoration:underline;">outlook.office.com</a> in finestra in incognito/privata con l'account <code>@istitutochecchi.edu.it</code>.<br>` +
+      `• <strong>2. Chiudi del tutto Outlook:</strong> esci dall'app (controlla anche in <em>Gestione attività</em>) e riavviala.<br>` +
+      `• <strong>3. Ripristina o reimposta l'app (Windows 10/11):</strong> <em>Impostazioni → App → Outlook → Opzioni avanzate → Ripristina</em> (se non basta, <em>Reimposta</em>).<br>` +
+      `• <strong>4. Altri controlli rapidi:</strong> verifica data/ora automatica, disconnetti eventuali account personali in conflitto (<em>Impostazioni → Account</em>), controlla VPN/antivirus e prova un browser alternativo (Chrome/Edge/Firefox).`
+    );
+  }
+
+  function bloccoSoluzioniAndroidOutlook() {
+    return (
+      `🤖 <strong>Android (svuotamento cache e ripristino)</strong><br>` +
+      `• <strong>1. Svuota la cache:</strong> <em>Impostazioni → App → Outlook</em> (o <em>Gestisci app</em>) → <em>Spazio di archiviazione e cache</em> → <strong>Svuota cache</strong>. Elimina i file temporanei senza farti perdere l'accesso.<br>` +
+      `• <strong>2. Se continua a bloccarsi (reset dati):</strong> nella stessa schermata tocca <strong>Cancella spazio di archiviazione / Cancella dati</strong>, poi riapri Outlook ed entra con <code>@istitutochecchi.edu.it</code>.<br>` +
+      `• <strong>3. Controlli finali:</strong> forza la chiusura, passa da Wi-Fi a dati mobili (o viceversa), aggiorna Outlook dal <em>Play Store</em> oppure disinstalla/reinstalla l'app. In alternativa usa <a href="https://outlook.office.com" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:600;text-decoration:underline;">outlook.office.com</a> da browser.`
+    );
+  }
+
+  function bloccoSoluzioniIOSOutlook() {
+    return (
+      `🍎 <strong>iPhone / iPad (iOS / iPadOS)</strong><br>` +
+      `• <strong>1. Rimuovi app (senza perdere i dati):</strong> <em>Impostazioni → Generali → Spazio iPhone/iPad → Outlook</em> → tocca <strong>Rimuovi app</strong> (non "Elimina app"), poi tocca <strong>Reinstalla app</strong>.<br>` +
+      `• <strong>2. Reimposta account nell'app</strong> (se riesci ad aprirla): tocca la tua <em>foto profilo / iniziali</em> → <em>Impostazioni → seleziona l'account → Reimposta account</em>.<br>` +
+      `• <strong>3. Reset definitivo</strong> (se crasha subito): tieni premuta l'icona di Outlook → <em>Rimuovi app → Elimina app</em>, <strong>riavvia l'iPhone/iPad</strong> e riscaricala dall'<em>App Store</em>. In alternativa usa <a href="https://outlook.office.com" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:600;text-decoration:underline;">outlook.office.com</a> da Safari/Chrome.`
+    );
+  }
+
+  function pulsantiSelezioneDispositivoOutlook() {
+    return (
+      `<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;">` +
+      `<button type="button" data-arturo-cmd-62="non mi funziona outlook su pc" style="cursor:pointer;background:#1e3a8a;color:#ffffff;border:none;padding:6px 12px;border-radius:8px;font-weight:600;">💻 Solo PC / Browser</button>` +
+      `<button type="button" data-arturo-cmd-62="non mi funziona outlook su android" style="cursor:pointer;background:#0f766e;color:#ffffff;border:none;padding:6px 12px;border-radius:8px;font-weight:600;">🤖 Solo Android</button>` +
+      `<button type="button" data-arturo-cmd-62="non mi funziona outlook su iphone" style="cursor:pointer;background:#334155;color:#ffffff;border:none;padding:6px 12px;border-radius:8px;font-weight:600;">🍎 Solo iPhone / iPad</button>` +
+      `</div>`
+    );
+  }
+
+  // Gestione clic dedicata ai soli pulsanti di [SEZ-62]
+  document.addEventListener(
+    "click",
+    function (ev) {
+      const btn =
+        ev.target && ev.target.closest ? ev.target.closest("[data-arturo-cmd-62]") : null;
+      if (!btn) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+
+      const cmd = btn.getAttribute("data-arturo-cmd-62") || "";
+      if (!cmd) return;
+
+      const input = document.querySelector(
+        "input[type='text'], textarea, #userInput, .chat-input input, .chat-input textarea"
+      );
+      const form = input ? input.closest("form") : document.querySelector("form");
+      const sendBtn = document.querySelector(
+        "button[type='submit'], #sendBtn, .send-btn, [class*='send'] button"
+      );
+
+      if (input) {
+        input.value = cmd;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+
+      if (form && typeof form.requestSubmit === "function") {
+        form.requestSubmit();
+      } else if (sendBtn) {
+        sendBtn.click();
+      } else if (typeof processUserQuery === "function") {
+        processUserQuery(cmd);
+      }
+    },
+    true
+  );
+
+  const _prevProcessQueryOutlook62 =
+    typeof processUserQuery === "function" ? processUserQuery : null;
+
+  processUserQuery = async function (query) {
+    const rawQuery = (query || "").trim();
+    const q = normalizzaTesto(rawQuery);
+
+    if (isProblemaORipristinoOutlook(q) && typeof rispondiBot === "function") {
+      const device = rilevaDispositivoOutlook(q);
+
+      let html = `🛠️ <strong>Outlook: ripristino, sblocco e problemi di avvio</strong><br><br>`;
+
+      if (device === "desktop") {
+        html += bloccoSoluzioniDesktopOutlook() + pulsantiSelezioneDispositivoOutlook();
+      } else if (device === "android") {
+        html += bloccoSoluzioniAndroidOutlook() + pulsantiSelezioneDispositivoOutlook();
+      } else if (device === "ios") {
+        html += bloccoSoluzioniIOSOutlook() + pulsantiSelezioneDispositivoOutlook();
+      } else if (device === "mobile") {
+        html +=
+          `Su quale tipo di dispositivo stai provando? Ecco le guide per <strong>Android</strong> e <strong>iPhone / iPad</strong>:<br><br>` +
+          bloccoSoluzioniAndroidOutlook() +
+          `<br><br>` +
+          bloccoSoluzioniIOSOutlook() +
+          pulsantiSelezioneDispositivoOutlook();
+      } else {
+        html +=
+          `Per aiutarti subito, scegli il tuo dispositivo con i pulsanti in fondo oppure segui i passaggi qui sotto:<br><br>` +
+          bloccoSoluzioniDesktopOutlook() +
+          `<br><br>` +
+          bloccoSoluzioniAndroidOutlook() +
+          `<br><br>` +
+          bloccoSoluzioniIOSOutlook() +
+          pulsantiSelezioneDispositivoOutlook();
+      }
+
+      rispondiBot(html);
+      return;
+    }
+
+    if (_prevProcessQueryOutlook62) {
+      return await _prevProcessQueryOutlook62(query);
+    }
+  };
+})();
