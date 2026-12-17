@@ -14098,3 +14098,192 @@ processUserQuery = async function(query) {
     }
   };
 })();
+/* ==========================================================================
+   [SEZ-60-RICERCA-CAP] RICERCA INTELLIGENTE CAP (CITTÀ -> CAP E CAP -> CITTÀ)
+   ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-59])
+   Regola principale: MAI numeri inventati o risposte a casaccio.
+   1) Riconosce solo richieste esplicite di CAP / codice avviamento postale.
+   2) Interroga l'API gratuita Zippopotam.us (IT):
+      - Da CAP a 5 cifre -> restituisce comune/località/provincia.
+      - Da nome città/comune -> restituisce i CAP ufficiali trovati.
+   3) Se l'API non trova la voce o è una grande città multi-CAP, offre il link
+      diretto alla verifica ufficiale su Poste Italiane.
+   ========================================================================== */
+(function initArturoRicercaCAP60() {
+  if (typeof window === "undefined") return;
+
+  function normalizzaTesto(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/['’\/\-]/g, " ")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function isRichiestaCAP(q) {
+    if (!q) return false;
+    return (
+      /\bcap\b/.test(q) ||
+      /\bcodice\s+(?:di\s+)?avviamento\s+postale\b/.test(q) ||
+      /\bcodice\s+postale\b/.test(q)
+    );
+  }
+
+  function estraiCodiceCAP(q) {
+    const match = q.match(/\b(\d{5})\b/);
+    return match ? match[1] : null;
+  }
+
+  function estraiNomeLocalita(q) {
+    let s = q
+      .replace(/\b(?:qual\s+e|quali\s+sono|quale\s+e|dimmi|trova|cerca|dammi|vorrei\s+sapere|mi\s+sai\s+dire|che|il|lo|la|i|gli|le|del|dello|della|dei|degli|delle|di|da|a|in|per|comune|citta|paese|localita|provincia|italia|codice|avviamento|postale|cap)\b/g, " ")
+      .replace(/\b\d{5}\b/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    return s.length >= 2 ? s : null;
+  }
+
+  function linkVerificaPoste(termine) {
+    const url = "https://www.poste.it/cerca/index.html#/risultati-cerca-cap/" + encodeURIComponent(termine || "");
+    return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:600;text-decoration:underline;">Verifica su Poste Italiane (Cerca CAP)</a>`;
+  }
+
+  async function cercaDaCodiceCAP(codice) {
+    const url = `https://api.zippopotam.us/IT/${encodeURIComponent(codice)}`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+
+    try {
+      const res = await fetch(url, { signal: controller.signal });
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (!data || !Array.isArray(data.places) || data.places.length === 0) return null;
+      return data;
+    } catch (e) {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function cercaDaLocalita(localita) {
+    const url = `https://api.zippopotam.us/IT/${encodeURIComponent(localita)}`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+
+    try {
+      const res = await fetch(url, { signal: controller.signal });
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (!data || !Array.isArray(data.places) || data.places.length === 0) return null;
+      return data;
+    } catch (e) {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  const _prevProcessQueryCAP60 =
+    typeof processUserQuery === "function" ? processUserQuery : null;
+
+  processUserQuery = async function (query) {
+    const rawQuery = (query || "").trim();
+    const q = normalizzaTesto(rawQuery);
+
+    if (isRichiestaCAP(q) && typeof rispondiBot === "function") {
+      const codice = estraiCodiceCAP(q);
+
+      // CASO 1: Ricerca inversa CAP -> Città (es. "cap 50054")
+      if (codice) {
+        const data = await cercaDaCodiceCAP(codice);
+        if (data && data.places && data.places.length > 0) {
+          const righe = data.places.map((p) => {
+            const nome = escapeHtml(p["place name"] || "");
+            const stato = escapeHtml(p["state"] || "");
+            const sigla = escapeHtml(p["state abbreviation"] || "");
+            return `• <strong>${nome}</strong>${stato ? ` (${stato}${sigla ? ` - ${sigla}` : ""})` : ""}`;
+          });
+
+          const html =
+            `📮 <strong>Risultati per il CAP ${escapeHtml(codice)}</strong><br><br>` +
+            righe.join("<br>") +
+            `<br><br><em style="font-size:0.9em;color:#475569;">Per verifica per singolo indirizzo o via: ${linkVerificaPoste(codice)}</em>`;
+
+          rispondiBot(html);
+          return;
+        }
+
+        rispondiBot(
+          `📮 <strong>Ricerca CAP ${escapeHtml(codice)}</strong><br><br>` +
+          `Al momento non ho trovato dati automatici per il codice <strong>${escapeHtml(codice)}</strong>.<br>` +
+          `• Puoi verificarlo direttamente qui: ${linkVerificaPoste(codice)}`
+        );
+        return;
+      }
+
+      // CASO 2: Ricerca diretta Città -> CAP (es. "cap napoli", "cap fucecchio")
+      const localita = estraiNomeLocalita(q);
+      if (localita) {
+        const locLabel = localita.replace(/\b\w/g, (c) => c.toUpperCase());
+        const data = await cercaDaLocalita(localita);
+
+        if (data && data.places && data.places.length > 0) {
+          const capsUnici = Array.from(
+            new Set(data.places.map((p) => p["post code"]).filter(Boolean))
+          );
+          const capText = capsUnici.length
+            ? capsUnici.map((c) => `<code>${escapeHtml(c)}</code>`).join(", ")
+            : "";
+
+          const notaMultiCap =
+            capsUnici.length > 1
+              ? `<br>• <em>Nota:</em> per i comuni più grandi il CAP esatto dipende dalla <strong>via o dal quartiere</strong>.`
+              : "";
+
+          const html =
+            `📮 <strong>CAP per ${escapeHtml(locLabel)}</strong><br><br>` +
+            `• Codice/i di Avviamento Postale trovati: ${capText}` +
+            notaMultiCap +
+            `<br><br>🔗 ${linkVerificaPoste(locLabel)}`;
+
+          rispondiBot(html);
+          return;
+        }
+
+        rispondiBot(
+          `📮 <strong>CAP per ${escapeHtml(locLabel)}</strong><br><br>` +
+          `Al momento il servizio automatico non ha restituito il CAP esatto per <strong>${escapeHtml(locLabel)}</strong> (potrebbe trattarsi di un comune con più CAP divisi per via/quartiere o di un nome scritto diversamente).<br><br>` +
+          `• Per evitare di fornirti un codice sbagliato, puoi controllarlo qui: ${linkVerificaPoste(locLabel)}`
+        );
+        return;
+      }
+
+      // CASO 3: L'utente ha scritto solo "cap" senza città né codice
+      rispondiBot(
+        `📮 <strong>Ricerca CAP</strong><br><br>` +
+        `Indica il nome del comune oppure il codice a 5 cifre, ad esempio:<br>` +
+        `• <em>"cap fucecchio"</em><br>` +
+        `• <em>"cap napoli"</em><br>` +
+        `• <em>"cap 50054"</em>`
+      );
+      return;
+    }
+
+    if (_prevProcessQueryCAP60) {
+      return await _prevProcessQueryCAP60(query);
+    }
+  };
+})();
