@@ -16107,3 +16107,39 @@ processUserQuery = async function(query) {
     }
   };
 })();
+/* ==========================================================================
+   [SEZ-74-CONTATTI-CLICCABILI] SCHEDA CONTATTI CON MAPPA, TELEFONO, EMAIL E PEC
+   ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-73])
+   Genera un riquadro con:
+   - Indirizzo cliccabile -> apre Google Maps
+   - Numeri di telefono cliccabili -> tel:
+   - Email e PEC cliccabili -> mailto:
+   ========================================================================== */
+function formattaBoxContattiCliccabili(dati) {
+  const indirizzo = dati.indirizzo || "Viale Gramsci, 7 - 50054 Fucecchio (FI)";
+  const mapsUrl =
+    "https://www.google.com/maps/search/?api=1&query=" +
+    encodeURIComponent(indirizzo);
+
+  const telefoniHtml = (dati.telefoni || [
+    { testo: "+39 0571 20889", tel: "+39057120889" },
+    { testo: "22292", tel: "+39057122292" }
+  ])
+    .map(
+      (t) =>
+        `<a href="tel:${t.tel}" style="color:#0f172a;text-decoration:underline;font-weight:500;">${t.testo}</a>`
+    )
+    .join(" / ");
+
+  const email = dati.email || "FIIS00300C@istruzione.it";
+  const pec = dati.pec || "FIIS00300C@pec.istruzione.it";
+
+  return (
+    `<div style="border-left:4px solid #10b981;background:#ffffff;border-top:1px solid #e2e8f0;border-right:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;line-height:1.6;max-width:460px;">` +
+    `📍 <strong>Indirizzo:</strong> <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;text-decoration:underline;font-weight:500;">${indirizzo}</a><br>` +
+    `📞 <strong>Telefono:</strong> ${telefoniHtml}<br>` +
+    `✉️ <strong>Email:</strong> <a href="mailto:${email}" style="color:#1e3a8a;text-decoration:underline;font-weight:500;">${email}</a><br>` +
+    `🚀 <strong>PEC:</strong> <a href="mailto:${pec}" style="color:#1e3a8a;text-decoration:underline;font-weight:500;">${pec}</a>` +
+    `</div>`
+  );
+}
