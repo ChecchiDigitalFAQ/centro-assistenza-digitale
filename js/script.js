@@ -14980,18 +14980,16 @@ processUserQuery = async function(query) {
   };
 })();
 /* ==========================================================================
-   [SEZ-65-GUARDRAIL-INTELLIGENTE] DISAMBIGUAZIONE & "FORSE CERCAVI..."
-   ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-64])
-   Agisce come "vigile intelligente" anti-risposte a caso:
-   1) Se l'utente scrive solo parole troppo generiche ("modulo", "form",
-      "richiesta", "non funziona", "problema"), mostra un menu guidato
-      con pulsanti rapidi invece di restituire una risposta casuale.
-   2) Riconosce gli errori di battitura più comuni (es. "outlok", "tems",
-      "fotocoppie", "strordinario", "fiscale") e propone la voce corretta.
-   3) Usa attributi dedicati data-arturo-cmd-65 (zero conflitti con [SEZ-09..64]).
+   [SEZ-65-PAROLA-MODULO] GESTIONE PAROLA SINGOLA "MODULO"
+   ⚠️ SOSTITUIRE [SEZ-65] IN FONDO A script.js (DOPO [SEZ-64])
+   - Interviene solo quando l'utente scrive la parola singola "modulo"
+     (o "moduli" / "modulistica" / "form") senza altri dettagli.
+   - Chiede se vuole il significato oppure un modulo specifico, invitandolo
+     a scrivere il nome del modulo che cerca.
+   - Non interferisce con frasi più lunghe né con altre sezioni.
    ========================================================================== */
-(function initArturoGuardrailIntelligente65() {
-  if (typeof window === "undefined" || typeof document === "undefined") return;
+(function initArturoParolaModulo65() {
+  if (typeof window === "undefined") return;
 
   function normalizzaTesto(str) {
     return (str || "")
@@ -15004,119 +15002,28 @@ processUserQuery = async function(query) {
       .trim();
   }
 
-  // Mappa refusi frequenti -> comando pulito da proporre all'utente
-  const CORREZIONE_REFUSI = [
-    { regex: /\b(?:outlok|outllok|outloook|utlook|otlook)\b/, label: "Outlook (problemi / accesso)", cmd: "non mi funziona outlook" },
-    { regex: /\b(?:tems|teems|temas|taems|tiems)\b/, label: "Microsoft Teams (problemi / avvio)", cmd: "non mi funziona teams" },
-    { regex: /\b(?:fotocoppie|fotocope|fotcopie|fotocpi\w*)\b/, label: "Richiesta Fotocopie (Docenti)", cmd: "richiesta fotocopie" },
-    { regex: /\b(?:strordinari\w*|staordinari\w*|straodinari\w*)\b/, label: "Prospetto Straordinario ATA", cmd: "prospetto straordinario ata" },
-    { regex: /\b(?:codic\s*fical\w*|codice\s*fical\w*|cod\s*fisc\w*)\b/, label: "Calcolo Codice Fiscale", cmd: "codice fiscale" }
-  ];
-
-  function creaPulsanti65(lista) {
-    return (
-      `<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;">` +
-      lista
-        .map(
-          (item) =>
-            `<button type="button" data-arturo-cmd-65="${item.cmd}" style="cursor:pointer;background:${item.bg || "#1e3a8a"};color:#ffffff;border:none;padding:6px 12px;border-radius:8px;font-weight:600;">${item.label}</button>`
-        )
-        .join("") +
-      `</div>`
-    );
+  function isParolaSingolaModulo(q) {
+    return /^(?:modulo|moduli|modulistica|form)$/.test(q);
   }
 
-  // Gestione clic dedicata ai soli pulsanti di [SEZ-65]
-  document.addEventListener(
-    "click",
-    function (ev) {
-      const btn =
-        ev.target && ev.target.closest ? ev.target.closest("[data-arturo-cmd-65]") : null;
-      if (!btn) return;
-      ev.preventDefault();
-      ev.stopPropagation();
-
-      const cmd = btn.getAttribute("data-arturo-cmd-65") || "";
-      if (!cmd) return;
-
-      const input = document.querySelector(
-        "input[type='text'], textarea, #userInput, .chat-input input, .chat-input textarea"
-      );
-      const form = input ? input.closest("form") : document.querySelector("form");
-      const sendBtn = document.querySelector(
-        "button[type='submit'], #sendBtn, .send-btn, [class*='send'] button"
-      );
-
-      if (input) {
-        input.value = cmd;
-        input.dispatchEvent(new Event("input", { bubbles: true }));
-        input.dispatchEvent(new Event("change", { bubbles: true }));
-      }
-
-      if (form && typeof form.requestSubmit === "function") {
-        form.requestSubmit();
-      } else if (sendBtn) {
-        sendBtn.click();
-      } else if (typeof processUserQuery === "function") {
-        processUserQuery(cmd);
-      }
-    },
-    true
-  );
-
-  const _prevProcessQueryGuardrail65 =
+  const _prevProcessQueryModulo65 =
     typeof processUserQuery === "function" ? processUserQuery : null;
 
   processUserQuery = async function (query) {
     const rawQuery = (query || "").trim();
     const q = normalizzaTesto(rawQuery);
 
-    if (typeof rispondiBot === "function") {
-      // 1) Utente scrive SOLO "modulo", "form", "moduli", "modulistica" o "richiesta"
-      if (/^(?:modulo|moduli|modulistica|form|richiesta|richieste)$/.test(q)) {
-        rispondiBot(
-          `📂 <strong>Quale modulo o richiesta stai cercando?</strong><br><br>` +
-            `Per non darti una risposta sbagliata, scegli una delle opzioni più richieste oppure scrivi il nome specifico della pratica:` +
-            creaPulsanti65([
-              { label: "📄 Richiesta Fotocopie (Docenti)", cmd: "richiesta fotocopie", bg: "#15803d" },
-              { label: "🕒 Prospetto Straordinario ATA", cmd: "prospetto straordinario ata", bg: "#1e3a8a" },
-              { label: "⏱️ Recupero Ore / Permessi Brevi", cmd: "modulo recupero ore", bg: "#0f766e" },
-              { label: "🧮 Calcolo Codice Fiscale", cmd: "calcola codice fiscale", bg: "#334155" }
-            ])
-        );
-        return;
-      }
-
-      // 2) Utente scrive SOLO un problema generico senza specificare l'app
-      if (/^(?:non\s+funziona|non\s+va|non\s+si\s+apre|non\s+entra|problema|errore|bloccato)$/.test(q)) {
-        rispondiBot(
-          `🛠️ <strong>Di quale applicazione o servizio si tratta?</strong><br><br>` +
-            `Scegli qui sotto oppure scrivi cosa non funziona (es. <em>"non mi funziona outlook"</em>):` +
-            creaPulsanti65([
-              { label: "✉️ Outlook (Posta)", cmd: "non mi funziona outlook", bg: "#1e3a8a" },
-              { label: "💬 Microsoft Teams", cmd: "non mi funziona teams", bg: "#4338ca" }
-            ])
-        );
-        return;
-      }
-
-      // 3) Refuso evidente su parole chiave principali (senza la parola corretta già presente)
-      for (const item of CORREZIONE_REFUSI) {
-        if (item.regex.test(q)) {
-          rispondiBot(
-            `🔎 <strong>Forse cercavi:</strong> <em>${item.label}</em>?<br><br>` +
-              `Clicca il pulsante qui sotto per aprire subito la guida corretta (oppure riscrivi la domanda con più dettagli):` +
-              creaPulsanti65([
-                { label: `👉 Apri: ${item.label}`, cmd: item.cmd, bg: "#1e3a8a" }
-              ])
-          );
-          return;
-        }
-      }
+    if (isParolaSingolaModulo(q) && typeof rispondiBot === "function") {
+      rispondiBot(
+        `📄 <strong>Modulo</strong><br><br>` +
+          `Dimmi pure se vuoi sapere il <strong>significato</strong> della parola <em>"modulo"</em> oppure se stai cercando <strong>un modulo nello specifico</strong>.<br><br>` +
+          `Scrivi pure il nome o l'argomento del modulo che cerchi e provo a riportartelo.`
+      );
+      return;
     }
 
-    if (_prevProcessQueryGuardrail65) {
-      return await _prevProcessQueryGuardrail65(query);
+    if (_prevProcessQueryModulo65) {
+      return await _prevProcessQueryModulo65(query);
     }
   };
 })();
