@@ -15862,3 +15862,110 @@ processUserQuery = async function(query) {
     }
   };
 })();
+/* ==========================================================================
+   [SEZ-72-PROCEDURA-ASSEMBLEA-CLASSE] GUIDA PROCEDURA ASSEMBLEA DI CLASSE
+   ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-71])
+   - NON tocca né sovrascrive la risposta già funzionante per
+     "assemblea di classe" (scelta 1: Classe / 2: Istituto).
+   - Interviene SOLO se l'utente chiede esplicitamente procedura, regole,
+     tempistiche o "come si richiede / come funziona" l'assemblea di classe.
+   - Se poi l'utente risponde "sì" / "voglio il link", fornisce direttamente
+     il link ufficiale del modulo Microsoft Forms.
+   ========================================================================== */
+(function initArturoProceduraAssemblea72() {
+  if (typeof window === "undefined") return;
+
+  const LINK_MODULO_ASSEMBLEA_72 = "https://forms.office.com/e/1YvNAhvTFR";
+  let inAttesaLinkAssemblea72 = false;
+
+  function normalizzaTesto(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/['’_\/\-]/g, " ")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function isRichiestaProceduraAssemblea(q) {
+    if (!q) return false;
+    if (!/\bassemble\w*\b/.test(q)) return false;
+
+    // Non interferire con il flusso semplice "assemblea di classe" / "assemblea d'istituto"
+    if (/^(?:assemblea|assemblea\s+di\s+classe|assemblea\s+d\s*istituto|assemblea\s+istituto)$/.test(q)) {
+      return false;
+    }
+
+    // Evita di intercettare altri verbali/moduli o Assemblea d'Istituto
+    if (
+      /\b(?:istituto|dipartiment\w*|asse\s+disciplinare|area\s+disciplinare|infortun\w*|fonogramm\w*|straordinar\w*|mediazion\w*|rsu|wacom|cap|codice\s+fiscale)\b/.test(
+        q
+      )
+    ) {
+      return false;
+    }
+
+    // Scatta solo su domande di procedura, regole, tempistiche o "come si richiede/fa"
+    return /\b(?:procedur\w*|come\s+(?:si\s+)?(?:fa|richied\w*|funzion\w*|organizz\w*|prenot\w*|invi\w*)|passagg\w*|modalit\w*|tempi|tempistich\w*|scadenz\w*|cosa\s+serve|regol\w*|verbal\w*|giorni\s+prima)\b/.test(
+      q
+    );
+  }
+
+  function isConfermaLinkAssemblea(q) {
+    if (!inAttesaLinkAssemblea72) return false;
+    return /^(?:si|certo|ok|va\s+bene|dimmi|link|modulo|mostrami\s+il\s+link|voglio\s+il\s+link|dammi\s+il\s+link)$/.test(
+      q
+    );
+  }
+
+  function htmlProceduraAssemblea() {
+    return (
+      `📋 <strong>Come funziona la richiesta di Assemblea di Classe</strong><br><br>` +
+      `Gli studenti <strong>rappresentanti di classe</strong> possono richiedere l'assemblea seguendo questa procedura:<br><br>` +
+      `<strong>1. Compila il modulo online:</strong> accedi con le tue <strong>credenziali istituzionali</strong> almeno <strong>5 giorni prima</strong> della data prevista.<br>` +
+      `<strong>2. Approvazione e conferma:</strong> la richiesta viene approvata tramite <strong>Teams</strong> dai docenti e dai responsabili di plesso; il rappresentante riceve conferma via <strong>email istituzionale</strong>.<br>` +
+      `<strong>3. Pubblicazione:</strong> la vicepresidenza pubblica la comunicazione ufficiale in <strong>bacheca Argo</strong> (visibile a docenti, studenti e famiglie).<br>` +
+      `<strong>4. Verbale dopo l'assemblea:</strong> entro <strong>3 giorni</strong> dallo svolgimento, invia il verbale dell'assemblea all'Ufficio Alunni all'indirizzo <strong>fiis00300c@istruzione.it</strong>.<br><br>` +
+      `ℹ️ <em>Il servizio è attivo salvo impedimenti didattici o disposizioni specifiche della Dirigente Scolastica.</em><br><br>` +
+      `❓ <strong>Vuoi anche il link diretto al modulo per la richiesta?</strong> (Rispondi <strong>sì</strong>)`
+    );
+  }
+
+  function htmlRispostaLinkAssemblea() {
+    return (
+      `👉 Ecco il collegamento al modulo ufficiale:<br><br>` +
+      `<a href="${LINK_MODULO_ASSEMBLEA_72}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:600;text-decoration:underline;">Richiesta Assemblea di Classe (Microsoft Forms)</a><br><br>` +
+      `<em>Ricorda di accedere con le credenziali istituzionali e di inviare la richiesta almeno 5 giorni prima della data prevista.</em>`
+    );
+  }
+
+  const _prevProcessQueryAssemblea72 =
+    typeof processUserQuery === "function" ? processUserQuery : null;
+
+  processUserQuery = async function (query) {
+    const rawQuery = (query || "").trim();
+    const q = normalizzaTesto(rawQuery);
+
+    if (typeof rispondiBot === "function" && q) {
+      if (isConfermaLinkAssemblea(q)) {
+        inAttesaLinkAssemblea72 = false;
+        rispondiBot(htmlRispostaLinkAssemblea());
+        return;
+      }
+
+      if (isRichiestaProceduraAssemblea(q)) {
+        inAttesaLinkAssemblea72 = true;
+        rispondiBot(htmlProceduraAssemblea());
+        return;
+      }
+
+      inAttesaLinkAssemblea72 = false;
+    }
+
+    if (_prevProcessQueryAssemblea72) {
+      return await _prevProcessQueryAssemblea72(query);
+    }
+  };
+})();
