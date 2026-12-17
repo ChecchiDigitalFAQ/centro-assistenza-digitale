@@ -1,165 +1,272 @@
-
-
+<!DOCTYPE html>
+<html lang="it">
 <head>
-    <meta charset="UTF-8">
-    <meta name="robots" content="noindex, nofollow">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Assistente Virtuale - Arturo | IIS "Arturo Checchi"</title>
-    <link rel="stylesheet" href="css/style.css">
-    <!-- FontAwesome per le icone visive -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        #arturo-test-banner {
-            background: #fef3c7;
-            color: #92400e;
-            border-bottom: 1px solid #f59e0b;
-            padding: 6px 12px;
-            text-align: center;
-            font-size: 12px;
-            font-weight: 600;
-            line-height: 1.25;
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 9999;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Arturo — Assistente Digitale</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-        body.arturo-test-page {
-            padding-top: 28px !important;
-            box-sizing: border-box;
-        }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 24px;
+    }
 
-        body.arturo-test-page .app-container {
-            min-height: calc(100dvh - 28px);
-        }
+    .page-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
 
-        @media (max-width: 768px) {
-            #arturo-test-banner {
-                padding: 4px 8px;
-                font-size: 11px;
-            }
+    .card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
 
-            html.arturo-test-html,
-            body.arturo-test-page {
-                padding-top: 24px !important;
-                padding-bottom: env(safe-area-inset-bottom, 0px) !important;
-                height: auto !important;
-                min-height: 100dvh !important;
-                overflow-x: hidden !important;
-                overflow-y: auto !important;
-            }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+    }
 
-            body.arturo-test-page .app-container,
-            body.arturo-test-page .chat-main {
-                height: auto !important;
-                min-height: calc(100dvh - 24px) !important;
-                max-height: none !important;
-                overflow: visible !important;
-            }
+    .subtitle {
+      margin: 0 0 16px;
+      color: #475569;
+      font-size: 0.95rem;
+    }
 
-            body.arturo-test-page .chat-messages {
-                max-height: none !important;
-                overflow-y: visible !important;
-            }
+    .quick-tests {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
 
-            body.arturo-test-page .chat-input-container {
-                position: sticky !important;
-                bottom: 0 !important;
-                z-index: 50 !important;
-                background: #ffffff;
-            }
-        }
-    </style>
+    .quick-btn {
+      background: #eff6ff;
+      color: #1e3a8a;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quick-btn:hover {
+      background: #dbeafe;
+    }
+
+    #chat-log,
+    .chat-messages,
+    .messages {
+      min-height: 260px;
+      max-height: 460px;
+      overflow-y: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .msg {
+      padding: 10px 14px;
+      border-radius: 10px;
+      max-width: 85%;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      background: #1e3a8a;
+      color: #ffffff;
+    }
+
+    .msg-bot {
+      align-self: flex-start;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    #user-input,
+    .chat-input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    #send-btn,
+    .send-btn {
+      background: #1e3a8a;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #send-btn:hover,
+    .send-btn:hover {
+      background: #172554;
+    }
+
+    .debug-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 8px;
+      max-height: 160px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+  </style>
 </head>
 <body>
-    <div id="arturo-test-banner">
-        🧪 AMBIENTE DI TEST PROVVISORIO — Versione riservata alla verifica interna (non definitiva)
+  <div class="page-wrap">
+    <div class="card" id="arturo-widget">
+      <h1>Ambiente di test — Arturo</h1>
+      <p class="subtitle">Verifica risposte, disambiguazioni, link e assenza di falsi positivi su <code>script.js</code>.</p>
+
+      <div class="quick-tests" aria-label="Test rapidi">
+        <button type="button" class="quick-btn" data-q="fonogramma">fonogramma</button>
+        <button type="button" class="quick-btn" data-q="modulo infortuni">modulo infortuni</button>
+        <button type="button" class="quick-btn" data-q="rsu">rsu</button>
+        <button type="button" class="quick-btn" data-q="chi sono gli rsu in carica">chi sono gli rsu in carica</button>
+        <button type="button" class="quick-btn" data-q="wacom">wacom</button>
+        <button type="button" class="quick-btn" data-q="centralino">centralino</button>
+        <button type="button" class="quick-btn" data-q="come si richiede l'assemblea di classe?">procedura assemblea</button>
+        <button type="button" class="quick-btn" data-q="come si chiama il preside del checchi">nome preside</button>
+        <button type="button" class="quick-btn" data-q="che compiti ha il dirigente scolastico">compiti dirigente</button>
+      </div>
+
+      <div id="chat-log" class="chat-messages messages"></div>
+
+      <form id="chat-form" class="input-row">
+        <input
+          id="user-input"
+          class="chat-input"
+          type="text"
+          placeholder="Scrivi una domanda di test per Arturo..."
+          autocomplete="off"
+        />
+        <button id="send-btn" class="send-btn" type="submit">Invia</button>
+      </form>
     </div>
 
-    <div class="app-container">
-        <!-- BARRA LATERALE: Logo, Contatti Istituzionali e Pulsanti Rapidi -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <img src="logo.png" alt="Logo IIS Arturo Checchi" class="logo" onerror="this.style.display='none'">
-                <h2>IIS "Arturo Checchi"</h2>
-                <p class="subtitle">Assistente Virtuale Arturo 🤖</p>
-            </div>
-
-            <div class="sidebar-content">
-                <!-- Sezione Accesso Rapido / FAQ -->
-                <div class="sidebar-section">
-                    <h3><i class="fa-solid fa-bolt"></i> Accesso Rapido</h3>
-                    <div class="quick-buttons" id="faq-buttons-container">
-                        <button class="quick-btn" data-query="orario segreteria"><i class="fa-solid fa-clock"></i> Orari Segreteria</button>
-                        <button class="quick-btn" data-query="Argo"><i class="fa-solid fa-graduation-cap"></i> Registro Argo</button>
-                        <button class="quick-btn" data-query="Teams"><i class="fa-solid fa-video"></i> Microsoft Teams</button>
-                        <button class="quick-btn" data-query="modulistica"><i class="fa-solid fa-file-lines"></i> Modulistica</button>
-                    </div>
-                </div>
-
-                <!-- Sezione Contatti Istituzionali Permanenti -->
-                <div class="sidebar-section">
-                    <h3><i class="fa-solid fa-address-book"></i> Contatti Istituzionali</h3>
-                    <div class="contact-card">
-                        <p><i class="fa-solid fa-location-dot"></i> <strong>Indirizzo:</strong> Viale Gramsci, 7 - 50054 Fucecchio (FI)</p>
-                        <p><i class="fa-solid fa-phone"></i> <strong>Telefono:</strong> +39 0571 20889 / 22292</p>
-                        <p><i class="fa-solid fa-envelope"></i> <strong>Email:</strong>  FIIS00300C@istruzione.it </p>
-                        <p><i class="fa-solid fa-paper-plane"></i> <strong>PEC:</strong>  FIIS00300C@pec.istruzione.it</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Footer Sidebar: Nuova Conversazione & Admin -->
-            <div class="sidebar-footer">
-                <button id="new-chat-btn" class="action-btn-danger">
-                    <i class="fa-solid fa-rotate-right"></i> Nuova Conversazione
-                </button>
-                <a href="admin.html" class="admin-link">
-                    <i class="fa-solid fa-gear"></i> Pannello di Amministrazione
-                </a>
-            </div>
-        </aside>
-
-        <!-- AREA PRINCIPALE DI CHAT -->
-        <main class="chat-main">
-            <header class="chat-header">
-                <div class="arturo-status">
-                    <span class="status-dot"></span>
-                    <h1>Arturo Online</h1>
-                </div>
-                <div class="chat-tools-info">
-                    <span id="live-clock"><i class="fa-regular fa-clock"></i> Caricamento...</span>
-                </div>
-            </header>
-
-            <!-- Cronologia dei Messaggi -->
-            <div class="chat-messages" id="chat-messages">
-                <div class="message bot-message">
-                    <div class="message-content">
-                        <p>👋 Ciao! Sono <strong>Arturo</strong>, l'assistente virtuale ufficiale dell'IIS "Arturo Checchi" (<strong>non un'intelligenza artificiale</strong>).</p>
-<p style="margin-top: 6px;">Posso aiutarti sia con la vita scolastica (moduli digitali, Argo, credenziali, segreteria, sedi, organigramma) sia con utility pratiche e approfondimenti (meteo, fusi orari, conversioni valute e misure, vocabolario, cultura, scienza e curiosità). Come posso aiutarti oggi?</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Barra di Input -->
-            <div class="chat-input-container">
-                <form id="chat-form" autocomplete="off">
-                    <input type="text" id="user-input" placeholder="Scrivi una domanda, un termine o un'espressione (es. 15 * 4)..." required>
-                    <button type="submit" id="send-btn">
-                        <i class="fa-solid fa-paper-plane"></i> Invia
-                    </button>
-                </form>
-            </div>
-        </main>
+    <div class="card">
+      <strong>Log diagnostico</strong>
+      <div id="debug-log" class="debug-box">Pronto per il test. Caricamento script.js in corso...\n</div>
     </div>
+  </div>
 
-    <script>
-        document.documentElement.classList.add("arturo-test-html");
-        document.body.classList.add("arturo-test-page");
-    </script>
-    <!-- Script principale -->
-    <script src="js/script.js"></script>
+  <script>
+    (function initTestHarness() {
+      const chatLog = document.getElementById("chat-log");
+      const debugLog = document.getElementById("debug-log");
+      const form = document.getElementById("chat-form");
+      const input = document.getElementById("user-input");
+
+      function logDebug(msg) {
+        const time = new Date().toLocaleTimeString("it-IT");
+        debugLog.textContent += `[${time}] ${msg}\n`;
+        debugLog.scrollTop = debugLog.scrollHeight;
+      }
+
+      function appendMessage(role, htmlOrText) {
+        const div = document.createElement("div");
+        div.className = `msg ${role === "user" ? "msg-user" : "msg-bot"}`;
+        if (role === "user") {
+          div.textContent = htmlOrText;
+        } else {
+          div.innerHTML = htmlOrText;
+        }
+        chatLog.appendChild(div);
+        chatLog.scrollTop = chatLog.scrollHeight;
+      }
+
+      // Fallback di rispondiBot se script.js non ne definisce uno proprio
+      if (typeof window.rispondiBot !== "function") {
+        window.rispondiBot = function (html) {
+          appendMessage("bot", html);
+        };
+      }
+
+      // Fallback minimo di processUserQuery se script.js non ne definisce uno proprio
+      if (typeof window.processUserQuery !== "function") {
+        window.processUserQuery = async function (query) {
+          logDebug("processUserQuery non trovata in script.js: uso fallback locale.");
+          window.rispondiBot(
+            `<em>Fallback di test:</em> hai scritto "<strong>${query.replace(/</g, "&lt;")}</strong>".`
+          );
+        };
+      }
+
+      window.addEventListener("error", function (event) {
+        logDebug(`ERRORE JS: ${event.message} (${event.filename}:${event.lineno})`);
+      });
+
+      window.addEventListener("unhandledrejection", function (event) {
+        logDebug(`PROMISE NON GESTITA: ${event.reason}`);
+      });
+
+      async function inviaQuery(testo) {
+        const clean = (testo || "").trim();
+        if (!clean) return;
+        appendMessage("user", clean);
+        logDebug(`Inviata query: "${clean}"`);
+        try {
+          await window.processUserQuery(clean);
+        } catch (err) {
+          logDebug(`ECCEZIONE durante processUserQuery: ${err && err.message ? err.message : err}`);
+        }
+      }
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const val = input.value;
+        input.value = "";
+        inviaQuery(val);
+      });
+
+      document.querySelectorAll(".quick-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          inviaQuery(btn.getAttribute("data-q") || "");
+        });
+      });
+
+      window.addEventListener("DOMContentLoaded", function () {
+        logDebug(
+          `Stato funzioni -> processUserQuery: ${typeof window.processUserQuery}, rispondiBot: ${typeof window.rispondiBot}`
+        );
+      });
+    })();
+  </script>
+
+  <!-- Collega il tuo file script.js (adatta il percorso se si trova in una sottocartella, es. js/script.js) -->
+  <script src="script.js"></script>
 </body>
 </html>
