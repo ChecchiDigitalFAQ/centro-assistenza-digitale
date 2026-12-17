@@ -15118,3 +15118,194 @@ processUserQuery = async function(query) {
     }
   };
 })();
+/* ==========================================================================
+   [SEZ-66-MODULI-DIDATTICA-UNIFICATA] MODULI DIDATTICA SENZA CONFLITTI
+   ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-65])
+   Gestisce in modo ordinato e senza sovrapposizioni i moduli della sezione
+   "Moduli per la didattica", evitando doppioni e conflitti tra verbali
+   simili (standard, asse, area, dipartimento, consiglio di classe,
+   programmazione, mediazione).
+   ========================================================================== */
+(function initArturoModuliDidattica66() {
+  if (typeof window === "undefined") return;
+
+  const CATALOGO_MODULI_DIDATTICA_66 = [
+    {
+      id: "asse-disciplinare",
+      titolo: "M.V.-07_Verbale riunione di Asse disciplinare",
+      descrizione: "Verbale per le riunioni di Asse disciplinare.",
+      file: [
+        {
+          etichetta: "Scarica Verbale riunione di Asse disciplinare (DOCX)",
+          url: "https://www.istitutochecchi.edu.it/download/776/moduli-per-la-didattica/2869/m-v-07_verbale-riunione-di-asse-disciplinare.docx"
+        }
+      ],
+      match: function (q) {
+        return /\basse\b/.test(q) && /\b(?:disciplinare|verbale|riunione|modulo|modello|m\s*v\s*07)\b/.test(q);
+      }
+    },
+    {
+      id: "area-disciplinare",
+      titolo: "M.V.-07_Verbale riunione di Area disciplinare",
+      descrizione: "Verbale per le riunioni di Area disciplinare.",
+      file: [
+        {
+          etichetta: "Scarica Verbale riunione di Area disciplinare (DOCX)",
+          url: "https://www.istitutochecchi.edu.it/download/776/moduli-per-la-didattica/2872/m-v-07_verbale-riunione-di-area-disciplinare.docx"
+        }
+      ],
+      match: function (q) {
+        return /\barea\b/.test(q) && /\b(?:disciplinare|verbale|riunione|modulo|modello|m\s*v\s*07)\b/.test(q);
+      }
+    },
+    {
+      id: "dipartimento",
+      titolo: "Verbale riunione di Dipartimento",
+      descrizione: "Verbale per le riunioni di Dipartimento.",
+      file: [
+        {
+          etichetta: "Scarica Verbale riunione di Dipartimento (DOCX)",
+          url: "https://www.istitutochecchi.edu.it/download/776/moduli-per-la-didattica/2864/verbale-riunione-di-dipartimento.docx"
+        }
+      ],
+      match: function (q) {
+        return /\bdipartiment\w*\b/.test(q) && /\b(?:verbale|riunione|modulo|modello)\b/.test(q);
+      }
+    },
+    {
+      id: "programmazione-consiglio-classe",
+      titolo: "Modulo Programmazione Consiglio di Classe (editabile)",
+      descrizione: "Modulo editabile per la Programmazione del Consiglio di Classe.",
+      file: [
+        {
+          etichetta: "Scarica Modulo Programmazione Consiglio di Classe (PDF editabile)",
+          url: "https://www.istitutochecchi.edu.it/download/776/moduli-per-la-didattica/2868/modulo-programmazione-consiglio-di-classe-editabile.pdf"
+        }
+      ],
+      match: function (q) {
+        return /\bprogrammazion\w*\b/.test(q) && /\b(?:consiglio|classe|modulo|modello)\b/.test(q);
+      }
+    },
+    {
+      id: "verbale-consiglio-classe",
+      titolo: "Verbale Consiglio di Classe_con rappresentanti",
+      descrizione: "Verbale per il Consiglio di Classe con rappresentanti.",
+      file: [
+        {
+          etichetta: "Scarica Verbale Consiglio di Classe_con rappresentanti (DOCX)",
+          url: "https://www.istitutochecchi.edu.it/download/776/moduli-per-la-didattica/2871/verbale-consiglio-di-classe_con-rappresentanti.docx"
+        }
+      ],
+      match: function (q) {
+        if (/\bprogrammazion\w*\b/.test(q)) return false;
+        return (
+          (/\bconsiglio\s+di\s+classe\b/.test(q) && /\b(?:verbale|modulo|modello|rappresentant\w*)\b/.test(q)) ||
+          /\brappresentant\w*\b/.test(q) && /\b(?:consiglio|classe|verbale)\b/.test(q)
+        );
+      }
+    },
+    {
+      id: "mediazione-scuole",
+      titolo: "MODELLO RICHIESTA MEDIAZIONE PER SCUOLE 25-28",
+      descrizione: "Modello per la richiesta di mediazione per scuole (25-28).",
+      file: [
+        {
+          etichetta: "Scarica MODELLO RICHIESTA MEDIAZIONE PER SCUOLE 25-28 (DOCX)",
+          url: "https://www.istitutochecchi.edu.it/download/776/moduli-per-la-didattica/5696/modello-richiesta-mediazione-per-scuole-25-28.docx"
+        }
+      ],
+      match: function (q) {
+        return /\bmediazion\w*\b/.test(q) || (/\bscuol\w*\b/.test(q) && /\b25\s*28\b/.test(q));
+      }
+    },
+    {
+      id: "verbale-riunione-standard",
+      titolo: "Verbale di riunione standard",
+      descrizione: "Modello standard per il verbale di riunione (disponibile in PDF e DOC).",
+      file: [
+        {
+          etichetta: "Scarica Verbale riunione standard (PDF)",
+          url: "https://www.istitutochecchi.edu.it/download/776/moduli-per-la-didattica/2873/verbale-riunione-standard-pdf.pdf"
+        },
+        {
+          etichetta: "Scarica Verbale di riunione standard (DOC)",
+          url: "https://www.istitutochecchi.edu.it/download/776/moduli-per-la-didattica/2870/verbale-di-riunione-standard.doc"
+        }
+      ],
+      match: function (q) {
+        // Evita di catturare verbali specifici o domande generiche sulle riunioni Teams
+        if (/\b(?:asse|area|dipartiment\w*|consiglio|classe|rappresentant\w*|programmazion\w*|mediazion\w*)\b/.test(q)) {
+          return false;
+        }
+        const haVerbale = /\bverbal\w*\b/.test(q);
+        const haRiunione = /\briunion\w*\b/.test(q);
+        const haModulo = /\b(?:modul\w*|modell\w*|standard|pdf|doc\w*|scaric\w*)\b/.test(q);
+
+        return (haVerbale && (haRiunione || haModulo)) || (haRiunione && /\b(?:modul\w*|modell\w*)\b/.test(q));
+      }
+    }
+  ];
+
+  function normalizzaTesto(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/['’_\/\-]/g, " ")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function formattaSchedaModulo(modulo) {
+    const righeLink = modulo.file
+      .map(
+        (f) =>
+          `👉 <a href="${f.url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:600;text-decoration:underline;">${f.etichetta}</a>`
+      )
+      .join("<br>");
+
+    return (
+      `📄 <strong>${modulo.titolo}</strong><br><br>` +
+      `${modulo.descrizione}<br><br>` +
+      `${righeLink}<br><br>` +
+      `🔍 <em>Se cercavi un altro verbale o modulo didattico (Asse, Area, Dipartimento, Consiglio di Classe, Programmazione o Mediazione), scrivi pure il nome esatto.</em>`
+    );
+  }
+
+  const _prevProcessQueryDidattica66 =
+    typeof processUserQuery === "function" ? processUserQuery : null;
+
+  processUserQuery = async function (query) {
+    const rawQuery = (query || "").trim();
+    const q = normalizzaTesto(rawQuery);
+
+    if (typeof rispondiBot === "function" && q) {
+      const trovati = CATALOGO_MODULI_DIDATTICA_66.filter((m) => m.match(q));
+
+      // Se matchano più moduli (es. utente chiede "verbali riunione" senza specificare),
+      // mostra un elenco ordinato senza ripetere schede identiche o inventare risposte
+      if (trovati.length > 1) {
+        const elenco = trovati
+          .map((m) => `• <strong>${m.titolo}</strong> — scrivi <code>${m.titolo}</code>`)
+          .join("<br>");
+
+        rispondiBot(
+          `📂 <strong>Ho trovato più moduli compatibili con la tua ricerca:</strong><br><br>` +
+            `${elenco}<br><br>` +
+            `<em>Indica quale di questi moduli ti serve per aprire il download diretto.</em>`
+        );
+        return;
+      }
+
+      if (trovati.length === 1) {
+        rispondiBot(formattaSchedaModulo(trovati[0]));
+        return;
+      }
+    }
+
+    if (_prevProcessQueryDidattica66) {
+      return await _prevProcessQueryDidattica66(query);
+    }
+  };
+})();
