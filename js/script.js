@@ -13927,3 +13927,174 @@ processUserQuery = async function(query) {
     avvia();
   }
 })();
+/* ==========================================================================
+   [SEZ-59-TEAMS-AVVIO] RISOLUZIONE PROBLEMI DI AVVIO / ACCESSO MICROSOFT TEAMS
+   ⚠️ SOSTITUIRE [SEZ-59] IN FONDO A script.js (DOPO [SEZ-58])
+   Guide semplici e complete per:
+   - PC / Computer / Browser
+   - Android (svuotamento cache + dati)
+   - iPhone / iPad (rimozione app, cache interna, reinstallazione)
+   Non interferisce con le altre domande su Teams o con le altre sezioni.
+   ========================================================================== */
+(function initArturoTeamsAvvio59() {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+
+  function normalizzaTesto(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/['’\/\-]/g, " ")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function isProblemaAvvioTeams(q) {
+    if (!q || !/\bteams\b/.test(q)) return false;
+
+    return /\b(?:avvi\w*|apr\w*|part\w*|caric\w*|funzion\w*|entr\w*|acced\w*|login|log\s*in|bloc\w*|piant\w*|crash\w*|schermat\w*\s*bianc\w*|schermat\w*\s*ner\w*|error\w*|problem\w*|cache|svuot\w*|reinstall\w*|ripristin\w*|non\s+va|non\s+si\s+apre|non\s+parte|non\s+carica|non\s+riesc\w*)\b/.test(
+      q
+    );
+  }
+
+  function rilevaDispositivoTeams(q) {
+    const isAndroid = /\bandroid\b/.test(q);
+    const isIOS = /\b(?:iphone|ipad|ios|ipados|apple)\b/.test(q);
+    const isMobileGenerico = /\b(?:smartphone|cellulare|telefono|tablet|app\s+mobile)\b/.test(q);
+    const isDesktop = /\b(?:pc|computer|windows|mac|macos|notebook|portatile|desktop|browser|chrome|edge|firefox|safari|web)\b/.test(
+      q
+    );
+
+    if (isAndroid && !isIOS && !isDesktop) return "android";
+    if (isIOS && !isAndroid && !isDesktop) return "ios";
+    if (isMobileGenerico && !isDesktop) return "mobile";
+    if (isDesktop && !isAndroid && !isIOS && !isMobileGenerico) return "desktop";
+    return "entrambi";
+  }
+
+  function bloccoSoluzioniDesktop() {
+    return (
+      `💻 <strong>PC / Computer / Browser</strong><br>` +
+      `• <strong>1. Prova subito da Browser:</strong> apri <a href="https://teams.microsoft.com" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:600;text-decoration:underline;">teams.microsoft.com</a> in finestra in incognito/privata con l'account <code>@istitutochecchi.edu.it</code>.<br>` +
+      `• <strong>2. Chiudi del tutto Teams:</strong> esci anche dall'icona vicino all'orologio (o da <em>Gestione attività</em>) e riavvia.<br>` +
+      `• <strong>3. Ripristina l'app (Windows 10/11):</strong> <em>Impostazioni → App → Microsoft Teams → Opzioni avanzate → Ripristina</em> (se non basta, <em>Reimposta</em>).<br>` +
+      `• <strong>4. Svuota cache manuale (Windows):</strong> chiudi Teams, premi <code>Win + R</code> e incolla:<br>` +
+      `&nbsp;&nbsp;– <em>Nuovo Teams:</em> <code>%LocalAppData%\\Packages\\MSTeams_8wekyb3d8bbwe\\LocalCache\\Microsoft\\MSTeams</code><br>` +
+      `&nbsp;&nbsp;– <em>Teams classico:</em> <code>%appdata%\\Microsoft\\Teams</code><br>` +
+      `&nbsp;&nbsp;Elimina i file temporanei dentro la cartella e riapri Teams.<br>` +
+      `• <strong>5. Altri controlli rapidi:</strong> controlla data/ora automatica, disconnetti eventuali vecchi account scolastici/aziendali in conflitto (<em>Impostazioni → Account</em>), verifica VPN/antivirus/proxy e prova un browser alternativo (Chrome/Edge/Firefox).`
+    );
+  }
+
+  function bloccoSoluzioniAndroid() {
+    return (
+      `🤖 <strong>Android (svuotamento cache e reset)</strong><br>` +
+      `• <strong>1. Svuota la cache:</strong> <em>Impostazioni → App → Teams</em> (o <em>Gestisci app</em>) → <em>Spazio di archiviazione e cache</em> → <strong>Svuota cache</strong>. Elimina i file temporanei senza farti perdere l'accesso.<br>` +
+      `• <strong>2. Se continua a bloccarsi:</strong> nella stessa schermata tocca <strong>Cancella spazio di archiviazione / Cancella dati</strong>, poi riapri Teams ed entra con <code>@istitutochecchi.edu.it</code>.<br>` +
+      `• <strong>3. Controlli finali:</strong> forza la chiusura, passa da Wi-Fi a dati mobili (o viceversa), aggiorna Teams dal <em>Play Store</em> oppure disinstalla/reinstalla l'app. Se serve, usa <a href="https://teams.microsoft.com" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:600;text-decoration:underline;">teams.microsoft.com</a> da browser.`
+    );
+  }
+
+  function bloccoSoluzioniIOS() {
+    return (
+      `🍎 <strong>iPhone / iPad (iOS / iPadOS)</strong><br>` +
+      `• <strong>1. Rimuovi app (senza perdere i dati):</strong> <em>Impostazioni → Generali → Spazio iPhone/iPad → Teams</em> → tocca <strong>Rimuovi app</strong> (non "Elimina app"), poi tocca <strong>Reinstalla app</strong>.<br>` +
+      `• <strong>2. Svuota cache interna</strong> (se l'app riesce ad aprirsi): tocca la tua <em>foto profilo / iniziali</em> → <em>Impostazioni → Dati e archiviazione → Cancella dati app / Svuota cache</em>.<br>` +
+      `• <strong>3. Reset definitivo</strong> (se crasha subito): tieni premuta l'icona di Teams → <em>Rimuovi app → Elimina app</em>, <strong>riavvia l'iPhone/iPad</strong> e riscaricala dall'<em>App Store</em>. In alternativa usa <a href="https://teams.microsoft.com" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:600;text-decoration:underline;">teams.microsoft.com</a> da Safari/Chrome.`
+    );
+  }
+
+  function pulsantiSelezioneDispositivo() {
+    return (
+      `<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;">` +
+      `<button type="button" data-arturo-cmd-59="non mi si avvia teams su pc" style="cursor:pointer;background:#1e3a8a;color:#ffffff;border:none;padding:6px 12px;border-radius:8px;font-weight:600;">💻 Solo PC / Browser</button>` +
+      `<button type="button" data-arturo-cmd-59="non mi si avvia teams su android" style="cursor:pointer;background:#0f766e;color:#ffffff;border:none;padding:6px 12px;border-radius:8px;font-weight:600;">🤖 Solo Android</button>` +
+      `<button type="button" data-arturo-cmd-59="non mi si avvia teams su iphone" style="cursor:pointer;background:#334155;color:#ffffff;border:none;padding:6px 12px;border-radius:8px;font-weight:600;">🍎 Solo iPhone / iPad</button>` +
+      `</div>`
+    );
+  }
+
+  // Gestione clic dedicata ai soli pulsanti di [SEZ-59]
+  document.addEventListener(
+    "click",
+    function (ev) {
+      const btn =
+        ev.target && ev.target.closest ? ev.target.closest("[data-arturo-cmd-59]") : null;
+      if (!btn) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+
+      const cmd = btn.getAttribute("data-arturo-cmd-59") || "";
+      if (!cmd) return;
+
+      const input = document.querySelector(
+        "input[type='text'], textarea, #userInput, .chat-input input, .chat-input textarea"
+      );
+      const form = input ? input.closest("form") : document.querySelector("form");
+      const sendBtn = document.querySelector(
+        "button[type='submit'], #sendBtn, .send-btn, [class*='send'] button"
+      );
+
+      if (input) {
+        input.value = cmd;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+
+      if (form && typeof form.requestSubmit === "function") {
+        form.requestSubmit();
+      } else if (sendBtn) {
+        sendBtn.click();
+      } else if (typeof processUserQuery === "function") {
+        processUserQuery(cmd);
+      }
+    },
+    true
+  );
+
+  const _prevProcessQueryTeams59 =
+    typeof processUserQuery === "function" ? processUserQuery : null;
+
+  processUserQuery = async function (query) {
+    const rawQuery = (query || "").trim();
+    const q = normalizzaTesto(rawQuery);
+
+    if (isProblemaAvvioTeams(q) && typeof rispondiBot === "function") {
+      const device = rilevaDispositivoTeams(q);
+
+      let html = `🛠️ <strong>Microsoft Teams non si avvia — Guide rapide</strong><br><br>`;
+
+      if (device === "desktop") {
+        html += bloccoSoluzioniDesktop() + pulsantiSelezioneDispositivo();
+      } else if (device === "android") {
+        html += bloccoSoluzioniAndroid() + pulsantiSelezioneDispositivo();
+      } else if (device === "ios") {
+        html += bloccoSoluzioniIOS() + pulsantiSelezioneDispositivo();
+      } else if (device === "mobile") {
+        html +=
+          `Su quale tipo di dispositivo stai provando? Ecco le guide per <strong>Android</strong> e <strong>iPhone / iPad</strong>:<br><br>` +
+          bloccoSoluzioniAndroid() +
+          `<br><br>` +
+          bloccoSoluzioniIOS() +
+          pulsantiSelezioneDispositivo();
+      } else {
+        html +=
+          `Per aiutarti subito, scegli il tuo dispositivo con i pulsanti in fondo oppure segui i passaggi qui sotto:<br><br>` +
+          bloccoSoluzioniDesktop() +
+          `<br><br>` +
+          bloccoSoluzioniAndroid() +
+          `<br><br>` +
+          bloccoSoluzioniIOS() +
+          pulsantiSelezioneDispositivo();
+      }
+
+      rispondiBot(html);
+      return;
+    }
+
+    if (_prevProcessQueryTeams59) {
+      return await _prevProcessQueryTeams59(query);
+    }
+  };
+})();
