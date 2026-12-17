@@ -13369,6 +13369,9 @@ processUserQuery = async function(query) {
 /* ==========================================================================
    [SEZ-56-FORM-USCITA-ORIENTAMENTO] RICHIESTA DI AUTORIZZAZIONE PER USCITA DIDATTICA ORIENTAMENTO
    ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-55])
+   Valido in entrambi i sensi:
+   - Richiesta Orientamento -> mostra il Form Orientamento + suggerisce "richiesta uscita didattica"
+   - Richiesta Uscita Didattica generica -> mostra la risposta generica + suggerisce il Form Orientamento
    ========================================================================== */
 (function initArturoFormUscitaOrientamento56() {
   if (typeof window === "undefined" || typeof document === "undefined") return;
@@ -13412,7 +13415,51 @@ processUserQuery = async function(query) {
     return false;
   }
 
-  // Supporto clic su pulsanti con data-arturo-cmd-56 (se non già gestito)
+  function isUscitaDidatticaGenerica(q) {
+    if (!q) return false;
+    if (isFormUscitaOrientamento(q)) return false;
+    if (/\banticipat\w*\b/.test(q)) return false;
+
+    return (
+      /\buscit\w*\s+didattic\w*\b/.test(q) ||
+      /\bviagg\w*\s+d\w*\s+istruzion\w*\b/.test(q) ||
+      /\bvisit\w*\s+guidat\w*\b/.test(q) ||
+      /\bmd\s*10\b/.test(q)
+    );
+  }
+
+  function aggiungiSuggerimentoOrientamentoInCoda() {
+    setTimeout(function () {
+      try {
+        const bolle = Array.from(
+          document.querySelectorAll(".bot-message, .message.bot, .chat-message.bot, [class*='bot']")
+        );
+        const ultimaBolla = bolle.length ? bolle[bolle.length - 1] : null;
+        if (!ultimaBolla) return;
+        if (ultimaBolla.querySelector("[data-arturo-suggerimento-orientamento='1']")) return;
+
+        const box = document.createElement("div");
+        box.setAttribute("data-arturo-suggerimento-orientamento", "1");
+        box.style.cssText =
+          "margin-top:12px;padding-top:10px;border-top:1px dashed rgba(30,58,138,0.22);font-size:0.93em;color:#334155;";
+
+        box.innerHTML =
+          `💡 <strong>Ti serve invece il modulo per un'uscita didattica di orientamento?</strong><br>` +
+          `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">` +
+          `<a href="${URL_FORM_USCITA_ORIENTAMENTO}" target="_blank" rel="noopener noreferrer" ` +
+          `style="display:inline-block;background:#1e3a8a;color:#ffffff;padding:7px 12px;border-radius:8px;text-decoration:none;font-weight:600;">` +
+          `🔗 Apri Form Uscita Orientamento</a>` +
+          `<button type="button" data-arturo-cmd-56="RICHIESTA DI AUTORIZZAZIONE PER USCITA DIDATTICA ORIENTAMENTO" ` +
+          `style="cursor:pointer;background:#334155;color:#ffffff;border:none;padding:7px 12px;border-radius:8px;font-weight:600;">` +
+          `ℹ️ Dettagli Voce Orientamento</button>` +
+          `</div>`;
+
+        ultimaBolla.appendChild(box);
+      } catch (e) {}
+    }, 100);
+  }
+
+  // Supporto clic su pulsanti con data-arturo-cmd-56
   document.addEventListener("click", function (ev) {
     const btn = ev.target && ev.target.closest ? ev.target.closest("[data-arturo-cmd-56]") : null;
     if (!btn) return;
@@ -13473,7 +13520,11 @@ processUserQuery = async function(query) {
     }
 
     if (_prevProcessQueryOrientamento56) {
-      return await _prevProcessQueryOrientamento56(query);
+      const res = await _prevProcessQueryOrientamento56(query);
+      if (isUscitaDidatticaGenerica(q)) {
+        aggiungiSuggerimentoOrientamentoInCoda();
+      }
+      return res;
     }
   };
 })();
