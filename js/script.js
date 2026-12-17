@@ -13792,10 +13792,11 @@ processUserQuery = async function(query) {
   };
 })();
 /* ==========================================================================
-   [SEZ-58-STILE-MESSAGGI] LEGGIBILITÀ RESPONSIVE (PC + SMARTPHONE) E FEEDBACK
+   [SEZ-58-STILE-MESSAGGI] FIX COLONNE + LEGGIBILITÀ RESPONSIVE (PC + SMARTPHONE)
    ⚠️ SOSTITUIRE [SEZ-58] IN FONDO A script.js (DOPO [SEZ-57])
-   Migliora leggibilità e allineamento dei messaggi su desktop e smartphone
-   senza causare sbordamenti o scroll orizzontale sui schermi piccoli.
+   Forza il contenitore del messaggio bot in colonna verticale (evita le 3 colonne
+   affiancate tra testo, barra feedback e nota Argo SEZ-55) e migliora la
+   leggibilità su PC e smartphone.
    ========================================================================== */
 (function initArturoStileMessaggi58() {
   if (typeof window === "undefined" || typeof document === "undefined") return;
@@ -13808,50 +13809,48 @@ processUserQuery = async function(query) {
     const style = document.createElement("style");
     style.id = STYLE_ID;
     style.textContent = `
-      .bot-message,
-      .message.bot,
-      .chat-message.bot,
-      [class*="bot-message"] {
+      [data-arturo-bot-row="1"] {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        justify-content: flex-start !important;
+        width: auto !important;
+        max-width: min(92%, 820px) !important;
+        box-sizing: border-box !important;
         font-size: 15.5px !important;
         line-height: 1.55 !important;
-        max-width: min(92%, 780px) !important;
-        width: auto !important;
-        box-sizing: border-box !important;
         overflow-wrap: break-word !important;
         word-wrap: break-word !important;
       }
 
-      .bot-message a,
-      .message.bot a,
-      .chat-message.bot a,
-      [class*="bot-message"] a {
+      [data-arturo-bot-row="1"] > * {
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+      }
+
+      [data-arturo-bot-row="1"] a {
         overflow-wrap: anywhere !important;
         word-break: break-word !important;
       }
 
-      .bot-message code,
-      .message.bot code,
-      .chat-message.bot code,
-      [class*="bot-message"] code {
-        font-size: 0.9em !important;
-        padding: 1px 5px !important;
-        overflow-wrap: break-word !important;
+      [data-arturo-fb-bar="1"],
+      [data-argo-precisazione="1"],
+      [data-arturo-wiki-link="1"],
+      [data-arturo-suggerimento-orientamento="1"] {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: none !important;
+        margin-top: 10px !important;
+        box-sizing: border-box !important;
       }
 
       [data-arturo-fb-bar="1"] {
-        width: 100% !important;
-        max-width: 100% !important;
-        flex-basis: 100% !important;
-        margin-top: 12px !important;
-        padding-top: 8px !important;
         display: flex !important;
         flex-wrap: wrap !important;
-        gap: 8px !important;
-        justify-content: flex-start !important;
         align-items: center !important;
-        float: none !important;
-        clear: both !important;
-        box-sizing: border-box !important;
+        gap: 8px !important;
+        padding-top: 8px !important;
       }
 
       [data-arturo-fb-bar="1"] button {
@@ -13861,17 +13860,11 @@ processUserQuery = async function(query) {
         touch-action: manipulation !important;
       }
 
-      /* Ottimizzazione specifica per smartphone */
       @media (max-width: 600px) {
-        .bot-message,
-        .message.bot,
-        .chat-message.bot,
-        [class*="bot-message"] {
+        [data-arturo-bot-row="1"] {
+          max-width: 98% !important;
           font-size: 14.5px !important;
           line-height: 1.5 !important;
-          max-width: 97% !important;
-          padding-left: 12px !important;
-          padding-right: 12px !important;
         }
 
         [data-arturo-fb-bar="1"] button {
@@ -13885,30 +13878,26 @@ processUserQuery = async function(query) {
     (document.head || document.documentElement).appendChild(style);
   }
 
-  function riallineaElementi() {
+  function sistemaRigheBot() {
     try {
-      const bars = document.querySelectorAll("[data-arturo-fb-bar='1']");
-      bars.forEach((bar) => {
-        const parent = bar.parentElement;
+      const elementiInterni = document.querySelectorAll(
+        "[data-arturo-fb-bar='1'], [data-argo-precisazione='1'], [data-arturo-wiki-link='1'], [data-arturo-suggerimento-orientamento='1']"
+      );
+
+      elementiInterni.forEach((el) => {
+        const parent = el.parentElement;
         if (!parent) return;
 
-        const pCls = (parent.className || "").toLowerCase();
-        const isBotBubble =
-          pCls.includes("bot") ||
-          parent.classList.contains("bot-message") ||
-          (parent.classList.contains("message") && !pCls.includes("user") && !pCls.includes("utente"));
+        // Marca la bolla/contenitore diretto del messaggio del bot
+        parent.setAttribute("data-arturo-bot-row", "1");
 
-        if (!isBotBubble) {
-          let prev = parent.previousElementSibling;
-          while (prev) {
-            const cls = (prev.className || "").toLowerCase();
-            if (cls.includes("bot") || (prev.classList.contains("message") && !cls.includes("user"))) {
-              if (!prev.contains(bar)) {
-                prev.appendChild(bar);
-              }
-              break;
-            }
-            prev = prev.previousElementSibling;
+        // Se c'è un contenitore padre che dispone i figli in riga (es. display:flex),
+        // e contiene la bolla + uno di questi elementi come fratelli, li mettiamo in colonna
+        if (parent.parentElement && parent.parentElement.tagName !== "BODY") {
+          const cs = window.getComputedStyle(parent);
+          if (cs.display === "flex" && cs.flexDirection === "row") {
+            parent.style.setProperty("flex-direction", "column", "important");
+            parent.style.setProperty("align-items", "flex-start", "important");
           }
         }
       });
@@ -13918,15 +13907,15 @@ processUserQuery = async function(query) {
   let timer = null;
   function avvia() {
     applicaStileGlobale();
-    riallineaElementi();
+    sistemaRigheBot();
 
     if (document.body && typeof MutationObserver !== "undefined") {
       const obs = new MutationObserver(() => {
         if (timer) clearTimeout(timer);
         timer = setTimeout(() => {
           applicaStileGlobale();
-          riallineaElementi();
-        }, 100);
+          sistemaRigheBot();
+        }, 120);
       });
       obs.observe(document.body, { childList: true, subtree: true });
     }
