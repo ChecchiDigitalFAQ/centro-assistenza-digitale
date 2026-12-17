@@ -14577,3 +14577,405 @@ processUserQuery = async function(query) {
     }
   };
 })();
+/* ==========================================================================
+   [SEZ-63-CODICE-FISCALE] CALCOLO CODICE FISCALE CON FILTRO CAUTELATIVO
+   ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-62])
+   - Se l'utente scrive solo "codice fiscale" (o "cf") senza intenti/dati:
+     chiede chiarimento ("Non ho capito cosa intendi: vuoi per caso che ti
+     calcoli il tuo codice fiscale?") + pulsanti rapidi dedicati.
+   - Se l'utente chiede esplicitamente di calcolare/creare/generare il CF
+     (ampia gamma di combinazioni): procede al calcolo reale usando il
+     codice catastale verificato dal dataset/API dei comuni (mai inventato).
+   - Non interferisce con altre richieste generiche sul codice fiscale.
+   ========================================================================== */
+(function initArturoCodiceFiscale63() {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+
+  const FONTI_COMUNI_CF = [
+    "data/comuni_cap.json",
+    "https://raw.githubusercontent.com/matteocontrini/comuni-json/master/comuni.json"
+  ];
+
+  let comuniCfCache = null;
+  let caricamentoCfInCorso = null;
+
+  const MESI_CF = {
+    1: "A",
+    2: "B",
+    3: "C",
+    4: "D",
+    5: "E",
+    6: "H",
+    7: "L",
+    8: "M",
+    9: "P",
+    10: "R",
+    11: "S",
+    12: "T"
+  };
+
+  const PESI_DISPARI = {
+    "0": 1, "1": 0, "2": 5, "3": 7, "4": 9, "5": 13, "6": 15, "7": 17, "8": 19, "9": 21,
+    "A": 1, "B": 0, "C": 5, "D": 7, "E": 9, "F": 13, "G": 15, "H": 17, "I": 19, "J": 21,
+    "K": 2, "L": 4, "M": 18, "N": 20, "O": 11, "P": 3, "Q": 6, "R": 8, "S": 12, "T": 14,
+    "U": 16, "V": 10, "W": 22, "X": 25, "Y": 24, "Z": 23
+  };
+
+  const PESI_PARI = {
+    "0": 0, "1": 1, "2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7": 7, "8": 8, "9": 9,
+    "A": 0, "B": 1, "C": 2, "D": 3, "E": 4, "F": 5, "G": 6, "H": 7, "I": 8, "J": 9,
+    "K": 10, "L": 11, "M": 12, "N": 13, "O": 14, "P": 15, "Q": 16, "R": 17, "S": 18, "T": 19,
+    "U": 20, "V": 21, "W": 22, "X": 23, "Y": 24, "Z": 25
+  };
+
+  const RESTO_CONTROLLO = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+  function normalizzaTesto(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/['’\/\-]/g, " ")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function isSoloCodFiscAmbiguo(q) {
+    return /^(?:codice\s+fiscale|cod\s+fiscale|cf)$/.test(q);
+  }
+
+  function estraiDataNascita(raw) {
+    const m = (raw || "").match(/\b(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})\b/);
+    if (!m) return null;
+    const giorno = parseInt(m[1], 10);
+    const mese = parseInt(m[2], 10);
+    const anno = parseInt(m[3], 10);
+    if (mese < 1 || mese > 12 || giorno < 1 || giorno > 31 || anno < 1900 || anno > 2100) {
+      return null;
+    }
+    return { giorno, mese, anno };
+  }
+
+  function hasDatiAnagrafici(raw) {
+    const qNorm = normalizzaTesto(raw);
+    const haData = !!estraiDataNascita(raw);
+    const haSesso = /\b(?:sesso\s*[:=]?\s*)?[mf]\b|\b(?:maschio|femmina|uomo|donna)\b/.test(qNorm);
+    const haCognomeNome = /\b(?:cognome|nome|nato\s+a|nata\s+a|comune)\b/.test(qNorm);
+    return haData && (haSesso || haCognomeNome);
+  }
+
+  function isRichiestaCalcoloCF(raw, q) {
+    if (!q) return false;
+    if (isSoloCodFiscAmbiguo(q)) return false;
+
+    const menzionaCF = /\b(?:codice\s+fiscale|cod\s+fiscale|cf)\b/.test(q);
+    if (!menzionaCF) return false;
+
+    // Se l'utente sta già passando dati anagrafici insieme a "codice fiscale" / "cf"
+    if (hasDatiAnagrafici(raw)) return true;
+
+    // Ampia gamma di combinazioni per chiedere il calcolo / creazione / generazione del CF
+    return /\b(?:calcol\w*|cre\w*|gener\w*|ricav\w*|costru\w*|compon\w*|ottien\w*|otten\w*|trov\w*|fai\s+il|fammi\s+il|fare\s+il|come\s+si\s+calcol\w*|come\s+calcol\w*|come\s+si\s+cre\w*|come\s+si\s+gener\w*|simul\w*|verifica\s+il|controlla\s+il|da\s+dati|con\s+nome|cognome|nato\s+a|nata\s+a|online)\b/.test(
+      q
+    );
+  }
+
+  function estraiSesso(raw, q) {
+    if (/\b(?:femmina|donna|f)\b/.test(q) && !/\b(?:fucecchio|firenze|ferrara|foggia)\b/.test(q)) {
+      if (/\bsesso\s*[:=]?\s*f\b|\b(?:femmina|donna)\b/.test(q)) return "F";
+    }
+    if (/\b(?:maschio|uomo)\b|\bsesso\s*[:=]?\s*m\b/.test(q)) {
+      return "M";
+    }
+    const matchToken = (" " + (raw || "").toUpperCase() + " ").match(/\s([MF])\s/);
+    if (matchToken) return matchToken[1];
+    return null;
+  }
+
+  function estraiCognomeENome(raw) {
+    let cognome = null;
+    let nome = null;
+
+    const mCog = raw.match(/cognome\s*[:=\-]?\s*([A-Za-zÀ-ÿ'’\s]{2,40}?)(?=,|\s+(?:nome|data|nato|nata|sesso|comune)\b|$)/i);
+    if (mCog && mCog[1]) cognome = mCog[1].trim();
+
+    const mNom = raw.match(/\bnome\s*[:=\-]?\s*([A-Za-zÀ-ÿ'’\s]{2,40}?)(?=,|\s+(?:cognome|data|nato|nata|sesso|comune)\b|$)/i);
+    if (mNom && mNom[1]) nome = mNom[1].trim();
+
+    if (cognome && nome) return { cognome, nome };
+
+    // Tentativo posizionale dopo parole chiave come "calcola codice fiscale Rossi Mario 12/05/1990 M Fucecchio"
+    const pulito = raw
+      .replace(/\b(?:calcol\w*|cre\w*|gener\w*|ricav\w*|fammi|fai|fare|il|lo|la|mio|mia|tuo|tua|codice|fiscale|cod|cf|sesso|maschio|femmina|nato|nata|a|il|del|di|comune)\b/gi, " ")
+      .replace(/\b\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{4}\b/g, " ")
+      .replace(/\s+[MF]\s+/gi, " ")
+      .replace(/[^A-Za-zÀ-ÿ\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    const parole = pulito.split(" ").filter((p) => p.length >= 2);
+    if (parole.length >= 2 && (!cognome || !nome)) {
+      // Se ci sono almeno 3 parole, spesso l'ultima è il comune (es. "Rossi Mario Fucecchio")
+      if (!cognome) cognome = parole[0];
+      if (!nome) nome = parole[1];
+    }
+
+    return { cognome, nome };
+  }
+
+  function estraiComuneNascita(raw, cognome, nome) {
+    const mCom = raw.match(/(?:nato\s+a|nata\s+a|comune\s*(?:di\s*nascita)?)\s*[:=\-]?\s*([A-Za-zÀ-ÿ'’\s]{2,45}?)(?=,|\s+(?:il|data|sesso|cognome|nome)\b|\s+\d{1,2}[\/\-\.]|$)/i);
+    if (mCom && mCom[1]) return mCom[1].trim();
+
+    const pulito = raw
+      .replace(/\b(?:calcol\w*|cre\w*|gener\w*|ricav\w*|fammi|fai|fare|il|lo|la|mio|mia|tuo|tua|codice|fiscale|cod|cf|sesso|maschio|femmina|cognome|nome|nato|nata|a|il|del|di|comune)\b/gi, " ")
+      .replace(/\b\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{4}\b/g, " ")
+      .replace(/\s+[MF]\s+/gi, " ")
+      .replace(/[^A-Za-zÀ-ÿ\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    const parole = pulito.split(" ").filter((p) => p.length >= 2);
+    const cogNorm = normalizzaTesto(cognome || "");
+    const nomNorm = normalizzaTesto(nome || "");
+
+    const candidate = parole.filter(
+      (p) => normalizzaTesto(p) !== cogNorm && normalizzaTesto(p) !== nomNorm
+    );
+    if (candidate.length > 0) {
+      return candidate.join(" ");
+    }
+    return null;
+  }
+
+  async function caricaComuniPerCF() {
+    if (comuniCfCache) return comuniCfCache;
+    if (caricamentoCfInCorso) return caricamentoCfInCorso;
+
+    caricamentoCfInCorso = (async () => {
+      for (const url of FONTI_COMUNI_CF) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 7000);
+        try {
+          const res = await fetch(url, { signal: controller.signal });
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            comuniCfCache = data;
+            return comuniCfCache;
+          }
+        } catch (e) {
+          // Prova fonte successiva
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+      return null;
+    })();
+
+    const res = await caricamentoCfInCorso;
+    caricamentoCfInCorso = null;
+    return res;
+  }
+
+  async function trovaCodiceCatastale(nomeComune) {
+    const target = normalizzaTesto(nomeComune);
+    if (!target) return null;
+
+    const lista = await caricaComuniPerCF();
+    if (!Array.isArray(lista)) return null;
+
+    const match =
+      lista.find((item) => normalizzaTesto(item.nome || item.comune || "") === target) ||
+      lista.find((item) => normalizzaTesto(item.nome || item.comune || "").startsWith(target)) ||
+      lista.find((item) => normalizzaTesto(item.nome || item.comune || "").includes(target));
+
+    if (!match) return null;
+    const cat = match.codiceCatastale || match.belfiore || match.catastale || null;
+    return cat ? String(cat).trim().toUpperCase() : null;
+  }
+
+  function lettereSolo(str) {
+    return (str || "")
+      .toUpperCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^A-Z]/g, "");
+  }
+
+  function separaConsonantiVocali(str) {
+    const clean = lettereSolo(str);
+    const cons = clean.replace(/[AEIOU]/g, "");
+    const voc = clean.replace(/[^AEIOU]/g, "");
+    return { cons, voc };
+  }
+
+  function codiceCognome(cognome) {
+    const { cons, voc } = separaConsonantiVocali(cognome);
+    return (cons + voc + "XXX").slice(0, 3);
+  }
+
+  function codiceNome(nome) {
+    const { cons, voc } = separaConsonantiVocali(nome);
+    if (cons.length >= 4) {
+      return cons[0] + cons[2] + cons[3];
+    }
+    return (cons + voc + "XXX").slice(0, 3);
+  }
+
+  function calcolaCodiceFiscale({ cognome, nome, giorno, mese, anno, sesso, codiceCatastale }) {
+    const parteCog = codiceCognome(cognome);
+    const parteNom = codiceNome(nome);
+    const parteAnno = String(anno).slice(-2).padStart(2, "0");
+    const parteMese = MESI_CF[mese];
+    const giornoVal = sesso === "F" ? giorno + 40 : giorno;
+    const parteGiorno = String(giornoVal).padStart(2, "0");
+    const parteComune = String(codiceCatastale).toUpperCase();
+
+    const base15 = parteCog + parteNom + parteAnno + parteMese + parteGiorno + parteComune;
+    let somma = 0;
+
+    for (let i = 0; i < base15.length; i++) {
+      const ch = base15[i];
+      // Posizione 1-based: dispari (indice pari 0,2,4...) -> PESI_DISPARI; pari (indice dispari 1,3,5...) -> PESI_PARI
+      if ((i + 1) % 2 === 1) {
+        somma += PESI_DISPARI[ch] ?? 0;
+      } else {
+        somma += PESI_PARI[ch] ?? 0;
+      }
+    }
+
+    const carattereControllo = RESTO_CONTROLLO[somma % 26];
+    return base15 + carattereControllo;
+  }
+
+  function pulsantiChiarimento63() {
+    return (
+      `<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;">` +
+      `<button type="button" data-arturo-cmd-63="calcola codice fiscale" style="cursor:pointer;background:#1e3a8a;color:#ffffff;border:none;padding:6px 12px;border-radius:8px;font-weight:600;">🧮 Sì, calcola il codice fiscale</button>` +
+      `<button type="button" data-arturo-cmd-63="info codice fiscale" style="cursor:pointer;background:#475569;color:#ffffff;border:none;padding:6px 12px;border-radius:8px;font-weight:600;">ℹ️ Altre info codice fiscale</button>` +
+      `</div>`
+    );
+  }
+
+  document.addEventListener(
+    "click",
+    function (ev) {
+      const btn =
+        ev.target && ev.target.closest ? ev.target.closest("[data-arturo-cmd-63]") : null;
+      if (!btn) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+
+      const cmd = btn.getAttribute("data-arturo-cmd-63") || "";
+      if (!cmd) return;
+
+      const input = document.querySelector(
+        "input[type='text'], textarea, #userInput, .chat-input input, .chat-input textarea"
+      );
+      const form = input ? input.closest("form") : document.querySelector("form");
+      const sendBtn = document.querySelector(
+        "button[type='submit'], #sendBtn, .send-btn, [class*='send'] button"
+      );
+
+      if (input) {
+        input.value = cmd;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+
+      if (form && typeof form.requestSubmit === "function") {
+        form.requestSubmit();
+      } else if (sendBtn) {
+        sendBtn.click();
+      } else if (typeof processUserQuery === "function") {
+        processUserQuery(cmd);
+      }
+    },
+    true
+  );
+
+  const _prevProcessQueryCF63 =
+    typeof processUserQuery === "function" ? processUserQuery : null;
+
+  processUserQuery = async function (query) {
+    const rawQuery = (query || "").trim();
+    const q = normalizzaTesto(rawQuery);
+
+    if (typeof rispondiBot === "function") {
+      // 1) Utente scrive solo "codice fiscale" / "cf": chiedi chiarimento senza invadere altre info
+      if (isSoloCodFiscAmbiguo(q)) {
+        rispondiBot(
+          `Non ho capito cosa intendi: vuoi per caso che ti calcoli il tuo codice fiscale?` +
+            pulsantiChiarimento63()
+        );
+        return;
+      }
+
+      // 2) Utente chiede esplicitamente il calcolo del codice fiscale
+      if (isRichiestaCalcoloCF(rawQuery, q)) {
+        const data = estraiDataNascita(rawQuery);
+        const sesso = estraiSesso(rawQuery, q);
+        const { cognome, nome } = estraiCognomeENome(rawQuery);
+        const comune = estraiComuneNascita(rawQuery, cognome, nome);
+
+        const mancanti = [];
+        if (!cognome) mancanti.push("<strong>Cognome</strong>");
+        if (!nome) mancanti.push("<strong>Nome</strong>");
+        if (!data) mancanti.push("<strong>Data di nascita</strong> (formato <code>gg/mm/aaaa</code>)");
+        if (!sesso) mancanti.push("<strong>Sesso</strong> (<code>M</code> o <code>F</code>)");
+        if (!comune) mancanti.push("<strong>Comune di nascita</strong>");
+
+        if (mancanti.length > 0) {
+          rispondiBot(
+            `🧮 <strong>Calcolo Codice Fiscale</strong><br><br>` +
+              `Per calcolarlo in modo corretto senza inventare alcun dato, indicami:<br>` +
+              `• ${mancanti.join("<br>• ")}<br><br>` +
+              `<em>Esempio:</em> <code>calcola codice fiscale Rossi Mario 15/03/1990 M Fucecchio</code>`
+          );
+          return;
+        }
+
+        const codCatastale = await trovaCodiceCatastale(comune);
+        if (!codCatastale) {
+          rispondiBot(
+            `🧮 <strong>Calcolo Codice Fiscale</strong><br><br>` +
+              `Non ho trovato il codice catastale ufficiale per il comune <strong>${escapeHtml(comune)}</strong>. Per non generare un codice errato, verifica il nome del comune oppure controlla sui canali ufficiali.`
+          );
+          return;
+        }
+
+        const cfCalcolato = calcolaCodiceFiscale({
+          cognome,
+          nome,
+          giorno: data.giorno,
+          mese: data.mese,
+          anno: data.anno,
+          sesso,
+          codiceCatastale: codCatastale
+        });
+
+        rispondiBot(
+          `🧮 <strong>Codice Fiscale calcolato</strong><br><br>` +
+            `• Codice Fiscale: <code><strong>${escapeHtml(cfCalcolato)}</strong></code><br>` +
+            `• Dati usati: ${escapeHtml(cognome)} ${escapeHtml(nome)} — nato/a a ${escapeHtml(comune)} (${escapeHtml(codCatastale)}) il ${String(data.giorno).padStart(2, "0")}/${String(data.mese).padStart(2, "0")}/${data.anno} (${escapeHtml(sesso)})<br><br>` +
+            `🔎 <em>Nota:</em> verifica sempre il codice su un documento ufficiale o tramite i servizi dell'Agenzia delle Entrate (soprattutto in caso di omonimia/omocodia).`
+        );
+        return;
+      }
+    }
+
+    if (_prevProcessQueryCF63) {
+      return await _prevProcessQueryCF63(query);
+    }
+  };
+})();
