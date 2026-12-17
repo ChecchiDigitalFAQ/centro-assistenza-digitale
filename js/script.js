@@ -13791,3 +13791,150 @@ processUserQuery = async function(query) {
     }
   };
 })();
+/* ==========================================================================
+   [SEZ-58-STILE-MESSAGGI] LEGGIBILITÀ RESPONSIVE (PC + SMARTPHONE) E FEEDBACK
+   ⚠️ SOSTITUIRE [SEZ-58] IN FONDO A script.js (DOPO [SEZ-57])
+   Migliora leggibilità e allineamento dei messaggi su desktop e smartphone
+   senza causare sbordamenti o scroll orizzontale sui schermi piccoli.
+   ========================================================================== */
+(function initArturoStileMessaggi58() {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+
+  const STYLE_ID = "arturo-stile-messaggi-58";
+
+  function applicaStileGlobale() {
+    if (document.getElementById(STYLE_ID)) return;
+
+    const style = document.createElement("style");
+    style.id = STYLE_ID;
+    style.textContent = `
+      .bot-message,
+      .message.bot,
+      .chat-message.bot,
+      [class*="bot-message"] {
+        font-size: 15.5px !important;
+        line-height: 1.55 !important;
+        max-width: min(92%, 780px) !important;
+        width: auto !important;
+        box-sizing: border-box !important;
+        overflow-wrap: break-word !important;
+        word-wrap: break-word !important;
+      }
+
+      .bot-message a,
+      .message.bot a,
+      .chat-message.bot a,
+      [class*="bot-message"] a {
+        overflow-wrap: anywhere !important;
+        word-break: break-word !important;
+      }
+
+      .bot-message code,
+      .message.bot code,
+      .chat-message.bot code,
+      [class*="bot-message"] code {
+        font-size: 0.9em !important;
+        padding: 1px 5px !important;
+        overflow-wrap: break-word !important;
+      }
+
+      [data-arturo-fb-bar="1"] {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex-basis: 100% !important;
+        margin-top: 12px !important;
+        padding-top: 8px !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
+        float: none !important;
+        clear: both !important;
+        box-sizing: border-box !important;
+      }
+
+      [data-arturo-fb-bar="1"] button {
+        font-size: 12.5px !important;
+        padding: 5px 12px !important;
+        min-height: 34px !important;
+        touch-action: manipulation !important;
+      }
+
+      /* Ottimizzazione specifica per smartphone */
+      @media (max-width: 600px) {
+        .bot-message,
+        .message.bot,
+        .chat-message.bot,
+        [class*="bot-message"] {
+          font-size: 14.5px !important;
+          line-height: 1.5 !important;
+          max-width: 97% !important;
+          padding-left: 12px !important;
+          padding-right: 12px !important;
+        }
+
+        [data-arturo-fb-bar="1"] button {
+          font-size: 12px !important;
+          padding: 6px 10px !important;
+          min-height: 36px !important;
+        }
+      }
+    `;
+
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  function riallineaElementi() {
+    try {
+      const bars = document.querySelectorAll("[data-arturo-fb-bar='1']");
+      bars.forEach((bar) => {
+        const parent = bar.parentElement;
+        if (!parent) return;
+
+        const pCls = (parent.className || "").toLowerCase();
+        const isBotBubble =
+          pCls.includes("bot") ||
+          parent.classList.contains("bot-message") ||
+          (parent.classList.contains("message") && !pCls.includes("user") && !pCls.includes("utente"));
+
+        if (!isBotBubble) {
+          let prev = parent.previousElementSibling;
+          while (prev) {
+            const cls = (prev.className || "").toLowerCase();
+            if (cls.includes("bot") || (prev.classList.contains("message") && !cls.includes("user"))) {
+              if (!prev.contains(bar)) {
+                prev.appendChild(bar);
+              }
+              break;
+            }
+            prev = prev.previousElementSibling;
+          }
+        }
+      });
+    } catch (e) {}
+  }
+
+  let timer = null;
+  function avvia() {
+    applicaStileGlobale();
+    riallineaElementi();
+
+    if (document.body && typeof MutationObserver !== "undefined") {
+      const obs = new MutationObserver(() => {
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(() => {
+          applicaStileGlobale();
+          riallineaElementi();
+        }, 100);
+      });
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", avvia);
+  } else {
+    avvia();
+  }
+})();
