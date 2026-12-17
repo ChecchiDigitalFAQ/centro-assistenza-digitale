@@ -13371,7 +13371,7 @@ processUserQuery = async function(query) {
    ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-55])
    ========================================================================== */
 (function initArturoFormUscitaOrientamento56() {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || typeof document === "undefined") return;
 
   const URL_FORM_USCITA_ORIENTAMENTO =
     "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUOEFINDRZT0gxWTZIUFJZNDFGNlQwRUFCQi4u";
@@ -13412,6 +13412,39 @@ processUserQuery = async function(query) {
     return false;
   }
 
+  // Supporto clic su pulsanti con data-arturo-cmd-56 (se non già gestito)
+  document.addEventListener("click", function (ev) {
+    const btn = ev.target && ev.target.closest ? ev.target.closest("[data-arturo-cmd-56]") : null;
+    if (!btn) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+
+    const cmd = btn.getAttribute("data-arturo-cmd-56") || "";
+    if (!cmd) return;
+
+    const input = document.querySelector(
+      "input[type='text'], textarea, #userInput, .chat-input input, .chat-input textarea"
+    );
+    const form = input ? input.closest("form") : document.querySelector("form");
+    const sendBtn = document.querySelector(
+      "button[type='submit'], #sendBtn, .send-btn, [class*='send'] button"
+    );
+
+    if (input) {
+      input.value = cmd;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    if (form && typeof form.requestSubmit === "function") {
+      form.requestSubmit();
+    } else if (sendBtn) {
+      sendBtn.click();
+    } else if (typeof processUserQuery === "function") {
+      processUserQuery(cmd);
+    }
+  }, true);
+
   const _prevProcessQueryOrientamento56 =
     typeof processUserQuery === "function" ? processUserQuery : null;
 
@@ -13426,7 +13459,14 @@ processUserQuery = async function(query) {
         `<div style="margin:10px 0 12px 0;"><a href="${URL_FORM_USCITA_ORIENTAMENTO}" target="_blank" rel="noopener noreferrer" ` +
         `style="display:inline-block;background:#1e3a8a;color:#ffffff;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:600;">` +
         `🔗 Apri il Form — Autorizzazione Uscita Didattica Orientamento</a></div>` +
-        `• <em>Suggerimento:</em> verifica con attenzione i dati inseriti prima di inviare la richiesta.`;
+        `• <em>Suggerimento:</em> verifica con attenzione i dati inseriti prima di inviare la richiesta.` +
+        `<hr style="border:none;border-top:1px solid rgba(30,58,138,0.15);margin:12px 0 10px 0;">` +
+        `<div style="font-size:0.93em;color:#334155;">` +
+        `💡 <strong>Cercavi invece la richiesta generica di uscita didattica / viaggio di istruzione (es. modulo <em>Md_10</em>)?</strong><br>` +
+        `<button type="button" data-arturo-cmd-56="richiesta uscita didattica" ` +
+        `style="margin-top:6px;cursor:pointer;background:#334155;color:#ffffff;border:none;padding:7px 13px;border-radius:8px;font-weight:600;">` +
+        `📄 Mostra Richiesta Uscita Didattica Generica</button>` +
+        `</div>`;
 
       rispondiBot(html);
       return;
