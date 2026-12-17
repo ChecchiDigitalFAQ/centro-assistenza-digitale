@@ -16144,19 +16144,17 @@ function formattaBoxContattiCliccabili(dati) {
   );
 }
 /* ==========================================================================
-   [SEZ-75-UFFICI-E-PERSONALE-ATA] UFFICI SEGRETERIA + CS + ASSISTENTI TECNICI
-   ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-74])
+   [SEZ-75-UFFICI-E-PERSONALE-ATA] UFFICI SEGRETERIA + CS + AT + AA
+   ⚠️ SOSTITUISCI [SEZ-75] IN FONDO A script.js (DOPO [SEZ-74])
    - Risponde su:
      * Ufficio Alunni / Segreteria Didattica
      * Ufficio Personale
      * Ufficio Amministrativo / Contabilità
      * Collaboratore Scolastico (CS)
      * Assistente Tecnico (AT) — con specifica sulle aree di appartenenza
-   - Se l'utente scrive solo "uffici" o "personale ata", mostra un breve
-     menu di riepilogo e chiede quale figura/ufficio vuole approfondire.
-   - Evita conflitti escludendo moduli, verbali, infortuni, fonogramma,
-     straordinario, mediazione, RSU, Wacom, centralini, assemblee,
-     dirigenza/CV, password, CAP, codice fiscale.
+     * Assistente Amministrativo (AA) — ruolo generale (senza rubare Md_30 / moduli)
+   - Evita conflitti con moduli, PDF, relazioni, verbali, RSU, Wacom,
+     centralini, assemblee, dirigenza/CV, password, CAP, codice fiscale.
    ========================================================================== */
 (function initArturoUfficiEPersonaleAta75() {
   if (typeof window === "undefined") return;
@@ -16175,9 +16173,9 @@ function formattaBoxContattiCliccabili(dati) {
   function valutaRichiestaAta(q) {
     if (!q) return null;
 
-    // Esclusioni per non rubare richieste ad altre sezioni specifiche
+    // Se cerca un modulo, PDF, relazione o attività aggiuntive, lascia lavorare i moduli
     if (
-      /\b(?:modul\w*|verbal\w*|infortun\w*|fonogramm\w*|straordinar\w*|mediazion\w*|rsu|wacom|sign\s*pro|tavolett\w*|centralin\w*|telefon\w*|assemble\w*|dirigent\w*|presid\w*|dirigenz\w*|pellitteri|curricul\w*|cv|password|credenzial\w*|account|argo|outlook|teams|cap|codice\s+fiscale)\b/.test(
+      /\b(?:modul\w*|pdf|relazion\w*|attivita\s+aggiuntiv\w*|scaric\w*|compil\w*|verbal\w*|infortun\w*|fonogramm\w*|straordinar\w*|mediazion\w*|rsu|wacom|sign\s*pro|tavolett\w*|centralin\w*|telefon\w*|assemble\w*|dirigent\w*|presid\w*|dirigenz\w*|pellitteri|curricul\w*|cv|password|credenzial\w*|account|argo|outlook|teams|cap|codice\s+fiscale)\b/.test(
         q
       )
     ) {
@@ -16187,6 +16185,7 @@ function formattaBoxContattiCliccabili(dati) {
     const parlaAlunni = /\b(?:ufficio\s+alunni|segreteria\s+didattica|didattica\s+alunni)\b/.test(q);
     const parlaPersonale = /\b(?:ufficio\s+personale|segreteria\s+personale)\b/.test(q);
     const parlaAmministrativo = /\b(?:ufficio\s+amministrativ\w*|ufficio\s+contabilit\w*|segreteria\s+amministrativ\w*|dsga)\b/.test(q);
+    const parlaAssistenteAmm = /\b(?:assistent\w*\s+amministrativ\w*)\b/.test(q);
     const parlaCollaboratore = /\b(?:collaborator\w*\s+scolastic\w*|bidell\w*)\b/.test(q);
     const parlaTecnico = /\b(?:assistent\w*\s+tecnic\w*)\b/.test(q);
     const parlaGenericoAta = /^(?:personale\s+ata|ata|uffici|uffici\s+scuola|uffici\s+segreteria|cosa\s+fanno\s+gli\s+uffici)$/.test(q);
@@ -16194,6 +16193,7 @@ function formattaBoxContattiCliccabili(dati) {
     if (parlaAlunni) return "alunni";
     if (parlaPersonale) return "personale";
     if (parlaAmministrativo) return "amministrativo";
+    if (parlaAssistenteAmm) return "assistente_amm";
     if (parlaCollaboratore) return "collaboratore";
     if (parlaTecnico) return "tecnico";
     if (parlaGenericoAta) return "riepilogo";
@@ -16232,6 +16232,16 @@ function formattaBoxContattiCliccabili(dati) {
     );
   }
 
+  function htmlAssistenteAmministrativo() {
+    return (
+      `🗂️ <strong>Assistente Amministrativo (AA)</strong><br><br>` +
+      `È il profilo amministrativo-contabile di segreteria che opera nei diversi settori dell'Istituto (ad esempio <strong>didattica/alunni</strong>, <strong>personale</strong>, <strong>protocollo/affari generali</strong> o <strong>contabilità/acquisti</strong>):<br>` +
+      `• <strong>Istruttoria e pratiche:</strong> redazione atti, registrazioni, protocollo, fascicoli, certificazioni e graduatorie.<br>` +
+      `• <strong>Gestione dati e archivi:</strong> aggiornamento gestionali scolastici, registro elettronico, pratiche amministrative per studenti, famiglie e personale.<br>` +
+      `• <strong>Supporto contabile e organizzativo:</strong> collaborazione nella gestione di ordini, fatture, inventari e procedure d'ufficio secondo l'assegnazione interna.`
+    );
+  }
+
   function htmlCollaboratoreScolastico() {
     return (
       `🏫 <strong>Collaboratore Scolastico (CS)</strong><br><br>` +
@@ -16263,6 +16273,7 @@ function formattaBoxContattiCliccabili(dati) {
       `• <strong>Ufficio Alunni</strong> (segreteria didattica)<br>` +
       `• <strong>Ufficio Personale</strong><br>` +
       `• <strong>Ufficio Amministrativo</strong> (contabilità)<br>` +
+      `• <strong>Assistente Amministrativo</strong><br>` +
       `• <strong>Collaboratore Scolastico</strong><br>` +
       `• <strong>Assistente Tecnico</strong> (suddiviso per area di appartenenza)<br><br>` +
       `❓ <em>Di quale ufficio o figura vuoi sapere di più?</em>`
@@ -16288,6 +16299,10 @@ function formattaBoxContattiCliccabili(dati) {
       }
       if (esito === "amministrativo") {
         rispondiBot(htmlUfficioAmministrativo());
+        return;
+      }
+      if (esito === "assistente_amm") {
+        rispondiBot(htmlAssistenteAmministrativo());
         return;
       }
       if (esito === "collaboratore") {
