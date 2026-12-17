@@ -14335,3 +14335,60 @@ processUserQuery = async function(query) {
     }
   };
 })();
+/* ==========================================================================
+   [SEZ-61-FORM-FOTOCOPIE] MODULO RICHIESTA FOTOCOPIE USO DIDATTICO
+   ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-60])
+   Riservato esclusivamente al personale scolastico (docenti) dell'Istituto.
+   ========================================================================== */
+(function initArturoFormFotocopie61() {
+  if (typeof window === "undefined") return;
+
+  const FORM_FOTOCOPIE_URL =
+    "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3-SZcscZ5EyOihqidSeYLg9vqf31MM9HsWOwwYY6x4tUMlY2MTU5QlUyMDMxNVJZOFRXM0RCTkw0MC4u";
+
+  function normalizzaTesto(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/['’\/\-]/g, " ")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function isRichiestaFotocopie(q) {
+    if (!q) return false;
+
+    return (
+      /\bfotocopi\w*\b/.test(q) ||
+      /\b(?:modulo|form|richiesta)\s+(?:di\s+|per\s+)?(?:stampa|stampe|copie)\s+didattic\w*\b/.test(q) ||
+      /\b(?:stampe|stampa|copie)\s+didattic\w*\b/.test(q) ||
+      /\bstampare\s+(?:per\s+la\s+classe|materiale\s+didattico|verifiche|dispense)\b/.test(q)
+    );
+  }
+
+  const _prevProcessQueryFotocopie61 =
+    typeof processUserQuery === "function" ? processUserQuery : null;
+
+  processUserQuery = async function (query) {
+    const rawQuery = (query || "").trim();
+    const q = normalizzaTesto(rawQuery);
+
+    if (isRichiestaFotocopie(q) && typeof rispondiBot === "function") {
+      const html =
+        `📄 <strong>Richiesta Fotocopie per Uso Didattico</strong><br><br>` +
+        `Il modulo è <strong>riservato esclusivamente al personale scolastico (docenti)</strong> dell'I.I.S. "Arturo Checchi" e richiede l'accesso con le proprie credenziali istituzionali Microsoft 365 (<code>@istitutochecchi.edu.it</code>).<br><br>` +
+        `🌱 <strong>Una scelta green:</strong> la procedura è interamente digitale per ridurre lo spreco di <strong>carta e toner</strong> — dopotutto, non ha senso consumare altra carta solo per richiedere delle fotocopie!<br><br>` +
+        `🔎 <em>Si ricorda che le richieste effettuate vengono monitorate per evitare eccessi e promuovere un uso responsabile delle risorse da parte di tutti.</em><br><br>` +
+        `🔗 <a href="${FORM_FOTOCOPIE_URL}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:600;text-decoration:underline;">Apri il modulo Richiesta Fotocopie</a>`;
+
+      rispondiBot(html);
+      return;
+    }
+
+    if (_prevProcessQueryFotocopie61) {
+      return await _prevProcessQueryFotocopie61(query);
+    }
+  };
+})();
