@@ -15724,3 +15724,123 @@ processUserQuery = async function(query) {
     }
   };
 })();
+/* ==========================================================================
+   [SEZ-71-NUMERI-CENTRALINO-PLESSI] CENTRALINO MODA E CALZATURIERO + LICEO
+   ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-70])
+   - Fornisce i numeri di centralino:
+     * Plesso Moda e Calzaturiero: 057120825
+     * Liceo: 057120112
+   - Gestisce richieste per singolo plesso o centralino generico senza
+     creare conflitti con altre sezioni.
+   ========================================================================== */
+(function initArturoCentralinoPlessi71() {
+  if (typeof window === "undefined") return;
+
+  const CENTRALINO_PLESSI_71 = {
+    moda: {
+      nome: "Plesso Moda e Calzaturiero",
+      numero: "057120825"
+    },
+    liceo: {
+      nome: "Liceo",
+      numero: "057120112"
+    }
+  };
+
+  function normalizzaTesto(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/['’_\/\-]/g, " ")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function formattaSingoloCentralino(plesso) {
+    return (
+      `📞 <strong>Centralino — ${plesso.nome}</strong><br><br>` +
+      `• Numero di telefono: <strong><a href="tel:${plesso.numero}" style="color:#1e3a8a;text-decoration:underline;">${plesso.numero}</a></strong><br><br>` +
+      `🔍 <em>Se ti serve anche il centralino dell'altro plesso o un'altra informazione, chiedi pure.</em>`
+    );
+  }
+
+  function formattaEntrambiCentralini() {
+    return (
+      `📞 <strong>Numeri di centralino dei plessi</strong><br><br>` +
+      `• <strong>Plesso Moda e Calzaturiero:</strong> <a href="tel:${CENTRALINO_PLESSI_71.moda.numero}" style="color:#1e3a8a;font-weight:600;text-decoration:underline;">${CENTRALINO_PLESSI_71.moda.numero}</a><br>` +
+      `• <strong>Liceo:</strong> <a href="tel:${CENTRALINO_PLESSI_71.liceo.numero}" style="color:#1e3a8a;font-weight:600;text-decoration:underline;">${CENTRALINO_PLESSI_71.liceo.numero}</a><br><br>` +
+      `🔍 <em>Indica pure se ti serve un contatto o un servizio specifico.</em>`
+    );
+  }
+
+  function valutaRichiestaCentralino(q) {
+    if (!q) return null;
+
+    // Evita conflitti con moduli, verbali, RSU, Wacom, credenziali, CAP, CF
+    if (
+      /\b(?:modul\w*|verbal\w*|rsu|wacom|sign\s*pro|tavolett\w*|password|credenzial\w*|account|argo|outlook|teams|cap|codice\s+fiscale|infortun\w*|fonogramm\w*|straordinar\w*)\b/.test(
+        q
+      )
+    ) {
+      return null;
+    }
+
+    const parlaDiTelefono = /\b(?:centralin\w*|telefon\w*|numer\w*|chiam\w*|contatt\w*|prefiss\w*|fisso)\b/.test(
+      q
+    );
+    const parlaDiModa = /\b(?:moda|calzaturier\w*)\b/.test(q);
+    const parlaDiLiceo = /\blice\w*\b/.test(q);
+
+    if (parlaDiModa && !parlaDiLiceo) {
+      return "moda";
+    }
+
+    if (parlaDiLiceo && !parlaDiModa) {
+      return "liceo";
+    }
+
+    if (parlaDiModa && parlaDiLiceo) {
+      return "entrambi";
+    }
+
+    if (parlaDiTelefono && /\b(?:pless\w*|scuol\w*|sede|sedi|istitut\w*)\b/.test(q)) {
+      return "entrambi";
+    }
+
+    if (/^(?:centralin\w*|numeri\s+centralin\w*|telefono\s+centralin\w*)$/.test(q)) {
+      return "entrambi";
+    }
+
+    return null;
+  }
+
+  const _prevProcessQueryCentralino71 =
+    typeof processUserQuery === "function" ? processUserQuery : null;
+
+  processUserQuery = async function (query) {
+    const rawQuery = (query || "").trim();
+    const q = normalizzaTesto(rawQuery);
+    const esito = valutaRichiestaCentralino(q);
+
+    if (esito && typeof rispondiBot === "function") {
+      if (esito === "moda") {
+        rispondiBot(formattaSingoloCentralino(CENTRALINO_PLESSI_71.moda));
+        return;
+      }
+      if (esito === "liceo") {
+        rispondiBot(formattaSingoloCentralino(CENTRALINO_PLESSI_71.liceo));
+        return;
+      }
+      if (esito === "entrambi") {
+        rispondiBot(formattaEntrambiCentralini());
+        return;
+      }
+    }
+
+    if (_prevProcessQueryCentralino71) {
+      return await _prevProcessQueryCentralino71(query);
+    }
+  };
+})();
