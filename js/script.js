@@ -16326,7 +16326,7 @@ function formattaBoxContattiCliccabili(dati) {
 })();
 /* ==========================================================================
    [SEZ-76-AGGANCIO-RESET-M365] COLLEGA "password teams" + DISAMBIGUAZIONE
-   ⚠️ SOSTITUISCI IL VECCHIO [SEZ-76] IN FONDO A script.js
+   ⚠️ SOSTITUISCI IL VECCHIO [SEZ-76] IN FONDO A js/script.js
    - Se l'utente è in attesa di scelta dopo "password":
      * office365 / office / o365 / m365 / microsoft365 / teams / outlook / 2
        -> apre la scheda ufficiale "reset password microsoft 365"
@@ -16372,7 +16372,7 @@ function formattaBoxContattiCliccabili(dati) {
         q
       );
     const haServizioM365 =
-      /\b(?:teams|outlook|office\s*365|office365|o365|m\s*365|microsoft\s*365|microsoft365|microsoft|account\s+scolastico|istituzionale)\b/.test(
+      /\b(?:teams|outlook|office(?:\s*365)?|office365|o365|m\s*365|microsoft(?:\s*365)?|microsoft365|account\s+scolastico|istituzionale)\b/.test(
         q
       );
 
@@ -16484,7 +16484,7 @@ function formattaBoxContattiCliccabili(dati) {
         }
       }
 
-      // 3. Richiesta esplicita: "password teams", "reset password office 365", ecc.
+      // 3. Richiesta esplicita: "password office", "recupero password office", "password teams", ecc.
       if (isRichiestaPasswordM365(q)) {
         inAttesaSceltaCredenziali = false;
         inAttesaAiutoOffice = false;
@@ -16513,6 +16513,7 @@ function formattaBoxContattiCliccabili(dati) {
     return risultato;
   };
 })();
+
 /* ==========================================================================
    [SEZ-77-REGOLAMENTI-ISTITUTO] GESTIONE INTELLIGENTE REGOLAMENTI PDF
    ⚠️ INCOLLARE IN FONDO A js/script.js (DOPO [SEZ-76])
@@ -16569,21 +16570,25 @@ function formattaBoxContattiCliccabili(dati) {
   }
 
   function haEsclusioni(q) {
-    return /\b(?:privacy|gdpr|trattamento\s+dati|cookie|password|credenzial\w*|argo|teams|office|wacom|rsu|assemblea)\b/.test(q);
+    return /\b(?:privacy|gdpr|trattamento\s+dati|cookie|password|pwd|reset\w*|recuper\w*|credenzial\w*|argo|teams|office|microsoft|wacom|rsu|assemblea|sportello)\b/.test(
+      q
+    );
   }
 
   function isRichiestaRegolamenti(q) {
     if (!q || haEsclusioni(q)) return false;
 
-    // Tollera errori di battitura comuni su "regolamento" e "istituto"
     const haRegolamento = /\bregolam[ae]nt\w*\b|\bregolamnto\b/.test(q);
-    const haIstituoTypo = /\b(?:istituto|istituo|istituro|istitito|scuola|scolastico|checchi)\b/.test(q);
+    const haIstituoTypo =
+      /\b(?:istituto|istituo|istituro|istitito|scuola|scolastico|checchi)\b/.test(q);
     const haSpecifico = REGOLAMENTI.some((r) => r.match.test(q));
 
     return (
       (haRegolamento && (haIstituoTypo || haSpecifico)) ||
       /^(?:regolamento|regolamenti)$/.test(q) ||
-      /\b(?:scarica|visualizza|apri|vedi|leggi|dove\s+trovo|cerca)\s+(?:il\s+|i\s+)?regolam[ae]nt\w*\b/.test(q) ||
+      /\b(?:scarica|visualizza|apri|vedi|leggi|dove\s+trovo|cerca)\s+(?:il\s+|i\s+)?regolam[ae]nt\w*\b/.test(
+        q
+      ) ||
       /\b(?:organo\s+di\s+garanzia|regolamento\s+smartphone|regolamento\s+sciopero)\b/.test(q)
     );
   }
