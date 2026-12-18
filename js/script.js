@@ -5569,6 +5569,8 @@ const asksPrenotazioneLab =
       effectiveQuery
     );
   if (asksPrenotazioneLab) return null;
+  const isOnlyGenericLab = /^(?:i\s+|gli\s+|il\s+)?laborator(?:i|io)$/.test(effectiveQuery.trim());
+  if (isOnlyGenericLab) return null;
   if (asksLaboratorio || (asksResponsabile && matchedSpecificLabs.length > 0)) {
     if (matchedSpecificLabs.length > 0) {
       return arturoFormatLabsTable(matchedSpecificLabs, "Responsabile / Referente di Laboratorio");
