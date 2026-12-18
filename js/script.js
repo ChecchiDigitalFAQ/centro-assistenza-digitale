@@ -2274,7 +2274,78 @@ const siteModulesArchive = [
     description: "Modulo Md_10 A di dichiarazione disponibilità all'accompagnamento in viaggio.",
     url: "https://www.istitutochecchi.edu.it/download/779/viaggi-e-visite-guidate/6050/md_10-a_-dichiarazione-disponibilita-accompagnamento-viaggi-2.pdf"
   },
-
+{
+      id: "MOD_REGOLAMENTO_GITE",
+      title: "Regolamento Gite e Viaggi d'Istruzione",
+      category: "Docenti · Viaggi e visite guidate",
+      target: "docenti",
+      keywords: ["regolamento gite", "regolamento viaggi istruzione", "regolamento viaggi di istruzione", "regolamento uscite didattiche", "norme gite"],
+      description: "Regolamento ufficiale dell'Istituto per gite, visite guidate e viaggi di istruzione.",
+      url: "https://www.istitutochecchi.edu.it/download/783/viaggi-di-istruzione/2911/regolamento-gite.pdf"
+    },
+    {
+      id: "MOD_G13_RIMBORSO_MISSIONE",
+      title: "G_13 Richiesta Rimborso Spese di Missione",
+      category: "Docenti · Viaggi e visite guidate",
+      target: "docenti",
+      keywords: ["g 13", "g13", "rimborso spese missione", "spese di missione", "rimborso viaggio istruzione", "rimborso gita"],
+      description: "Modulo G_13 per la richiesta di rimborso spese di missione (viaggi d'istruzione/uscite).",
+      url: "https://www.istitutochecchi.edu.it/download/783/viaggi-di-istruzione/2904/g_13_richiesta-rimborso-spese-di-missione-2.pdf"
+    },
+    {
+      id: "MOD_G10_AUTORIZZAZIONE_MINORENNI",
+      title: "G_10 Autorizzazione Viaggio di Istruzione – Alunni Minorenni",
+      category: "Docenti · Viaggi e visite guidate",
+      target: "docenti",
+      keywords: ["g 10", "g10", "autorizzazione minorenni", "autorizzazione gita minorenni", "autorizzazione viaggio minorenni", "permesso gita minorenni"],
+      description: "Modulo G_10 di autorizzazione al viaggio di istruzione per alunni minorenni.",
+      url: "https://www.istitutochecchi.edu.it/download/783/viaggi-di-istruzione/2907/g_10_autorizzazione-a-viaggio-di-istruzione-per-alunni-minorenni-2.pdf"
+    },
+    {
+      id: "MOD_G09_AUTORIZZAZIONE_MAGGIORENNI",
+      title: "G_09 Autorizzazione Viaggio di Istruzione – Alunni Maggiorenni",
+      category: "Docenti · Viaggi e visite guidate",
+      target: "docenti",
+      keywords: ["g 09", "g09", "g 9", "autorizzazione maggiorenni", "autorizzazione gita maggiorenni", "autorizzazione viaggio maggiorenni", "permesso gita maggiorenni"],
+      description: "Modulo G_09 di autorizzazione al viaggio di istruzione per alunni maggiorenni.",
+      url: "https://www.istitutochecchi.edu.it/download/783/viaggi-di-istruzione/2906/g_09_autorizzazione-a-viaggio-di-istruzione-per-alunni-maggiorenni-2.pdf"
+    },
+    {
+      id: "MOD_G07_ALUNNI_PARTECIPANTI",
+      title: "G_07 Alunni Partecipanti Viaggio di Istruzione",
+      category: "Docenti · Viaggi e visite guidate",
+      target: "docenti",
+      keywords: ["g 07", "g07", "g 7", "alunni partecipanti", "elenco partecipanti gita", "lista alunni viaggio istruzione"],
+      description: "Modulo G_07 con l'elenco degli alunni partecipanti al viaggio di istruzione.",
+      url: "https://www.istitutochecchi.edu.it/download/783/viaggi-di-istruzione/2908/g_07_alunni-partecipanti-viaggio-di-istruzione.pdf"
+    },
+    {
+      id: "MOD_G05_RELAZIONE_VIAGGIO",
+      title: "G_05 Relazione Viaggio di Istruzione",
+      category: "Docenti · Viaggi e visite guidate",
+      target: "docenti",
+      keywords: ["g 05", "g05", "g 5", "relazione viaggio istruzione", "relazione gita", "relazione finale viaggio"],
+      description: "Modulo G_05 per la relazione finale del viaggio di istruzione.",
+      url: "https://www.istitutochecchi.edu.it/download/783/viaggi-di-istruzione/2905/g_05_relazione-viaggio-di-istruzione.pdf"
+    },
+    {
+      id: "MOD_G03_ASSUNZIONE_RESPONSABILITA",
+      title: "G_03 Assunzione di Responsabilità Docente Accompagnatore",
+      category: "Docenti · Viaggi e visite guidate",
+      target: "docenti",
+      keywords: ["g 03", "g03", "g 3", "assunzione responsabilita", "docente accompagnatore", "dichiarazione accompagnatore gita"],
+      description: "Modulo G_03 di assunzione di responsabilità per il docente accompagnatore del viaggio di istruzione.",
+      url: "https://www.istitutochecchi.edu.it/download/783/viaggi-di-istruzione/2909/g_03_assunzione-di-responsabilita-docente-accompagnatore-viaggio-di-istruzione.pdf"
+    },
+    {
+      id: "MOD_G01_PROPOSTA_VIAGGIO",
+      title: "G_01 Proposta Viaggio di Istruzione",
+      category: "Docenti · Viaggi e visite guidate",
+      target: "docenti",
+      keywords: ["g 01", "g01", "g 1", "proposta viaggio istruzione", "proposta gita", "modulo proposta gita"],
+      description: "Modulo G_01 per la proposta di viaggio di istruzione.",
+      url: "https://www.istitutochecchi.edu.it/download/783/viaggi-di-istruzione/2910/g_01_proposta-viaggio-di-istruzione.pdf"
+    },
   // --- 15. MODULISTICA DOCENTI - PROGRAMMAZIONI E RELAZIONI ---
   {
     id: "DOC_REL_FINALE_CLASSE_25_26",
