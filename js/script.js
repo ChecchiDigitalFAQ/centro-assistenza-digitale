@@ -16324,3 +16324,205 @@ function formattaBoxContattiCliccabili(dati) {
     }
   };
 })();
+/* ==========================================================================
+   [SEZ-76-PASSWORD-CREDENZIALI-GUARD] INTERCETTA PASSWORD / RESET ACCOUNT M365
+   ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-75])
+   - Evita che "password teams" / "reset password outlook" finisca sulla guida
+     generica di riunioni e videoconferenze Teams.
+   - Non interferisce con domande d'uso su Teams ("come condividere schermo",
+     "calendario teams", ecc.).
+   ========================================================================== */
+(function initArturoPasswordGuard76() {
+  if (typeof window === "undefined") return;
+
+  function normalizzaTesto(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/['’_\/\-]/g, " ")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function isRichiestaPasswordCredenziali(q) {
+    if (!q) return false;
+
+    const haParolaCredenziali =
+      /\b(?:password|pwd|reset\w*|recuper\w*|dimenticat\w*|smarrit\w*|sblocc\w*|credenzial\w*|scadut\w*|cambio\s+password|cambiare\s+password)\b/.test(
+        q
+      );
+    if (!haParolaCredenziali) return false;
+
+    // Se parla esplicitamente di Argo, lascia che sia la sezione Argo a gestirlo
+    if (/\bargo\b/.test(q)) return false;
+
+    // Se chiede esplicitamente come usare una funzione di riunione, non bloccare
+    if (
+      /\b(?:condivid\w*\s+schermo|alzar\w*\s+la\s+mano|registr\w*\s+riunion\w*|sfondo|calendario\s+teams)\b/.test(
+        q
+      )
+    ) {
+      return false;
+    }
+
+    return true;
+  }
+
+  function htmlRecuperoPasswordM365() {
+    return (
+      `🔐 <strong>Password e Credenziali Microsoft 365 / Teams</strong><br><br>` +
+      `Per problemi di accesso, scadenza o reset della password dell'account istituzionale <strong>@istitutochecchi.edu.it</strong> (valido per <strong>Teams</strong>, <strong>Outlook</strong> e <strong>Microsoft Forms</strong>):<br>` +
+      `• Verifica di star usando l'indirizzo istituzionale completo e non un account personale.<br>` +
+      `• Se l'account risulta bloccato o serve il reset, segui la procedura interna di attivazione/recupero credenziali Microsoft 365 oppure rivolgiti al supporto tecnico/segreteria dell'Istituto indicando nome, cognome e ruolo (studente/docente/ATA).<br><br>` +
+      `ℹ️ <em>Se invece ti serve una guida su come usare Teams (riunioni, chat, condivisione schermo), dimmelo pure.</em>`
+    );
+  }
+
+  const _prevProcessQueryPassword76 =
+    typeof processUserQuery === "function" ? processUserQuery : null;
+
+  processUserQuery = async function (query) {
+    const rawQuery = (query || "").trim();
+    const q = normalizzaTesto(rawQuery);
+
+    if (typeof rispondiBot === "function" && isRichiestaPasswordCredenziali(q)) {
+      // Se nel tuo script esiste già un handler globale dedicato alle credenziali, provalo prima
+      const handlerEsistente =
+        window.gestisciRecuperoPassword ||
+        window.mostraGuidaCredenziali ||
+        window.apriRecuperoCredenziali ||
+        null;
+
+      if (typeof handlerEsistente === "function") {
+        const gestito = await handlerEsistente(rawQuery, q);
+        if (gestito !== false) return;
+      }
+
+      rispondiBot(htmlRecuperoPasswordM365());
+      return;
+    }
+
+    if (_prevProcessQueryPassword76) {
+      return await _prevProcessQueryPassword76(query);
+    }
+  };
+})();
+/* ==========================================================================
+   [SEZ-77-FIX-OFFICE365-DISAMBIGUAZIONE] RISOLVE "office365" DOPO SCELTA
+   ⚠️ INCOLLARE IN FONDO A script.js (DOPO [SEZ-76])
+   - Corregge il caso in cui, dopo la scelta Argo / Office 365, l'utente
+     scrive "office365" (senza spazio) / "m365" / "microsoft365" e Arturo
+     risponde "Informazione non ancora disponibile".
+   - Evita loop infiniti con un contatore di rientro.
+   ========================================================================== */
+(function initArturoFixOffice36577() {
+  if (typeof window === "undefined") return;
+
+  let inAttesaSceltaCredenziali77 = false;
+  let rientroInCorso77 = false;
+
+  function normalizzaTesto(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/['’_\/\-]/g, " ")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function isSceltaOffice365(q) {
+    return /^(?:office\s*365|o365|m\s*365|microsoft\s*365|microsoft|teams|outlook|2)$/.test(
+      q
+    );
+  }
+
+  function isSceltaArgo(q) {
+    return /^(?:argo|didup|registro\s*argo|1)$/.test(q);
+  }
+
+  function isDomandaDisambiguazioneCredenziali(q) {
+    return (
+      /\b(?:recuper\w*|reset\w*|password|credenzial\w*)\b/.test(q) &&
+      /\b(?:microsoft\s*365|microsoft365|office\s*365|office365|argo|credenzial\w*)\b/.test(
+        q
+      )
+    );
+  }
+
+  // Traccia se l'ultimo messaggio del bot ha chiesto di scegliere tra Argo e Office 365
+  function aggiornaStatoDaDom() {
+    const messaggi = document.querySelectorAll(
+      ".bot-message .message-content, .msg-bot, #chat-messages .message:last-child"
+    );
+    if (!messaggi.length) return;
+    const ultimoTesto = (messaggi[messaggi.length - 1].textContent || "").toLowerCase();
+    if (
+      ultimoTesto.includes("per quale servizio devi recuperare credenziali") &&
+      ultimoTesto.includes("office 365")
+    ) {
+      inAttesaSceltaCredenziali77 = true;
+    }
+  }
+
+  const _prevProcessQueryOffice77 =
+    typeof processUserQuery === "function" ? processUserQuery : null;
+
+  processUserQuery = async function (query) {
+    const rawQuery = (query || "").trim();
+    const q = normalizzaTesto(rawQuery);
+
+    aggiornaStatoDaDom();
+
+    if (!rientroInCorso77 && _prevProcessQueryOffice77 && q) {
+      // Se eravamo in attesa della scelta e l'utente scrive "office365" (o varianti)
+      if (inAttesaSceltaCredenziali77 && isSceltaOffice365(q)) {
+        inAttesaSceltaCredenziali77 = false;
+        rientroInCorso77 = true;
+        try {
+          // Prova prima con la forma canonica "office 365"
+          const primaProva = await _prevProcessQueryOffice77("office 365");
+          const messaggiDopo = document.querySelectorAll(
+            ".bot-message .message-content, .msg-bot, #chat-messages .message:last-child"
+          );
+          const ultimaRisposta = messaggiDopo.length
+            ? (messaggiDopo[messaggiDopo.length - 1].textContent || "").toLowerCase()
+            : "";
+
+          // Se è ancora caduto su "non ancora disponibile", instrada a recupero password M365
+          if (ultimaRisposta.includes("informazione non ancora disponibile")) {
+            await _prevProcessQueryOffice77("password office 365");
+          }
+          return primaProva;
+        } finally {
+          rientroInCorso77 = false;
+        }
+      }
+
+      if (inAttesaSceltaCredenziali77 && isSceltaArgo(q)) {
+        inAttesaSceltaCredenziali77 = false;
+        rientroInCorso77 = true;
+        try {
+          return await _prevProcessQueryOffice77("recupero credenziali argo");
+        } finally {
+          rientroInCorso77 = false;
+        }
+      }
+    }
+
+    const risultato = _prevProcessQueryOffice77
+      ? await _prevProcessQueryOffice77(query)
+      : undefined;
+
+    if (isDomandaDisambiguazioneCredenziali(q)) {
+      inAttesaSceltaCredenziali77 = true;
+    } else if (!rientroInCorso77) {
+      inAttesaSceltaCredenziali77 = false;
+    }
+
+    return risultato;
+  };
+})();
