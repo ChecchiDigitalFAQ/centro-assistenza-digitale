@@ -16513,3 +16513,132 @@ function formattaBoxContattiCliccabili(dati) {
     return risultato;
   };
 })();
+/* ==========================================================================
+   [SEZ-77-REGOLAMENTI-ISTITUTO] GESTIONE INTELLIGENTE REGOLAMENTI PDF
+   ⚠️ INCOLLARE IN FONDO A js/script.js (DOPO [SEZ-76])
+   - Sostituisce la vecchia scheda con link corrotto.
+   - Gestisce errori di battitura ("regolamento di istituo", "regolamnto", ecc.)
+     e verbi come "scarica", "visualizza", "apri", "vedi", "leggi", "trova".
+   - Evita conflitti con privacy/GDPR, assemblea, RSU, circolari e modulistica.
+   ========================================================================== */
+(function initArturoRegolamentiIstituto77() {
+  if (typeof window === "undefined") return;
+
+  const REGOLAMENTI = [
+    {
+      id: "generale",
+      titolo: "Regolamento d'Istituto Checchi (aggiornato a.s. 23-24)",
+      url: "https://www.istitutochecchi.edu.it/download/793/regolamenti-distituto/4011/regolamento-distituto-checchi-aggiornato-a-s-23-24.pdf",
+      match: /\b(?:generale|completo|a\.?\s*s\.?\s*23|23\s*24)\b/
+    },
+    {
+      id: "smartphone",
+      titolo: "Integrazione Regolamento di Istituto e di Disciplina (utilizzo smartphone)",
+      url: "https://www.istitutochecchi.edu.it/download/793/regolamenti-distituto/5595/integrazione-regolamento-di-istituto-e-regolamento-di-disciplina-utilizzo-smartphone.pdf",
+      match: /\b(?:smartphone|cellulare|cellulari|telefono|telefoni|disciplina|integrazione)\b/
+    },
+    {
+      id: "sciopero",
+      titolo: "Regolamento d'Istituto in caso di sciopero",
+      url: "https://www.istitutochecchi.edu.it/download/793/regolamenti-distituto/2958/regolamento-distituto-in-caso-di-sciopero.pdf",
+      match: /\b(?:sciopero|scioperi)\b/
+    },
+    {
+      id: "garanzia",
+      titolo: "Regolamento Organo di Garanzia di Istituto Checchi",
+      url: "https://www.istitutochecchi.edu.it/download/793/regolamenti-distituto/2957/regolamento-organo-di-garanzia-di-istituto-checchi.pdf",
+      match: /\b(?:organo\s+di\s+garanzia|garanzia)\b/
+    },
+    {
+      id: "consiglio",
+      titolo: "Regolamento del Consiglio di Istituto Checchi",
+      url: "https://www.istitutochecchi.edu.it/download/793/regolamenti-distituto/2953/regolamento-del-consiglio-di-istituto-checchi.pdf",
+      match: /\b(?:consiglio\s+di\s+istituto|consiglio\s+istituto|consiglio\s+d\s+istituto)\b/
+    }
+  ];
+
+  function normalizzaTesto(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/['’_\/\-]/g, " ")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function haEsclusioni(q) {
+    return /\b(?:privacy|gdpr|trattamento\s+dati|cookie|password|credenzial\w*|argo|teams|office|wacom|rsu|assemblea)\b/.test(q);
+  }
+
+  function isRichiestaRegolamenti(q) {
+    if (!q || haEsclusioni(q)) return false;
+
+    // Tollera errori di battitura comuni su "regolamento" e "istituto"
+    const haRegolamento = /\bregolam[ae]nt\w*\b|\bregolamnto\b/.test(q);
+    const haIstituoTypo = /\b(?:istituto|istituo|istituro|istitito|scuola|scolastico|checchi)\b/.test(q);
+    const haSpecifico = REGOLAMENTI.some((r) => r.match.test(q));
+
+    return (
+      (haRegolamento && (haIstituoTypo || haSpecifico)) ||
+      /^(?:regolamento|regolamenti)$/.test(q) ||
+      /\b(?:scarica|visualizza|apri|vedi|leggi|dove\s+trovo|cerca)\s+(?:il\s+|i\s+)?regolam[ae]nt\w*\b/.test(q) ||
+      /\b(?:organo\s+di\s+garanzia|regolamento\s+smartphone|regolamento\s+sciopero)\b/.test(q)
+    );
+  }
+
+  function htmlSchedaRegolamentoSingolo(item) {
+    const altri = REGOLAMENTI.filter((r) => r.id !== item.id)
+      .map(
+        (r) =>
+          `<li style="margin:4px 0;"><a href="${r.url}" target="_blank" rel="noopener noreferrer" style="color:#1e40af;text-decoration:underline;">${r.titolo} (PDF)</a></li>`
+      )
+      .join("");
+
+    return (
+      `📄 <strong>${item.titolo}</strong><br><br>` +
+      `👉 <a href="${item.url}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 14px;background:#1e3a8a;color:#fff;border-radius:6px;text-decoration:none;font-weight:600;">📥 Apri / Scarica PDF</a>` +
+      `<hr style="margin:12px 0;border:none;border-top:1px solid #e2e8f0;">` +
+      `<div style="font-size:0.92em;"><strong>Altri regolamenti disponibili:</strong><ul style="margin:6px 0 0 18px;padding:0;">${altri}</ul></div>`
+    );
+  }
+
+  function htmlElencoRegolamenti() {
+    const voci = REGOLAMENTI.map(
+      (r) =>
+        `<li style="margin:8px 0;">` +
+        `<a href="${r.url}" target="_blank" rel="noopener noreferrer" style="color:#1e3a8a;font-weight:600;text-decoration:underline;">📄 ${r.titolo}</a>` +
+        ` <span style="font-size:0.85em;color:#475569;">(PDF)</span>` +
+        `</li>`
+    ).join("");
+
+    return (
+      `📚 <strong>Regolamenti d'Istituto — I.I.S. "Arturo Checchi"</strong><br>` +
+      `Seleziona il documento PDF che vuoi visualizzare o scaricare:` +
+      `<ul style="margin:10px 0 4px 18px;padding:0;">${voci}</ul>`
+    );
+  }
+
+  const _prevProcessQueryReg77 =
+    typeof processUserQuery === "function" ? processUserQuery : null;
+
+  processUserQuery = async function (query) {
+    const rawQuery = (query || "").trim();
+    const q = normalizzaTesto(rawQuery);
+
+    if (isRichiestaRegolamenti(q) && typeof rispondiBot === "function") {
+      const specifico = REGOLAMENTI.find((r) => r.match.test(q));
+      if (specifico) {
+        rispondiBot(htmlSchedaRegolamentoSingolo(specifico));
+      } else {
+        rispondiBot(htmlElencoRegolamenti());
+      }
+      return;
+    }
+
+    return _prevProcessQueryReg77
+      ? await _prevProcessQueryReg77(query)
+      : undefined;
+  };
+})();
