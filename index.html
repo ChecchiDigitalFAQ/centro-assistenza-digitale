@@ -7,6 +7,56 @@
     <link rel="stylesheet" href="css/style.css">
     <!-- FontAwesome per le icone visive -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Adattamento mirato per smartphone senza alterare il layout desktop */
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+        .app-container, .sidebar, .chat-main, .chat-messages, .message-content {
+            min-width: 0;
+            max-width: 100%;
+        }
+        .message-content img, .message-content table, .message-content pre {
+            max-width: 100%;
+        }
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+                height: auto;
+                min-height: 100dvh;
+            }
+            .sidebar {
+                width: 100%;
+                max-width: 100%;
+                height: auto;
+                position: static;
+            }
+            .chat-main {
+                width: 100%;
+                min-height: 65dvh;
+            }
+            .chat-messages {
+                max-height: 60dvh;
+                overflow-y: auto;
+                overflow-x: hidden;
+            }
+            #chat-form {
+                display: flex;
+                gap: 8px;
+                width: 100%;
+            }
+            #user-input {
+                flex: 1 1 auto;
+                min-width: 0;
+                width: auto;
+            }
+            #send-btn {
+                flex: 0 0 auto;
+                white-space: nowrap;
+            }
+        }
+    </style>
 </head>
 <body>
 
@@ -56,14 +106,11 @@
                 </div>
             </div>
 
-            <!-- Footer Sidebar: Nuova Conversazione & Admin -->
+            <!-- Footer Sidebar: Nuova Conversazione -->
             <div class="sidebar-footer">
                 <button id="new-chat-btn" class="action-btn-danger">
                     <i class="fa-solid fa-rotate-right"></i> Nuova Conversazione
                 </button>
-                <a href="admin.html" class="admin-link">
-                    <i class="fa-solid fa-gear"></i> Pannello di Amministrazione
-                </a>
             </div>
         </aside>
 
