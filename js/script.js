@@ -16325,17 +16325,23 @@ function formattaBoxContattiCliccabili(dati) {
   };
 })();
 /* ==========================================================================
-   [SEZ-76-AGGANCIO-RESET-M365] COLLEGA "password teams" E "office365"
-   ⚠️ INCOLLARE IN FONDO A script.js (AL POSTO DI [SEZ-76] E [SEZ-77])
-   - Non duplica nessuna risposta e non sovrascrive la scheda ufficiale.
-   - Re-instrada automaticamente verso la scheda esistente:
-     "1. Reset Password / Recupero Credenziali Microsoft 365 & Teams"
-     usando la query canonica "reset password microsoft 365".
+   [SEZ-76-AGGANCIO-RESET-M365] COLLEGA "password teams" + DISAMBIGUAZIONE
+   ⚠️ SOSTITUISCI IL VECCHIO [SEZ-76] IN FONDO A script.js
+   - Se l'utente è in attesa di scelta dopo "password":
+     * office365 / office / o365 / m365 / microsoft365 / teams / outlook / 2
+       -> apre la scheda ufficiale "reset password microsoft 365"
+     * argo / didup / registro / 1
+       -> apre la scheda ufficiale "recupero credenziali argo"
+   - Se l'utente scrive solo "office" / "office365" / "m365" / "microsoft 365"
+     SENZA contesto precedente:
+     -> mostra una breve definizione e chiede se cerca il recupero credenziali
+        o una guida all'uso (nessuna risposta a caso!).
    ========================================================================== */
 (function initArturoAggancioResetM365_76() {
   if (typeof window === "undefined") return;
 
   let inAttesaSceltaCredenziali = false;
+  let inAttesaAiutoOffice = false;
   let rientroInCorso = false;
 
   function normalizzaTesto(str) {
@@ -16351,10 +16357,8 @@ function formattaBoxContattiCliccabili(dati) {
 
   function isRichiestaPasswordM365(q) {
     if (!q) return false;
-    // Se parla esplicitamente di Argo, lascia lavorare la sezione Argo
     if (/\bargo\b/.test(q)) return false;
 
-    // Non interferire con domande sull'uso quotidiano di Teams
     if (
       /\b(?:condivid\w*\s+schermo|alzar\w*\s+la\s+mano|registr\w*\s+riunion\w*|sfondo|calendario\s+teams)\b/.test(
         q
@@ -16375,9 +16379,39 @@ function formattaBoxContattiCliccabili(dati) {
     return haParolaCredenziali && haServizioM365;
   }
 
-  function isSceltaOffice365(q) {
-    return /^(?:office\s*365|office365|o365|m\s*365|m365|microsoft\s*365|microsoft365|microsoft|teams|outlook|2)$/.test(
+  function isSoloParolaOffice(q) {
+    return /^(?:office|office\s*365|office365|o365|m\s*365|m365|microsoft|microsoft\s*365|microsoft365)$/.test(
       q
+    );
+  }
+
+  function isSceltaOffice365(q) {
+    return /^(?:office|office\s*365|office365|o365|m\s*365|m365|microsoft|microsoft\s*365|microsoft365|teams|outlook|2)$/.test(
+      q
+    );
+  }
+
+  function isSceltaArgo(q) {
+    return /^(?:argo|didup|registro|registro\s+elettronico|1)$/.test(q);
+  }
+
+  function isSceltaRecuperoDaOffice(q) {
+    return /^(?:1|password|credenzial\w*|reset\w*|recuper\w*|reset\s+password|recupero\s+credenzial\w*)$/.test(
+      q
+    );
+  }
+
+  function isSceltaGuidaDaOffice(q) {
+    return /^(?:2|guida|guid\w*|uso|come\s+si\s+usa|manual\w*)$/.test(q);
+  }
+
+  function htmlAiutoOffice365() {
+    return (
+      `💻 <strong>Microsoft 365 (Office 365) — I.I.S. "Arturo Checchi"</strong><br><br>` +
+      `<strong>Microsoft 365</strong> è la suite scolastica accessibile con l'account istituzionale <strong>@istitutochecchi.edu.it</strong> (include <strong>Outlook</strong>, <strong>Teams</strong>, <strong>Word</strong>, <strong>Excel</strong>, <strong>PowerPoint</strong>, <strong>OneDrive</strong> e <strong>Forms</strong>).<br><br>` +
+      `❓ <strong>Come posso aiutarti?</strong> Scrivimi:<br>` +
+      `• <strong>1</strong> o <strong>password</strong> → se devi recuperare/resettare la password<br>` +
+      `• <strong>2</strong> o <strong>guida</strong> → se cerchi una guida su come usare Teams o i servizi Microsoft 365`
     );
   }
 
@@ -16392,6 +16426,7 @@ function formattaBoxContattiCliccabili(dati) {
       ultimoTesto.includes("office 365")
     ) {
       inAttesaSceltaCredenziali = true;
+      inAttesaAiutoOffice = false;
     }
   }
 
@@ -16405,12 +16440,31 @@ function formattaBoxContattiCliccabili(dati) {
     aggiornaStatoDisambiguazione();
 
     if (!rientroInCorso && _prevProcessQueryAggancio76 && q) {
-      // Caso 1: "password teams" / "reset password outlook" / ecc.
-      // Caso 2: dopo la domanda "Argo o Office 365", l'utente scrive "office365"
-      if (
-        isRichiestaPasswordM365(q) ||
-        (inAttesaSceltaCredenziali && isSceltaOffice365(q))
-      ) {
+      // 1. Risposta alla domanda "Come posso aiutarti?" di Office 365
+      if (inAttesaAiutoOffice) {
+        if (isSceltaRecuperoDaOffice(q)) {
+          inAttesaAiutoOffice = false;
+          rientroInCorso = true;
+          try {
+            return await _prevProcessQueryAggancio76("reset password microsoft 365");
+          } finally {
+            rientroInCorso = false;
+          }
+        }
+        if (isSceltaGuidaDaOffice(q)) {
+          inAttesaAiutoOffice = false;
+          rientroInCorso = true;
+          try {
+            return await _prevProcessQueryAggancio76("come si usa teams");
+          } finally {
+            rientroInCorso = false;
+          }
+        }
+        inAttesaAiutoOffice = false;
+      }
+
+      // 2. Se eravamo nella scelta Argo / Office 365 dopo "password"
+      if (inAttesaSceltaCredenziali && isSceltaOffice365(q)) {
         inAttesaSceltaCredenziali = false;
         rientroInCorso = true;
         try {
@@ -16418,6 +16472,36 @@ function formattaBoxContattiCliccabili(dati) {
         } finally {
           rientroInCorso = false;
         }
+      }
+
+      if (inAttesaSceltaCredenziali && isSceltaArgo(q)) {
+        inAttesaSceltaCredenziali = false;
+        rientroInCorso = true;
+        try {
+          return await _prevProcessQueryAggancio76("recupero credenziali argo");
+        } finally {
+          rientroInCorso = false;
+        }
+      }
+
+      // 3. Richiesta esplicita: "password teams", "reset password office 365", ecc.
+      if (isRichiestaPasswordM365(q)) {
+        inAttesaSceltaCredenziali = false;
+        inAttesaAiutoOffice = false;
+        rientroInCorso = true;
+        try {
+          return await _prevProcessQueryAggancio76("reset password microsoft 365");
+        } finally {
+          rientroInCorso = false;
+        }
+      }
+
+      // 4. Parola singola da sola ("office", "office365", "m365", "microsoft365")
+      if (isSoloParolaOffice(q) && typeof rispondiBot === "function") {
+        inAttesaSceltaCredenziali = false;
+        inAttesaAiutoOffice = true;
+        rispondiBot(htmlAiutoOffice365());
+        return;
       }
     }
 
