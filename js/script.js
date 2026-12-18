@@ -1163,11 +1163,14 @@ const ataStraordinarioOut = matchModuloStraordinarioAta(qNorm);
     return;
   }
 
-  // 6. Fallback enciclopedico (solo su argomenti leciti)
-  const wikiOut = await fetchWikipediaSummaryCached(qNorm);
-  if (wikiOut) {
-    rispondiBot(wikiOut);
-    return;
+  // 6. Fallback enciclopedico (solo su argomenti leciti, mai su saluti/refusi)
+  const paroleDaIgnorareWiki = /^(?:ciao|cuao|cia|cioa|salve|buongiorno|buonasera|ehi|hey|hola|ok|va\s*bene|grazie|prego|si|no)$/;
+  if (qNorm.length >= 4 && !paroleDaIgnorareWiki.test(qNorm)) {
+    const wikiOut = await fetchWikipediaSummaryCached(qNorm);
+    if (wikiOut) {
+      rispondiBot(wikiOut);
+      return;
+    }
   }
 
    // 7. Risposta istituzionale quando un argomento/modulo non è ancora censito
