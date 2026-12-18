@@ -910,10 +910,10 @@ const ARTURO_PAROLE_SICURE = [
   "microsoft", "password", "credenziali", "account", "ripristino", "attivazione",
   "authenticator", "outlook", "onedrive", "sharepoint", "powerpoint",
   "appuntamento", "collaboratori", "dirigente", "vicepreside", "segreteria",
-  "calzaturiero", "certificato", "iscrizione", "giustificazione",
+  "calzaturiero", "certificato", "iscrizione", "istruzione", "giustificazione",
+  "autorizzazione", "viaggio", "relazione",
   "laboratorio", "stampante", "proiettore"
 ];
-
 function recuperaDomandaPrudente(testo) {
   if (!testo || typeof testo !== "string") return testo;
 
