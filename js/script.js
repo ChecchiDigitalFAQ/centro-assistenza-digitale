@@ -1213,8 +1213,8 @@ const extraSchoolResources = [
     title: "Circolari e Comunicazioni Ufficiali",
     category: "Area Istituzionale",
     keywords: ["circolari", "circolare", "ultime circolari", "comunicazioni", "avvisi"],
-    description: "Archivio completo delle circolari e delle comunicazioni rivolte a docenti, personale ATA, studenti e famiglie.",
-    url: "https://www.istitutochecchi.edu.it/circolari/"
+    description: "Per motivi di <strong>privacy e tutela dei dati personali</strong>, le circolari non sono rese visibili direttamente tramite Arturo. Per consultarle è necessario accedere con le proprie credenziali al <strong>portale Argo</strong> (bacheca/sezione comunicazioni).",
+    url: ""
   },
   {
     id: "RES_PTOF_RAV",
