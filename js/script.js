@@ -14077,12 +14077,14 @@ processUserQuery = async function(query) {
   processUserQuery = async function (query) {
     const rawQuery = (query || "").trim();
     const q = normalizzaTesto(rawQuery);
+const isDomandaGenericaTeams =
+    /\b(come funziona|cos[' ]?e|a cosa serve|guida)\b/.test(q) &&
+    !/\b(non si avvia|non parte|non apre|bloccato|si blocca|crash|errore|schermo nero|cache|aggiorna)\b/.test(q);
 
-    if (isProblemaAvvioTeams(q) && typeof rispondiBot === "function") {
-      const device = rilevaDispositivoTeams(q);
+  if (!isDomandaGenericaTeams && isProblemaAvvioTeams(q) && typeof rispondiBot === "function") {
+    const device = rilevaDispositivoTeams(q);
 
-      let html = `🛠️ <strong>Microsoft Teams non si avvia — Guide rapide</strong><br><br>`;
-
+    let html = `🛠️ <strong>Microsoft Teams non si avvia – Guide rapide</strong><br><br>`;
       if (device === "desktop") {
         html += bloccoSoluzioniDesktop() + pulsantiSelezioneDispositivo();
       } else if (device === "android") {
