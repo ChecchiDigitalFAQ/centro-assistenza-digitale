@@ -13615,30 +13615,37 @@ processUserQuery = async function(query) {
   }
 
   async function fetchWikiSummary(titolo) {
-    const url =
-      "https://it.wikipedia.org/api/rest_v1/page/summary/" +
-      encodeURIComponent(titolo);
-
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 4500);
-
-    try {
-      const res = await fetch(url, {
-        headers: { Accept: "application/json" },
-        signal: controller.signal
-      });
-      if (!res.ok) return null;
-
-      const data = await res.json();
-      if (!data || !data.extract) return null;
-      return data;
-    } catch (err) {
-      return null;
-    } finally {
-      clearTimeout(timer);
-    }
+  const t = (titolo || "").toLowerCase().trim();
+  if (
+    t.length < 4 ||
+    /^(?:ciao|cuao|cia|cioa|salve|buongiorno|buonasera|ehi|hey|hola|ok|va\s*bene|grazie|prego|si|no)$/.test(t)
+  ) {
+    return null;
   }
 
+  const url =
+    "https://it.wikipedia.org/api/rest_v1/page/summary/" +
+    encodeURIComponent(titolo);
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4500);
+
+  try {
+    const res = await fetch(url, {
+      headers: { Accept: "application/json" },
+      signal: controller.signal
+    });
+    if (!res.ok) return null;
+
+    const data = await res.json();
+    if (!data || !data.extract) return null;
+    return data;
+  } catch (err) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
   async function searchWikiTitle(parola) {
     const url =
       "https://it.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=3&srsearch=" +
