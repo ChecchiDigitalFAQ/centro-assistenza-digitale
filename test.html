@@ -1,107 +1,78 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>[TEST] Assistente Virtuale - Arturo | IIS "Arturo Checchi"</title>
-    <link rel="stylesheet" href="css/style.css">
-    <!-- FontAwesome per le icone visive -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accesso sospeso - Arturo Test</title>
+  <meta name="robots" content="noindex, nofollow">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f4f6f9;
+      color: #1f2937;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      background: #ffffff;
+      max-width: 480px;
+      width: 100%;
+      border-radius: 14px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+      border: 1px solid #e5e7eb;
+    }
+    .icon {
+      font-size: 46px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 22px;
+      color: #1e3a8a;
+      margin-bottom: 12px;
+    }
+    p {
+      font-size: 15px;
+      line-height: 1.55;
+      color: #4b5563;
+      margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-block;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+    .footer {
+      margin-top: 24px;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+  </style>
 </head>
 <body>
-
-    <div class="app-container">
-        <!-- BARRA LATERALE: Logo, Contatti Istituzionali e Pulsanti Rapidi -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <img src="logo.png" alt="Logo IIS Arturo Checchi" class="logo" onerror="this.style.display='none'">
-                <h2>IIS "Arturo Checchi"</h2>
-                <p class="subtitle">Assistente Virtuale Arturo 🧪 <strong>(TEST)</strong></p>
-            </div>
-
-            <div class="sidebar-content">
-                <!-- Sezione Accesso Rapido / FAQ -->
-                <div class="sidebar-section">
-                    <h3><i class="fa-solid fa-bolt"></i> Accesso Rapido</h3>
-                    <div class="quick-buttons" id="faq-buttons-container">
-                        <button class="quick-btn" data-query="orario segreteria"><i class="fa-solid fa-clock"></i> Orari Segreteria</button>
-                        <button class="quick-btn" data-query="Argo"><i class="fa-solid fa-graduation-cap"></i> Registro Argo</button>
-                        <button class="quick-btn" data-query="Teams"><i class="fa-solid fa-video"></i> Microsoft Teams</button>
-                        <button class="quick-btn" data-query="modulistica"><i class="fa-solid fa-file-lines"></i> Modulistica</button>
-                    </div>
-                </div>
-
-                <!-- Sezione Contatti Istituzionali Permanenti -->
-                <div class="sidebar-section">
-                    <h3><i class="fa-solid fa-address-book"></i> Contatti Istituzionali</h3>
-                    <div class="contact-card">
-                        <p>
-                            <i class="fa-solid fa-location-dot"></i> <strong>Indirizzo:</strong>
-                            <a href="https://www.google.com/maps/search/?api=1&query=Viale%20Gramsci%2C%207%2C%2050054%20Fucecchio%20FI" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: underline;">Viale Gramsci, 7 - 50054 Fucecchio (FI)</a>
-                        </p>
-                        <p>
-                            <i class="fa-solid fa-phone"></i> <strong>Telefono:</strong>
-                            <a href="tel:+39057120889" style="color: inherit; text-decoration: underline;">+39 0571 20889</a> /
-                            <a href="tel:+39057122292" style="color: inherit; text-decoration: underline;">22292</a>
-                        </p>
-                        <p>
-                            <i class="fa-solid fa-envelope"></i> <strong>Email:</strong>
-                            <a href="mailto:FIIS00300C@istruzione.it" style="color: inherit; text-decoration: underline;">FIIS00300C@istruzione.it</a>
-                        </p>
-                        <p>
-                            <i class="fa-solid fa-paper-plane"></i> <strong>PEC:</strong>
-                            <a href="mailto:FIIS00300C@pec.istruzione.it" style="color: inherit; text-decoration: underline;">FIIS00300C@pec.istruzione.it</a>
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Footer Sidebar: Nuova Conversazione & Ritorno a Ufficiale -->
-            <div class="sidebar-footer">
-                <button id="new-chat-btn" class="action-btn-danger">
-                    <i class="fa-solid fa-rotate-right"></i> Nuova Conversazione
-                </button>
-                <a href="index.html" class="admin-link">
-                    <i class="fa-solid fa-house"></i> Vai alla Versione Ufficiale
-                </a>
-            </div>
-        </aside>
-
-        <!-- AREA PRINCIPALE DI CHAT -->
-        <main class="chat-main">
-            <header class="chat-header">
-                <div class="arturo-status">
-                    <span class="status-dot" style="background-color: #f59e0b;"></span>
-                    <h1>Arturo [MODALITÀ TEST]</h1>
-                </div>
-                <div class="chat-tools-info">
-                    <span id="live-clock"><i class="fa-regular fa-clock"></i> Caricamento...</span>
-                </div>
-            </header>
-
-           <!-- Cronologia dei Messaggi -->
-            <div class="chat-messages" id="chat-messages">
-                <div class="message bot-message">
-                    <div class="message-content">
-                        <p>🧪 <strong>Ambiente di Test</strong> — Stai usando la versione di prova di <strong>Arturo</strong>.</p>
-                        <p style="margin-top: 6px;">Scrivi una domanda, un termine o un'opzione rapida per verificare le risposte.</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Barra di Input -->
-            <div class="chat-input-container">
-                <form id="chat-form" autocomplete="off">
-                    <input type="text" id="user-input" placeholder="Scrivi una domanda per testare Arturo..." required>
-                    <button type="submit" id="send-btn">
-                        <i class="fa-solid fa-paper-plane"></i> Invia
-                    </button>
-                </form>
-            </div>
-        </main>
-    </div>
-
-    <!-- Script di TEST separato da script.js -->
-    <script src="js/script.js"></script>
+  <div class="card">
+    <div class="icon">🔒</div>
+    <h1>Ambiente di test non disponibile</h1>
+    <p>
+      L'accesso alla pagina di test di <strong>Arturo</strong> è stato temporaneamente disabilitato.<br>
+      Al momento non è possibile inviare richieste da questo indirizzo.
+    </p>
+    <div class="badge">Accesso sospeso</div>
+    <div class="footer">I.I.S. "Arturo Checchi"</div>
+  </div>
 </body>
 </html>
