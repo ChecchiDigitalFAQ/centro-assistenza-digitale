@@ -15358,6 +15358,21 @@ const isDomandaGenericaTeams =
 
   function messaggioChiarimentoGenerale(rawQuery) {
     const q = normalizzaTesto(rawQuery);
+    const qMfa = normalizzaTesto(rawQuery);
+  if (
+    /\b(authenticator|autenticazione a due fattori|due fattori|2fa|mfa|verifica in due passaggi|codice otp)\b/.test(qMfa)
+  ) {
+    return (
+      `🛡️ <strong>Autenticazione a Due Fattori (MFA) – Microsoft 365 Education</strong><br><br>` +
+      `Per proteggere l’account istituzionale (<strong>@istitutochecchi.edu.it</strong>) e i dati della scuola, Microsoft richiede spesso una <strong>verifica di sicurezza aggiuntiva</strong> oltre alla password (al primo accesso, da un nuovo dispositivo o dopo periodi di inattività).<br>` +
+      `• <strong>Metodi più comuni richiesti da Microsoft:</strong><br>` +
+      `  - <strong>App Microsoft Authenticator</strong> sullo smartphone: approvazione tramite notifica/<em>number matching</em> (inserendo sullo schermo del telefono il numero visualizzato sul PC) oppure codice temporaneo a 6 cifre (<em>OTP</em>) generato dall’app.<br>` +
+      `  - <strong>SMS o chiamata vocale</strong> sul numero di cellulare associato al profilo.<br>` +
+      `  - <strong>Metodo alternativo / chiave di sicurezza</strong> (ove configurati, come email secondaria o verifica del dispositivo).<br>` +
+      `• <strong>Consigli utili per i neofiti:</strong> tieni sempre aggiornato il metodo di verifica (soprattutto se cambi smartphone) e porta con te il telefono quando lavori in laboratorio o con i notebook d’aula.<br>` +
+      `• <em>Se non riesci più a superare la verifica (es. telefono cambiato o perso) o hai problemi con le credenziali, rivolgiti ai canali/moduli ufficiali di supporto dell’Istituto.</em>`
+    );
+  }
     const parlaDiFileOGithub =
       /\b(?:github|guthub|repo|repository|pdf|compilabil\w*|collegament\w*|link|file|codice|script|html|js)\b/.test(
         q
