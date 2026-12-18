@@ -16693,3 +16693,70 @@ function formattaBoxContattiCliccabili(dati) {
       : undefined;
   };
 })();
+/* =====================================================================
+   [SEZ-78-ELENCO-TELEFONICO-PUBBLICO] RICERCA GUIDATA NUMERI ESTERNI
+   ⚠️ INCOLLARE IN FONDO A js/script.js (DOPO [SEZ-77])
+   - Intercetta richieste di numeri telefonici di enti/luoghi esterni.
+   - Evita conflitti con i numeri interni/uffici dell'I.I.S. "Arturo Checchi".
+   - Restituisce link diretti a Google, Google Maps e PagineBianche.
+   ===================================================================== */
+(function initArturoElencoTelefonico78() {
+  if (typeof window === "undefined") return;
+
+  function normalizzaTesto78(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/['’_/\-]/g, " ")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function gestisciElencoTelefonico78(rawQuery) {
+    const q = normalizzaTesto78(rawQuery);
+    if (!q) return null;
+
+    const chiedeNumero = /\b(numero|numeri|telefono|telefonico|tel|centralino|recapito|contatto|contatti)\b/.test(q);
+    if (!chiedeNumero) return null;
+
+    const parlaDiScuolaInterna = /\b(checchi|segreteria|preside|dirigente|ds|dsga|plesso|alunni|personale|amministrativo|bidell\w*|collaborator\w*|liceo|moda|calzaturiero|sede\s+centrale|ufficio\s+tecnico|istituto|scuola)\b/.test(q);
+    if (parlaDiScuolaInterna) return null;
+
+    const targetPulito = q
+      .replace(/\b(trovami|cercami|dammi|mi\s+dai|mi\s+servirebbe|vorrei|qual\s+e|quale\s+e|il|lo|la|i|gli|le|del|dello|della|dei|degli|delle|un|uno|una|di|da|per|in|su|a|numero|numeri|telefono|telefonico|tel|centralino|recapito|contatto|contatti|chiamare|per\s+favore|grazie)\b/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (targetPulito.length < 3) return null;
+
+    const encodedGoogle = encodeURIComponent("telefono " + targetPulito);
+    const encodedMaps = encodeURIComponent(targetPulito);
+    const encodedPB = encodeURIComponent(targetPulito);
+
+    return (
+      `📞 <strong>Ricerca numero telefonico: "${targetPulito}"</strong><br><br>` +
+      `Non ho accesso diretto in tempo reale ai database telefonici esterni, ma puoi aprire subito i risultati ufficiali qui:<br>` +
+      `• <a href="https://www.google.com/search?q=${encodedGoogle}" target="_blank" rel="noopener noreferrer"><strong>Cerca su Google</strong></a><br>` +
+      `• <a href="https://www.google.com/maps/search/?api=1&query=${encodedMaps}" target="_blank" rel="noopener noreferrer"><strong>Cerca su Google Maps</strong></a> (orari e tasto chiama)<br>` +
+      `• <a href="https://www.paginebianche.it/ricerca?qs=${encodedPB}" target="_blank" rel="noopener noreferrer"><strong>Cerca su PagineBianche</strong></a><br><br>` +
+      `<em>Se invece cercavi un interno o un ufficio dell'I.I.S. "Arturo Checchi", specifica ad esempio "Ufficio Alunni", "Ufficio Personale" o "Segreteria".</em>`
+    );
+  }
+
+  const _prevProcessQuery78 = window.processUserQuery;
+  if (typeof _prevProcessQuery78 === "function") {
+    window.processUserQuery = async function (query) {
+      const rispostaTel = gestisciElencoTelefonico78(query);
+      if (rispostaTel) {
+        if (typeof window.rispondiBot === "function") {
+          window.rispondiBot(rispostaTel);
+          return;
+        }
+        return rispostaTel;
+      }
+      return await _prevProcessQuery78(query);
+    };
+  }
+})();
