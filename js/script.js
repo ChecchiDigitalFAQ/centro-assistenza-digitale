@@ -16833,3 +16833,39 @@ function formattaBoxContattiCliccabili(dati) {
     };
   }
 })();
+/* =====================================================================
+   [SEZ-82-DISAMBIGUA-AUTORIZZAZIONI-GITE] G_10 + G_09 INSIEME
+   ===================================================================== */
+(function initArturoAutorizzazioniGite82() {
+  if (typeof window === "undefined") return;
+
+  const URL_G10 = "https://www.istitutochecchi.edu.it/download/783/viaggi-di-istruzione/2907/g_10_autorizzazione-a-viaggio-di-istruzione-per-alunni-minorenni-2.pdf";
+  const URL_G09 = "https://www.istitutochecchi.edu.it/download/783/viaggi-di-istruzione/2906/g_09_autorizzazione-a-viaggio-di-istruzione-per-alunni-maggiorenni-2.pdf";
+
+  function norm82(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  window.arturoCheckAutorizzazioniGite82 = function (rawQuery) {
+    const q = norm82(rawQuery);
+    const haAutorizzazione = /\bautorizzazion\w*\b/.test(q);
+    const haViaggio = /\b(viagg\w*|git[ae]|uscit\w*)\b/.test(q);
+    const specificaEta = /\b(minorenn\w*|maggiorenn\w*|g\s*0?9|g\s*10)\b/.test(q);
+
+    if (!haAutorizzazione || !haViaggio || specificaEta) return null;
+
+    return (
+      `📋 Ho trovato due moduli di autorizzazione per i viaggi di istruzione. Quale ti serve?<br>` +
+      `<ul>` +
+      `<li><strong>G_10 Autorizzazione Viaggio di Istruzione – Alunni Minorenni</strong> — <a href="${URL_G10}" target="_blank" rel="noopener noreferrer">Scarica / Apri (PDF)</a></li>` +
+      `<li><strong>G_09 Autorizzazione Viaggio di Istruzione – Alunni Maggiorenni</strong> — <a href="${URL_G09}" target="_blank" rel="noopener noreferrer">Scarica / Apri (PDF)</a></li>` +
+      `</ul>`
+    );
+  };
+})();
