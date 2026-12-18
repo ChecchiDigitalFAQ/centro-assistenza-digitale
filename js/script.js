@@ -15372,6 +15372,18 @@ const isDomandaGenericaTeams =
       `• <em>Se non riesci più a superare la verifica (es. telefono cambiato o perso) o hai problemi con le credenziali, rivolgiti ai canali/moduli ufficiali di supporto dell’Istituto.</em>`
     );
   }
+    if (
+    /\b(onedrive|one\s*drive)\b/.test(q) &&
+    /\b(notebook|laborator\w*|aula|pc|account|credenzial\w*)\b/.test(q)
+  ) {
+    return (
+      `🔒 <strong>Custodia Credenziali &amp; Uso su PC di Laboratorio / Notebook d'Aula</strong><br><br>` +
+      `Le credenziali istituzionali (<strong>@istitutochecchi.edu.it</strong>) sono <strong>strettamente personali e riservate</strong>: custodiscile con cura perché possono servirti in qualsiasi momento anche a scuola, quando utilizzi i <strong>PC dei laboratori o i notebook d'aula</strong> (anche per accedere a <strong>OneDrive</strong>, Teams e Outlook).<br>` +
+      `• <strong>Portali sempre con te:</strong> username, password e il metodo di verifica in due passaggi (es. smartphone con <em>Authenticator</em> o codice SMS), poiché sui computer condivisi o dei laboratori non trovi il tuo accesso già pronto.<br>` +
+      `• <strong>Non salvare la password sui PC condivisi:</strong> quando il browser di un laboratorio o di un notebook d'aula chiede se salvare la password, scegli sempre di <strong>non salvarla</strong> e non spuntare <em>“Mantieni l'accesso”</em>.<br>` +
+      `• <strong>Esci sempre a fine utilizzo:</strong> prima di lasciare il laboratorio o chiudere il notebook d'aula, effettua la <strong>disconnessione (Esci)</strong> da Teams, Outlook, OneDrive e dal browser per tutelare i tuoi dati e i file scolastici.`
+    );
+  }
     const parlaDiFileOGithub =
       /\b(?:github|guthub|repo|repository|pdf|compilabil\w*|collegament\w*|link|file|codice|script|html|js)\b/.test(
         q
