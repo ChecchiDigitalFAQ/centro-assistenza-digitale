@@ -1961,7 +1961,7 @@ const siteModulesArchive = [
     title: "Md_13 Richiesta Acquisto Materiale",
     category: "Richieste e dichiarazioni ATA",
     target: "ata",
-    keywords: ["acquisto materiale", "richiesta acquisto", "acquisto laboratorio", "md 13", "md13"],
+    keywords: ["acquisto materiale", "richiesta acquisto", "acquisto materiali", "md 13", "md13"],
     description: "Modulo Md_13 per la richiesta di acquisto materiale.",
     url: "https://www.istitutochecchi.edu.it/download/766/richieste-e-dichiarazioni/7011/md_13-richiesta-acquisto-materiale.pdf"
   },
