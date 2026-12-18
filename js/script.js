@@ -16741,7 +16741,7 @@ function formattaBoxContattiCliccabili(dati) {
       `• <a href="https://www.google.com/search?q=${encodedGoogle}" target="_blank" rel="noopener noreferrer"><strong>Cerca su Google</strong></a><br>` +
       `• <a href="https://www.google.com/maps/search/?api=1&query=${encodedMaps}" target="_blank" rel="noopener noreferrer"><strong>Cerca su Google Maps</strong></a> (orari e tasto chiama)<br>` +
       `• <a href="https://www.paginebianche.it/ricerca?qs=${encodedPB}" target="_blank" rel="noopener noreferrer"><strong>Cerca su PagineBianche</strong></a><br><br>` +
-      `<em>Se invece cercavi un interno o un ufficio dell'I.I.S. "Arturo Checchi", specifica ad esempio "Ufficio Alunni", "Ufficio Personale" o "Segreteria".</em>`
+      `<em>Se invece cercavi il numero dell'I.I.S. "Arturo Checchi", specifica ad esempio "numero di telefono sede centrale" o "Segreteria".</em>`
     );
   }
 
