@@ -16418,10 +16418,10 @@ function formattaBoxContattiCliccabili(dati) {
         rispondiBot(htmlUfficioPersonale());
         return;
       }
-      if (esito === "amministrativo") {
-        rispondiBot(htmlUfficioAmministrativo());
-        return;
-      }
+      if (esito === "amministrativo" && !/\bdsga\b|direttore dei servizi generali/i.test(query || "")) {
+  rispondiBot(htmlUfficioAmministrativo());
+  return;
+}
       if (esito === "assistente_amm") {
         rispondiBot(htmlAssistenteAmministrativo());
         return;
