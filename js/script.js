@@ -11868,8 +11868,7 @@ function resolveMicrosoft365Edu48(rawQuery) {
     const mentionsM365General =
       isDirectM365Keyword ||
       (hasExplanatoryIntent &&
-        /\b(?:microsoft\s*365|m365|office\s*365|pacchetto\s+microsoft|piattaforma\s+microsoft|suite\s+(?:microsoft|office)|educational|istitutochecchi\s+edu\s+it)\b/.test(q));
-
+      /\b(?:microsoft(?:\s*365)?|m365|office(?:\s*365)?|pacchetto\s+microsoft|piattaforma\s+microsoft|suite\s+(?:microsoft|office)|educational|istitutochecchi\s+edu\s+it)\b/.test(q));
     const anySignal =
       mentionsFormsDidattici ||
       mentionsMfaOrAuth ||
